@@ -31,10 +31,12 @@ function describePage(path) {
 const sitemapOf = (origin) =>
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${escapeHtml(origin + FRONT_DOOR)}</loc></url>\n</urlset>\n`;
 
-/** Serves the built client: every address gets the app, which shows visitors the sign-in page. */
-export function siteRoutes({ config }) {
-  const { siteDir, appOrigin, isProduction } = config;
-  const template = readTemplate(siteDir);
+/**
+ * What search engines ask for. Always served, also when another host (Vercel) has the website and passes
+ * these two addresses on to this server.
+ */
+export function searchEngineRoutes({ config }) {
+  const { appOrigin, isProduction } = config;
   const router = Router();
 
   router.get('/robots.txt', (_req, res) => {
@@ -46,6 +48,15 @@ export function siteRoutes({ config }) {
   router.get('/sitemap.xml', (_req, res) => {
     res.set('Cache-Control', 'public, max-age=3600').type('application/xml').send(sitemap);
   });
+
+  return router;
+}
+
+/** Serves the built client: every address gets the app, which shows visitors the sign-in page. */
+export function siteRoutes({ config }) {
+  const { siteDir, appOrigin } = config;
+  const template = readTemplate(siteDir);
+  const router = Router();
 
   router.get('/{*path}', (req, res) => {
     const path = req.path.replace(/(.)\/+$/, '$1');

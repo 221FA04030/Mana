@@ -13,6 +13,8 @@ const schema = z
     APP_ORIGIN: z.url().default('http://localhost:5180'),
     MONGODB_URI: z.string().regex(/^mongodb(\+srv)?:\/\//, 'must be a MongoDB connection string'),
     TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
+    /** "false" when another host (Vercel) serves the website and this server is only the API. */
+    SERVE_CLIENT: z.enum(['true', 'false']).default('true'),
     GOOGLE_CLIENT_ID: optional,
     CLOUDINARY_CLOUD_NAME: optional,
     CLOUDINARY_API_KEY: optional,
@@ -39,8 +41,8 @@ export function loadEnv(source = process.env) {
   return {
     isProduction: env.NODE_ENV === 'production',
     port: env.PORT,
-    /** In production this server also serves the built client; in development Vite does. */
-    siteDir: env.NODE_ENV === 'production' ? BUILT_CLIENT : undefined,
+    /** In production this server also serves the built client, unless another host does; in development Vite does. */
+    siteDir: env.NODE_ENV === 'production' && env.SERVE_CLIENT === 'true' ? BUILT_CLIENT : undefined,
     appOrigin: new URL(env.APP_ORIGIN).origin,
     mongoUri: env.MONGODB_URI,
     trustProxy: env.TRUST_PROXY,

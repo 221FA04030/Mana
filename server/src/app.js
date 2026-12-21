@@ -19,7 +19,7 @@ import { postsRoutes } from './modules/posts/posts.routes.js';
 import { promotionsRoutes } from './modules/promotions/promotions.routes.js';
 import { reportsRoutes } from './modules/reports/reports.routes.js';
 import { searchRoutes } from './modules/search/search.routes.js';
-import { siteFiles, siteRoutes } from './modules/site/site.routes.js';
+import { searchEngineRoutes, siteFiles, siteRoutes } from './modules/site/site.routes.js';
 import { uploadsRoutes } from './modules/uploads/uploads.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
 
@@ -62,6 +62,7 @@ export function createApp(config, { verifyGoogle = createGoogleVerifier(config.g
   app.use('/api/v1/moderation', moderationRoutes(deps));
   app.use('/api/v1/uploads', uploadsRoutes(deps));
 
+  app.use(searchEngineRoutes(deps));
   if (config.siteDir) {
     app.use('/api', notFound);
     app.use(siteRoutes(deps));

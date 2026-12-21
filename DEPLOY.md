@@ -3,6 +3,21 @@
 One Docker image runs everything: the API, which also serves the website. Any host that runs a Dockerfile works.
 It must be one address: sign-in cookies and the security rules rely on it.
 
+## Or: website on Vercel, API on Render
+
+The browser still sees one address: Vercel serves the website and passes `/api/*`, `/robots.txt` and
+`/sitemap.xml` on to Render (`client/vercel.json`), so sign-in cookies stay on the Vercel address.
+
+1. **Render:** New > Blueprint, pick this repository. `render.yaml` creates the `mana-api` service and asks for
+   the secrets. Set `APP_ORIGIN` to the Vercel address (https, no trailing slash). `SERVE_CLIENT=false` and
+   `TRUST_PROXY=2` (Vercel, then Render's proxy) are set by the Blueprint.
+2. **Atlas:** free Render services have no fixed outgoing address, so the network access list must allow them.
+3. **Vercel:** put the Render address into the three rewrites in `client/vercel.json` (a test fails until you
+   do), then import the repository with Root Directory `client`. Vercel needs no environment variables.
+4. Google sign-in, if used: add the Vercel address under "Authorised JavaScript origins".
+
+`client/vercel.json` sends the same security headers as the server; a test keeps the two in step.
+
 ## What you need
 
 1. **A host** that builds the `Dockerfile` and gives you an https address.

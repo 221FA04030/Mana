@@ -105,6 +105,13 @@ describe('files', () => {
     expect((await visit('/robots.txt', { isProduction: true })).text).toContain(`${ORIGIN}/sitemap.xml`);
   });
 
+  it('answers search engines also as an API only, when Vercel has the website', async () => {
+    const apiOnly = browser({ isProduction: true }); // no siteDir
+    expect((await apiOnly.get('/robots.txt').expect(200)).text).toContain('Allow: /');
+    expect((await apiOnly.get('/sitemap.xml').expect(200)).text).toContain(`<loc>${ORIGIN}/</loc>`);
+    await apiOnly.get('/places').expect(404); // pages are Vercel's
+  });
+
   it('still answers unknown API addresses as JSON', async () => {
     const res = await (await member({ siteDir })).get('/api/v1/nope').expect(404);
     expect(res.body.error.code).toBeTruthy();

@@ -1,0 +1,36 @@
+# Render Blueprint: the Mana Tenali API. Vercel serves the website and passes /api, /robots.txt and
+# /sitemap.xml on to this service (client/vercel.json), so browsers only ever talk to the Vercel address.
+# Values marked "sync: false" are secrets or per-site settings: Render asks for them in its dashboard.
+services:
+  - type: web
+    name: mana-api
+    runtime: node
+    plan: free # sleeps after 15 idle minutes; a paid plan keeps it awake
+    region: singapore # nearest to Tenali
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci -w server --omit=dev --no-audit --no-fund
+    startCommand: node server/src/server.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_CLIENT
+        value: 'false' # Vercel serves the website
+      # Visitor -> Vercel -> Render's proxy -> this server: two proxies.
+      - key: TRUST_PROXY
+        value: '2'
+      - key: APP_ORIGIN # the Vercel address, e.g. https://mana.vercel.app (https, no path, no trailing slash)
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false

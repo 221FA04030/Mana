@@ -74,4 +74,11 @@ describe('loadEnv', () => {
   ])('names a bad %s', (name, bad) =>
     expect(() => loadEnv({ MONGODB_URI, ...bad })).toThrow(new RegExp(name)),
   );
+
+  it('serves the website in production unless another host does', () => {
+    const production = { MONGODB_URI, NODE_ENV: 'production', APP_ORIGIN: 'https://example.com' };
+    expect(loadEnv(production).siteDir).toMatch(/client[\\/]dist$/);
+    expect(loadEnv({ ...production, SERVE_CLIENT: 'false' }).siteDir).toBeUndefined();
+    expect(() => loadEnv({ ...production, SERVE_CLIENT: 'no' })).toThrow(/SERVE_CLIENT/);
+  });
 });
