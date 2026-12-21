@@ -166,7 +166,7 @@ export function FoodCard({ item }) {
   );
 }
 
-function PlaceCard({ item, icon, tile, label, detail }) {
+function PhotoCard({ item, icon, tile, label, detail }) {
   return (
     <article className={`${card} h-full`}>
       <Photo src={item.imageUrl} alt={item.name} icon={icon} tile={tile} className={topPhoto} />
@@ -182,7 +182,7 @@ function PlaceCard({ item, icon, tile, label, detail }) {
 export function StayCard({ item }) {
   const price = item.priceFrom && [item.priceFrom, item.priceTo].filter(Boolean).map(formatPrice).join('–');
   return (
-    <PlaceCard
+    <PhotoCard
       item={item}
       icon="hotel"
       tile="blue"
@@ -195,7 +195,7 @@ export function StayCard({ item }) {
 export function EventCard({ item }) {
   const price = item.price === 0 ? 'Free' : item.price && formatPrice(item.price);
   return (
-    <PlaceCard
+    <PhotoCard
       item={item}
       icon="celebration"
       tile="amber"
@@ -211,17 +211,22 @@ export function EventCard({ item }) {
 
 export function ServiceRow({ item }) {
   return (
-    <div className="flex items-center justify-between gap-2 p-3">
+    <div className="relative flex items-center justify-between gap-2 p-3">
       <div className="min-w-0">
         <span className={`${eyebrow} text-brand-green`}>{item.trade}</span>
-        <h3 className={`${heading} truncate`}>{item.name}</h3>
+        <h3 className={`${heading} truncate`}>
+          {/* The link covers the row; the Call button sits above it. */}
+          <Link to={`/places/${item.id}`} className="after:absolute after:inset-0 after:content-['']">
+            {item.name}
+          </Link>
+        </h3>
         <p className={small}>{joinParts(item.locality, item.rating && `★ ${item.rating.toFixed(1)}`)}</p>
       </div>
       {item.phone && (
         <a
           href={`tel:${item.phone}`}
           aria-label={`Call ${item.name}`}
-          className="rounded-full bg-tile-green px-3 py-1.5 text-[11px] font-bold text-brand-green-dark hover:bg-mint-hero"
+          className="relative z-1 rounded-full bg-tile-green px-3 py-1.5 text-[11px] font-bold text-brand-green-dark hover:bg-mint-hero"
         >
           Call
         </a>

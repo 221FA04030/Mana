@@ -1,39 +1,33 @@
 import { z } from 'zod';
 import { objectId } from '../../middleware/validate.js';
+import {
+  locality,
+  localityFilter,
+  MAX_PRICE,
+  mobile,
+  optionalText,
+  photoList,
+  requiredText,
+  searchFilter,
+} from '../../utils/inputs.js';
 import { pageField } from '../../utils/pages.js';
 import { LISTING_TYPES } from './listing.model.js';
 
-const MAX_PRICE = 1_000_000_000;
 const CONDITIONS = ['new', 'like_new', 'good', 'fair'];
 const HOUSE_KINDS = ['house', 'flat', 'room', 'hostel'];
 
-const optionalText = (max) =>
-  z
-    .string()
-    .trim()
-    .max(max, `Use at most ${max} characters`)
-    .optional()
-    .transform((value) => value || undefined);
-
-/** Accepts the ways people write an Indian mobile number and stores one form: +919876543210. */
-const phone = z
-  .string('Enter your phone number')
-  .transform((value) => value.replace(/[\s()-]/g, '').replace(/^(\+?91|0)(?=\d{10}$)/, ''))
-  .pipe(z.string().regex(/^[6-9]\d{9}$/, 'Enter a 10-digit mobile number'))
-  .transform((digits) => `+91${digits}`);
-
 const common = {
-  title: z.string('Give it a title').trim().min(3, 'Give it a title').max(100, 'Use at most 100 characters'),
+  title: requiredText(100, 'Give it a title', 3),
   description: optionalText(2000),
   price: z
     .number('Enter a price')
     .int('Use whole rupees')
     .min(1, 'Enter a price')
     .max(MAX_PRICE, 'That price is too high'),
-  locality: z.string('Choose a locality').trim().min(1, 'Choose a locality').max(60),
+  locality,
   address: optionalText(160),
-  phone,
-  photoIds: z.array(z.string().max(200)).max(8, 'Use at most 8 photos').default([]),
+  phone: mobile,
+  photoIds: photoList(8),
 };
 const available = z.boolean().default(true);
 
@@ -75,8 +69,8 @@ export const listQuery = z.object({
   ...pageField,
   type: z.enum(LISTING_TYPES).optional(),
   owner: objectId.optional(),
-  q: z.string().trim().max(80).optional(),
-  locality: z.string().trim().min(1).max(60).optional(),
+  q: searchFilter,
+  locality: localityFilter,
   minPrice: amount,
   maxPrice: amount,
   condition: z.enum(CONDITIONS).optional(),

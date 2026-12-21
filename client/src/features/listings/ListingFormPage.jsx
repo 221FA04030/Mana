@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { DetailState } from '../../components/DetailState.jsx';
 import { Field, FormError, inputClass } from '../../components/Field.jsx';
-import { Icon } from '../../components/Icon.jsx';
 import { LocalitySelect } from '../../components/LocalitySelect.jsx';
 import { PhotoPicker } from '../../components/PhotoPicker.jsx';
 import { pillButton, StateCard } from '../../components/StateCard.jsx';
+import { TextArea } from '../../components/TextArea.jsx';
+import { TypeChoice } from '../../components/TypeChoice.jsx';
 import { LISTING_TYPES } from '../../config/listingTypes.js';
-import { TILE_CLASSES } from '../../config/modules.js';
 import { apiGet, apiSend } from '../../lib/api.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useAction, useAuthOptions } from '../auth/useAuth.js';
@@ -112,16 +112,12 @@ function ListingForm({ typeKey, listing, user }) {
         hint="Everyone can see this"
         {...text('address')}
       />
-      <label className={labelClass}>
-        Description (optional)
-        <textarea
-          name="description"
-          rows={4}
-          maxLength={2000}
-          defaultValue={listing?.description}
-          className={`${inputClass} h-auto py-2.5 font-normal`}
-        />
-      </label>
+      <TextArea
+        label="Description (optional)"
+        name="description"
+        maxLength={2000}
+        defaultValue={listing?.description}
+      />
       {options?.uploads && (
         <PhotoPicker purpose="listing" max={8} photos={photos} onChange={setPhotos} onBusy={setUploading} />
       )}
@@ -145,28 +141,6 @@ function ListingForm({ typeKey, listing, user }) {
   );
 }
 
-function ChooseType() {
-  return (
-    <ul className="grid gap-3 sm:grid-cols-2">
-      {Object.entries(LISTING_TYPES).map(([key, { action, icon, tile }]) => (
-        <li key={key}>
-          <Link
-            to={`/listings/new?type=${key}`}
-            className="flex items-center gap-3 rounded-2xl border border-border p-3 text-[14px] font-bold"
-          >
-            <span
-              className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl ${TILE_CLASSES[tile]}`}
-            >
-              <Icon name={icon} />
-            </span>
-            {action}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export function NewListingPage() {
   const [params] = useSearchParams();
   const typeKey = params.get('type') ?? '';
@@ -177,7 +151,13 @@ export function NewListingPage() {
       icon={type?.icon ?? 'sell'}
       reason="Sign in to add your listing."
     >
-      {(user) => (type ? <ListingForm key={typeKey} typeKey={typeKey} user={user} /> : <ChooseType />)}
+      {(user) =>
+        type ? (
+          <ListingForm key={typeKey} typeKey={typeKey} user={user} />
+        ) : (
+          <TypeChoice types={LISTING_TYPES} base="/listings/new" />
+        )
+      }
     </SignedIn>
   );
 }

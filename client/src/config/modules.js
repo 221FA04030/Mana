@@ -56,6 +56,7 @@ export const MODULES = [
   },
   {
     key: 'streetfood',
+    path: '/street-food',
     label: 'Street Food',
     icon: 'ramen_dining',
     tile: 'red',
@@ -65,6 +66,7 @@ export const MODULES = [
   },
   {
     key: 'restaurants',
+    path: '/restaurants',
     label: 'Restaurants',
     icon: 'restaurant',
     tile: 'red',
@@ -74,6 +76,7 @@ export const MODULES = [
   },
   {
     key: 'hotels',
+    path: '/hotels',
     label: 'Hotels',
     icon: 'hotel',
     tile: 'blue',
@@ -92,6 +95,7 @@ export const MODULES = [
   },
   {
     key: 'services',
+    path: '/services',
     label: 'Services',
     icon: 'handyman',
     tile: 'blue',
@@ -101,6 +105,7 @@ export const MODULES = [
   },
   {
     key: 'businesses',
+    path: '/businesses',
     label: 'Businesses',
     icon: 'storefront',
     tile: 'green',

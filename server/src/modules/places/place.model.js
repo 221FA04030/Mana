@@ -14,6 +14,7 @@ const placeSchema = new mongoose.Schema(
     description: text(2000),
     locality: required(60),
     address: text(160),
+    hours: text(120), // as people say it: "6 AM to 11 AM, closed on Sunday"
     phone: { type: String, match: /^\+\d{8,15}$/ },
     priceFrom: rupees,
     priceTo: rupees,
@@ -21,12 +22,14 @@ const placeSchema = new mongoose.Schema(
     ratingCount: { type: Number, default: 0, min: 0 },
     photoIds,
     status: reviewStatus,
+    reviewNote: text(300), // why an admin sent it back or hid it; for the owner
     isSample,
   },
   { timestamps: true },
 );
 placeSchema.index({ status: 1, type: 1, locality: 1, createdAt: -1 });
 placeSchema.index({ status: 1, type: 1, createdAt: -1 });
+placeSchema.index({ status: 1, updatedAt: 1 }); // the review queue
 placeSchema.index({ ownerId: 1, createdAt: -1 });
 
 export const Place = mongoose.model('Place', placeSchema);

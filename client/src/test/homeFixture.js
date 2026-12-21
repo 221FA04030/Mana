@@ -178,7 +178,16 @@ export function sampleHome(locality) {
         rating: 4.7,
       },
     ],
-    stays: [{ id: 's1', name: 'Hotel Mourya Grand', priceFrom: 1650, priceTo: 2800, address: 'Station Rd' }],
+    stays: [
+      {
+        id: 's1',
+        type: 'hotel',
+        name: 'Hotel Mourya Grand',
+        priceFrom: 1650,
+        priceTo: 2800,
+        address: 'Station Rd',
+      },
+    ],
     events: [
       {
         id: 'e1',
@@ -191,6 +200,7 @@ export function sampleHome(locality) {
     services: [
       {
         id: 'v1',
+        type: 'service',
         trade: 'Electrician',
         name: 'Srinivas Electricals',
         locality: 'Morrispet',
@@ -198,6 +208,7 @@ export function sampleHome(locality) {
       },
       {
         id: 'v2',
+        type: 'service',
         trade: 'AC & Plumbing',
         name: 'Nagarjuna Home Care',
         locality: 'Nazirpet',
@@ -208,6 +219,7 @@ export function sampleHome(locality) {
     businesses: [
       {
         id: 'z1',
+        type: 'business',
         category: 'Handloom & Bridal',
         name: 'Sri Venkateswara Silks',
         address: 'Main Road, Gandhi Chowk',

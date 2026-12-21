@@ -4,10 +4,11 @@ import { objectId, validBody } from '../../middleware/validate.js';
 import { AppError } from '../../utils/AppError.js';
 import { requireUser } from '../auth/sessions.js';
 import { Listing } from '../listings/listing.model.js';
+import { Place } from '../places/place.model.js';
 import { Post } from '../posts/post.model.js';
 import { Report, REPORT_REASONS } from './report.model.js';
 
-const TARGETS = { post: Post, listing: Listing };
+const TARGETS = { post: Post, listing: Listing, place: Place };
 const reportBody = z.strictObject({
   targetType: z.enum(Object.keys(TARGETS)),
   targetId: objectId,

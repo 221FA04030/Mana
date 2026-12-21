@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { useLocality } from '../../app/LocalityContext.jsx';
 import { Field, FormError } from '../../components/Field.jsx';
 import { LocalitySelect } from '../../components/LocalitySelect.jsx';
@@ -140,6 +141,11 @@ export function ProfilePage() {
       {(user) => (
         <div className="flex max-w-lg flex-col gap-3">
           <Avatar user={user} />
+          {user.role === 'admin' && (
+            <Link to="/review" className={`${quietButton} self-start`}>
+              Places waiting for approval
+            </Link>
+          )}
           <DetailsForm user={user} />
           <SignOut />
         </div>

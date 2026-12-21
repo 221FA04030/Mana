@@ -18,6 +18,10 @@ a MongoDB binary.
 To use a real database, copy `server/.env.example` to `server/.env`, fill in `MONGODB_URI`, and run
 `npm run dev`. Google sign-in and photo uploads switch on when their settings are filled in.
 
+New businesses wait for an admin's approval. To make an existing account an admin on a real database, run
+`npm run make-admin -w server -- someone@example.com`. The sample site has one ready: `admin@sample.invalid`,
+password `sample-admin`; the queue is linked from its Profile page.
+
 Sample data lives in `server/dev/`. Only `dev:sample` and the tests load it, never `npm start`.
 
 ## Check it

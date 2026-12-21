@@ -1,6 +1,7 @@
 import { AppError } from '../../utils/AppError.js';
 import { assertMayRemove, isOwner } from '../../utils/owner.js';
 import { getPage } from '../../utils/pages.js';
+import { wordFilter } from '../../utils/search.js';
 import { Favourite } from '../favourites/favourite.model.js';
 import { deletePhotos } from '../uploads/cloudinary.js';
 import { Listing } from './listing.model.js';
@@ -14,25 +15,13 @@ const SORTS = {
 };
 const gone = () => AppError.notFound('This listing is no longer here.');
 
-const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/** Every word must appear in the title or the description. */
-const wordFilters = (q = '') =>
-  q
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => new RegExp(escapeRegex(word), 'i'))
-    .map((pattern) => ({ $or: [{ title: pattern }, { description: pattern }] }));
-
 function toFilter({ owner, q, minPrice, maxPrice, ...query }) {
-  const filter = { status: 'active' };
+  const filter = { status: 'active', ...wordFilter(q, ['title', 'description']) };
   for (const field of ['type', 'locality', 'condition', 'kind'])
     if (query[field]) filter[field] = query[field];
   if (owner) filter.ownerId = owner;
   if (minPrice !== undefined) filter.price = { $gte: minPrice };
   if (maxPrice !== undefined) filter.price = { ...filter.price, $lte: maxPrice };
-  const words = wordFilters(q);
-  if (words.length) filter.$and = words;
   return filter;
 }
 

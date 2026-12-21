@@ -1,13 +1,5 @@
-import {
-  BusinessCard,
-  EventCard,
-  FoodCard,
-  ListingCard,
-  OfferCard,
-  PostCard,
-  ServiceRow,
-  StayCard,
-} from './cards.jsx';
+import { PlaceCard } from '../../places/PlaceCard.jsx';
+import { EventCard, ListingCard, OfferCard, PostCard, ServiceRow } from './cards.jsx';
 import { EmptyNote, Rail, Section, Stack } from './Section.jsx';
 
 function Rides({ items = [], isLoading }) {
@@ -37,6 +29,7 @@ function Food({ items = [], isLoading }) {
       id="sec-streetfood"
       anchors={firstRestaurant < 0 ? ['sec-restaurants'] : []}
       title="Explore Street Food & Dining"
+      seeAll="/street-food"
     >
       <Rail items={items} isLoading={isLoading} skeleton="h-[190px] w-52" empty="No food places listed yet.">
         {(item, i) => (
@@ -45,7 +38,7 @@ function Food({ items = [], isLoading }) {
             id={i === firstRestaurant ? 'sec-restaurants' : undefined}
             className="w-52 shrink-0"
           >
-            <FoodCard item={item} />
+            <PlaceCard item={item} />
           </li>
         )}
       </Rail>
@@ -55,12 +48,17 @@ function Food({ items = [], isLoading }) {
 
 function StaysAndEvents({ stays = [], events = [], isLoading }) {
   const items = [
-    ...stays.map((item) => ({ item, Card: StayCard })),
+    ...stays.map((item) => ({ item, Card: PlaceCard })),
     ...events.map((item) => ({ item, Card: EventCard })),
   ];
   const firstEvent = events.length ? stays.length : -1;
   return (
-    <Section id="sec-hotels" anchors={firstEvent < 0 ? ['sec-events'] : []} title="Stay & Events in Tenali">
+    <Section
+      id="sec-hotels"
+      anchors={firstEvent < 0 ? ['sec-events'] : []}
+      title="Stay & Events in Tenali"
+      seeAll="/hotels"
+    >
       <Rail
         items={items}
         isLoading={isLoading}
@@ -84,6 +82,7 @@ function ProsAndBusinesses({ services = [], businesses = [], isLoading }) {
       id="sec-services"
       anchors={businesses.length ? [] : ['sec-businesses']}
       title="Local Pros & Businesses"
+      seeAll="/services"
     >
       {nothing && <EmptyNote>No services or businesses listed yet.</EmptyNote>}
       {services.length > 0 && (
@@ -97,7 +96,7 @@ function ProsAndBusinesses({ services = [], businesses = [], isLoading }) {
       )}
       {(isLoading || businesses.length > 0) && (
         <Stack id="sec-businesses" items={businesses} isLoading={isLoading} skeleton="h-64">
-          {(item) => <BusinessCard item={item} />}
+          {(item) => <PlaceCard item={item} />}
         </Stack>
       )}
     </Section>

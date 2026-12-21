@@ -1,21 +1,19 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { objectId, validBody, validIds, validQuery } from '../../middleware/validate.js';
+import { localityFilter, photoList, requiredText } from '../../utils/inputs.js';
 import { pageField } from '../../utils/pages.js';
 import { requireUser } from '../auth/sessions.js';
 import { ownPhotos } from '../uploads/ownPhotos.js';
 import * as posts from './posts.service.js';
 
-const locality = z.string().trim().min(1).max(60).optional();
-const listQuery = z.object({ ...pageField, locality, author: objectId.optional() });
-const message = (max, empty) =>
-  z.string(empty).trim().min(1, empty).max(max, `Use at most ${max} characters`);
+const listQuery = z.object({ ...pageField, locality: localityFilter, author: objectId.optional() });
 const postBody = z.strictObject({
-  text: message(1000, 'Write something'),
-  locality,
-  photoIds: z.array(z.string().max(200)).max(4, 'Use at most 4 photos').default([]),
+  text: requiredText(1000, 'Write something'),
+  locality: localityFilter,
+  photoIds: photoList(4),
 });
-const commentBody = z.strictObject({ text: message(500, 'Write a comment') });
+const commentBody = z.strictObject({ text: requiredText(500, 'Write a comment') });
 
 export function postsRoutes({ config, limits }) {
   const router = Router();

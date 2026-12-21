@@ -8,11 +8,14 @@ import { Place } from '../src/modules/places/place.model.js';
 import { Comment } from '../src/modules/posts/comment.model.js';
 import { Post } from '../src/modules/posts/post.model.js';
 import { Promotion } from '../src/modules/promotions/promotion.model.js';
-import { User } from '../src/modules/users/user.model.js';
+import { hashPassword } from '../src/modules/auth/password.js';
+import { ROLES, User } from '../src/modules/users/user.model.js';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const PHONE = '+910000000000';
+/** Signs in to the throwaway site to try the approval queue; see README. */
+export const SAMPLE_ADMIN = { email: 'admin@sample.invalid', password: 'sample-admin' };
 
 export async function seedSampleData(now = Date.now()) {
   const at = (ms) => new Date(now + ms);
@@ -27,6 +30,13 @@ export async function seedSampleData(now = Date.now()) {
     { name: 'Lakshmi Prasanna', email: 'lakshmi@sample.invalid' },
     { name: 'Anil Kumar', email: 'anil@sample.invalid' },
   ]);
+  await User.create({
+    name: 'Sample Admin',
+    email: SAMPLE_ADMIN.email,
+    passwordHash: await hashPassword(SAMPLE_ADMIN.password),
+    role: ROLES.ADMIN,
+    isSample: true,
+  });
   const ownerId = ramesh._id;
   const listed = { ownerId, phone: PHONE };
   const approved = { ownerId, status: 'approved' };
@@ -97,6 +107,8 @@ export async function seedSampleData(now = Date.now()) {
         knownFor: 'Punugulu',
         locality: 'Kothapet',
         address: 'Guntur Rd',
+        hours: '6 AM to 11 AM, every day',
+        description: 'Hot punugulu and idli with ginger and coconut chutney.',
       },
       {
         type: 'restaurant',
@@ -105,6 +117,8 @@ export async function seedSampleData(now = Date.now()) {
         knownFor: 'Dum Biryani',
         locality: 'Bose Road',
         address: 'Bose Rd',
+        phone: PHONE,
+        hours: '11 AM to 11 PM',
         ratingAverage: 4.7,
         ratingCount: 31,
       },
@@ -139,6 +153,14 @@ export async function seedSampleData(now = Date.now()) {
         category: 'Handloom & Bridal',
         locality: 'Gandhi Chowk',
         address: 'Main Road',
+      },
+      {
+        type: 'business',
+        name: 'Tenali Book House',
+        category: 'Books & Stationery',
+        locality: 'Gandhi Chowk',
+        address: 'Beside the clock tower',
+        status: 'pending',
       },
     ]),
     save(Event, { organiserId: ownerId, status: 'approved' }, [

@@ -5,6 +5,8 @@ import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { usePages } from '../../lib/usePages.js';
 import { FeedPost } from '../community/FeedPost.jsx';
 import { ListingCard } from '../home/components/cards.jsx';
+import { PlaceCard } from '../places/PlaceCard.jsx';
+import { PLACE_STATUS } from '../places/PlaceTools.jsx';
 import { SignedIn } from './SignedIn.jsx';
 
 const grid = 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3';
@@ -82,8 +84,35 @@ function MyPosts({ user }) {
   );
 }
 
+function MyPlaces() {
+  const places = usePages(['places', 'mine'], '/places/mine');
+  return (
+    <PagedList
+      pages={places}
+      className={grid}
+      errorTitle="Your places didn't load"
+      empty={
+        <Nothing
+          icon="storefront"
+          title="You haven't added a business yet"
+          to="/places/new"
+          label="Add your business"
+        />
+      }
+    >
+      {(item) => (
+        <div className="flex h-full flex-col gap-1">
+          <PlaceCard item={item} />
+          <p className="px-1 text-[12px] font-bold text-ink-muted">{PLACE_STATUS[item.status]}</p>
+        </div>
+      )}
+    </PagedList>
+  );
+}
+
 const TABS = {
   listings: { label: 'Your listings', Tab: MyListings },
+  places: { label: 'Your businesses', Tab: MyPlaces },
   saved: { label: 'Saved', Tab: Saved },
   posts: { label: 'Your posts', Tab: MyPosts },
 };

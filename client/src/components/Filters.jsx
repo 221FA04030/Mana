@@ -1,7 +1,7 @@
-import { inputClass } from '../../components/Field.jsx';
-import { quietButton } from '../../components/PagedList.jsx';
-import { pillButton } from '../../components/StateCard.jsx';
-import { ALL_TENALI, LOCALITIES } from '../../config/localities.js';
+import { inputClass } from './Field.jsx';
+import { quietButton } from './PagedList.jsx';
+import { pillButton } from './StateCard.jsx';
+import { ALL_TENALI, LOCALITIES } from '../config/localities.js';
 
 const SORTS = { '': 'Newest first', price_low: 'Price: low to high', price_high: 'Price: high to low' };
 const LOCALITY_OPTIONS = {
@@ -44,7 +44,7 @@ function Amount({ name, label, value }) {
 }
 
 /** `values` come from the address, so a filtered list can be shared and Back undoes a filter. */
-export function Filters({ type, values, onApply }) {
+export function Filters({ type, values, onApply, hasPrices = true }) {
   const isActive = Object.keys(values).length > 0;
   function onSubmit(event) {
     event.preventDefault();
@@ -74,9 +74,13 @@ export function Filters({ type, values, onApply }) {
             value={values[type.filter.name]}
           />
         )}
-        <Amount name="minPrice" label="From ₹" value={values.minPrice} />
-        <Amount name="maxPrice" label="Up to ₹" value={values.maxPrice} />
-        <Pick name="sort" label="Order" options={SORTS} value={values.sort} />
+        {hasPrices && (
+          <>
+            <Amount name="minPrice" label="From ₹" value={values.minPrice} />
+            <Amount name="maxPrice" label="Up to ₹" value={values.maxPrice} />
+            <Pick name="sort" label="Order" options={SORTS} value={values.sort} />
+          </>
+        )}
         <div className="col-span-full flex gap-2">
           <button type="submit" className={pillButton}>
             Show results

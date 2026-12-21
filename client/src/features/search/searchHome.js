@@ -47,6 +47,10 @@ const ITEM_PAGES = {
   marketplace: '/listings/',
   rides: '/listings/',
   homes: '/listings/',
+  food: '/places/',
+  stays: '/places/',
+  services: '/places/',
+  businesses: '/places/',
 };
 
 const toEntries = (home) =>

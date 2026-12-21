@@ -1,29 +1,16 @@
-import { Link, NavLink, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Filters } from '../../components/Filters.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { PageTop } from '../../components/PageTop.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
+import { TypeTabs } from '../../components/TypeTabs.jsx';
 import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { ListingCard } from '../home/components/cards.jsx';
-import { Filters } from './Filters.jsx';
 
 const FILTERS = ['q', 'locality', 'condition', 'kind', 'minPrice', 'maxPrice', 'sort'];
-const RIDES = { bike: 'Bikes', car: 'Cars' };
-const tab = ({ isActive }) =>
-  `rounded-full px-4 py-2 text-[13px] font-bold ${isActive ? 'bg-tile-green text-brand-green-dark' : 'bg-tile-gray text-ink'}`;
-
-function RideTabs() {
-  return (
-    <nav aria-label="Rides" className="flex gap-2">
-      {Object.entries(RIDES).map(([key, label]) => (
-        <NavLink key={key} to={LISTING_TYPES[key].path} className={tab}>
-          {label}
-        </NavLink>
-      ))}
-    </nav>
-  );
-}
+const RIDE_TABS = { '/bikes': 'Bikes', '/cars': 'Cars' };
 
 /** Everything of one type, with its filters kept in the address. */
 export function BrowsePage({ typeKey }) {
@@ -43,7 +30,7 @@ export function BrowsePage({ typeKey }) {
   return (
     <div className="flex flex-col gap-3 px-4">
       <PageTop title={type.title} action={{ to: addPath, label: type.action }} />
-      {RIDES[typeKey] && <RideTabs />}
+      {RIDE_TABS[type.path] && <TypeTabs label="Rides" tabs={RIDE_TABS} />}
       <Filters type={type} values={values} onApply={(next) => setParams(next)} />
       <PagedList
         pages={listings}

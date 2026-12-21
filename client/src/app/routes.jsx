@@ -1,4 +1,5 @@
 import { LISTING_TYPES } from '../config/listingTypes.js';
+import { PLACE_TYPES } from '../config/placeTypes.js';
 import { CommunityPage } from '../features/community/CommunityPage.jsx';
 import { ActivityPage } from '../features/account/ActivityPage.jsx';
 import { ProfilePage } from '../features/account/ProfilePage.jsx';
@@ -11,6 +12,10 @@ import { BrowsePage } from '../features/listings/BrowsePage.jsx';
 import { EditListingPage, NewListingPage } from '../features/listings/ListingFormPage.jsx';
 import { ListingPage } from '../features/listings/ListingPage.jsx';
 import { PersonPage } from '../features/people/PersonPage.jsx';
+import { EditPlacePage, NewPlacePage } from '../features/places/PlaceFormPage.jsx';
+import { PlacePage } from '../features/places/PlacePage.jsx';
+import { PlacesPage } from '../features/places/PlacesPage.jsx';
+import { WaitingPage } from '../features/places/WaitingPage.jsx';
 import { SearchPage } from '../features/search/SearchPage.jsx';
 import { CrashPage, NotFoundPage } from './ErrorPages.jsx';
 import { Layout } from './Layout.jsx';
@@ -32,6 +37,14 @@ export const routes = [
       { path: 'listings/new', element: <NewListingPage /> },
       { path: 'listings/:id', element: <ListingPage /> },
       { path: 'listings/:id/edit', element: <EditListingPage /> },
+      ...Object.entries(PLACE_TYPES).map(([key, { path }]) => ({
+        path: path.slice(1),
+        element: <PlacesPage key={key} typeKey={key} />,
+      })),
+      { path: 'places/new', element: <NewPlacePage /> },
+      { path: 'places/:id', element: <PlacePage /> },
+      { path: 'places/:id/edit', element: <EditPlacePage /> },
+      { path: 'review', element: <WaitingPage /> },
       { path: 'explore', element: <ExplorePage /> },
       { path: 'search', element: <SearchPage /> },
       { path: 'activity', element: <ActivityPage /> },

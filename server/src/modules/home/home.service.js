@@ -3,6 +3,7 @@ import { Event } from '../events/event.model.js';
 import { Listing } from '../listings/listing.model.js';
 import { toListingCard } from '../listings/listing.view.js';
 import { Place } from '../places/place.model.js';
+import { toPlaceCard } from '../places/place.view.js';
 import { Post } from '../posts/post.model.js';
 import { toPostCard } from '../posts/post.view.js';
 import { Promotion } from '../promotions/promotion.model.js';
@@ -79,11 +80,11 @@ export async function getHome({ locality }, config, now = new Date()) {
     marketplace: show(toListingCard, products),
     rides: show(toListingCard, bikes, cars),
     homes: show(toListingCard, houses),
-    food: show(view.food, streetFood, restaurants),
-    stays: show(view.stay, hotels),
+    food: show(toPlaceCard, streetFood, restaurants),
+    stays: show(toPlaceCard, hotels),
     events: show(view.event, events),
-    services: show(view.service, services),
-    businesses: show(view.business, businesses),
+    services: show(toPlaceCard, services),
+    businesses: show(toPlaceCard, businesses),
     offers: show(view.offer, offers),
   };
 }

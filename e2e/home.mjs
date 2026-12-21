@@ -7,6 +7,7 @@ import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
 import { createServer } from 'vite';
+import { SAMPLE_ADMIN } from '../server/dev/sampleData.js';
 
 const PORT = 5190;
 const API_PORT = 4190;
@@ -22,6 +23,12 @@ const PATHS = [
   '/bikes',
   '/cars',
   '/houses',
+  '/street-food',
+  '/restaurants?q=biryani',
+  '/hotels',
+  '/services',
+  '/businesses',
+  '/places/new',
   '/explore',
   '/search?q=rent',
   '/activity',
@@ -68,10 +75,12 @@ async function checkScroll(page, name) {
 
 /** The first link on a page to a real item. */
 const LISTING_LINK = 'main a[href^="/listings/"]:not([href*="new"])';
+const PLACE_LINK = 'main a[href^="/places/"]:not([href*="new"])';
 const ITEM_LINKS = [
   ['/community', 'main a[href^="/posts/"]'],
   ['/houses', LISTING_LINK],
   ['/community', 'main a[href^="/people/"]'],
+  ['/restaurants', PLACE_LINK],
 ];
 
 async function checkWidth(browser, width) {
@@ -269,6 +278,40 @@ async function checkPostsAndListings(browser) {
   check('the owner can take a listing down', true);
 }
 
+/** An owner adds a shop; an admin approves it; a visitor finds it. */
+async function checkApproval(browser) {
+  const [owner, admin] = await Promise.all([signUp(browser, 'Meena'), openPage(browser, 390)]);
+  await owner.goto(`${URL_}/places/new?type=business`, { waitUntil: 'networkidle0' });
+  await owner.type('input[name="name"]', 'Meena Tailors');
+  await owner.type('input[name="category"]', 'Tailoring');
+  await owner.select('select[name="locality"]', 'Kothapet');
+  await owner.type('input[name="address"]', 'Near the water tank');
+  await press(owner, 'Send for approval');
+  await see(owner, 'Waiting for approval');
+  await owner.screenshot({ path: `${OUT}place-waiting.png`, fullPage: true });
+
+  const search = `${URL_}/businesses?q=tailors`;
+  const visitor = await openPage(browser, 390);
+  await visitor.goto(search, { waitUntil: 'networkidle0' });
+  await see(visitor, 'Nothing matches these filters');
+  check('a new business stays hidden until approved', true);
+
+  await admin.goto(`${URL_}/login?next=/review`, { waitUntil: 'networkidle0' });
+  await fill(admin, 'Email', SAMPLE_ADMIN.email);
+  await admin.type('input[name="password"]', SAMPLE_ADMIN.password);
+  await press(admin, 'Sign in');
+  await see(admin, 'Meena Tailors');
+  await admin.screenshot({ path: `${OUT}review.png`, fullPage: true });
+  await admin.evaluate(() =>
+    [...document.querySelectorAll('main a')].find((a) => a.textContent.includes('Meena Tailors')).click(),
+  );
+  await press(admin, 'Approve');
+  await see(admin, 'Admin: Live');
+  await visitor.goto(search, { waitUntil: 'networkidle0' });
+  await see(visitor, 'Meena Tailors');
+  check('an approved business can be found', true);
+}
+
 /** Resolves once the sample API is listening; rejects if it stops first. */
 function startApi() {
   const api = spawn(process.execPath, ['dev/sampleServer.js'], {
@@ -304,6 +347,7 @@ try {
     checkBanner(browser),
     checkAccount(browser),
     checkPostsAndListings(browser),
+    checkApproval(browser),
   ]);
   await checkBehaviour(browser);
 } catch (err) {

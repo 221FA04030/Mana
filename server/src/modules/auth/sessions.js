@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { AppError } from '../../utils/AppError.js';
+import { isAdmin } from '../../utils/owner.js';
 import { User } from '../users/user.model.js';
 import { Session } from './session.model.js';
 
@@ -57,5 +58,11 @@ export const endAllSessions = (userId) => Session.deleteMany({ userId });
 
 export function requireUser(req, _res, next) {
   if (!req.user) throw AppError.signedOut();
+  next();
+}
+
+export function requireAdmin(req, _res, next) {
+  if (!req.user) throw AppError.signedOut();
+  if (!isAdmin(req.user)) throw AppError.forbidden();
   next();
 }

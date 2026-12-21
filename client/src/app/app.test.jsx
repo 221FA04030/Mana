@@ -66,9 +66,9 @@ describe('Home', () => {
     const { user } = open('/', homeIs({}));
     expect(await screen.findByText('Nothing for sale yet.')).toBeInTheDocument();
     for (const { section } of MODULES) expect(document.querySelectorAll(`[id="${section}"]`)).toHaveLength(1);
-    await user.click(screen.getByRole('link', { name: 'Hotels' }));
+    await user.click(screen.getByRole('link', { name: 'Events' }));
     expect(HTMLElement.prototype.scrollIntoView.mock.contexts).toContain(
-      document.getElementById('sec-hotels'),
+      document.getElementById('sec-events'),
     );
   });
 
@@ -92,7 +92,15 @@ describe('Home', () => {
     const listing = (await screen.findByText('Royal Enfield 350')).closest('a');
     expect(listing).toHaveAttribute('href', '/listings/m1');
     expect(screen.getByText('Ramesh Babu').closest('a')).toHaveAttribute('href', '/posts/p1');
-    const seeAll = ['/community', '/marketplace', '/bikes', '/houses'];
+    const seeAll = [
+      '/community',
+      '/marketplace',
+      '/bikes',
+      '/houses',
+      '/street-food',
+      '/hotels',
+      '/services',
+    ];
     const main = screen.getByRole('main');
     for (const to of seeAll) expect(main.querySelector(`section a[href="${to}"]`)).toBeInTheDocument();
   });
