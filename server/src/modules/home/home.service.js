@@ -1,8 +1,10 @@
 import { REVIEW } from '../../db/fields.js';
 import { Event } from '../events/event.model.js';
 import { Listing } from '../listings/listing.model.js';
+import { toListingCard } from '../listings/listing.view.js';
 import { Place } from '../places/place.model.js';
 import { Post } from '../posts/post.model.js';
+import { toPostCard } from '../posts/post.view.js';
 import { Promotion } from '../promotions/promotion.model.js';
 import * as view from './home.view.js';
 
@@ -68,38 +70,20 @@ export async function getHome({ locality }, config, now = new Date()) {
   await Post.populate(posts, { path: 'authorId', select: 'name avatarId' });
 
   const show = (toView, ...lists) => lists.flat().map((doc) => toView(doc, config));
-  const everything = [
-    banners,
-    posts,
-    products,
-    bikes,
-    cars,
-    houses,
-    streetFood,
-    restaurants,
-    hotels,
-    events,
-    services,
-    businesses,
-    offers,
-  ];
   return {
-    isSample: everything.flat().some((doc) => doc.isSample),
-    data: {
-      banners: show(view.banner, banners),
-      community: show(
-        view.post,
-        posts.filter((post) => post.authorId),
-      ), // skips deleted authors
-      marketplace: show(view.product, products),
-      rides: show(view.ride, bikes, cars),
-      homes: show(view.house, houses),
-      food: show(view.food, streetFood, restaurants),
-      stays: show(view.stay, hotels),
-      events: show(view.event, events),
-      services: show(view.service, services),
-      businesses: show(view.business, businesses),
-      offers: show(view.offer, offers),
-    },
+    banners: show(view.banner, banners),
+    community: show(
+      toPostCard,
+      posts.filter((post) => post.authorId), // skips deleted authors
+    ),
+    marketplace: show(toListingCard, products),
+    rides: show(toListingCard, bikes, cars),
+    homes: show(toListingCard, houses),
+    food: show(view.food, streetFood, restaurants),
+    stays: show(view.stay, hotels),
+    events: show(view.event, events),
+    services: show(view.service, services),
+    businesses: show(view.business, businesses),
+    offers: show(view.offer, offers),
   };
 }

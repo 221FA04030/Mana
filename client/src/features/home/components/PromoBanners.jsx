@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Photo } from '../../../components/Photo.jsx';
-import { MODULES } from '../../../config/modules.js';
+import { moduleLink, MODULES } from '../../../config/modules.js';
 
 const PLAIN_TAG = 'border border-border bg-surface';
 const TONES = {
@@ -75,7 +75,7 @@ function BannerCard({ banner }) {
   const module = MODULES.find((m) => m.key === banner.module) ?? MODULES[0];
   return (
     <Link
-      to={`/#${module.section}`}
+      to={moduleLink(module)}
       className={`flex h-[118px] w-[300px] shrink-0 items-center justify-between gap-2.5 overflow-hidden rounded-2xl border border-border bg-linear-to-r p-3.5 -outline-offset-2 sm:w-[340px] ${tone.card}`}
     >
       <span className="min-w-0 flex-1">

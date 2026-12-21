@@ -1,0 +1,130 @@
+import { screen, waitFor } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { openApp, RAVI } from '../../test/openApp.jsx';
+
+const page = (data) => [200, { data, meta: { page: 1, hasMore: false } }];
+const TABLE = {
+  id: 'm1',
+  type: 'product',
+  title: 'Teak table',
+  price: 3500,
+  condition: 'good',
+  status: 'active',
+};
+const DETAIL = {
+  ...TABLE,
+  description: 'Hardly used',
+  locality: 'Nazirpet',
+  address: '',
+  createdAt: new Date().toISOString(),
+  photos: [],
+  details: { condition: 'good' },
+  owner: { id: 'u2', name: 'Lakshmi', avatarUrl: null, locality: null },
+  isMine: false,
+  isSaved: false,
+};
+const signedIn = { 'GET /auth/me': [200, { data: RAVI }] };
+const detail = (extra) => ({ ...signedIn, 'GET /listings/m1': [200, { data: { ...DETAIL, ...extra } }] });
+
+describe('browsing', () => {
+  it('filters through the address, so results can be shared', async () => {
+    const { user, router } = openApp('/marketplace', {
+      'GET /listings?type=product&page=1': page([TABLE]),
+      'GET /listings?type=product&q=lamp&maxPrice=500&page=1': page([]),
+    });
+    expect((await screen.findByText('Teak table')).closest('a')).toHaveAttribute('href', '/listings/m1');
+    await user.click(screen.getByText('Search and filter'));
+    await user.type(screen.getByLabelText('Words'), 'lamp');
+    await user.type(screen.getByLabelText('Up to ₹'), '500');
+    await user.click(screen.getByRole('button', { name: 'Show results' }));
+    expect(await screen.findByText('Nothing matches these filters')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?q=lamp&maxPrice=500');
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(await screen.findByText('Teak table')).toBeInTheDocument();
+  });
+});
+
+describe('a listing', () => {
+  it('shows the phone number only after asking', async () => {
+    const { user } = openApp('/listings/m1', {
+      ...detail(),
+      'POST /listings/m1/contact': [200, { data: { phone: '+919876543210' } }],
+    });
+    expect(await screen.findByText('₹3,500')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Show phone number' }));
+    expect(await screen.findByRole('link', { name: 'Call +919876543210' })).toHaveAttribute(
+      'href',
+      'tel:+919876543210',
+    );
+    expect(screen.getByRole('link', { name: 'WhatsApp' }).href).toContain('https://wa.me/919876543210?text=');
+    expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument();
+  });
+
+  it('gives its owner edit, sold and delete instead', async () => {
+    const { user, sent } = openApp('/listings/m1', {
+      ...detail({ isMine: true, phone: '+919876543210' }),
+      'PATCH /listings/m1/status': [200, { data: DETAIL }],
+    });
+    expect(await screen.findByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/listings/m1/edit');
+    expect(screen.queryByRole('button', { name: 'Show phone number' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Mark as sold' }));
+    await waitFor(() => expect(sent('PATCH', '/listings/m1/status')).toEqual([{ status: 'closed' }]));
+  });
+});
+
+describe('the listing form', () => {
+  it('sends a car with numbers and yes/no answers in the right form', async () => {
+    const { user, router, sent } = openApp('/listings/new?type=car', {
+      ...detail(),
+      'POST /listings': [201, { data: DETAIL }],
+    });
+    await user.type(await screen.findByLabelText('Title'), 'Swift');
+    await user.type(screen.getByLabelText('Rent per day (₹)'), '1400');
+    await user.selectOptions(screen.getByLabelText('AC?'), 'No');
+    await user.selectOptions(screen.getByLabelText('Locality'), 'Kothapet');
+    await user.type(screen.getByLabelText('Your phone number'), '9876543210');
+    await user.click(screen.getByRole('button', { name: 'Publish' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/listings/m1'));
+    expect(sent('POST', '/listings')).toEqual([
+      {
+        type: 'car',
+        title: 'Swift',
+        price: 1400,
+        available: true,
+        seats: 5,
+        ac: false,
+        driver: 'self',
+        locality: 'Kothapet',
+        address: '',
+        description: '',
+        phone: '9876543210',
+        photoIds: [],
+      },
+    ]);
+  });
+
+  it('shows each problem next to its field', async () => {
+    const { user } = openApp('/listings/new?type=product', {
+      ...signedIn,
+      'POST /listings': [
+        400,
+        { error: { message: 'Enter a price', details: [{ field: 'price', message: 'Enter a price' }] } },
+      ],
+    });
+    await user.click(await screen.findByRole('button', { name: 'Publish' }));
+    expect(await screen.findByText('Enter a price')).toBeInTheDocument();
+    expect(screen.getByLabelText('Price (₹)')).toBeInvalid();
+  });
+
+  it('fills in the current values when editing', async () => {
+    openApp('/listings/m1/edit', detail({ isMine: true, phone: '+919876543210' }));
+    expect(await screen.findByLabelText('Title')).toHaveValue('Teak table');
+    expect(screen.getByLabelText('Condition')).toHaveValue('good');
+    expect(screen.getByLabelText('Your phone number')).toHaveValue('+919876543210');
+  });
+
+  it('does not open for someone else', async () => {
+    openApp('/listings/m1/edit', detail());
+    expect(await screen.findByText('Only its owner can edit this listing')).toBeInTheDocument();
+  });
+});

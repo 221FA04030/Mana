@@ -8,13 +8,16 @@ import { Providers } from './Providers.jsx';
 import { routes } from './routes.jsx';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
-const homeIs = (data, meta) => vi.fn(async () => json({ data, meta }));
+const homeIs = (data) => vi.fn(async () => json({ data }));
+const NONE = { data: [], meta: { page: 1, hasMore: false } };
 
 /** `fetchMock` answers GET /home; everyone here is signed out. */
-function open(path, fetchMock) {
-  vi.stubGlobal('fetch', (url, init) =>
-    url.startsWith('/api/v1/home') ? fetchMock(url, init) : Promise.resolve(json({ data: null })),
-  );
+function open(path, fetchMock, options = null) {
+  vi.stubGlobal('fetch', async (url, init) => {
+    if (url.startsWith('/api/v1/home')) return fetchMock(url, init);
+    if (url.startsWith('/api/v1/posts')) return json(NONE);
+    return json({ data: url.endsWith('/auth/options') ? options : null });
+  });
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
     <Providers>
@@ -63,13 +66,15 @@ describe('Home', () => {
     const { user } = open('/', homeIs({}));
     expect(await screen.findByText('Nothing for sale yet.')).toBeInTheDocument();
     for (const { section } of MODULES) expect(document.querySelectorAll(`[id="${section}"]`)).toHaveLength(1);
-    await user.click(screen.getByRole('link', { name: 'Car Rentals' }));
-    expect(HTMLElement.prototype.scrollIntoView.mock.contexts).toContain(document.getElementById('sec-cars'));
+    await user.click(screen.getByRole('link', { name: 'Hotels' }));
+    expect(HTMLElement.prototype.scrollIntoView.mock.contexts).toContain(
+      document.getElementById('sec-hotels'),
+    );
   });
 
   it('labels sample data', async () => {
-    open('/', homeIs(sampleHome(), { sample: true }));
-    expect(await screen.findByRole('note')).toHaveTextContent('Sample data');
+    open('/', homeIs(sampleHome()), { uploads: false, sample: true });
+    expect(await screen.findByRole('note')).toHaveTextContent('sample data');
   });
 
   it('offers a retry when loading fails, and recovers', async () => {
@@ -80,6 +85,16 @@ describe('Home', () => {
     fetchMock.mockImplementation(homeIs(sampleHome()));
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Royal Enfield 350')).toBeInTheDocument();
+  });
+
+  it('links every post and listing, and each section with a page, to that page', async () => {
+    open('/', homeIs(sampleHome()));
+    const listing = (await screen.findByText('Royal Enfield 350')).closest('a');
+    expect(listing).toHaveAttribute('href', '/listings/m1');
+    expect(screen.getByText('Ramesh Babu').closest('a')).toHaveAttribute('href', '/posts/p1');
+    const seeAll = ['/community', '/marketplace', '/bikes', '/houses'];
+    const main = screen.getByRole('main');
+    for (const to of seeAll) expect(main.querySelector(`section a[href="${to}"]`)).toBeInTheDocument();
   });
 
   it('hides repeated banners from assistive technology', async () => {

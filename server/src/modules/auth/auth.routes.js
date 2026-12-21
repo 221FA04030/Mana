@@ -32,7 +32,11 @@ export function authRoutes({ config, sessions, limits, verifyGoogle }) {
 
   router.get('/options', (_req, res) => {
     res.json({
-      data: { googleClientId: config.googleClientId ?? null, uploads: Boolean(config.cloudinary) },
+      data: {
+        googleClientId: config.googleClientId ?? null,
+        uploads: Boolean(config.cloudinary),
+        sample: Boolean(config.isSample),
+      },
     });
   });
 

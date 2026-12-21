@@ -3,10 +3,9 @@ import { z } from 'zod';
 import { validBody } from '../../middleware/validate.js';
 import { AppError } from '../../utils/AppError.js';
 import { requireUser } from '../auth/sessions.js';
-import { signUpload } from './cloudinary.js';
+import { PHOTO_PURPOSES, signUpload } from './cloudinary.js';
 
-/** What a photo is for. Each later module (posts, listings) adds its own. */
-const signBody = z.object({ purpose: z.enum(['avatar']) });
+const signBody = z.object({ purpose: z.enum(PHOTO_PURPOSES) });
 
 export function uploadsRoutes({ config, limits }) {
   const router = Router();

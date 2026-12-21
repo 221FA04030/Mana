@@ -11,6 +11,8 @@ const listingSchema = new mongoose.Schema(
     price: { ...rupees, required: true },
     locality: required(60),
     address: text(160),
+    /** Given only to signed-in people who ask (POST /listings/:id/contact). */
+    phone: { type: String, required: true, match: /^\+\d{8,15}$/, select: false },
     photoIds,
     status: { type: String, enum: ['active', 'closed', 'hidden'], default: 'active' },
     isSample,
@@ -21,6 +23,7 @@ listingSchema.index({ status: 1, type: 1, locality: 1, createdAt: -1 });
 listingSchema.index({ status: 1, type: 1, createdAt: -1 });
 listingSchema.index({ ownerId: 1, createdAt: -1 });
 
+export const LISTING_TYPES = Object.freeze(['product', 'bike', 'car', 'house']);
 export const Listing = mongoose.model('Listing', listingSchema);
 
 const type = (name, fields) => Listing.discriminator(name, new mongoose.Schema(fields), name.toLowerCase());

@@ -4,8 +4,8 @@ import { usePageTitle } from '../../lib/usePageTitle.js';
 import { useMe } from '../auth/useAuth.js';
 
 function SignInCard({ icon, reason }) {
-  const { pathname } = useLocation();
-  const next = `?next=${encodeURIComponent(pathname)}`;
+  const { pathname, search } = useLocation();
+  const next = `?next=${encodeURIComponent(pathname + search)}`;
   const actions = (
     <div className="mt-1 flex flex-wrap items-center justify-center gap-3">
       <Link to={`/login${next}`} className={pillButton}>

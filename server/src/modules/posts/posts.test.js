@@ -1,0 +1,149 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { browser, signUp, useDatabase } from '../../../test/helpers.js';
+import { User } from '../users/user.model.js';
+import { Comment } from './comment.model.js';
+import { Post } from './post.model.js';
+import { PostLike } from './postLike.model.js';
+
+useDatabase();
+afterEach(() => vi.unstubAllGlobals());
+
+const POSTS = '/api/v1/posts';
+const create = async (client, body = {}) =>
+  (
+    await client
+      .post(POSTS)
+      .send({ text: 'Hello Tenali', ...body })
+      .expect(201)
+  ).body.data;
+const get = async (client, id) => (await client.get(`${POSTS}/${id}`).expect(200)).body.data;
+
+describe('posts', () => {
+  it('needs an account to post, not to read', async () => {
+    await browser().post(POSTS).send({ text: 'Hi' }).expect(401);
+    const { client, id } = await signUp();
+    const post = await create(client, { locality: 'Morrispet' });
+    const seen = await get(browser(), post.id);
+    expect(seen).toMatchObject({
+      text: 'Hello Tenali',
+      locality: 'Morrispet',
+      likedByMe: false,
+      canDelete: false,
+    });
+    expect(seen.author).toEqual({ id, name: 'Ravi Teja', avatarUrl: null });
+    expect((await get(client, post.id)).canDelete).toBe(true);
+  });
+
+  it.each([
+    { text: '  ' },
+    { text: 'x'.repeat(1001) },
+    { likeCount: 99 },
+    { photoIds: ['mana/post/other/x'] },
+  ])('refuses %j', async (body) => {
+    const { client } = await signUp();
+    await client
+      .post(POSTS)
+      .send({ text: 'ok', ...body })
+      .expect(400);
+  });
+
+  it('pages newest first, filtered by locality and author', async () => {
+    const { client, id } = await signUp();
+    const other = await signUp('Sita Devi');
+    const rows = Array.from({ length: 25 }, (_, i) => ({
+      authorId: id,
+      text: `Post ${i}`,
+      locality: i % 5 ? 'Kothapet' : 'Morrispet',
+      createdAt: new Date(2026, 0, 1, 0, i),
+    }));
+    await Post.insertMany(rows);
+    const list = async (query) => (await client.get(POSTS).query(query).expect(200)).body;
+    const first = await list({});
+    const second = await list({ page: 2 });
+    expect(first.data[0].text).toBe('Post 24');
+    expect([first.data.length, first.meta.hasMore, second.data.length, second.meta.hasMore]).toEqual([
+      20,
+      true,
+      5,
+      false,
+    ]);
+    expect((await list({ locality: 'Morrispet' })).data).toHaveLength(5);
+    expect((await list({ author: other.id })).data).toEqual([]);
+  });
+
+  it('counts one like per person, however often it is pressed', async () => {
+    const { client } = await signUp();
+    const { client: sita } = await signUp('Sita Devi');
+    const { id } = await create(client);
+    await Promise.all([1, 2, 3].map(() => sita.put(`${POSTS}/${id}/like`).expect(200)));
+    await client.put(`${POSTS}/${id}/like`).expect(200);
+    expect(await get(sita, id)).toMatchObject({ likeCount: 2, likedByMe: true });
+    await sita.delete(`${POSTS}/${id}/like`).expect(200);
+    const again = await sita.delete(`${POSTS}/${id}/like`).expect(200);
+    expect(again.body.data).toEqual({ likedByMe: false, likeCount: 1 });
+  });
+
+  it('adds and removes comments; only the writer or an admin may remove one', async () => {
+    const { client } = await signUp();
+    const sita = await signUp('Sita Devi');
+    const { id } = await create(client);
+    const comments = `${POSTS}/${id}/comments`;
+    const { body } = await sita.client.post(comments).send({ text: 'Nice!' }).expect(201);
+    expect(body.data.author.name).toBe('Sita Devi');
+    expect((await get(client, id)).commentCount).toBe(1);
+    await client.delete(`${comments}/${body.data.id}`).expect(403);
+    await User.updateOne({ name: 'Ravi Teja' }, { role: 'admin' });
+    await client.delete(`${comments}/${body.data.id}`).expect(204);
+    expect((await browser().get(comments).expect(200)).body.data).toEqual([]);
+    expect((await get(client, id)).commentCount).toBe(0);
+  });
+
+  it('deletes a post with its likes, comments and photos', async () => {
+    const { client, id: userId } = await signUp();
+    const { client: sita } = await signUp('Sita Devi');
+    const photo = `mana/post/${userId}/one`;
+    const { id } = await create(client, { photoIds: [photo] });
+    await sita.put(`${POSTS}/${id}/like`);
+    await sita.post(`${POSTS}/${id}/comments`).send({ text: 'Hi' });
+    await sita.delete(`${POSTS}/${id}`).expect(403);
+
+    const cloud = vi.fn(async () => new Response('{}'));
+    vi.stubGlobal('fetch', cloud);
+    await client.delete(`${POSTS}/${id}`).expect(204);
+    expect(cloud.mock.calls[0][0]).toBe('https://api.cloudinary.com/v1_1/demo/image/destroy');
+    expect(cloud.mock.calls[0][1].body.get('public_id')).toBe(photo);
+    await client.get(`${POSTS}/${id}`).expect(404);
+    expect(await PostLike.countDocuments()).toBe(0);
+    expect(await Comment.countDocuments()).toBe(0);
+  });
+
+  it('treats a hidden post and an impossible id as not found', async () => {
+    const { client } = await signUp();
+    const { id } = await create(client);
+    await Post.updateOne({ _id: id }, { status: 'hidden' });
+    await client.get(`${POSTS}/${id}`).expect(404);
+    await client.put(`${POSTS}/${id}/like`).expect(404);
+    await client.get(`${POSTS}/not-an-id`).expect(404);
+  });
+});
+
+describe('public profile and reports', () => {
+  it('shows a person without their email', async () => {
+    const { id } = await signUp();
+    const { body } = await browser().get(`/api/v1/users/${id}`).expect(200);
+    expect(Object.keys(body.data).sort()).toEqual(['avatarUrl', 'id', 'joinedAt', 'locality', 'name']);
+  });
+
+  it('keeps one report per person per item', async () => {
+    const { client } = await signUp();
+    const { id } = await create(client);
+    const report = (body) =>
+      client.post('/api/v1/reports').send({ targetType: 'post', targetId: id, reason: 'spam', ...body });
+    await report().expect(204);
+    await report({ reason: 'scam' }).expect(204);
+    await report({ reason: 'boring' }).expect(400);
+    await report({ targetType: 'listing' }).expect(404);
+    const { Report } = await import('../reports/report.model.js');
+    expect((await Report.find().lean()).map((r) => r.reason)).toEqual(['scam']);
+  });
+});

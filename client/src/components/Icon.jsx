@@ -10,6 +10,7 @@ import directionsCar from '@material-symbols/svg-400/outlined/directions_car-fil
 import explore from '@material-symbols/svg-400/outlined/explore.svg?raw';
 import exploreFill from '@material-symbols/svg-400/outlined/explore-fill.svg?raw';
 import favorite from '@material-symbols/svg-400/outlined/favorite.svg?raw';
+import favoriteFill from '@material-symbols/svg-400/outlined/favorite-fill.svg?raw';
 import forum from '@material-symbols/svg-400/outlined/forum.svg?raw';
 import forumFill from '@material-symbols/svg-400/outlined/forum-fill.svg?raw';
 import handyman from '@material-symbols/svg-400/outlined/handyman-fill.svg?raw';
@@ -45,6 +46,7 @@ const SOURCES = {
   explore,
   explore_fill: exploreFill,
   favorite,
+  favorite_fill: favoriteFill,
   forum,
   forum_fill: forumFill,
   handyman,

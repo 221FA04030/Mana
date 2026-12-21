@@ -15,14 +15,6 @@ export function HomePage() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="sr-only">Mana Tenali: everything local in Tenali</h1>
-      {data?.isSample && (
-        <p
-          role="note"
-          className="mx-4 rounded-xl bg-tile-amber px-3 py-2 text-[12px] font-semibold text-gold-ink"
-        >
-          Sample data from the local test database. These people, places and prices are not real listings.
-        </p>
-      )}
       <PromoBanners banners={data?.banners ?? NO_BANNERS} />
       <ShortcutGrid />
       {isError && !data ? (

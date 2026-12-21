@@ -17,6 +17,11 @@ const WIDTHS = [320, 390, 768, 1024, 1440];
 const PATHS = [
   '/',
   '/community',
+  '/community/new',
+  '/marketplace?q=e&sort=price_low',
+  '/bikes',
+  '/cars',
+  '/houses',
   '/explore',
   '/search?q=rent',
   '/activity',
@@ -33,12 +38,16 @@ function check(name, ok, detail = '') {
   else failures.push(`${name} ${detail}`);
 }
 
-async function openPage(browser, width, { reduced = false } = {}) {
+async function openPage(browser, width, { reduced = false, expected = 0 } = {}) {
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
   await page.setViewport({ width, height: 844 });
   if (reduced) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-  page.on('console', (m) => m.type() === 'error' && failures.push(`console error at ${width}: ${m.text()}`));
+  page.on('console', (m) => {
+    // Chrome logs every refused request; `expected` is the status a check causes on purpose.
+    if (m.type() !== 'error' || (expected && m.text().includes(`status of ${expected}`))) return;
+    failures.push(`console error at ${width}: ${m.text()}`);
+  });
   page.on('pageerror', (e) => failures.push(`page error at ${width}: ${e.message}`));
   page.on('requestfailed', (request) => {
     // React's development double-mount cancels its first request; the second one is the real one.
@@ -49,15 +58,36 @@ async function openPage(browser, width, { reduced = false } = {}) {
   return page;
 }
 
+async function checkScroll(page, name) {
+  const { scroll, client } = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    client: document.documentElement.clientWidth,
+  }));
+  check(`no sideways scroll ${name}`, scroll <= client, `${scroll} > ${client}`);
+}
+
+/** The first link on a page to a real item. */
+const LISTING_LINK = 'main a[href^="/listings/"]:not([href*="new"])';
+const ITEM_LINKS = [
+  ['/community', 'main a[href^="/posts/"]'],
+  ['/houses', LISTING_LINK],
+  ['/community', 'main a[href^="/people/"]'],
+];
+
 async function checkWidth(browser, width) {
   const page = await openPage(browser, width);
   for (const path of PATHS) {
     await page.goto(URL_ + path, { waitUntil: 'networkidle0' });
-    const { scroll, client } = await page.evaluate(() => ({
-      scroll: document.documentElement.scrollWidth,
-      client: document.documentElement.clientWidth,
-    }));
-    check(`no sideways scroll ${path} @${width}`, scroll <= client, `${scroll} > ${client}`);
+    await checkScroll(page, `${path} @${width}`);
+  }
+  for (const [from, link] of ITEM_LINKS) {
+    await page.goto(URL_ + from, { waitUntil: 'networkidle0' });
+    const href = await page.$eval(link, (a) => a.getAttribute('href'));
+    await page.goto(URL_ + href, { waitUntil: 'networkidle0' });
+    const name = href.split('/')[1];
+    check(`opens ${name} @${width}`, (await page.$$('main h1')).length === 1);
+    await checkScroll(page, `${name} @${width}`);
+    await page.screenshot({ path: `${OUT}${name}-${width}.png` });
   }
   await page.goto(URL_, { waitUntil: 'networkidle0' });
   const navs = await page.$$eval(
@@ -150,7 +180,7 @@ async function checkAccount(browser) {
   await fill(page, 'Email', 'ravi@example.com');
   await page.type('input[name="password"]', 'correct horse');
   await press(page, 'Create account');
-  await see(page, 'Nothing here yet');
+  await see(page, "You haven't listed anything yet");
   check('sign-up returns to the page that asked for it', page.url().endsWith('/activity'), page.url());
 
   await page.goto(`${URL_}/profile`, { waitUntil: 'networkidle0' });
@@ -172,6 +202,71 @@ async function checkAccount(browser) {
   await press(page, 'Sign in');
   await see(page, 'ravi@example.com');
   check('signs back in', page.url().endsWith('/profile'), page.url());
+}
+
+async function signUp(browser, name, expected) {
+  const page = await openPage(browser, 390, { expected });
+  await page.goto(`${URL_}/signup?next=/community`, { waitUntil: 'networkidle0' });
+  await fill(page, 'Your name', name);
+  await fill(page, 'Email', `${name.toLowerCase()}@example.com`);
+  await page.type('input[name="password"]', 'correct horse');
+  await press(page, 'Create account');
+  await see(page, 'Fresh Kolakaluru');
+  return page;
+}
+
+/** Two people: one posts and lists a chair; the other likes, comments, saves it and asks for the number. */
+async function checkPostsAndListings(browser) {
+  const [seller, buyer] = await Promise.all([signUp(browser, 'Sita', 400), signUp(browser, 'Kiran')]);
+
+  await seller.goto(`${URL_}/community/new`, { waitUntil: 'networkidle0' });
+  await seller.type('textarea[name="text"]', 'Power cut in our lane, anyone else?');
+  await press(seller, 'Post');
+  await seller.waitForFunction(() => location.pathname.startsWith('/posts/'));
+  await buyer.goto(seller.url(), { waitUntil: 'networkidle0' });
+  await press(buyer, 'Like, 0 so far');
+  await buyer.waitForSelector('button[aria-label="Like, 1 so far"]:not([disabled])');
+  await buyer.type('main input[name="text"]', 'Yes, ours too');
+  await press(buyer, 'Send');
+  await see(buyer, 'Yes, ours too');
+  await buyer.reload({ waitUntil: 'networkidle0' });
+  await see(buyer, 'Yes, ours too');
+  const liked = await buyer.$('button[aria-label="Like, 1 so far"][aria-pressed="true"]');
+  check('a like and a comment survive a reload', Boolean(liked));
+
+  await seller.goto(`${URL_}/listings/new?type=product`, { waitUntil: 'networkidle0' });
+  await press(seller, 'Publish');
+  await see(seller, 'Give it a title');
+  check('the form points at what is missing', true);
+  await seller.screenshot({ path: `${OUT}listing-form.png`, fullPage: true });
+  await seller.type('input[name="title"]', 'Rosewood chair');
+  await seller.type('input[name="price"]', '1200');
+  await seller.select('select[name="locality"]', 'Morrispet');
+  await seller.type('input[name="phone"]', '98765 43210');
+  await press(seller, 'Publish');
+  await see(seller, 'This is your listing');
+
+  await buyer.goto(`${URL_}/marketplace?q=rosewood`, { waitUntil: 'networkidle0' });
+  await buyer.$eval(LISTING_LINK, (a) => a.click());
+  await see(buyer, 'Rosewood chair');
+  await press(buyer, 'Show phone number');
+  await see(buyer, 'Call +919876543210');
+  await press(buyer, 'Save');
+  await buyer.waitForSelector('button[aria-pressed="true"]:not([disabled])');
+  await buyer.goto(`${URL_}/activity?tab=saved`, { waitUntil: 'networkidle0' });
+  await see(buyer, 'Rosewood chair');
+  check('search, contact and save work', true);
+
+  await press(seller, 'Mark as sold');
+  await see(seller, 'Only you can see it');
+  const visitor = await openPage(browser, 390, { expected: 404 });
+  await visitor.goto(seller.url(), { waitUntil: 'networkidle0' });
+  await see(visitor, 'This listing is no longer here');
+  check('a sold listing disappears for everyone else', true);
+  await press(seller, 'Delete');
+  await press(seller, 'Yes, delete');
+  await see(seller, "You haven't listed anything yet");
+  check('the owner can take a listing down', true);
 }
 
 /** Resolves once the sample API is listening; rejects if it stops first. */
@@ -208,6 +303,7 @@ try {
     ...WIDTHS.map((w) => checkWidth(browser, w)),
     checkBanner(browser),
     checkAccount(browser),
+    checkPostsAndListings(browser),
   ]);
   await checkBehaviour(browser);
 } catch (err) {

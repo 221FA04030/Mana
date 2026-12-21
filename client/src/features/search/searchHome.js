@@ -41,11 +41,20 @@ const LISTS = {
   offers: (i) => ['offers', i.title, i.description],
 };
 
+/** Lists whose items have a page of their own. */
+const ITEM_PAGES = {
+  community: '/posts/',
+  marketplace: '/listings/',
+  rides: '/listings/',
+  homes: '/listings/',
+};
+
 const toEntries = (home) =>
   Object.entries(LISTS).flatMap(([list, describe]) =>
     home[list].map((item) => {
       const [key, title, ...details] = describe(item);
-      return { id: item.id, module: byKey[key], title, detail: details.filter(Boolean).join(' · ') };
+      const to = ITEM_PAGES[list] && ITEM_PAGES[list] + item.id;
+      return { id: item.id, to, module: byKey[key], title, detail: details.filter(Boolean).join(' · ') };
     }),
   );
 

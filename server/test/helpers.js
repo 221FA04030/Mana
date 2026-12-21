@@ -28,3 +28,14 @@ export const browser = (overrides, deps) =>
   request.agent(createApp({ ...config, ...overrides }, deps)).set('Origin', ORIGIN);
 
 export const RAVI = { name: 'Ravi Teja', email: 'ravi@example.com', password: 'correct horse' };
+
+/** Signs up a new person; `data` is what the API said about them. */
+export async function signUp(name = 'Ravi Teja', overrides) {
+  const client = browser(overrides);
+  const email = `${name.toLowerCase().replace(/\W/g, '.')}@example.com`;
+  const { body } = await client
+    .post('/api/v1/auth/register')
+    .send({ ...RAVI, name, email })
+    .expect(201);
+  return { client, ...body.data };
+}

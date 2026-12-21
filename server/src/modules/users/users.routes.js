@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { validBody } from '../../middleware/validate.js';
+import { validBody, validIds } from '../../middleware/validate.js';
 import { AppError } from '../../utils/AppError.js';
 import { requireUser } from '../auth/sessions.js';
-import { ownsPhoto } from '../uploads/cloudinary.js';
-import { toPrivateUser } from './user.view.js';
+import { deletePhotos, ownsPhoto } from '../uploads/cloudinary.js';
+import { User } from './user.model.js';
+import { toPrivateUser, toProfile } from './user.view.js';
 
 // Strict: an attempt to set anything else (a role, say) is refused, not ignored.
 const updateBody = z.strictObject({
@@ -22,9 +23,17 @@ export function usersRoutes({ config }) {
     if (changes.avatarId && !ownsPhoto(changes.avatarId, 'avatar', user._id)) {
       throw AppError.invalid('Choose a photo you uploaded.');
     }
+    const replaced = 'avatarId' in changes && changes.avatarId !== user.avatarId ? user.avatarId : null;
     for (const [field, value] of Object.entries(changes)) user[field] = value ?? undefined;
     await user.save();
+    await deletePhotos(config, [replaced]);
     res.json({ data: toPrivateUser(user, config) });
+  });
+
+  router.get('/:id', validIds('id'), async (req, res) => {
+    const user = await User.findById(req.valid.params.id).lean();
+    if (!user) throw AppError.notFound();
+    res.json({ data: toProfile(user, config) });
   });
 
   return router;

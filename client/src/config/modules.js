@@ -1,11 +1,12 @@
 /**
  * The platform's modules, in the shortcut-grid order of the reference design.
- * `section` is the element on Home that the shortcut jumps to. `keywords` help search
+ * `path` is its page; `section` is its place on Home. `keywords` help search
  * understand everyday words ("scooty", "plumber").
  */
 export const MODULES = [
   {
     key: 'community',
+    path: '/community',
     label: 'Community',
     icon: 'forum_fill',
     tile: 'blue',
@@ -15,6 +16,7 @@ export const MODULES = [
   },
   {
     key: 'marketplace',
+    path: '/marketplace',
     label: 'Buy & Sell',
     icon: 'sell',
     tile: 'green',
@@ -24,6 +26,7 @@ export const MODULES = [
   },
   {
     key: 'bikes',
+    path: '/bikes',
     label: 'Bike Rentals',
     icon: 'two_wheeler',
     tile: 'green',
@@ -33,6 +36,7 @@ export const MODULES = [
   },
   {
     key: 'cars',
+    path: '/cars',
     label: 'Car Rentals',
     icon: 'directions_car',
     tile: 'green',
@@ -42,6 +46,7 @@ export const MODULES = [
   },
   {
     key: 'houses',
+    path: '/houses',
     label: 'House Rentals',
     icon: 'home_work',
     tile: 'red',
@@ -113,6 +118,9 @@ export const MODULES = [
     keywords: 'deal discount coupon sale advertisement',
   },
 ];
+
+/** A module's own page, or its section on Home until that page exists. */
+export const moduleLink = ({ path, section }) => path ?? `/#${section}`;
 
 export const TILE_CLASSES = {
   green: 'bg-tile-green text-brand-green',

@@ -47,7 +47,7 @@ export function sampleHome(locality) {
       [
         {
           id: 'p1',
-          author: { name: 'Ramesh Babu' },
+          author: { id: 'u1', name: 'Ramesh Babu' },
           locality: 'Morrispet',
           createdAt: ago(HOUR / 3),
           text: 'Fresh Kolakaluru organic greens and gongura stalls are open near Gandhi Chowk until 8:30 PM.',
@@ -56,7 +56,7 @@ export function sampleHome(locality) {
         },
         {
           id: 'p2',
-          author: { name: 'Lakshmi Prasanna' },
+          author: { id: 'u2', name: 'Lakshmi Prasanna' },
           locality: 'Chenchupet',
           createdAt: ago(HOUR),
           text: 'Tried the new ginger chutney punugulu near RTC Bus Stand, crispy and super fresh!',
@@ -65,7 +65,7 @@ export function sampleHome(locality) {
         },
         {
           id: 'p3',
-          author: { name: 'Anil Kumar' },
+          author: { id: 'u3', name: 'Anil Kumar' },
           locality: 'Kothapet',
           createdAt: ago(5 * HOUR),
           text: 'Anyone up for weekend badminton? We need two more players.',
@@ -77,10 +77,38 @@ export function sampleHome(locality) {
     ),
     marketplace: nearFirst(
       [
-        { id: 'm1', title: 'Royal Enfield 350', price: 145000, condition: 'like_new', locality: 'Morrispet' },
-        { id: 'm2', title: 'Activa 6G (2023)', price: 64000, condition: 'good', locality: 'Kothapet' },
-        { id: 'm3', title: 'Teak study table', price: 3500, condition: 'good', locality: 'Nazirpet' },
-        { id: 'm4', title: 'Air cooler, 40 litres', price: 2800, condition: 'fair', locality: 'Chenchupet' },
+        {
+          id: 'm1',
+          type: 'product',
+          title: 'Royal Enfield 350',
+          price: 145000,
+          condition: 'like_new',
+          locality: 'Morrispet',
+        },
+        {
+          id: 'm2',
+          type: 'product',
+          title: 'Activa 6G (2023)',
+          price: 64000,
+          condition: 'good',
+          locality: 'Kothapet',
+        },
+        {
+          id: 'm3',
+          type: 'product',
+          title: 'Teak study table',
+          price: 3500,
+          condition: 'good',
+          locality: 'Nazirpet',
+        },
+        {
+          id: 'm4',
+          type: 'product',
+          title: 'Air cooler, 40 litres',
+          price: 2800,
+          condition: 'fair',
+          locality: 'Chenchupet',
+        },
       ],
       locality,
     ),
@@ -114,6 +142,7 @@ export function sampleHome(locality) {
       [
         {
           id: 'h1',
+          type: 'house',
           title: 'Bright 2BHK Flat',
           tag: '2 BHK · Family',
           address: 'Morrispet 3rd Lane',
@@ -122,6 +151,7 @@ export function sampleHome(locality) {
         },
         {
           id: 'h2',
+          type: 'house',
           title: 'Single Room near RTC',
           tag: 'Room · Bachelors',
           address: 'Kothapet',

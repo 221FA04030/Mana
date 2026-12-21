@@ -1,57 +1,22 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
-import { Providers } from '../../app/Providers.jsx';
-import { routes } from '../../app/routes.jsx';
+import { describe, expect, it } from 'vitest';
+import { openApp as open, RAVI } from '../../test/openApp.jsx';
 import { safeNext } from './safeNext.js';
 
-const RAVI = {
-  id: '1',
-  name: 'Ravi Teja',
-  email: 'ravi@example.com',
-  role: 'user',
-  locality: null,
-  avatarUrl: null,
-};
-
-/** A small stand-in API: `answers` maps "METHOD /path" to [status, body] or a function returning it. */
-function open(path, answers = {}) {
-  const all = {
-    'GET /auth/me': [200, { data: null }],
-    'GET /auth/options': [200, { data: { googleClientId: null, uploads: true } }],
-    'GET /home': [200, { data: {} }],
-    ...answers,
-  };
-  const fetchMock = vi.fn(async (url, init) => {
-    const key = `${init.method ?? 'GET'} ${url.replace('/api/v1', '')}`;
-    const answer = all[key];
-    if (!answer) throw new Error(`Unexpected ${key}`);
-    const [status, body] = typeof answer === 'function' ? answer(init) : answer;
-    return new Response(status === 204 ? null : JSON.stringify(body), { status });
-  });
-  vi.stubGlobal('fetch', fetchMock);
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(
-    <Providers>
-      <RouterProvider router={router} />
-    </Providers>,
-  );
-  const sent = (method, to) =>
-    fetchMock.mock.calls
-      .filter(([url, init]) => init.method === method && url === `/api/v1${to}`)
-      .map(([, i]) => i.body && JSON.parse(i.body));
-  return { router, user: userEvent.setup(), sent };
-}
+const NONE = { data: [], meta: { page: 1, hasMore: false } };
 
 describe('signing in', () => {
   it('goes from a private page to sign-in and back', async () => {
-    const { user, router, sent } = open('/activity', { 'POST /auth/login': [200, { data: RAVI }] });
+    const { user, router, sent } = open('/activity', {
+      'POST /auth/login': [200, { data: RAVI }],
+      'GET /listings/mine?page=1': [200, NONE],
+    });
     await user.click(await screen.findByRole('link', { name: 'Sign in' }));
     await user.type(screen.getByLabelText('Email'), 'ravi@example.com');
     await user.type(screen.getByLabelText('Password'), 'correct horse');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(await screen.findByText('Nothing here yet')).toBeInTheDocument();
+    expect(await screen.findByText("You haven't listed anything yet")).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/activity');
     expect(sent('POST', '/auth/login')).toEqual([{ email: 'ravi@example.com', password: 'correct horse' }]);
   });

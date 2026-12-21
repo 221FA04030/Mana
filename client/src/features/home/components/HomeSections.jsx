@@ -2,11 +2,9 @@ import {
   BusinessCard,
   EventCard,
   FoodCard,
-  HomeRentalCard,
+  ListingCard,
   OfferCard,
   PostCard,
-  ProductCard,
-  RideCard,
   ServiceRow,
   StayCard,
 } from './cards.jsx';
@@ -15,7 +13,7 @@ import { EmptyNote, Rail, Section, Stack } from './Section.jsx';
 function Rides({ items = [], isLoading }) {
   const firstCar = items.findIndex((i) => i.type === 'car');
   return (
-    <Section id="sec-bikes" anchors={firstCar < 0 ? ['sec-cars'] : []} title="Find Your Ride">
+    <Section id="sec-bikes" anchors={firstCar < 0 ? ['sec-cars'] : []} title="Find Your Ride" seeAll="/bikes">
       <Rail
         items={items}
         isLoading={isLoading}
@@ -23,8 +21,8 @@ function Rides({ items = [], isLoading }) {
         empty="No bikes or cars for rent yet."
       >
         {(item, i) => (
-          <li key={item.id} id={i === firstCar ? 'sec-cars' : undefined} className="shrink-0">
-            <RideCard item={item} />
+          <li key={item.id} id={i === firstCar ? 'sec-cars' : undefined} className="w-52 shrink-0">
+            <ListingCard item={item} />
           </li>
         )}
       </Rail>
@@ -42,7 +40,11 @@ function Food({ items = [], isLoading }) {
     >
       <Rail items={items} isLoading={isLoading} skeleton="h-[190px] w-52" empty="No food places listed yet.">
         {(item, i) => (
-          <li key={item.id} id={i === firstRestaurant ? 'sec-restaurants' : undefined} className="shrink-0">
+          <li
+            key={item.id}
+            id={i === firstRestaurant ? 'sec-restaurants' : undefined}
+            className="w-52 shrink-0"
+          >
             <FoodCard item={item} />
           </li>
         )}
@@ -66,7 +68,7 @@ function StaysAndEvents({ stays = [], events = [], isLoading }) {
         empty="No stays or events listed yet."
       >
         {({ item, Card }, i) => (
-          <li key={item.id} id={i === firstEvent ? 'sec-events' : undefined} className="shrink-0">
+          <li key={item.id} id={i === firstEvent ? 'sec-events' : undefined} className="w-56 shrink-0">
             <Card item={item} />
           </li>
         )}
@@ -115,13 +117,13 @@ export function HomeSections({ home }) {
           empty="No posts yet."
         >
           {(post) => (
-            <li key={post.id} className="shrink-0">
+            <li key={post.id} className="w-[272px] shrink-0">
               <PostCard post={post} />
             </li>
           )}
         </Rail>
       </Section>
-      <Section id="sec-marketplace" title="Buy & Sell in Tenali">
+      <Section id="sec-marketplace" title="Buy & Sell in Tenali" seeAll="/marketplace">
         <Rail
           items={home?.marketplace}
           isLoading={isLoading}
@@ -129,16 +131,16 @@ export function HomeSections({ home }) {
           empty="Nothing for sale yet."
         >
           {(item) => (
-            <li key={item.id} className="shrink-0">
-              <ProductCard item={item} />
+            <li key={item.id} className="w-44 shrink-0">
+              <ListingCard item={item} />
             </li>
           )}
         </Rail>
       </Section>
       <Rides items={home?.rides} isLoading={isLoading} />
-      <Section id="sec-houses" title="Find Your Next Home">
+      <Section id="sec-houses" title="Find Your Next Home" seeAll="/houses">
         <Stack items={home?.homes} isLoading={isLoading} skeleton="h-[118px]" empty="No homes for rent yet.">
-          {(item) => <HomeRentalCard item={item} />}
+          {(item) => <ListingCard item={item} />}
         </Stack>
       </Section>
       <Food items={home?.food} isLoading={isLoading} />

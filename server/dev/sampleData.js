@@ -5,6 +5,7 @@
 import { Event } from '../src/modules/events/event.model.js';
 import { Bike, Car, House, Product } from '../src/modules/listings/listing.model.js';
 import { Place } from '../src/modules/places/place.model.js';
+import { Comment } from '../src/modules/posts/comment.model.js';
 import { Post } from '../src/modules/posts/post.model.js';
 import { Promotion } from '../src/modules/promotions/promotion.model.js';
 import { User } from '../src/modules/users/user.model.js';
@@ -27,50 +28,56 @@ export async function seedSampleData(now = Date.now()) {
     { name: 'Anil Kumar', email: 'anil@sample.invalid' },
   ]);
   const ownerId = ramesh._id;
+  const listed = { ownerId, phone: PHONE };
   const approved = { ownerId, status: 'approved' };
   const running = { ...approved, startsAt: at(-DAY), endsAt: at(30 * DAY) };
 
+  const posts = await save(Post, {}, [
+    {
+      authorId: ramesh._id,
+      locality: 'Morrispet',
+      createdAt: at(-HOUR / 3),
+      text: 'Fresh Kolakaluru organic greens and gongura stalls are open near Gandhi Chowk until 8:30 PM.',
+    },
+    {
+      authorId: lakshmi._id,
+      locality: 'Chenchupet',
+      text: 'Tried the new ginger chutney punugulu near RTC Bus Stand, crispy and super fresh!',
+      createdAt: at(-HOUR),
+    },
+    {
+      authorId: anil._id,
+      locality: 'Kothapet',
+      createdAt: at(-5 * HOUR),
+      text: 'Anyone up for weekend badminton? We need two more players.',
+    },
+  ]);
+  const comments = [
+    { postId: posts[0]._id, authorId: anil._id, text: 'Are the gongura bunches still ₹10?' },
+    { postId: posts[0]._id, authorId: lakshmi._id, text: 'Yes, and the palak is very fresh today.' },
+    { postId: posts[2]._id, authorId: ramesh._id, text: 'Count me in for Sunday morning.' },
+  ];
+
   await Promise.all([
-    save(Post, {}, [
-      {
-        authorId: ramesh._id,
-        locality: 'Morrispet',
-        createdAt: at(-HOUR / 3),
-        text: 'Fresh Kolakaluru organic greens and gongura stalls are open near Gandhi Chowk until 8:30 PM.',
-        likeCount: 34,
-        commentCount: 12,
-      },
-      {
-        authorId: lakshmi._id,
-        locality: 'Chenchupet',
-        text: 'Tried the new ginger chutney punugulu near RTC Bus Stand, crispy and super fresh!',
-        createdAt: at(-HOUR),
-        likeCount: 28,
-        commentCount: 9,
-      },
-      {
-        authorId: anil._id,
-        locality: 'Kothapet',
-        createdAt: at(-5 * HOUR),
-        text: 'Anyone up for weekend badminton? We need two more players.',
-        likeCount: 11,
-        commentCount: 6,
-      },
-    ]),
-    save(Product, { ownerId }, [
+    Comment.insertMany(comments.map((row, i) => ({ ...row, createdAt: at(-(i + 1) * 60_000) }))),
+    ...posts.map((post) => {
+      const commentCount = comments.filter(({ postId }) => postId === post._id).length;
+      return Post.updateOne({ _id: post._id }, { commentCount });
+    }),
+    save(Product, listed, [
       { title: 'Royal Enfield 350', price: 145000, condition: 'like_new', locality: 'Morrispet' },
       { title: 'Activa 6G (2023)', price: 64000, condition: 'good', locality: 'Kothapet' },
       { title: 'Teak study table', price: 3500, condition: 'good', locality: 'Nazirpet' },
       { title: 'Air cooler, 40 litres', price: 2800, condition: 'fair', locality: 'Chenchupet' },
     ]),
-    save(Bike, { ownerId }, [
+    save(Bike, listed, [
       { title: 'Honda Activa 6G', price: 350, locality: 'Morrispet', address: 'Near Railway Station' },
       { title: 'Bajaj Pulsar 150', price: 500, locality: 'Bose Road' },
     ]),
-    save(Car, { ownerId }, [
+    save(Car, listed, [
       { title: 'Suzuki Swift', price: 1400, seats: 5, ac: true, driver: 'both', locality: 'Kothapet' },
     ]),
-    save(House, { ownerId }, [
+    save(House, listed, [
       {
         title: 'Bright 2BHK Flat',
         price: 11500,

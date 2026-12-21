@@ -14,9 +14,8 @@ export function useHome() {
     queryKey: ['home', locality],
     queryFn: async ({ signal }) => {
       const query = { locality: locality === ALL_TENALI ? undefined : locality };
-      const { data, meta } = await apiGet('/home', { query, signal });
-      const lists = Object.fromEntries(LISTS.map((name) => [name, data?.[name] ?? []]));
-      return { ...lists, isSample: meta?.sample === true };
+      const { data } = await apiGet('/home', { query, signal });
+      return Object.fromEntries(LISTS.map((name) => [name, data?.[name] ?? []]));
     },
     placeholderData: keepPreviousData, // changing locality keeps the page still while the new lists load
   });

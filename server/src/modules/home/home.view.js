@@ -1,5 +1,4 @@
 import { photoUrl } from '../uploads/cloudinary.js';
-import { toAuthor } from '../users/user.view.js';
 
 /** Database documents -> the public shape Home's cards read. Owners and other private fields never leave. */
 const joined = (...parts) => parts.filter(Boolean).join(' · ');
@@ -15,48 +14,6 @@ export const banner = (d, config) => ({
   tag: d.sponsored ? 'Sponsored' : d.tag,
   title: d.title,
   subtitle: d.subtitle,
-});
-
-export const post = (d, config) => ({
-  ...base(d, config),
-  author: toAuthor(d.authorId, config),
-  locality: d.locality,
-  createdAt: d.createdAt,
-  text: d.text,
-  likeCount: d.likeCount,
-  commentCount: d.commentCount,
-});
-
-export const product = (d, config) => ({
-  ...base(d, config),
-  title: d.title,
-  price: d.price,
-  condition: d.condition,
-  locality: d.locality,
-});
-
-const DRIVER = { self: 'Self-drive', with_driver: 'With driver', both: 'Self-drive or with driver' };
-export const ride = (d, config) => {
-  const isCar = d.type === 'car';
-  const features = isCar && joined(`${d.seats} Seater`, d.ac && 'AC');
-  return {
-    ...base(d, config),
-    type: d.type,
-    name: d.title,
-    pricePerDay: d.price,
-    label: d.available ? features || 'Available Now' : 'Booked',
-    note: isCar ? DRIVER[d.driver] : (d.address ?? d.locality),
-  };
-};
-
-const HOUSE_KIND = { house: 'House', flat: 'Flat', room: 'Room', hostel: 'Hostel' };
-const SUITS = { family: 'Family', bachelors: 'Bachelors' };
-export const house = (d, config) => ({
-  ...base(d, config, square),
-  title: d.title,
-  tag: joined(d.bedrooms ? `${d.bedrooms} BHK` : HOUSE_KIND[d.kind], SUITS[d.suits]),
-  address: d.address ?? d.locality,
-  rentPerMonth: d.price,
 });
 
 const rating = (d) => (d.ratingCount > 0 ? d.ratingAverage : null);

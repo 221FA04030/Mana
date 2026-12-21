@@ -10,4 +10,4 @@ const mongo = await MongoMemoryServer.create();
 const config = loadEnv({ ...process.env, NODE_ENV: 'development', MONGODB_URI: mongo.getUri('mana_sample') });
 await connect(config.mongoUri);
 await seedSampleData();
-start(config, () => mongo.stop());
+start({ ...config, isSample: true }, () => mongo.stop());

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Icon } from '../../../components/Icon.jsx';
 import { Photo } from '../../../components/Photo.jsx';
 import { formatEventTime, formatPrice, joinParts, timeAgo } from '../../../lib/format.js';
@@ -25,43 +26,53 @@ function Count({ icon, value, label }) {
   );
 }
 
-export function PostCard({ post, wide = false }) {
+/** The compact post in Home's carousel; the whole card opens the post. */
+export function PostCard({ post }) {
   return (
-    <article className={`${card} flex h-full flex-col ${wide ? '' : 'w-[272px]'}`}>
-      <div className="flex items-center gap-2.5 p-3">
-        <Photo
-          src={post.author.avatarUrl}
-          icon="person_fill"
-          iconSize={20}
-          tile="green"
-          className="h-8 w-8 rounded-full"
-        />
-        <div className="min-w-0">
-          <h3 className="truncate text-[13px] leading-tight font-bold text-ink">{post.author.name}</h3>
-          <p className={small}>{joinParts(post.locality, timeAgo(post.createdAt))}</p>
+    <Link to={`/posts/${post.id}`} className="block h-full rounded-2xl">
+      <article className={`${card} flex h-full flex-col`}>
+        <div className="flex items-center gap-2.5 p-3">
+          <Photo
+            src={post.author.avatarUrl}
+            icon="person_fill"
+            iconSize={20}
+            tile="green"
+            className="h-8 w-8 rounded-full"
+          />
+          <div className="min-w-0">
+            <h3 className="truncate text-[13px] leading-tight font-bold text-ink">{post.author.name}</h3>
+            <p className={small}>{joinParts(post.locality, timeAgo(post.createdAt))}</p>
+          </div>
         </div>
-      </div>
-      <Photo
-        src={post.imageUrl}
-        icon="forum_fill"
-        tile="blue"
-        className={wide && post.imageUrl ? 'h-56 w-full' : topPhoto}
-      />
-      <div className="flex flex-1 flex-col justify-between gap-2 p-3">
-        <p className={`text-[12px] leading-snug text-ink ${wide ? '' : 'line-clamp-3'}`}>{post.text}</p>
-        <p className="flex items-center gap-4 border-t border-border pt-1 text-[11px] font-semibold text-ink-muted tabular-nums">
-          <Count icon="favorite" value={post.likeCount} label="likes" />
-          <Count icon="chat_bubble" value={post.commentCount} label="comments" />
-        </p>
-      </div>
-    </article>
+        <Photo src={post.imageUrl} icon="forum_fill" tile="blue" className={topPhoto} />
+        <div className="flex flex-1 flex-col justify-between gap-2 p-3">
+          <p className="line-clamp-3 text-[12px] leading-snug break-words text-ink">{post.text}</p>
+          <p className="flex items-center gap-4 border-t border-border pt-1 text-[11px] font-semibold text-ink-muted tabular-nums">
+            <Count icon="favorite" value={post.likeCount} label="likes" />
+            <Count icon="chat_bubble" value={post.commentCount} label="comments" />
+          </p>
+        </div>
+      </article>
+    </Link>
   );
 }
 
-export function ProductCard({ item }) {
+const LISTING_CARDS = { product: ProductCard, bike: RideCard, car: RideCard, house: HomeRentalCard };
+
+/** Any marketplace or rental listing, opening its page. */
+export function ListingCard({ item }) {
+  const Card = LISTING_CARDS[item.type];
+  return (
+    <Link to={`/listings/${item.id}`} className="block h-full rounded-2xl">
+      <Card item={item} />
+    </Link>
+  );
+}
+
+function ProductCard({ item }) {
   const condition = CONDITIONS[item.condition];
   return (
-    <article className={`${card} h-full w-44`}>
+    <article className={`${card} h-full`}>
       <Photo src={item.imageUrl} alt={item.title} icon="sell" tile="green" className={topPhoto} />
       <div className="p-2.5">
         {condition && (
@@ -79,10 +90,10 @@ export function ProductCard({ item }) {
   );
 }
 
-export function RideCard({ item }) {
+function RideCard({ item }) {
   const icon = item.type === 'car' ? 'directions_car' : 'two_wheeler';
   return (
-    <article className={`${card} h-full w-52`}>
+    <article className={`${card} h-full`}>
       <Photo src={item.imageUrl} alt={item.name} icon={icon} tile="green" className={topPhoto} />
       <div className="p-2.5">
         <div className="flex items-center justify-between gap-2">
@@ -98,7 +109,7 @@ export function RideCard({ item }) {
   );
 }
 
-export function HomeRentalCard({ item }) {
+function HomeRentalCard({ item }) {
   return (
     <article className={`${card} flex h-full items-center gap-3 p-2.5`}>
       <Photo
@@ -127,7 +138,7 @@ export function HomeRentalCard({ item }) {
 export function FoodCard({ item }) {
   const isStreet = item.type === 'street-food';
   return (
-    <article className={`${card} h-full w-52`}>
+    <article className={`${card} h-full`}>
       <Photo
         src={item.imageUrl}
         alt={item.name}
@@ -157,7 +168,7 @@ export function FoodCard({ item }) {
 
 function PlaceCard({ item, icon, tile, label, detail }) {
   return (
-    <article className={`${card} h-full w-56`}>
+    <article className={`${card} h-full`}>
       <Photo src={item.imageUrl} alt={item.name} icon={icon} tile={tile} className={topPhoto} />
       <div className="p-2.5">
         {label}

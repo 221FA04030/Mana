@@ -1,36 +1,44 @@
-import { LoadError, StateCard } from '../../components/StateCard.jsx';
+import { useLocality } from '../../app/LocalityContext.jsx';
+import { PagedList } from '../../components/PagedList.jsx';
+import { PageTop } from '../../components/PageTop.jsx';
+import { StateCard } from '../../components/StateCard.jsx';
+import { ALL_TENALI } from '../../config/localities.js';
+import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { PostCard } from '../home/components/cards.jsx';
-import { useHome } from '../home/useHome.js';
+import { FeedPost } from './FeedPost.jsx';
 
 export function CommunityPage() {
   usePageTitle('Community');
-  const { data, isPending, isError, error, refetch } = useHome();
+  const { locality, choose } = useLocality();
+  const isEverywhere = locality === ALL_TENALI;
+  const posts = usePages(['posts'], '/posts', isEverywhere ? {} : { locality });
+  const seeAll = !isEverywhere && (
+    <button
+      type="button"
+      onClick={() => choose(ALL_TENALI)}
+      className="text-[13px] font-bold text-brand-green"
+    >
+      See all of Tenali
+    </button>
+  );
   return (
     <div className="flex flex-col gap-3 px-4">
-      <h1 className="text-[17px] font-extrabold">Community Around You</h1>
-      {isPending && (
-        <div
-          role="status"
-          aria-label="Loading"
-          className="h-72 rounded-2xl bg-tile-gray motion-safe:animate-pulse"
-        />
-      )}
-      {isError && !data && <LoadError title="Posts didn't load" error={error} onRetry={refetch} />}
-      {data?.community.length === 0 && (
-        <StateCard icon="forum" title="No posts yet">
-          Posts from people around Tenali will show here.
-        </StateCard>
-      )}
-      {data?.community.length > 0 && (
-        <ul className="grid gap-3 md:grid-cols-2">
-          {data.community.map((post) => (
-            <li key={post.id} className="min-w-0">
-              <PostCard post={post} wide />
-            </li>
-          ))}
-        </ul>
-      )}
+      <PageTop
+        title={isEverywhere ? 'Community Around You' : `Community in ${locality}`}
+        action={{ to: '/community/new', label: 'Create post' }}
+      />
+      <PagedList
+        pages={posts}
+        className="grid gap-3 md:grid-cols-2"
+        errorTitle="Posts didn't load"
+        empty={
+          <StateCard icon="forum" title="No posts here yet" action={seeAll}>
+            Share something with your neighbours.
+          </StateCard>
+        }
+      >
+        {(post) => <FeedPost post={post} />}
+      </PagedList>
     </div>
   );
 }

@@ -13,25 +13,29 @@ const home = async (query = {}) => (await browser().get('/api/v1/home').query(qu
 
 describe('GET /home', () => {
   it('answers an empty database with empty lists', async () => {
-    const { data, meta } = await home();
+    const { data } = await home();
     expect(Object.values(data)).toHaveLength(11);
     expect(Object.values(data).flat()).toEqual([]);
-    expect(meta).toEqual({ sample: false });
   });
 
-  it('fills every section, and marks sample data', async () => {
+  it('fills every section', async () => {
     await seedSampleData();
-    const { data, meta } = await home();
-    expect(meta.sample).toBe(true);
+    const { data } = await home();
     for (const [name, list] of Object.entries(data)) expect(list.length, name).toBeGreaterThan(0);
     expect(data.rides.map((r) => r.label)).toEqual(['Available Now', 'Available Now', '5 Seater · AC']);
     expect(data.homes[0].tag).toBe('2 BHK · Family');
-    expect(data.community[0]).toMatchObject({ author: { name: 'Ramesh Babu' }, likeCount: 34 });
+    expect(data.community[0]).toMatchObject({
+      author: { name: 'Ramesh Babu' },
+      likeCount: 0,
+      commentCount: 2,
+    });
   });
 
   it('never leaks owners or emails', async () => {
     await seedSampleData();
-    expect(JSON.stringify(await home())).not.toMatch(/ownerId|authorId|organiserId|@sample|isSample/);
+    expect(JSON.stringify(await home())).not.toMatch(
+      /phone":"\+(?!910000000000)|ownerId|authorId|organiserId|@sample|isSample/,
+    );
   });
 
   it('puts the chosen locality first and still fills the list', async () => {
@@ -71,6 +75,7 @@ describe('GET /home', () => {
         ownerId,
         title: `Item ${i}`,
         price: 10,
+        phone: '+919876543210',
         condition: 'good',
         locality: i < 3 ? 'Morrispet' : 'Kothapet',
       })),

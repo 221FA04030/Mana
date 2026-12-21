@@ -1,0 +1,125 @@
+import { screen, waitFor } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { openApp, RAVI } from '../../test/openApp.jsx';
+
+const page = (data, hasMore = false, number = 1) => [200, { data, meta: { page: number, hasMore } }];
+const POST = {
+  id: 'p1',
+  author: { id: 'u2', name: 'Lakshmi Prasanna', avatarUrl: null },
+  locality: 'Kothapet',
+  createdAt: new Date().toISOString(),
+  text: 'Badminton on Sunday?',
+  imageUrl: null,
+  photoCount: 0,
+  photos: [],
+  likeCount: 3,
+  commentCount: 0,
+  likedByMe: false,
+  canDelete: false,
+};
+const signedIn = { 'GET /auth/me': [200, { data: RAVI }] };
+const postPage = { 'GET /posts/p1': [200, { data: POST }], 'GET /posts/p1/comments?page=1': page([]) };
+
+describe('community feed', () => {
+  it('loads page by page without repeating a post', async () => {
+    const { user } = openApp('/community', {
+      'GET /posts?page=1': page([POST], true),
+      'GET /posts?page=2': page([POST, { ...POST, id: 'p2', text: 'Second post' }], false, 2),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Show more' }));
+    expect(await screen.findByText('Second post')).toBeInTheDocument();
+    expect(screen.getAllByText('Badminton on Sunday?')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument();
+  });
+
+  it('likes at once, and takes it back when the server refuses', async () => {
+    let refuse;
+    const { user } = openApp('/community', {
+      ...signedIn,
+      'GET /posts?page=1': page([POST]),
+      'PUT /posts/p1/like': () =>
+        refuse ? [500, { error: { message: 'No' } }] : [200, { data: { likedByMe: true, likeCount: 4 } }],
+      'DELETE /posts/p1/like': () => [500, { error: { message: 'No' } }],
+    });
+    await user.click(await screen.findByRole('button', { name: 'Like, 3 so far' }));
+    const liked = await screen.findByRole('button', { name: 'Like, 4 so far', pressed: true });
+    await waitFor(() => expect(liked).toBeEnabled());
+    refuse = true;
+    await user.click(liked);
+    await waitFor(() => expect(liked).toBeEnabled());
+    expect(liked).toHaveAccessibleName('Like, 4 so far');
+  });
+
+  it('sends signed-out people to sign in, and back', async () => {
+    const { user, router, sent } = openApp('/posts/p1', postPage);
+    await user.click(await screen.findByRole('button', { name: 'Like, 3 so far' }));
+    expect(router.state.location.pathname + router.state.location.search).toBe('/login?next=%2Fposts%2Fp1');
+    expect(sent('PUT', '/posts/p1/like')).toEqual([]);
+  });
+});
+
+describe('a post', () => {
+  it('creates one and opens it', async () => {
+    const { user, router, sent } = openApp('/community/new', {
+      ...signedIn,
+      ...postPage,
+      'POST /posts': [201, { data: POST }],
+    });
+    await user.type(await screen.findByLabelText("What's happening?"), 'Badminton on Sunday?');
+    await user.selectOptions(screen.getByLabelText('Locality'), 'Kothapet');
+    await user.click(screen.getByRole('button', { name: 'Post' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/posts/p1'));
+    expect(sent('POST', '/posts')).toEqual([
+      { text: 'Badminton on Sunday?', locality: 'Kothapet', photoIds: [] },
+    ]);
+  });
+
+  it('adds a comment and empties the box', async () => {
+    let comments = [];
+    const { user, sent } = openApp('/posts/p1', {
+      ...signedIn,
+      ...postPage,
+      'GET /posts/p1/comments?page=1': () => page(comments),
+      'POST /posts/p1/comments': () => {
+        comments = [
+          { id: 'c1', author: RAVI, createdAt: POST.createdAt, text: 'Count me in', canDelete: true },
+        ];
+        return [201, { data: comments[0] }];
+      },
+    });
+    const box = await screen.findByLabelText('Write a comment');
+    await user.type(box, 'Count me in');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByText('Count me in')).toBeInTheDocument();
+    await waitFor(() => expect(box).toHaveValue(''));
+    expect(sent('POST', '/posts/p1/comments')).toEqual([{ text: 'Count me in' }]);
+  });
+
+  it('asks before deleting', async () => {
+    const { user, router, sent } = openApp('/posts/p1', {
+      ...signedIn,
+      ...postPage,
+      'GET /posts/p1': [200, { data: { ...POST, canDelete: true } }],
+      'GET /posts?page=1': page([]),
+      'DELETE /posts/p1': [204],
+    });
+    await user.click(await screen.findByRole('button', { name: 'Delete' }));
+    expect(sent('DELETE', '/posts/p1')).toEqual([]);
+    await user.click(screen.getByRole('button', { name: 'Yes, delete' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/community'));
+  });
+
+  it('reports to a moderator', async () => {
+    const { user, sent } = openApp('/posts/p1', { ...signedIn, ...postPage, 'POST /reports': [204] });
+    await user.click(await screen.findByRole('button', { name: 'Report' }));
+    await user.selectOptions(screen.getByLabelText("What's wrong?"), 'scam');
+    await user.click(screen.getByRole('button', { name: 'Send report' }));
+    expect(await screen.findByText(/Thanks/)).toBeInTheDocument();
+    expect(sent('POST', '/reports')).toEqual([{ targetType: 'post', targetId: 'p1', reason: 'scam' }]);
+  });
+
+  it('says so when it is gone', async () => {
+    openApp('/posts/p1', { ...postPage, 'GET /posts/p1': [404, { error: { message: 'Gone' } }] });
+    expect(await screen.findByText('This post is no longer here')).toBeInTheDocument();
+  });
+});

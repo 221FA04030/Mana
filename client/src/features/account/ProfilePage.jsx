@@ -1,17 +1,16 @@
 import { useRef } from 'react';
 import { useLocality } from '../../app/LocalityContext.jsx';
-import { Field, FormError, inputClass } from '../../components/Field.jsx';
+import { Field, FormError } from '../../components/Field.jsx';
+import { LocalitySelect } from '../../components/LocalitySelect.jsx';
+import { quietButton } from '../../components/PagedList.jsx';
 import { Photo } from '../../components/Photo.jsx';
 import { pillButton } from '../../components/StateCard.jsx';
-import { ALL_TENALI, LOCALITIES } from '../../config/localities.js';
 import { apiSend } from '../../lib/api.js';
 import { uploadPhoto } from '../../lib/uploadPhoto.js';
 import { useAccountChange, useAuthOptions } from '../auth/useAuth.js';
 import { SignedIn } from './SignedIn.jsx';
 
 const card = 'rounded-2xl border border-border bg-surface p-4 shadow-xs';
-const quietButton =
-  'rounded-full border border-border px-4 py-2 text-[13px] font-bold hover:bg-surface-soft disabled:opacity-60';
 
 const saveProfile = (changes) => apiSend('PATCH', '/users/me', changes);
 
@@ -102,15 +101,7 @@ function DetailsForm({ user }) {
         defaultValue={user.name}
         error={change.error?.fields?.name}
       />
-      <label className="flex flex-col gap-1 text-[13px] font-bold">
-        Your locality
-        <select name="locality" defaultValue={user.locality ?? ''} className={`${inputClass} font-normal`}>
-          <option value="">Not set</option>
-          {LOCALITIES.filter((name) => name !== ALL_TENALI).map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
-      </label>
+      <LocalitySelect label="Your locality" defaultValue={user.locality} emptyLabel="Not set" />
       <FormError error={change.error} />
       <div className="flex items-center gap-3">
         <button type="submit" disabled={change.isPending} className={`${pillButton} disabled:opacity-60`}>
