@@ -1,58 +1,157 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { openApp as open, RAVI } from '../../test/openApp.jsx';
+import { openApp as open, RAVI, SIGNED_OUT } from '../../test/openApp.jsx';
+import { loginPath } from './RequireAuth.jsx';
 import { safeNext } from './safeNext.js';
 
 const NONE = { data: [], meta: { page: 1, hasMore: false } };
+const WRONG = [401, { error: { message: 'The email or password is not right.' } }];
 
-describe('signing in', () => {
-  it('goes from a private page to sign-in and back', async () => {
+async function signIn(user, password = 'correct horse') {
+  await user.type(await screen.findByLabelText('Email'), 'ravi@example.com');
+  await user.type(screen.getByLabelText('Password'), password);
+  await user.click(screen.getByRole('button', { name: 'Sign in' }));
+}
+
+describe('mandatory sign-in', () => {
+  it('shows the sign-in page first, never Home, to someone not signed in', async () => {
+    const { router, sent } = open('/', SIGNED_OUT);
+    expect(await screen.findByRole('heading', { name: 'Welcome to Mana Tenali' })).toBeInTheDocument();
+    expect(screen.getByText('Your city, your community, everything local in one place.')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/login');
+    expect(router.state.location.search).toBe('');
+    expect(sent('GET', '/home')).toEqual([]); // Home's data was never even asked for
+    expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument();
+  });
+
+  it.each(['/restaurants', '/offers', '/events', '/search?q=bike', '/profile', '/listings/abc'])(
+    'sends %s to sign-in, remembering it',
+    async (path) => {
+      const { router } = open(path, SIGNED_OUT);
+      await screen.findByRole('heading', { name: 'Welcome to Mana Tenali' });
+      expect(router.state.location.pathname).toBe('/login');
+      expect(new URLSearchParams(router.state.location.search).get('next')).toBe(path);
+    },
+  );
+
+  it('waits for the session check instead of sending a member away', async () => {
+    const { router } = open('/events', { 'GET /events?page=1': [200, NONE] });
+    expect(screen.getByRole('status')).toHaveTextContent('Checking your account');
+    await screen.findByRole('heading', { name: /Events/ });
+    expect(router.state.location.pathname).toBe('/events');
+  });
+
+  it('signs in and opens Home', async () => {
+    const { user, router, sent } = open('/', { ...SIGNED_OUT, 'POST /auth/login': [200, { data: RAVI }] });
+    await signIn(user);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    expect(await screen.findAllByRole('navigation', { name: 'Main' })).not.toHaveLength(0);
+    expect(sent('POST', '/auth/login')).toEqual([
+      { email: 'ravi@example.com', password: 'correct horse', remember: true },
+    ]);
+  });
+
+  it('goes back to the page that was asked for, and can forget the device', async () => {
     const { user, router, sent } = open('/activity', {
+      ...SIGNED_OUT,
       'POST /auth/login': [200, { data: RAVI }],
       'GET /listings/mine?page=1': [200, NONE],
     });
-    await user.click(await screen.findByRole('link', { name: 'Sign in' }));
-    await user.type(screen.getByLabelText('Email'), 'ravi@example.com');
-    await user.type(screen.getByLabelText('Password'), 'correct horse');
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    await screen.findByLabelText('Email');
+    await user.click(screen.getByRole('checkbox', { name: 'Remember me' }));
+    await signIn(user);
     expect(await screen.findByText("You haven't listed anything yet")).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/activity');
-    expect(sent('POST', '/auth/login')).toEqual([{ email: 'ravi@example.com', password: 'correct horse' }]);
+    expect(sent('POST', '/auth/login')[0].remember).toBe(false);
   });
 
-  it('shows a wrong password as a form error', async () => {
-    const { user } = open('/login', {
-      'POST /auth/login': [401, { error: { message: 'The email or password is not right.' } }],
-    });
-    await user.click(await screen.findByRole('button', { name: 'Sign in' }));
+  it('shows a wrong password as a form error and stays on sign-in', async () => {
+    const { user, router } = open('/login', { ...SIGNED_OUT, 'POST /auth/login': WRONG });
+    await signIn(user, 'nope');
     expect(await screen.findByRole('alert')).toHaveTextContent('The email or password is not right.');
+    expect(router.state.location.pathname).toBe('/login');
+  });
+
+  it('shows and hides the password', async () => {
+    const { user } = open('/login', SIGNED_OUT);
+    const password = await screen.findByLabelText('Password');
+    expect(password).toHaveAttribute('type', 'password');
+    await user.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(password).toHaveAttribute('type', 'text');
+    await user.click(screen.getByRole('button', { name: 'Hide password' }));
+    expect(password).toHaveAttribute('type', 'password');
+  });
+
+  it('sends a member who opens sign-in to Home', async () => {
+    const { router } = open('/login', { 'GET /auth/me': [200, { data: RAVI }] });
+    await screen.findAllByRole('navigation', { name: 'Main' });
+    expect(router.state.location.pathname).toBe('/');
+  });
+
+  it('links to sign-up, keeping where to go next, and to the password help', async () => {
+    const { user, router } = open('/login?next=%2Foffers', SIGNED_OUT);
+    await user.click(await screen.findByRole('link', { name: 'Create an account' }));
+    expect(router.state.location.pathname).toBe('/signup');
+    expect(router.state.location.search).toBe('?next=%2Foffers');
+    await user.click(screen.getByRole('link', { name: 'Sign in' }));
+    await user.click(await screen.findByRole('link', { name: 'Forgot password?' }));
+    expect(await screen.findByRole('heading', { name: 'Forgot your password?' })).toBeInTheDocument();
+  });
+
+  it('keeps the password pages open to everyone', async () => {
+    open('/reset-password', SIGNED_OUT);
+    expect(await screen.findByRole('heading', { name: 'Forgot your password?' })).toBeInTheDocument();
   });
 
   it('ties a sign-up problem to its field', async () => {
     const details = [{ field: 'password', message: 'Use at least 8 characters' }];
-    const { user } = open('/signup', { 'POST /auth/register': [400, { error: { message: 'x', details } }] });
+    const { user } = open('/signup', {
+      ...SIGNED_OUT,
+      'POST /auth/register': [400, { error: { message: 'x', details } }],
+    });
     await user.click(await screen.findByRole('button', { name: 'Create account' }));
     await waitFor(() => expect(screen.getByLabelText('Password')).toBeInvalid());
     expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Use at least 8 characters');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('creates an account and opens Home', async () => {
+    const { user, router, sent } = open('/signup', {
+      ...SIGNED_OUT,
+      'POST /auth/register': [201, { data: RAVI }],
+    });
+    await user.type(await screen.findByLabelText('Your name'), 'Ravi Teja');
+    await user.type(screen.getByLabelText('Email'), 'ravi@example.com');
+    await user.type(screen.getByLabelText('Password'), 'correct horse');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await screen.findAllByRole('navigation', { name: 'Main' });
+    expect(router.state.location.pathname).toBe('/');
+    expect(sent('POST', '/auth/register')).toEqual([
+      { name: 'Ravi Teja', email: 'ravi@example.com', password: 'correct horse' },
+    ]);
+  });
+
   it.each([
     ['/activity', '/activity'],
-    [null, '/profile'],
-    ['https://evil.example', '/profile'],
-    ['//evil.example', '/profile'],
-    ['/\\evil.example', '/profile'],
+    [null, '/'],
+    ['https://evil.example', '/'],
+    ['//evil.example', '/'],
+    ['/\\evil.example', '/'],
   ])('after sign-in, next=%s leads to %s', (next, to) => expect(safeNext(next)).toBe(to));
+
+  it.each([
+    [{ pathname: '/', search: '', hash: '' }, '/login'],
+    [
+      { pathname: '/events', search: '?when=week', hash: '#top' },
+      '/login?next=%2Fevents%3Fwhen%3Dweek%23top',
+    ],
+  ])('remembers %o as %s', (location, to) => expect(loginPath(location)).toBe(to));
 });
 
 describe('profile', () => {
-  const signedIn = { 'GET /auth/me': [200, { data: RAVI }] };
-
   it('saves details, and Home follows the new locality', async () => {
     const { user, sent } = open('/profile', {
-      ...signedIn,
       'PATCH /users/me': (init) => [200, { data: { ...RAVI, ...JSON.parse(init.body) } }],
     });
     const name = await screen.findByLabelText('Your name');
@@ -62,26 +161,52 @@ describe('profile', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Saved')).toBeInTheDocument();
     expect(sent('PATCH', '/users/me')).toEqual([{ name: 'Ravi K', locality: 'Kothapet' }]);
-    expect(screen.getByText('Kothapet · Tenali, AP')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Kothapet.*Change locality/ })).toBeInTheDocument();
   });
 
-  it('signs out', async () => {
-    const { user } = open('/profile', { ...signedIn, 'POST /auth/logout': [204] });
+  it('signs out to the sign-in page, and Back cannot show the profile again', async () => {
+    const { user, router } = open('/', { 'POST /auth/logout': [204] });
+    await screen.findAllByRole('navigation', { name: 'Main' });
+    await router.navigate('/profile');
     await user.click(await screen.findByRole('button', { name: 'Sign out' }));
-    expect(await screen.findByText("You're not signed in")).toBeInTheDocument();
+    await screen.findByRole('heading', { name: 'Welcome to Mana Tenali' });
+    expect(router.state.location.pathname).toBe('/login');
+    expect(router.state.location.search).toBe('');
+
+    await router.navigate(-1); // Back, to the page before the profile
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+    expect(await screen.findByRole('heading', { name: 'Welcome to Mana Tenali' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
   });
 
-  it('shows the signed-out page when the session has ended', async () => {
-    const { user } = open('/profile', {
-      ...signedIn,
+  it('asks the server again when Back restores a page from the browser cache', async () => {
+    let me = RAVI;
+    const { router } = open('/', { 'GET /auth/me': () => [200, { data: me }] });
+    await screen.findAllByRole('navigation', { name: 'Main' });
+    me = null; // signed out in the meantime, on another page
+    window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+  });
+
+  it('goes to sign-in when the session has ended', async () => {
+    const { user, router } = open('/profile', {
       'PATCH /users/me': [401, { error: { message: 'Please sign in to continue.' } }],
     });
     await user.click(await screen.findByRole('button', { name: 'Save' }));
-    expect(await screen.findByText("You're not signed in")).toBeInTheDocument();
+    await screen.findByRole('heading', { name: 'Welcome to Mana Tenali' });
+    expect(router.state.location.search).toBe('?next=%2Fprofile');
+  });
+
+  it('goes to sign-in when the session expires while reading a page', async () => {
+    const { router } = open('/events', {
+      'GET /events?page=1': [401, { error: { message: 'Please sign in to continue.' } }],
+    });
+    await screen.findByRole('heading', { name: 'Welcome to Mana Tenali' });
+    expect(router.state.location.search).toBe('?next=%2Fevents');
   });
 
   it('refuses a file that is not a photo before uploading', async () => {
-    const { sent } = open('/profile', signedIn);
+    const { sent } = open('/profile');
     await screen.findByRole('button', { name: 'Change photo' });
     const noFilter = userEvent.setup({ applyAccept: false });
     await noFilter.upload(

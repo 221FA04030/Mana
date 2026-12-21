@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { browser, signUp, useDatabase } from '../../../test/helpers.js';
+import { browser, signUp, useDatabase, member } from '../../../test/helpers.js';
 import { Favourite } from '../favourites/favourite.model.js';
 import { Listing } from './listing.model.js';
 
@@ -22,14 +22,14 @@ const create = async (client, body = {}) =>
       .expect(201)
   ).body.data;
 const titles = async (query) =>
-  (await browser().get(LISTINGS).query(query).expect(200)).body.data.map((l) => l.title ?? l.name);
+  (await (await member()).get(LISTINGS).query(query).expect(200)).body.data.map((l) => l.title ?? l.name);
 
 describe('listings', () => {
   it.each(Object.keys(BODIES))('creates a %s and shows it to everyone without the phone', async (type) => {
     const { client, id } = await signUp();
     const mine = await create(client, BODIES[type]);
     expect(mine).toMatchObject({ type, isMine: true, phone: '+919876543210' });
-    const { body } = await browser().get(`${LISTINGS}/${mine.id}`).expect(200);
+    const { body } = await (await member()).get(`${LISTINGS}/${mine.id}`).expect(200);
     expect(body.data).toMatchObject({
       title: BODIES[type].title,
       isMine: false,
@@ -37,7 +37,7 @@ describe('listings', () => {
       owner: { id, name: 'Ravi Teja' },
     });
     expect(JSON.stringify(body)).not.toContain('9876543210');
-    const list = await browser().get(LISTINGS).query({ type });
+    const list = await (await member()).get(LISTINGS).query({ type });
     expect(list.body.data).toHaveLength(1);
     expect(JSON.stringify(list.body)).not.toContain('9876543210');
   });
@@ -107,7 +107,7 @@ describe('listings', () => {
     const setStatus = (status) => client.patch(`${LISTINGS}/${id}/status`).send({ status });
     await setStatus('closed').expect(200);
     expect(await titles({})).toEqual([]);
-    await browser().get(`${LISTINGS}/${id}`).expect(404);
+    await (await member()).get(`${LISTINGS}/${id}`).expect(404);
     await client.get(`${LISTINGS}/${id}`).expect(200);
     expect((await client.get(`${LISTINGS}/mine`)).body.data[0].status).toBe('closed');
     await setStatus('active').expect(200);

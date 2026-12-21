@@ -8,9 +8,9 @@ const homeQuery = z.object({ locality: z.string().trim().min(1).max(60).optional
 export function homeRoutes({ config }) {
   const router = Router();
   router.get('/', validQuery(homeQuery), async (req, res) => {
-    const data = await getHome(req.valid.query, config);
-    res.set('Cache-Control', 'public, max-age=30'); // the same for everyone: nothing here is personal
-    res.json({ data });
+    // Members only, so it keeps the API's "private, no-cache": the browser asks again every time, and
+    // after signing out it gets 401 instead of a copy it kept.
+    res.json({ data: await getHome(req.valid.query, config) });
   });
   return router;
 }

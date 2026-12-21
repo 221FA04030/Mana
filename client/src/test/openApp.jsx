@@ -14,10 +14,16 @@ export const RAVI = {
   avatarUrl: null,
 };
 
-/** A small stand-in API: `answers` maps "METHOD /path" to [status, body] or a function returning it. */
+/** For a test about someone not signed in: `openApp(path, { ...SIGNED_OUT, ... })`. */
+export const SIGNED_OUT = { 'GET /auth/me': [200, { data: null }] };
+
+/**
+ * A small stand-in API: `answers` maps "METHOD /path" to [status, body] or a function returning it.
+ * Only members see Mana Tenali, so the person is signed in (as RAVI) unless the answers say otherwise.
+ */
 export function openApp(path, answers = {}) {
   const all = {
-    'GET /auth/me': [200, { data: null }],
+    'GET /auth/me': [200, { data: RAVI }],
     'GET /auth/options': [200, { data: { googleClientId: null, uploads: true, sample: false } }],
     'GET /home': [200, { data: {} }],
     'GET /notifications/unread': [200, { data: { count: 0 } }],

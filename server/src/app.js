@@ -6,7 +6,7 @@ import { sameOrigin } from './middleware/sameOrigin.js';
 import { securityHeaders } from './middleware/securityHeaders.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { createGoogleVerifier } from './modules/auth/google.js';
-import { createSessions } from './modules/auth/sessions.js';
+import { createSessions, requireUser } from './modules/auth/sessions.js';
 import { favouritesRoutes } from './modules/favourites/favourites.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import { homeRoutes } from './modules/home/home.routes.js';
@@ -44,10 +44,12 @@ export function createApp(config, { verifyGoogle = createGoogleVerifier(config.g
     res.set('Cache-Control', 'private, no-cache'); // answers may be personal; public ones say so themselves
     next();
   });
-  app.use('/api/v1/home', homeRoutes(deps)); // public and the same for everyone: no session needed
-  app.use('/api/v1/search', searchRoutes(deps));
   app.use('/api/v1', sessions.load);
-  app.use('/api/v1/auth', authRoutes(deps));
+  app.use('/api/v1/auth', authRoutes(deps)); // signing in, up and out: the only API open to everyone
+  // Mana Tenali is for signed-in members: everything below answers 401 without a live session.
+  app.use('/api/v1', requireUser);
+  app.use('/api/v1/home', homeRoutes(deps));
+  app.use('/api/v1/search', searchRoutes(deps));
   app.use('/api/v1/users', usersRoutes(deps));
   app.use('/api/v1/posts', postsRoutes(deps));
   app.use('/api/v1/listings', listingsRoutes(deps));

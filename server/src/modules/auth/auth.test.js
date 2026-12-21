@@ -34,6 +34,27 @@ describe('email sign-in', () => {
     );
   });
 
+  it('remembers the device for 30 days, or only until the browser closes', async () => {
+    await register(browser());
+    const remembered = await login(browser()).expect(200);
+    expect(remembered.headers['set-cookie'][0]).toMatch(/Max-Age=2592000/);
+
+    const once = await login(browser(), { remember: false }).expect(200);
+    expect(once.headers['set-cookie'][0]).not.toMatch(/Max-Age|Expires/);
+    const newest = await Session.findOne().sort({ createdAt: -1 }).lean();
+    const hoursLeft = (newest.expiresAt - Date.now()) / 3_600_000;
+    expect(hoursLeft).toBeGreaterThan(11.9);
+    expect(hoursLeft).toBeLessThanOrEqual(12);
+  });
+
+  it('signs nobody in with an expired session', async () => {
+    const client = browser();
+    await register(client).expect(201);
+    await Session.updateMany({}, { expiresAt: new Date(Date.now() - 1000) });
+    expect(await me(client)).toBeNull();
+    await client.get('/api/v1/home').expect(401);
+  });
+
   it('gives the same answer for a wrong password and an unknown email', async () => {
     await register(browser());
     const wrong = await login(browser(), { password: 'nope nope' }).expect(401);

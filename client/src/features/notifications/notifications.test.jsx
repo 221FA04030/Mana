@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { openApp, RAVI } from '../../test/openApp.jsx';
+import { openApp, RAVI, SIGNED_OUT } from '../../test/openApp.jsx';
 
 const AT = new Date().toISOString();
 const LIKE = {
@@ -61,7 +61,8 @@ describe('notifications', () => {
   });
 
   it('asks signed-out people to sign in', async () => {
-    openApp('/notifications');
-    expect(await screen.findByText("You're not signed in")).toBeInTheDocument();
+    const { router } = openApp('/notifications', SIGNED_OUT);
+    await screen.findByRole('heading', { name: 'Welcome to Mana Tenali' });
+    expect(router.state.location.search).toBe('?next=%2Fnotifications');
   });
 });

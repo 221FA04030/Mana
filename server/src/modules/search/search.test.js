@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { seedSampleData } from '../../../dev/sampleData.js';
-import { browser, useDatabase } from '../../../test/helpers.js';
+import { useDatabase, member } from '../../../test/helpers.js';
 import { Event } from '../events/event.model.js';
 import { Listing, Product } from '../listings/listing.model.js';
 import { User } from '../users/user.model.js';
 import { toWords } from './search.service.js';
 
 useDatabase();
-const find = async (q) => (await browser().get('/api/v1/search').query({ q }).expect(200)).body.data;
+const find = async (q) => (await (await member()).get('/api/v1/search').query({ q }).expect(200)).body.data;
 const nameOf = (card) => card.title ?? card.name ?? card.text;
 const found = async (q) =>
   Object.fromEntries((await find(q)).map(({ category, items }) => [category, items.map(nameOf)]));

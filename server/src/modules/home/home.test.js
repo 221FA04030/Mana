@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { seedSampleData } from '../../../dev/sampleData.js';
-import { browser, useDatabase } from '../../../test/helpers.js';
+import { useDatabase, member } from '../../../test/helpers.js';
 import { Event } from '../events/event.model.js';
 import { Listing, Product } from '../listings/listing.model.js';
 import { Place } from '../places/place.model.js';
@@ -9,7 +9,7 @@ import { Promotion } from '../promotions/promotion.model.js';
 import { User } from '../users/user.model.js';
 
 useDatabase();
-const home = async (query = {}) => (await browser().get('/api/v1/home').query(query).expect(200)).body;
+const home = async (query = {}) => (await (await member()).get('/api/v1/home').query(query).expect(200)).body;
 
 describe('GET /home', () => {
   it('answers an empty database with empty lists', async () => {
@@ -90,7 +90,7 @@ describe('GET /home', () => {
   });
 
   it('refuses a locality that is not text', async () => {
-    await browser().get('/api/v1/home?locality[$ne]=x&locality[$ne]=y').expect(200); // read as an unknown plain key
-    await browser().get('/api/v1/home?locality=a&locality=b').expect(400);
+    await (await member()).get('/api/v1/home?locality[$ne]=x&locality[$ne]=y').expect(200); // read as an unknown plain key
+    await (await member()).get('/api/v1/home?locality=a&locality=b').expect(400);
   });
 });

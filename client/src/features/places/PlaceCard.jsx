@@ -14,7 +14,7 @@ export function PlaceCard({ item }) {
   }
   const Card = CARDS[item.type];
   return (
-    <Link to={`/places/${item.id}`} className="block h-full rounded-2xl">
+    <Link to={`/places/${item.id}`} className="block h-full rounded-xl">
       <Card item={item} />
     </Link>
   );

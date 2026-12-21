@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { browser, signUp, signUpAdmin, useDatabase } from '../../../test/helpers.js';
+import { signUp, signUpAdmin, useDatabase, member } from '../../../test/helpers.js';
 import { Event } from './event.model.js';
 
 useDatabase();
@@ -16,7 +16,7 @@ const body = (extra) => ({
   ...extra,
 });
 const names = async (query) =>
-  (await browser().get(EVENTS).query(query).expect(200)).body.data.map((e) => e.name);
+  (await (await member()).get(EVENTS).query(query).expect(200)).body.data.map((e) => e.name);
 
 describe('events', () => {
   it('shows an event with its registration details once approved', async () => {
@@ -25,10 +25,10 @@ describe('events', () => {
     const sent = body({ price: 0, registrationUrl: 'forms.gle/abc', phone: '98765 43210' });
     const { data } = (await client.post(EVENTS).send(sent).expect(201)).body;
     expect(data.review.status).toBe('pending');
-    await browser().get(`${EVENTS}/${data.id}`).expect(404);
+    await (await member()).get(`${EVENTS}/${data.id}`).expect(404);
     const decision = { decision: 'approved', version: data.review.version };
     await admin.patch(`${EVENTS}/${data.id}/review`).send(decision).expect(200);
-    const seen = (await browser().get(`${EVENTS}/${data.id}`).expect(200)).body.data;
+    const seen = (await (await member()).get(`${EVENTS}/${data.id}`).expect(200)).body.data;
     expect(seen).toMatchObject({
       price: 0,
       registrationUrl: 'https://forms.gle/abc',

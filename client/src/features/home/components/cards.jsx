@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
 import { Icon } from '../../../components/Icon.jsx';
 import { Photo } from '../../../components/Photo.jsx';
-import { formatEventTime, formatPrice, joinParts, timeAgo } from '../../../lib/format.js';
+import { formatDay, formatEventTime, formatPrice, joinParts, timeAgo } from '../../../lib/format.js';
 
-const card = 'overflow-hidden rounded-2xl border border-border bg-surface shadow-xs';
+const card = 'overflow-hidden rounded-xl border border-border bg-surface';
 const topPhoto = 'h-28 w-full';
-const eyebrow = 'text-[10px] font-bold uppercase';
-const heading = 'text-[13px] font-bold text-ink';
-const small = 'text-[11px] text-ink-muted';
+const eyebrow = 'text-[12px] font-semibold';
+const heading = 'text-[15px] font-bold text-ink';
+const small = 'text-[13px] text-ink-muted';
 
 const CONDITIONS = {
   new: { label: 'New', className: 'bg-tile-green text-brand-green-dark' },
@@ -29,7 +29,7 @@ function Count({ icon, value, label }) {
 /** The compact post in Home's carousel; the whole card opens the post. */
 export function PostCard({ post }) {
   return (
-    <Link to={`/posts/${post.id}`} className="block h-full rounded-2xl">
+    <Link to={`/posts/${post.id}`} className="block h-full rounded-xl">
       <article className={`${card} flex h-full flex-col`}>
         <div className="flex items-center gap-2.5 p-3">
           <Photo
@@ -63,7 +63,7 @@ const LISTING_CARDS = { product: ProductCard, bike: RideCard, car: RideCard, hou
 export function ListingCard({ item }) {
   const Card = LISTING_CARDS[item.type];
   return (
-    <Link to={`/listings/${item.id}`} className="block h-full rounded-2xl">
+    <Link to={`/listings/${item.id}`} className="block h-full rounded-xl">
       <Card item={item} />
     </Link>
   );
@@ -195,7 +195,7 @@ export function StayCard({ item }) {
 export function EventCard({ item }) {
   const price = item.price === 0 ? 'Free' : item.price && formatPrice(item.price);
   return (
-    <Link to={`/events/${item.id}`} className="block h-full rounded-2xl">
+    <Link to={`/events/${item.id}`} className="block h-full rounded-xl">
       <PhotoCard
         item={item}
         icon="celebration"
@@ -258,21 +258,23 @@ export function BusinessCard({ item }) {
 
 export function OfferCard({ item }) {
   return (
-    <article className="h-full rounded-2xl border border-border bg-linear-to-r from-lime-banner via-mint-top to-lime-banner p-4">
-      <div className="flex min-h-5 items-center justify-between gap-2">
-        {item.sponsored && (
-          <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-extrabold text-ink uppercase">
-            Sponsored
-          </span>
-        )}
-        {item.code && (
-          <span className="ml-auto font-mono text-[11px] font-bold text-brand-green-deep">
-            Code: {item.code}
-          </span>
-        )}
+    <article className={`${card} flex h-full flex-col`}>
+      {item.imageUrl && <Photo src={item.imageUrl} alt="" icon="campaign" className={topPhoto} />}
+      <div className="flex flex-1 flex-col p-4">
+        {item.sponsored && <p className="text-[12px] font-semibold text-ink-muted">Sponsored</p>}
+        <h3 className="mt-0.5 font-display text-[20px] leading-tight font-bold text-brand-green">
+          {item.title}
+        </h3>
+        <p className="mt-1 mb-3 text-[14px] text-ink-muted">{item.subtitle}</p>
+        <p className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-dashed border-border pt-3 text-[13px]">
+          {item.endsAt && <span>Until {formatDay(item.endsAt)}</span>}
+          {item.code && (
+            <span>
+              Code <span className="font-mono font-bold">{item.code}</span>
+            </span>
+          )}
+        </p>
       </div>
-      <h3 className="mt-2 text-[15px] font-extrabold text-brand-green-deep">{item.title}</h3>
-      <p className="mt-0.5 text-[12px] text-brand-green-dark">{item.subtitle}</p>
     </article>
   );
 }

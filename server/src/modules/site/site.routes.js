@@ -1,13 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import express, { Router } from 'express';
-import { AppError } from '../../utils/AppError.js';
-import { renderHead } from './head.js';
-import { describeItem } from './itemPages.js';
-import { isUnlisted, matchItem, PUBLIC_PAGES } from './pages.js';
-import { buildSitemap } from './sitemap.js';
+import { escapeHtml, renderHead } from './head.js';
+import { FRONT_DOOR, isAppPage } from './pages.js';
 
-const HOUR = 60 * 60 * 1000;
 const HEAD = /<!-- head -->[\s\S]*<!-- \/head -->/;
 
 /** The built client's own files. Those in assets/ have their content in their name, so they never change. */
@@ -26,23 +22,16 @@ function readTemplate(siteDir) {
   return html;
 }
 
-async function describePage(path, config) {
-  if (Object.hasOwn(PUBLIC_PAGES, path))
-    return { status: 200, page: { ...PUBLIC_PAGES[path], isListed: true } };
-  if (isUnlisted(path)) return { status: 200, page: { isListed: false } };
-  const item = matchItem(path);
-  if (!item) return { status: 404, page: { isListed: false } };
-  try {
-    return { status: 200, page: await describeItem(item, config) };
-  } catch (err) {
-    const isMissing = err instanceof AppError && err.status === 404;
-    if (!isMissing) console.error(err);
-    // The app still loads: it says what is wrong, and an owner may see what visitors cannot.
-    return { status: isMissing ? 404 : 500, page: { isListed: false } };
-  }
+/** Every page gets the site's own head: the content behind it is for signed-in members only. */
+function describePage(path) {
+  if (path === FRONT_DOOR) return { status: 200, page: { isListed: true } };
+  return { status: isAppPage(path) ? 200 : 404, page: { isListed: false } };
 }
 
-/** Serves the built client: every address gets the app, with its own title, description and link preview. */
+const sitemapOf = (origin) =>
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${escapeHtml(origin + FRONT_DOOR)}</loc></url>\n</urlset>\n`;
+
+/** Serves the built client: every address gets the app, which shows visitors the sign-in page. */
 export function siteRoutes({ config }) {
   const { siteDir, appOrigin, isProduction } = config;
   const template = readTemplate(siteDir);
@@ -53,17 +42,14 @@ export function siteRoutes({ config }) {
     res.type('text/plain').send(`User-agent: *\n${rules}\n`);
   });
 
-  let sitemap = { xml: null, until: 0 };
-  router.get('/sitemap.xml', async (_req, res) => {
-    if (Date.now() > sitemap.until) {
-      sitemap = { xml: await buildSitemap(appOrigin), until: Date.now() + HOUR };
-    }
-    res.set('Cache-Control', 'public, max-age=3600').type('application/xml').send(sitemap.xml);
+  const sitemap = sitemapOf(appOrigin);
+  router.get('/sitemap.xml', (_req, res) => {
+    res.set('Cache-Control', 'public, max-age=3600').type('application/xml').send(sitemap);
   });
 
-  router.get('/{*path}', async (req, res) => {
+  router.get('/{*path}', (req, res) => {
     const path = req.path.replace(/(.)\/+$/, '$1');
-    const { status, page } = await describePage(path, config);
+    const { status, page } = describePage(path);
     const head = renderHead(page, appOrigin + path, appOrigin);
     // A function, because "$&" in someone's title would mean something in a replacement string.
     const html = template.replace(HEAD, () => head);

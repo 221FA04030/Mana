@@ -35,12 +35,15 @@ Run **one instance**. Rate limits are counted in memory, so a second instance wo
 
 1. Sign up on the site, then make that account an admin:
    `npm run make-admin -w server -- you@example.com`, with `MONGODB_URI` pointing at the real database.
-2. Add the site to Google Search Console and submit `/sitemap.xml`.
+2. Optional: add the site to Google Search Console. Everything is for signed-in members, so search engines
+   and link previews only ever see the sign-in page, and `/sitemap.xml` lists just the front page.
 3. Turn on backups in Atlas.
 
 ## Before inviting people
 
-- Password reset and email verification are not built yet: they need an email service.
+- Signing in is required for every page. Password reset and email verification are not built yet: they need an
+  email service. Until then, /forgot-password points people to Google sign-in or to the team, so give it a contact
+  address before launch.
 - Try one photo upload and one Google sign-in on the real site. Automated checks cannot cover those.
 
 ## Try the image on your computer

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { apiGet, apiSend } from '../../lib/api.js';
 
@@ -14,6 +15,19 @@ export function useMe() {
   return { user: data, isError, error, refetch };
 }
 
+/**
+ * Back and Forward can bring a whole earlier page out of the browser's memory (the back-forward cache),
+ * still believing someone is signed in. Forget that and ask the server again before showing anything.
+ */
+export function useRecheckOnRestore() {
+  const client = useQueryClient();
+  useEffect(() => {
+    const recheck = (event) => event.persisted && client.resetQueries({ queryKey: ME });
+    window.addEventListener('pageshow', recheck);
+    return () => window.removeEventListener('pageshow', recheck);
+  }, [client]);
+}
+
 /** Which sign-in and upload options the server has been set up with. */
 export function useAuthOptions() {
   const { data } = useQuery({
@@ -24,8 +38,8 @@ export function useAuthOptions() {
   return data;
 }
 
-/** Kept when a different person signs in; everything else may hold things only the last one could see. */
-const NOT_PERSONAL = new Set(['me', 'auth-options', 'home']);
+/** Kept when a different person signs in or out; everything else is for members, or only for the last one. */
+const NOT_PERSONAL = new Set(['me', 'auth-options']);
 
 function setMe(client, user) {
   if (client.getQueryData(ME)?.id !== user?.id) {
@@ -34,10 +48,13 @@ function setMe(client, user) {
   client.setQueryData(ME, user);
 }
 
-/** The session ended elsewhere: show the signed-out state instead of buttons that cannot work. */
-const noticeSignOut = (client) => (error) => {
-  if (error.status === 401 && client.getQueryData(ME)) client.setQueryData(ME, null);
-};
+/**
+ * Any answer of 401 means the session has ended (expired, or signed out on another device): forget the
+ * person and what only they could see, which sends them to the sign-in page. Used for every query and change.
+ */
+export function noticeSignOut(client, error) {
+  if (error?.status === 401 && client.getQueryData(ME)) setMe(client, null);
+}
 
 /** A change to the account whose answer is the up-to-date person (or nothing, when it signs out). */
 export function useAccountChange(send) {
@@ -45,7 +62,29 @@ export function useAccountChange(send) {
   return useMutation({
     mutationFn: send,
     onSuccess: (body) => setMe(client, body?.data ?? null),
-    onError: noticeSignOut(client),
+    onError: (error) => noticeSignOut(client, error),
+  });
+}
+
+const LEFT = ['signed-out-on-purpose'];
+
+/** Whether the person chose to sign out, rather than their session ending: then sign-in need not lead back. */
+export const hasSignedOut = (client) => Boolean(client.getQueryData(LEFT));
+
+/**
+ * Signs out (`path` is /auth/logout or /auth/logout-all). Forgetting the person sends them to sign-in,
+ * replacing the page so Back cannot return to it; signing in again then leads Home, not back here.
+ * The marker goes with the next person signed in, like everything else that was the last one's.
+ */
+export function useSignOut(path) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiSend('POST', path),
+    onSuccess: () => {
+      setMe(client, null);
+      client.setQueryData(LEFT, true);
+    },
+    onError: (error) => noticeSignOut(client, error),
   });
 }
 
@@ -55,7 +94,7 @@ export function useAction(send, { refresh = [] } = {}) {
   return useMutation({
     mutationFn: send,
     onSuccess: () => Promise.all(refresh.map((queryKey) => client.invalidateQueries({ queryKey }))),
-    onError: noticeSignOut(client),
+    onError: (error) => noticeSignOut(client, error),
   });
 }
 

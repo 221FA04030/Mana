@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { browser, signUp, signUpAdmin, useDatabase } from '../../../test/helpers.js';
+import { signUp, signUpAdmin, useDatabase, member } from '../../../test/helpers.js';
 import { Place } from '../places/place.model.js';
 
 useDatabase();
@@ -41,8 +41,8 @@ const approve = ({ id, review }) =>
     .patch(`${PROMOTIONS}/${id}/review`)
     .send({ decision: 'approved', version: review.version })
     .expect(200);
-const offers = async () => (await browser().get(PROMOTIONS).expect(200)).body.data;
-const home = async () => (await browser().get('/api/v1/home').expect(200)).body.data;
+const offers = async () => (await (await member()).get(PROMOTIONS).expect(200)).body.data;
+const home = async () => (await (await member()).get('/api/v1/home').expect(200)).body.data;
 
 describe('promotions', () => {
   it('shows an approved offer, labelled and leading to its place', async () => {
@@ -52,7 +52,7 @@ describe('promotions', () => {
     const target = { type: 'place', id: String(place._id) };
     expect(await offers()).toMatchObject([{ title: '20% off lunch', sponsored: true, target }]);
     expect((await home()).offers).toMatchObject([{ code: 'LUNCH20', sponsored: true }]);
-    const { body: seen } = await browser().get(`${PROMOTIONS}/${offer.id}`).expect(200);
+    const { body: seen } = await (await member()).get(`${PROMOTIONS}/${offer.id}`).expect(200);
     expect(seen.data).toMatchObject({ targetName: 'Sai Spice', module: 'restaurants', review: null });
   });
 
@@ -69,7 +69,7 @@ describe('promotions', () => {
     await Place.updateOne({ _id: place._id }, { status: 'pending' });
     expect(await offers()).toEqual([]);
     expect((await home()).offers).toEqual([]);
-    await browser().get(`${PROMOTIONS}/${offer.id}`).expect(404);
+    await (await member()).get(`${PROMOTIONS}/${offer.id}`).expect(404);
     const mine = (await owner.client.get(`${PROMOTIONS}/${offer.id}`).expect(200)).body.data;
     expect(mine.targetName).toBeNull();
   });
@@ -78,7 +78,7 @@ describe('promotions', () => {
     const offer = await create(body({ startsAt: day(3) }));
     await approve(offer);
     expect(await offers()).toEqual([]);
-    await browser().get(`${PROMOTIONS}/${offer.id}`).expect(404);
+    await (await member()).get(`${PROMOTIONS}/${offer.id}`).expect(404);
   });
 
   it("refuses someone else's place, and one that is not approved", async () => {

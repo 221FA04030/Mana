@@ -35,7 +35,7 @@ export function Field({ label, error, hint, ...input }) {
 export function FormError({ error }) {
   if (!error || Object.keys(error.fields ?? {}).length) return null;
   return (
-    <p role="alert" className="rounded-xl bg-coral-flash px-3 py-2 text-[13px] font-semibold text-coral-red">
+    <p role="alert" className="rounded-xl bg-tile-red px-3 py-2 text-[13px] font-semibold text-coral-red">
       {error.message}
     </p>
   );

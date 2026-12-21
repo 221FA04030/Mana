@@ -5,6 +5,8 @@ import { User } from '../users/user.model.js';
 import { Session } from './session.model.js';
 
 const LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
+/** "Remember me" left unticked: the cookie goes when the browser closes, and the session within half a day. */
+const SHORT_LIFETIME_MS = 12 * 60 * 60 * 1000;
 const hash = (token) => createHash('sha256').update(token).digest('hex');
 
 /** The __Host- prefix makes browsers insist on https and this exact host; plain http needs a plain name. */
@@ -26,10 +28,11 @@ export function createSessions({ isProduction }) {
   const options = cookieOptions(isProduction);
 
   return {
-    async start(res, userId) {
+    async start(res, userId, { remember = true } = {}) {
       const token = randomBytes(32).toString('base64url');
-      await Session.create({ tokenHash: hash(token), userId, expiresAt: new Date(Date.now() + LIFETIME_MS) });
-      res.cookie(name, token, { ...options, maxAge: LIFETIME_MS });
+      const lifetime = remember ? LIFETIME_MS : SHORT_LIFETIME_MS;
+      await Session.create({ tokenHash: hash(token), userId, expiresAt: new Date(Date.now() + lifetime) });
+      res.cookie(name, token, remember ? { ...options, maxAge: lifetime } : options);
     },
 
     async end(req, res) {

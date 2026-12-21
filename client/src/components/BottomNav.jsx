@@ -8,26 +8,24 @@ export function BottomNav() {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <div className="mx-auto grid h-16 max-w-5xl grid-cols-5 items-center px-2">
+      <div className="mx-auto grid h-16 max-w-xl grid-cols-5">
         {NAV_ITEMS.map(({ to, label, icon }) => (
           <NavLink
             key={to}
             to={to}
             end
             className={({ isActive }) =>
-              `relative flex h-full flex-col items-center justify-center gap-0.5 ${isActive ? 'text-brand-green' : 'text-ink-muted hover:text-ink'}`
+              `flex flex-col items-center justify-center gap-1 -outline-offset-2 ${isActive ? 'text-brand-green' : 'text-ink-muted'}`
             }
           >
             {({ isActive }) => (
               <>
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-3 top-0 h-0.5 rounded-full bg-brand-green"
-                  />
-                )}
-                <Icon name={isActive ? `${icon}_fill` : icon} size={21} />
-                <span className={`text-[11px] ${isActive ? 'font-bold' : 'font-medium'}`}>{label}</span>
+                <span className={`rounded-full px-4 py-0.5 ${isActive ? 'bg-mint-hero' : ''}`}>
+                  <Icon name={isActive ? `${icon}_fill` : icon} size={22} />
+                </span>
+                <span className={`text-[12px] leading-none ${isActive ? 'font-bold' : 'font-medium'}`}>
+                  {label}
+                </span>
               </>
             )}
           </NavLink>

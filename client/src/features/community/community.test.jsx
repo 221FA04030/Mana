@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { openApp, RAVI } from '../../test/openApp.jsx';
+import { openApp, RAVI, SIGNED_OUT } from '../../test/openApp.jsx';
 
 const page = (data, hasMore = false, number = 1) => [200, { data, meta: { page: number, hasMore } }];
 const POST = {
@@ -50,11 +50,11 @@ describe('community feed', () => {
     expect(liked).toHaveAccessibleName('Like, 4 so far');
   });
 
-  it('sends signed-out people to sign in, and back', async () => {
-    const { user, router, sent } = openApp('/posts/p1', postPage);
-    await user.click(await screen.findByRole('button', { name: 'Like, 3 so far' }));
+  it('sends signed-out people to sign in, and shows them nothing of the post', async () => {
+    const { router, sent } = openApp('/posts/p1', { ...SIGNED_OUT, ...postPage });
+    await screen.findByRole('heading', { name: 'Welcome to Mana Tenali' });
     expect(router.state.location.pathname + router.state.location.search).toBe('/login?next=%2Fposts%2Fp1');
-    expect(sent('PUT', '/posts/p1/like')).toEqual([]);
+    expect(sent('GET', '/posts/p1')).toEqual([]);
   });
 });
 

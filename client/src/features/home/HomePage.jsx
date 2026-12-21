@@ -1,29 +1,45 @@
+import { SampleNotice } from '../../components/SampleNotice.jsx';
 import { LoadError } from '../../components/StateCard.jsx';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { PromoBanners } from './components/PromoBanners.jsx';
-import { ShortcutGrid } from './components/ShortcutGrid.jsx';
-import { HomeSections } from './components/HomeSections.jsx';
+import { AroundTown } from './components/AroundTown.jsx';
+import { BuyAndRent } from './components/BuyAndRent.jsx';
+import { CategoryBar } from './components/CategoryBar.jsx';
+import { Community } from './components/Community.jsx';
+import { Events } from './components/Events.jsx';
+import { Food } from './components/Food.jsx';
+import { Hero } from './components/Hero.jsx';
+import { NearYou } from './components/NearYou.jsx';
+import { Offers } from './components/Offers.jsx';
+import { Promotions } from './components/Promotions.jsx';
 import { useHome } from './useHome.js';
 
-const NO_BANNERS = [];
-
-/** Home, in the order of the reference design (Docs/). Banners and shortcuts never wait for data. */
+/** Hero, categories and town photos never wait for data. Every section handles its own loading and emptiness. */
 export function HomePage() {
   usePageTitle(null);
-  const { data, isError, error, refetch } = useHome();
-
+  const { data: home, isError, error, refetch } = useHome();
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="sr-only">Mana Tenali: everything local in Tenali</h1>
-      <PromoBanners banners={data?.banners ?? NO_BANNERS} />
-      <ShortcutGrid />
-      {isError && !data ? (
-        <div className="px-4">
-          <LoadError title="Local listings didn't load" error={error} onRetry={refetch} />
-        </div>
-      ) : (
-        <HomeSections home={data} />
-      )}
-    </div>
+    <>
+      <Hero />
+      <CategoryBar />
+      <div className="flex flex-col gap-12 py-6 md:gap-16 md:py-10">
+        <SampleNotice />
+        <AroundTown />
+        {isError && !home ? (
+          <div className="wrap">
+            <LoadError title="Local listings didn't load" error={error} onRetry={refetch} />
+          </div>
+        ) : (
+          <>
+            <Promotions banners={home?.banners} />
+            <NearYou businesses={home?.businesses} services={home?.services} />
+            <Food places={home?.food} />
+            <Offers offers={home?.offers} />
+            <Events events={home?.events} />
+            <Community posts={home?.community} />
+            <BuyAndRent home={home} />
+          </>
+        )}
+      </div>
+    </>
   );
 }

@@ -8,7 +8,7 @@ import { pillButton } from '../../components/StateCard.jsx';
 import { MODULES } from '../../config/modules.js';
 import { formatDay } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { BannerCard } from '../home/components/PromoBanners.jsx';
+import { BannerCard } from '../home/components/Promotions.jsx';
 import { KINDS } from '../review/kinds.js';
 import { ReviewTools } from '../review/ReviewTools.jsx';
 import { useReviewed } from '../review/useReviewed.js';

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { browser, signUp, useDatabase } from '../../../test/helpers.js';
+import { browser, signUp, useDatabase, member } from '../../../test/helpers.js';
 import { User } from '../users/user.model.js';
 import { Comment } from './comment.model.js';
 import { Post } from './post.model.js';
@@ -23,7 +23,7 @@ describe('posts', () => {
     await browser().post(POSTS).send({ text: 'Hi' }).expect(401);
     const { client, id } = await signUp();
     const post = await create(client, { locality: 'Morrispet' });
-    const seen = await get(browser(), post.id);
+    const seen = await get(await member(), post.id);
     expect(seen).toMatchObject({
       text: 'Hello Tenali',
       locality: 'Morrispet',
@@ -94,7 +94,7 @@ describe('posts', () => {
     await client.delete(`${comments}/${body.data.id}`).expect(403);
     await User.updateOne({ name: 'Ravi Teja' }, { role: 'admin' });
     await client.delete(`${comments}/${body.data.id}`).expect(204);
-    expect((await browser().get(comments).expect(200)).body.data).toEqual([]);
+    expect((await (await member()).get(comments).expect(200)).body.data).toEqual([]);
     expect((await get(client, id)).commentCount).toBe(0);
   });
 
@@ -130,7 +130,7 @@ describe('posts', () => {
 describe('public profile and reports', () => {
   it('shows a person without their email', async () => {
     const { id } = await signUp();
-    const { body } = await browser().get(`/api/v1/users/${id}`).expect(200);
+    const { body } = await (await member()).get(`/api/v1/users/${id}`).expect(200);
     expect(Object.keys(body.data).sort()).toEqual(['avatarUrl', 'id', 'joinedAt', 'locality', 'name']);
   });
 

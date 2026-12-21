@@ -8,7 +8,7 @@ import { Photo } from '../../components/Photo.jsx';
 import { pillButton } from '../../components/StateCard.jsx';
 import { apiSend } from '../../lib/api.js';
 import { uploadPhoto } from '../../lib/uploadPhoto.js';
-import { useAccountChange, useAuthOptions } from '../auth/useAuth.js';
+import { useAccountChange, useAuthOptions, useSignOut } from '../auth/useAuth.js';
 import { SignedIn } from './SignedIn.jsx';
 
 const card = 'rounded-2xl border border-border bg-surface p-4 shadow-xs';
@@ -117,8 +117,8 @@ function DetailsForm({ user }) {
 }
 
 function SignOut() {
-  const here = useAccountChange(() => apiSend('POST', '/auth/logout'));
-  const everywhere = useAccountChange(() => apiSend('POST', '/auth/logout-all'));
+  const here = useSignOut('/auth/logout');
+  const everywhere = useSignOut('/auth/logout-all');
   const isBusy = here.isPending || everywhere.isPending;
   return (
     <div className="flex flex-col gap-3">
@@ -137,7 +137,7 @@ function SignOut() {
 
 export function ProfilePage() {
   return (
-    <SignedIn title="Profile" icon="person" reason="You can browse everything without an account.">
+    <SignedIn title="Profile" icon="person" reason="Sign in to see your profile.">
       {(user) => (
         <div className="flex max-w-lg flex-col gap-3">
           <Avatar user={user} />

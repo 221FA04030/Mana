@@ -37,8 +37,19 @@ try {
   page.on('console', (m) => m.type() === 'error' && failures.push(`console: ${m.text()}`));
   page.on('pageerror', (e) => failures.push(`page error: ${e.message}`));
 
-  const { events } = (await (await fetch(`${SITE}/api/v1/home`)).json()).data;
-  const { businesses } = (await (await fetch(`${SITE}/api/v1/home`)).json()).data;
+  // Everything but signing in is for members: join once, and use that session in the browser too.
+  const joined = await fetch(`${SITE}/api/v1/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: SITE },
+    body: JSON.stringify({ name: 'Site Check', email: 'site@example.com', password: 'correct horse' }),
+  });
+  check('a visitor can join', joined.status === 201, String(joined.status));
+  const [cookie] = joined.headers.getSetCookie()[0].split(';');
+  const home = await fetch(`${SITE}/api/v1/home`, { headers: { cookie } });
+  check('the API wants a session', (await fetch(`${SITE}/api/v1/home`)).status === 401);
+  const { events, businesses } = (await home.json()).data;
+  const [name, value] = cookie.split('=');
+  await page.setCookie({ name, value, url: SITE });
   for (const path of [
     '/',
     '/marketplace',
@@ -49,9 +60,11 @@ try {
     const response = await page.goto(SITE + path, { waitUntil: 'networkidle0' });
     const served = /<title>(.*?)<\/title>/.exec(await response.text())[1].replaceAll('&amp;', '&');
     check(`${path} opens`, response.status() === 200 && (await page.$('main h1, main section')) !== null);
-    if (path !== '/login') check(`${path} keeps its title`, (await page.title()) === served, served);
+    // Pages are for members, so what the server sends before sign-in names nothing in particular.
+    check(`${path} serves the general title`, served === 'Mana Tenali: everything local in Tenali', served);
   }
 
+  await page.deleteCookie({ name, url: SITE });
   await page.goto(`${SITE}/signup`, { waitUntil: 'networkidle0' });
   await page.type('input[name="name"]', 'Ravi Teja');
   await page.type('input[name="email"]', 'ravi@example.com');

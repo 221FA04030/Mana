@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { browser, signUp, signUpAdmin, useDatabase } from '../../../test/helpers.js';
+import { browser, signUp, signUpAdmin, useDatabase, member } from '../../../test/helpers.js';
 import { Place } from './place.model.js';
 
 useDatabase();
@@ -25,7 +25,7 @@ const create = async (client, type = 'restaurant', extra = {}) =>
 const review = (client, place, decision, note) =>
   client.patch(`${PLACES}/${place.id}/review`).send({ decision, note, version: place.review.version });
 const names = async (query = {}) =>
-  (await browser().get(PLACES).query(query).expect(200)).body.data.map((p) => p.name);
+  (await (await member()).get(PLACES).query(query).expect(200)).body.data.map((p) => p.name);
 
 describe('places', () => {
   it.each(Object.keys(BODIES))('keeps a new %s hidden until an admin approves it', async (type) => {
@@ -33,12 +33,12 @@ describe('places', () => {
     const admin = await signUpAdmin();
     const place = await create(client, type);
     expect(place).toMatchObject({ type, isMine: true, review: { status: 'pending' } });
-    await browser().get(`${PLACES}/${place.id}`).expect(404);
+    await (await member()).get(`${PLACES}/${place.id}`).expect(404);
     expect(await names()).toEqual([]);
     expect((await admin.get(`${PLACES}/waiting`).expect(200)).body.data).toHaveLength(1);
 
     await review(admin, place, 'approved').expect(200);
-    const { body } = await browser().get(`${PLACES}/${place.id}`).expect(200);
+    const { body } = await (await member()).get(`${PLACES}/${place.id}`).expect(200);
     expect(body.data).toMatchObject({ name: 'Sai Spice', isMine: false, review: null, rating: null });
     expect(await names({ type })).toEqual(['Sai Spice']);
     expect((await admin.get(`${PLACES}/waiting`)).body.data).toEqual([]);

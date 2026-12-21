@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { browser, ORIGIN, signUp, useDatabase } from '../../../test/helpers.js';
+import { browser, member, ORIGIN, signUp, useDatabase } from '../../../test/helpers.js';
 import { Event } from '../events/event.model.js';
 import { Product } from '../listings/listing.model.js';
 import { Place } from '../places/place.model.js';
@@ -49,52 +49,40 @@ async function content() {
 }
 
 describe('the pages', () => {
-  it('gives each its own title, description and address', async () => {
-    const page = await html('/bikes?q=activa');
-    expect(page).toContain('<title>Bike Rentals · Mana Tenali</title>');
-    expect(page).toContain(`<link rel="canonical" href="${ORIGIN}/bikes" />`);
+  it('lets search engines find only the front door, which shows the sign-in page', async () => {
+    const page = await html('/');
+    expect(page).toContain('<title>Mana Tenali: everything local in Tenali</title>');
+    expect(page).toContain(`<link rel="canonical" href="${ORIGIN}/" />`);
     expect(page).toContain(`content="${ORIGIN}/share.png"`);
     expect(page).toContain('<div id="root">');
     expect(page).not.toContain('noindex');
   });
 
-  it('describes a listing, without its phone number and without trusting its words', async () => {
-    const { table } = await content();
-    const page = await html(`/listings/${table.id}`);
-    expect(page).toContain('₹3,500 · Kothapet');
-    expect(page).toContain('"@type":"Product"');
-    expect(page).toContain('&lt;script&gt;alert(&quot;$&amp;&quot;)');
-    expect(page.match(/<script/g)).toHaveLength(1);
-    expect(page).not.toContain('9876543210');
-  });
-
-  it('describes places and events for search engines', async () => {
-    const { shop, fair } = await content();
-    expect(await html(`/places/${shop.id}`)).toContain('"@type":"Restaurant"');
-    expect(await html(`/events/${fair.id}`)).toContain(`"startDate":"${fair.startsAt.toISOString()}"`);
-    await fair.updateOne({ startsAt: hour(-3), endsAt: hour(-1) });
-    expect(await html(`/events/${fair.id}`)).toContain('noindex');
-  });
-
-  it('answers 404 for what is gone or waiting, still with the app', async () => {
-    const { shop } = await content();
-    await shop.updateOne({ status: 'pending' });
-    for (const path of [`/places/${shop.id}`, '/nope', '/posts/64b000000000000000000000']) {
-      const page = await html(path, 404);
+  it("tells visitors nothing about members' content, not even in link previews", async () => {
+    const { table, shop, fair } = await content();
+    for (const path of [`/listings/${table.id}`, `/places/${shop.id}`, `/events/${fair.id}`, '/bikes?q=x']) {
+      const page = await html(path);
+      expect(page).toContain('<title>Mana Tenali: everything local in Tenali</title>');
       expect(page).toContain('noindex');
-      expect(page).not.toContain('Ravi');
+      expect(page).not.toMatch(/Ravi|Fair|3,500|alert|ld\+json/);
       expect(page).toContain('<div id="root">');
     }
   });
 
-  it.each(['/profile', '/search?q=x', '/login', '/listings/new'])('keeps %s out of search', async (path) => {
-    expect(await html(path)).toContain('noindex');
+  it('answers 404 for addresses the app does not have, still with the app', async () => {
+    for (const path of ['/nope', '/listings/not-an-id']) {
+      const page = await html(path, 404);
+      expect(page).toContain('noindex');
+      expect(page).toContain('<div id="root">');
+    }
   });
 
-  it("keeps people's own pages out of search", async () => {
-    const { id } = await signUp();
-    expect(await html(`/people/${id}`)).toContain('noindex');
-  });
+  it.each(['/profile', '/search?q=x', '/login', '/signup', '/forgot-password', '/listings/new'])(
+    'keeps %s out of search',
+    async (path) => {
+      expect(await html(path)).toContain('noindex');
+    },
+  );
 });
 
 describe('files', () => {
@@ -104,14 +92,12 @@ describe('files', () => {
     expect((await visit('/')).headers['cache-control']).toBe('no-cache');
   });
 
-  it('lists what visitors can see in the sitemap', async () => {
-    const { table, shop, fair } = await content();
-    await shop.updateOne({ status: 'hidden' });
+  it('lists only the front door in the sitemap', async () => {
+    const { table } = await content();
     const { text } = await visit('/sitemap.xml').expect(200);
-    expect(text).toContain(`<loc>${ORIGIN}/listings/${table.id}</loc>`);
-    expect(text).toContain(`/events/${fair.id}`);
-    expect(text).toContain(`<loc>${ORIGIN}/street-food</loc>`);
-    expect(text).not.toContain(shop.id);
+    expect(text.match(/<loc>/g)).toHaveLength(1);
+    expect(text).toContain(`<loc>${ORIGIN}/</loc>`);
+    expect(text).not.toContain(table.id);
   });
 
   it('invites search engines only in production', async () => {
@@ -120,7 +106,7 @@ describe('files', () => {
   });
 
   it('still answers unknown API addresses as JSON', async () => {
-    const res = await visit('/api/v1/nope').expect(404);
+    const res = await (await member({ siteDir })).get('/api/v1/nope').expect(404);
     expect(res.body.error.code).toBeTruthy();
     expect(res.headers['cache-control']).toBe('private, no-cache');
   });

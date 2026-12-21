@@ -14,7 +14,7 @@ const API_PORT = 4190;
 const URL_ = `http://localhost:${PORT}`;
 const OUT = fileURLToPath(new URL('./output/', import.meta.url));
 const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const WIDTHS = [320, 390, 768, 1024, 1440];
+const WIDTHS = [320, 360, 390, 430, 768, 1024, 1440];
 const PATHS = [
   '/',
   '/community',
@@ -38,8 +38,7 @@ const PATHS = [
   '/notifications',
   '/activity',
   '/profile',
-  '/login',
-  '/signup',
+  '/photo-credits',
   '/nope',
 ];
 
@@ -52,13 +51,18 @@ function check(name, ok, detail = '') {
 
 let visitors = 0;
 
-async function openPage(browser, width, { reduced = false, expected = 0 } = {}) {
+/**
+ * A new visitor with their own cookies. Everything but signing in is for members, so `member` (the
+ * default) first creates an account for them through the API, the way the sign-up form would.
+ */
+async function openPage(browser, width, { reduced = false, expected = 0, member = true } = {}) {
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
   await page.setViewport({ width, height: 844 });
   // Each visitor has their own address, so the API's per-address limits stay on and count as in real life.
   visitors += 1;
-  await page.setExtraHTTPHeaders({ 'X-Forwarded-For': `10.0.0.${visitors}` });
+  const number = visitors;
+  await page.setExtraHTTPHeaders({ 'X-Forwarded-For': `10.0.0.${number}` });
   if (reduced) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   page.on('console', (m) => {
     // Chrome logs every refused request; `expected` is the status a check causes on purpose.
@@ -72,6 +76,20 @@ async function openPage(browser, width, { reduced = false, expected = 0 } = {}) 
     if (reason !== 'net::ERR_ABORTED')
       failures.push(`request failed at ${width}: ${request.url()} ${reason}`);
   });
+  if (member) {
+    const joined = await fetch(`${URL_}/api/v1/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: URL_, 'X-Forwarded-For': `10.0.0.${number}` },
+      body: JSON.stringify({
+        name: `Visitor ${number}`,
+        email: `visitor${number}@example.com`,
+        password: 'correct horse',
+      }),
+    });
+    if (joined.status !== 201) failures.push(`visitor ${number} could not sign up: ${joined.status}`);
+    const [name, value] = joined.headers.getSetCookie()[0].split(';')[0].split('=');
+    await page.setCookie({ name, value, url: URL_ });
+  }
   return page;
 }
 
@@ -95,28 +113,36 @@ const ITEM_LINKS = [
   ['/offers', 'main a[href^="/offers/"]:not([href*="new"])'],
 ];
 
-async function checkWidth(browser, width) {
-  const page = await openPage(browser, width);
+/** Opens every page once and resizes it through `widths`, so each width is checked without loading again. */
+async function checkWidths(browser, widths) {
+  const page = await openPage(browser, widths[0]);
+  const atEach = async (name, extra) => {
+    for (const width of widths) {
+      await page.setViewport({ width, height: 844 });
+      await checkScroll(page, `${name} @${width}`);
+      await extra?.(width);
+    }
+  };
   for (const path of PATHS) {
     await page.goto(URL_ + path, { waitUntil: 'networkidle0' });
-    await checkScroll(page, `${path} @${width}`);
+    await atEach(path);
   }
   for (const [from, link] of ITEM_LINKS) {
     await page.goto(URL_ + from, { waitUntil: 'networkidle0' });
     const href = await page.$eval(link, (a) => a.getAttribute('href'));
     await page.goto(URL_ + href, { waitUntil: 'networkidle0' });
     const name = href.split('/')[1];
-    check(`opens ${name} @${width}`, (await page.$$('main h1')).length === 1);
-    await checkScroll(page, `${name} @${width}`);
-    await page.screenshot({ path: `${OUT}${name}-${width}.png` });
+    check(`opens ${name}`, (await page.$$('main h1')).length === 1);
+    await atEach(name, (width) => page.screenshot({ path: `${OUT}${name}-${width}.png` }));
   }
   await page.goto(URL_, { waitUntil: 'networkidle0' });
-  const navs = await page.$$eval(
-    'nav[aria-label="Main"]',
-    (all) => all.filter((n) => n.offsetParent || n.offsetHeight).length,
-  );
-  check(`one main navigation @${width}`, navs === 1, String(navs));
-  await page.screenshot({ path: `${OUT}home-${width}.png`, fullPage: true });
+  await atEach('Home', async (width) => {
+    const navs = await page.$$eval(
+      'nav[aria-label="Main"]',
+      (all) => all.filter((n) => n.offsetParent || n.offsetHeight).length,
+    );
+    check(`one main navigation @${width}`, navs === 1, String(navs));
+  });
 }
 
 async function checkBehaviour(browser) {
@@ -131,8 +157,8 @@ async function checkBehaviour(browser) {
     shortcuts.every((href) => /^\/[a-z-]+$/.test(href)),
     shortcuts.join(' '),
   );
-  const still = await page.$eval('.promo-track', (t) => getComputedStyle(t).animationName);
-  check('no banner motion when reduced motion is asked for', still === 'none', still);
+  const moving = await page.evaluate(() => document.getAnimations().length);
+  check('nothing moves when reduced motion is asked for', moving === 0, String(moving));
 
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.click('header button');
@@ -142,39 +168,58 @@ async function checkBehaviour(browser) {
     [...document.querySelectorAll('dialog button')].find((b) => b.textContent === 'Kothapet').click(),
   );
   await page.waitForFunction(
-    () => document.querySelector('#sec-marketplace h3').textContent === 'Activa 6G (2023)',
+    () => document.querySelector('#sec-marketplace li').textContent.includes('Activa 6G (2023)'),
     { timeout: 5000 },
   );
   check('locality reorders listings', true);
 }
 
-async function checkBanner(browser) {
-  const page = await openPage(browser, 390);
+/** Home's own promises: photos load, nothing hides behind the bars, everything is easy to press. */
+async function checkHome(browser, width) {
+  const page = await openPage(browser, width);
   await page.goto(URL_, { waitUntil: 'networkidle0' });
-  const x = () => page.$eval('.promo-track', (t) => t.getBoundingClientRect().left);
-  const from = await x();
-  await new Promise((r) => setTimeout(r, 500));
-  check('banner moves', (await x()) < from);
-  await page.hover('.promo-viewport');
-  await new Promise((r) => setTimeout(r, 100)); // the pause applies on the next frame
-  const held = await x();
-  await new Promise((r) => setTimeout(r, 400));
-  check('banner pauses under the pointer', Math.abs((await x()) - held) < 0.5);
-  // Last: once a script has played an animation, CSS can no longer pause it.
-  const seam = await page.$eval('.promo-track', (t) => {
-    const animation = t.getAnimations()[0];
-    animation.pause();
-    const at = (ms, card) => {
-      animation.currentTime = ms;
-      return card.getBoundingClientRect().left;
-    };
-    const [first, copy] = t.children;
-    const jump = Math.abs(at(0, first) - at(31_999.99, copy));
-    animation.currentTime = 0;
-    animation.play();
-    return jump;
+  const hero = await page.evaluate(() => {
+    const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+    return { photoTop: box('main img').top, searchEnd: box('#hero-search').bottom, screen: innerHeight };
   });
-  check('banner loop has no jump', seam < 0.5, `${seam}px`);
+  check(`the hero starts at the top @${width}`, hero.photoTop === 0, String(hero.photoTop));
+  check(`the search box is on the first screen @${width}`, hero.searchEnd < hero.screen - 64);
+
+  await page.$$eval('main img', (all) => all.forEach((img) => (img.loading = 'eager')));
+  const photos = await page.evaluate(async () => {
+    const all = [...document.querySelectorAll('main img')];
+    await Promise.allSettled(all.map((img) => img.decode()));
+    return all.map((img) => ({ ok: img.naturalWidth > 0, alt: img.alt, src: img.currentSrc }));
+  });
+  check(`every photo loads @${width}`, photos.length >= 7 && photos.every(({ ok }) => ok));
+  check(`the site's photos are described @${width}`, photos.filter(({ alt }) => alt).length >= 7);
+  check(`photos are served small @${width}`, photos[0].src.includes('.avif'), photos[0].src);
+
+  const small = await page.$$eval('main section a, main nav a, header a, header button, nav a', (all) =>
+    all
+      .filter((a) => a.offsetParent && !a.closest('h3, p'))
+      .map((a) => ({ text: a.innerText || a.ariaLabel, height: a.getBoundingClientRect().height }))
+      .filter(({ height }) => height < 32),
+  );
+  check(`links are tall enough to press @${width}`, small.length === 0, JSON.stringify(small));
+
+  await page.screenshot({ path: `${OUT}home-${width}.png` });
+  await page.screenshot({ path: `${OUT}home-${width}-full.png`, fullPage: true });
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const search = await page.waitForSelector('button[aria-label="Go to search"]');
+  const covered = await page.evaluate(() => {
+    const bar = [...document.querySelectorAll('nav[aria-label="Main"]')].find(
+      (nav) => getComputedStyle(nav).position === 'fixed',
+    );
+    const last = document.querySelector('nav[aria-label="Footer"]').getBoundingClientRect().bottom;
+    return bar?.offsetHeight ? last > bar.getBoundingClientRect().top : false;
+  });
+  check(`the bottom bar hides nothing @${width}`, !covered);
+  await search.click();
+  await page.waitForFunction(() => window.scrollY === 0 && document.activeElement.id === 'hero-search');
+  await page.keyboard.type('biryani');
+  await Promise.all([page.waitForNavigation(), page.keyboard.press('Enter')]).catch(() => {});
+  check(`search works from Home @${width}`, page.url().endsWith('/search?q=biryani'), page.url());
 }
 
 /** Type into a field found by its label. */
@@ -186,7 +231,20 @@ const see = (page, text) =>
 
 /** A new person: sign up, change details, reload, sign out, sign back in. */
 async function checkAccount(browser) {
-  const page = await openPage(browser, 390);
+  const page = await openPage(browser, 390, { member: false });
+  for (const path of ['/', '/explore', '/photo-credits']) {
+    await page.goto(URL_ + path, { waitUntil: 'networkidle0' });
+    check(`visitors are asked to sign in at ${path}`, new URL(page.url()).pathname === '/login', page.url());
+  }
+  for (const path of ['/login', '/signup', '/forgot-password']) {
+    await page.goto(URL_ + path, { waitUntil: 'networkidle0' });
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewport({ width, height: 844 });
+      await checkScroll(page, `${path} @${width}`);
+    }
+  }
+  await page.setViewport({ width: 390, height: 844 });
+  await page.screenshot({ path: `${OUT}login.png` });
   await page.goto(`${URL_}/activity`, { waitUntil: 'networkidle0' });
   await page.$eval('main a[href^="/signup"]', (a) => a.click());
   await page.waitForSelector('input[name="name"]');
@@ -210,8 +268,9 @@ async function checkAccount(browser) {
   check('scripts cannot read the session cookie', readable === '', readable);
 
   await press(page, 'Sign out');
-  await see(page, "You're not signed in");
-  await page.goto(`${URL_}/login`, { waitUntil: 'networkidle0' });
+  await page.waitForFunction(() => location.pathname === '/login');
+  await page.goto(`${URL_}/profile`, { waitUntil: 'networkidle0' });
+  check('signed out means signed out', new URL(page.url()).pathname === '/login', page.url());
   await fill(page, 'Email', 'ravi@example.com');
   await page.type('input[name="password"]', 'correct horse');
   await press(page, 'Sign in');
@@ -220,7 +279,7 @@ async function checkAccount(browser) {
 }
 
 async function signUp(browser, name, expected) {
-  const page = await openPage(browser, 390, { expected });
+  const page = await openPage(browser, 390, { expected, member: false });
   await page.goto(`${URL_}/signup?next=/community`, { waitUntil: 'networkidle0' });
   await fill(page, 'Your name', name);
   await fill(page, 'Email', `${name.toLowerCase()}@example.com`);
@@ -303,7 +362,10 @@ const setDate = (page, name, days) =>
 
 /** An owner adds a shop; an admin approves it; a visitor finds it. */
 async function checkApproval(browser) {
-  const [owner, admin] = await Promise.all([signUp(browser, 'Meena'), openPage(browser, 390)]);
+  const [owner, admin] = await Promise.all([
+    signUp(browser, 'Meena'),
+    openPage(browser, 390, { member: false }),
+  ]);
   await owner.goto(`${URL_}/places/new?type=business`, { waitUntil: 'networkidle0' });
   await owner.type('input[name="name"]', 'Meena Tailors');
   await owner.type('input[name="category"]', 'Tailoring');
@@ -348,7 +410,7 @@ async function checkApproval(browser) {
   await press(admin, 'Approve');
   await see(admin, 'Admin: Live');
   await visitor.goto(URL_, { waitUntil: 'networkidle0' });
-  const banner = await visitor.$$eval('.promo-track > div:first-child a', (all) => {
+  const banner = await visitor.$$eval('section[aria-label="Promotions"] a', (all) => {
     const found = all.find((a) => a.textContent.includes('Blouse stitching'));
     return found && { href: found.getAttribute('href'), text: found.textContent };
   });
@@ -402,8 +464,9 @@ try {
   browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--disable-gpu'] });
   await (await openPage(browser, 390)).goto(URL_, { waitUntil: 'networkidle0' }); // warms the dev server once
   await Promise.all([
-    ...WIDTHS.map((w) => checkWidth(browser, w)),
-    checkBanner(browser),
+    checkWidths(browser, WIDTHS.slice(0, 4)),
+    checkWidths(browser, WIDTHS.slice(4)),
+    ...[360, 768, 1440].map((w) => checkHome(browser, w)),
     checkAccount(browser),
     checkPostsAndListings(browser),
     checkApproval(browser),

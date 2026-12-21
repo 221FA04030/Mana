@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { browser, signUp, signUpAdmin, useDatabase } from '../../../test/helpers.js';
+import { browser, signUp, signUpAdmin, useDatabase, member } from '../../../test/helpers.js';
 import { Place } from '../places/place.model.js';
 
 useDatabase();
@@ -47,14 +47,14 @@ describe('moderation', () => {
     await act('hide', {}).expect(400);
     await act('hide', { note: 'This is a scam' }).expect(204);
     expect(await reported()).toEqual([]);
-    await browser().get(`${API}/posts/${post.id}`).expect(404);
+    await (await member()).get(`${API}/posts/${post.id}`).expect(404);
     await ravi.client.get(`${API}/posts/${post.id}`).expect(404);
     expect((await admin.get(`${API}/posts/${post.id}`).expect(200)).body.data.isHidden).toBe(true);
     const [news] = (await ravi.client.get(`${API}/notifications`)).body.data;
     expect(news).toMatchObject({ outcome: 'hidden', note: 'This is a scam', canOpen: false });
 
     await act('restore').expect(204);
-    await browser().get(`${API}/posts/${post.id}`).expect(200);
+    await (await member()).get(`${API}/posts/${post.id}`).expect(200);
     await act('restore').expect(404);
   });
 
@@ -62,7 +62,7 @@ describe('moderation', () => {
     await report(sita, 'post', post.id);
     await act('keep').expect(204);
     expect(await reported()).toEqual([]);
-    await browser().get(`${API}/posts/${post.id}`).expect(200);
+    await (await member()).get(`${API}/posts/${post.id}`).expect(200);
     await report(sita, 'post', post.id);
     expect(await reported()).toHaveLength(1);
   });

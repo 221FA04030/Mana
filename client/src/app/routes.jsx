@@ -3,9 +3,13 @@ import { PLACE_TYPES } from '../config/placeTypes.js';
 import { CommunityPage } from '../features/community/CommunityPage.jsx';
 import { ActivityPage } from '../features/account/ActivityPage.jsx';
 import { ProfilePage } from '../features/account/ProfilePage.jsx';
+import { AuthLayout } from '../features/auth/AuthLayout.jsx';
 import { AuthPage } from '../features/auth/AuthPage.jsx';
+import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage.jsx';
+import { RequireAuth } from '../features/auth/RequireAuth.jsx';
 import { NewPostPage } from '../features/community/NewPostPage.jsx';
 import { PostPage } from '../features/community/PostPage.jsx';
+import { PhotoCreditsPage } from '../features/credits/PhotoCreditsPage.jsx';
 import { EditEventPage, NewEventPage } from '../features/events/EventFormPage.jsx';
 import { EventPage } from '../features/events/EventPage.jsx';
 import { EventsPage } from '../features/events/EventsPage.jsx';
@@ -28,48 +32,59 @@ import { SearchPage } from '../features/search/SearchPage.jsx';
 import { CrashPage, NotFoundPage } from './ErrorPages.jsx';
 import { Layout } from './Layout.jsx';
 
+/** Signing in, up and getting back in: the only pages anyone not signed in can open. */
+const authPages = [
+  { path: 'login', element: <AuthPage key="login" mode="login" /> },
+  { path: 'signup', element: <AuthPage key="signup" mode="signup" /> },
+  { path: 'forgot-password', element: <ForgotPasswordPage /> },
+  { path: 'reset-password', element: <ForgotPasswordPage /> },
+];
+
+/** Everything else is for signed-in members: RequireAuth sends anyone else to /login and back. */
+const memberPages = [
+  { index: true, element: <HomePage /> },
+  { path: 'community', element: <CommunityPage /> },
+  { path: 'community/new', element: <NewPostPage /> },
+  { path: 'posts/:id', element: <PostPage /> },
+  { path: 'people/:id', element: <PersonPage /> },
+  ...Object.entries(LISTING_TYPES).map(([key, { path }]) => ({
+    path: path.slice(1),
+    element: <BrowsePage key={key} typeKey={key} />,
+  })),
+  { path: 'listings/new', element: <NewListingPage /> },
+  { path: 'listings/:id', element: <ListingPage /> },
+  { path: 'listings/:id/edit', element: <EditListingPage /> },
+  ...Object.entries(PLACE_TYPES).map(([key, { path }]) => ({
+    path: path.slice(1),
+    element: <PlacesPage key={key} typeKey={key} />,
+  })),
+  { path: 'places/new', element: <NewPlacePage /> },
+  { path: 'places/:id', element: <PlacePage /> },
+  { path: 'places/:id/edit', element: <EditPlacePage /> },
+  { path: 'events', element: <EventsPage /> },
+  { path: 'events/new', element: <NewEventPage /> },
+  { path: 'events/:id', element: <EventPage /> },
+  { path: 'events/:id/edit', element: <EditEventPage /> },
+  { path: 'offers', element: <OffersPage /> },
+  { path: 'offers/new', element: <NewOfferPage /> },
+  { path: 'offers/:id', element: <OfferPage /> },
+  { path: 'offers/:id/edit', element: <EditOfferPage /> },
+  { path: 'review', element: <WaitingPage /> },
+  { path: 'reports', element: <ReportsPage /> },
+  { path: 'notifications', element: <NotificationsPage /> },
+  { path: 'explore', element: <ExplorePage /> },
+  { path: 'search', element: <SearchPage /> },
+  { path: 'activity', element: <ActivityPage /> },
+  { path: 'profile', element: <ProfilePage /> },
+  { path: 'photo-credits', element: <PhotoCreditsPage /> },
+  { path: '*', element: <NotFoundPage /> },
+];
+
 export const routes = [
+  { element: <AuthLayout />, errorElement: <CrashPage />, children: authPages },
   {
-    element: <Layout />,
+    element: <RequireAuth />,
     errorElement: <CrashPage />,
-    children: [
-      { index: true, element: <HomePage /> },
-      { path: 'community', element: <CommunityPage /> },
-      { path: 'community/new', element: <NewPostPage /> },
-      { path: 'posts/:id', element: <PostPage /> },
-      { path: 'people/:id', element: <PersonPage /> },
-      ...Object.entries(LISTING_TYPES).map(([key, { path }]) => ({
-        path: path.slice(1),
-        element: <BrowsePage key={key} typeKey={key} />,
-      })),
-      { path: 'listings/new', element: <NewListingPage /> },
-      { path: 'listings/:id', element: <ListingPage /> },
-      { path: 'listings/:id/edit', element: <EditListingPage /> },
-      ...Object.entries(PLACE_TYPES).map(([key, { path }]) => ({
-        path: path.slice(1),
-        element: <PlacesPage key={key} typeKey={key} />,
-      })),
-      { path: 'places/new', element: <NewPlacePage /> },
-      { path: 'places/:id', element: <PlacePage /> },
-      { path: 'places/:id/edit', element: <EditPlacePage /> },
-      { path: 'events', element: <EventsPage /> },
-      { path: 'events/new', element: <NewEventPage /> },
-      { path: 'events/:id', element: <EventPage /> },
-      { path: 'events/:id/edit', element: <EditEventPage /> },
-      { path: 'offers', element: <OffersPage /> },
-      { path: 'offers/new', element: <NewOfferPage /> },
-      { path: 'offers/:id', element: <OfferPage /> },
-      { path: 'offers/:id/edit', element: <EditOfferPage /> },
-      { path: 'review', element: <WaitingPage /> },
-      { path: 'reports', element: <ReportsPage /> },
-      { path: 'notifications', element: <NotificationsPage /> },
-      { path: 'explore', element: <ExplorePage /> },
-      { path: 'search', element: <SearchPage /> },
-      { path: 'activity', element: <ActivityPage /> },
-      { path: 'profile', element: <ProfilePage /> },
-      { path: 'login', element: <AuthPage key="login" mode="login" /> },
-      { path: 'signup', element: <AuthPage key="signup" mode="signup" /> },
-      { path: '*', element: <NotFoundPage /> },
-    ],
+    children: [{ element: <Layout />, children: memberPages }],
   },
 ];

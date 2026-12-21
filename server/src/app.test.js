@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { browser, useDatabase } from '../test/helpers.js';
+import { browser, member, useDatabase } from '../test/helpers.js';
 import { loadEnv } from './config/env.js';
 
 useDatabase();
@@ -13,8 +13,39 @@ describe('app', () => {
   });
 
   it('answers unknown addresses with a JSON 404', async () => {
-    const res = await browser().get('/api/v1/nope').expect(404);
+    const res = await (await member()).get('/api/v1/nope').expect(404);
     expect(res.body.error.code).toBe('not_found');
+  });
+
+  it.each([
+    '/api/v1/home',
+    '/api/v1/search?q=bike',
+    '/api/v1/listings',
+    '/api/v1/places',
+    '/api/v1/events',
+    '/api/v1/promotions',
+    '/api/v1/posts',
+    '/api/v1/users/64b000000000000000000000',
+    '/api/v1/nope',
+  ])('refuses %s to visitors who are not signed in', async (path) => {
+    const res = await browser().get(path).expect(401);
+    expect(res.body.error.code).toBe('signed_out');
+    expect(res.body.data).toBeUndefined();
+  });
+
+  it('refuses a forged or ended session, and lets the auth pages through', async () => {
+    await browser().get('/api/v1/home').set('Cookie', 'mana=forged').expect(401);
+    await browser().get('/api/v1/auth/me').expect(200);
+    await browser().get('/api/v1/auth/options').expect(200);
+    const client = await member();
+    await client.get('/api/v1/home').expect(200);
+    await client.post('/api/v1/auth/logout').expect(204);
+    await client.get('/api/v1/home').expect(401);
+  });
+
+  it('lets no cache keep Home: after signing out, the browser must ask again and be refused', async () => {
+    const res = await (await member()).get('/api/v1/home').expect(200);
+    expect(res.headers['cache-control']).toBe('private, no-cache');
   });
 
   it('answers malformed JSON with 400, without internals', async () => {

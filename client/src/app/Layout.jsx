@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { BottomNav } from '../components/BottomNav.jsx';
+import { Footer } from '../components/Footer.jsx';
 import { Header } from '../components/Header.jsx';
-import { useAuthOptions } from '../features/auth/useAuth.js';
+import { SampleNotice } from '../components/SampleNotice.jsx';
 
 /** New pages open at the top. Going to the same address again counts too. */
 function useScrollToTop() {
@@ -12,21 +13,9 @@ function useScrollToTop() {
   }, [pathname, key]);
 }
 
-function SampleNotice() {
-  if (!useAuthOptions()?.sample) return null;
-  return (
-    <p
-      role="note"
-      className="mx-4 mb-3 rounded-xl bg-tile-amber px-3 py-2 text-[12px] font-semibold text-gold-ink"
-    >
-      Local test site with sample data. These people, places and prices are not real, and nothing here is
-      kept.
-    </p>
-  );
-}
-
 export function Layout() {
   useScrollToTop();
+  const isHome = useLocation().pathname === '/';
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -39,11 +28,17 @@ export function Layout() {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-5xl flex-1 pt-3 pb-24 outline-none lg:pb-12"
+        className={`w-full flex-1 outline-none ${isHome ? '' : 'mx-auto max-w-5xl pt-4 pb-12'}`}
       >
-        <SampleNotice />
+        {/* Home's hero starts at the very top, so Home places the notice itself. */}
+        {!isHome && (
+          <div className="mb-4 empty:hidden">
+            <SampleNotice />
+          </div>
+        )}
         <Outlet />
       </main>
+      <Footer />
       <BottomNav />
     </div>
   );

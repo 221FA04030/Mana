@@ -1,44 +1,16 @@
-import { Link, NavLink, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useMe } from '../features/auth/useAuth.js';
 import { useUnread } from '../features/notifications/useUnread.js';
 import { Icon } from './Icon.jsx';
 import { LocalityPicker } from './LocalityPicker.jsx';
+import { Logo } from './Logo.jsx';
 import { NAV_ITEMS } from './navItems.js';
 import { Photo } from './Photo.jsx';
+import { SearchForm } from './SearchForm.jsx';
 
-function SearchForm() {
-  const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const current = params.get('q') ?? '';
-
-  function submit(event) {
-    event.preventDefault();
-    const q = new FormData(event.currentTarget).get('q').trim();
-    if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
-  }
-
-  return (
-    <form
-      role="search"
-      onSubmit={submit}
-      className="flex h-10 items-center gap-2 rounded-full border border-border bg-surface px-3.5 shadow-xs focus-within:border-brand-green"
-    >
-      <Icon name="search" size={20} className="text-ink-muted" />
-      {/* Keyed by the address, so Back and Forward refill the box. */}
-      <input
-        key={current}
-        name="q"
-        type="search"
-        enterKeyHint="search"
-        maxLength={80}
-        defaultValue={current}
-        placeholder="Search food, rentals, shops in Tenali..."
-        aria-label="Search Tenali"
-        className="w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-muted"
-      />
-    </form>
-  );
-}
+const iconButton = 'relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full';
+const PROFILE = '/profile';
 
 /** The number is news not seen yet; signed-out people are asked to sign in on the page itself. */
 function Bell() {
@@ -47,13 +19,13 @@ function Bell() {
     <Link
       to="/notifications"
       aria-label={count ? `Notifications, ${count} new` : 'Notifications'}
-      className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-ink"
+      className={iconButton}
     >
-      <Icon name="notifications" size={20} />
+      <Icon name="notifications" size={23} />
       {count > 0 && (
         <span
           aria-hidden="true"
-          className="absolute -top-1 -right-1 min-w-4.5 rounded-full bg-coral-red px-1 text-center text-[11px] leading-4.5 font-bold text-surface tabular-nums"
+          className="absolute top-1 right-0.5 min-w-4.5 rounded-full bg-coral-red px-1 text-center text-[11px] leading-4.5 font-bold text-surface tabular-nums"
         >
           {count > 9 ? '9+' : count}
         </span>
@@ -62,46 +34,81 @@ function Bell() {
   );
 }
 
-export function Header() {
+/** Large screens only: on phones the bottom bar has Profile. */
+function Account() {
   const { user } = useMe();
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-mint-top pt-[env(safe-area-inset-top)]">
-      <div className="mx-auto flex max-w-5xl flex-col gap-2.5 px-4 pt-2.5 pb-3">
-        <div className="flex items-center justify-between gap-2">
-          <LocalityPicker />
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-            {NAV_ITEMS.map(({ to, label }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end
-                className={({ isActive }) =>
-                  `rounded-full px-3.5 py-2 text-[13px] font-bold ${isActive ? 'bg-brand-green text-surface' : 'text-brand-green-deep hover:bg-mint-hero'}`
-                }
-              >
-                {label}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="flex shrink-0 items-center gap-2">
-            <Bell />
-            <Link
-              to="/profile"
-              aria-label="Your profile"
-              className="inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border-2 border-surface"
+    <Link to={PROFILE} aria-label="Your profile" className="hidden rounded-full lg:block">
+      <Photo
+        src={user?.avatarUrl}
+        icon="person_fill"
+        iconSize={22}
+        tile="green"
+        className="h-10 w-10 rounded-full"
+      />
+    </Link>
+  );
+}
+
+/** At the top of Home the header lies over the hero photo; once that scrolls away it turns solid. */
+function useIsOverHero(isHome) {
+  const [isScrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!isHome) return undefined;
+    const update = () => setScrolled(window.scrollY > 40);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [isHome]);
+  return isHome && !isScrolled;
+}
+
+function focusHeroSearch() {
+  document.getElementById('hero-search').focus({ preventScroll: true });
+  window.scrollTo({ top: 0 });
+}
+
+export function Header() {
+  const isHome = useLocation().pathname === '/';
+  const isOverHero = useIsOverHero(isHome);
+  const look = isOverHero
+    ? 'border-transparent text-surface'
+    : 'border-border bg-surface text-brand-green-deep';
+  return (
+    <header className={`sticky top-0 z-40 border-b pt-[env(safe-area-inset-top)] transition-colors ${look}`}>
+      <div className="wrap flex h-14 items-center gap-3 lg:h-16 lg:gap-5">
+        <Logo />
+        <LocalityPicker />
+        <nav aria-label="Main" className="ml-auto hidden items-center gap-6 lg:flex">
+          {NAV_ITEMS.filter(({ to }) => to !== PROFILE).map(({ to, label }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end
+              className={({ isActive }) =>
+                `border-b-2 py-2 text-[14px] font-semibold ${isActive ? 'border-leaf' : 'border-transparent hover:border-current'}`
+              }
             >
-              <Photo
-                src={user?.avatarUrl}
-                icon="person_fill"
-                iconSize={20}
-                tile="green"
-                className="h-full w-full"
-              />
-            </Link>
-          </div>
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+        {!isHome && <SearchForm className="hidden w-64 lg:flex" />}
+        <div className="ml-auto flex shrink-0 items-center lg:ml-0 lg:gap-2">
+          {isHome && !isOverHero && (
+            <button type="button" aria-label="Go to search" onClick={focusHeroSearch} className={iconButton}>
+              <Icon name="search" size={23} />
+            </button>
+          )}
+          <Bell />
+          <Account />
         </div>
-        <SearchForm />
       </div>
+      {!isHome && (
+        <div className="wrap pb-2.5 lg:hidden">
+          <SearchForm />
+        </div>
+      )}
     </header>
   );
 }

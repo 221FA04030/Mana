@@ -39,3 +39,17 @@ export function formatEventSpan(startsAt, endsAt) {
   const isSameDay = formatDay(startsAt) === formatDay(endsAt);
   return `${moment(startsAt)} to ${isSameDay ? eventTime.format(new Date(endsAt)) : moment(endsAt)}`;
 }
+
+const dayNumber = new Intl.DateTimeFormat('en-GB', { ...IST, day: 'numeric' });
+const shortMonth = new Intl.DateTimeFormat('en-GB', { ...IST, month: 'short' });
+
+/** The pieces of a date for a calendar-style block, in Tenali's time zone. */
+export function dateParts(iso) {
+  const date = new Date(iso);
+  return {
+    day: dayNumber.format(date),
+    month: shortMonth.format(date),
+    weekday: weekday.format(date),
+    time: eventTime.format(date),
+  };
+}
