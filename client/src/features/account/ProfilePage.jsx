@@ -143,7 +143,7 @@ export function ProfilePage() {
           <Avatar user={user} />
           {user.role === 'admin' && (
             <Link to="/review" className={`${quietButton} self-start`}>
-              Waiting for approval
+              Admin: approvals and reports
             </Link>
           )}
           <DetailsForm user={user} />

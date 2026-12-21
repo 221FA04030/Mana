@@ -20,9 +20,6 @@ export function listingsRoutes({ config, limits }) {
   router.get('/mine', requireUser, page, async (req, res) => {
     res.json(await listings.listMine(req.user, req.valid.query, config));
   });
-  router.get('/saved', requireUser, page, async (req, res) => {
-    res.json(await listings.listSaved(req.user, req.valid.query, config));
-  });
   router.post('/', withListing, async (req, res) => {
     res.status(201).json({ data: await listings.createListing(req.valid.body, req.user, config) });
   });
@@ -41,12 +38,6 @@ export function listingsRoutes({ config, limits }) {
   });
   router.post('/:id/contact', requireUser, limits.contact, withId, async (req, res) => {
     res.set('Cache-Control', 'no-store').json({ data: await listings.getContact(id(req)) });
-  });
-  router.put('/:id/saved', requireUser, withId, async (req, res) => {
-    res.json({ data: await listings.setSaved(id(req), req.user, true) });
-  });
-  router.delete('/:id/saved', requireUser, withId, async (req, res) => {
-    res.json({ data: await listings.setSaved(id(req), req.user, false) });
   });
 
   return router;

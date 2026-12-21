@@ -1,7 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { ConfirmButton } from '../../components/ConfirmButton.jsx';
 import { FormError } from '../../components/Field.jsx';
-import { Icon } from '../../components/Icon.jsx';
 import { quietButton } from '../../components/PagedList.jsx';
 import { pillButton } from '../../components/StateCard.jsx';
 import { apiSend } from '../../lib/api.js';
@@ -45,32 +44,6 @@ export function Contact({ listing }) {
         WhatsApp
       </a>
     </div>
-  );
-}
-
-export function SaveButton({ listing }) {
-  const guard = useGuard();
-  const save = useAction((next) => apiSend(next ? 'PUT' : 'DELETE', `/listings/${listing.id}/saved`), {
-    refresh: [
-      ['listing', listing.id],
-      ['listings', 'saved'],
-    ],
-  });
-  const isSaved = save.isPending ? save.variables : listing.isSaved;
-  return (
-    <>
-      <button
-        type="button"
-        aria-pressed={isSaved}
-        disabled={save.isPending}
-        onClick={() => guard(() => save.mutate(!isSaved))}
-        className={`${quietButton} inline-flex items-center gap-1.5 ${isSaved ? 'text-coral-red' : ''}`}
-      >
-        <Icon name={isSaved ? 'favorite_fill' : 'favorite'} size={16} />
-        {isSaved ? 'Saved' : 'Save'}
-      </button>
-      <FormError error={save.error} />
-    </>
   );
 }
 

@@ -11,3 +11,6 @@ export const STATUS = {
   rejected: 'Needs changes',
   hidden: 'Hidden by an admin',
 };
+
+/** Visitors get no `review`: what they can open is live. */
+export const isLive = (item) => !item.review || item.review.status === 'approved';

@@ -129,14 +129,14 @@ describe('listings', () => {
     const { client } = await signUp();
     const { client: sita } = await signUp('Sita Devi');
     const { id } = await create(client);
-    const saved = async () => (await sita.get(`${LISTINGS}/saved`).expect(200)).body.data.map((l) => l.id);
-    await sita.put(`${LISTINGS}/${id}/saved`).expect(200);
-    await sita.put(`${LISTINGS}/${id}/saved`).expect(200);
+    const saved = async () => (await sita.get('/api/v1/saved').expect(200)).body.data.map((l) => l.id);
+    await sita.put(`/api/v1/saved/listing/${id}`).expect(200);
+    await sita.put(`/api/v1/saved/listing/${id}`).expect(200);
     expect(await saved()).toEqual([id]);
     expect((await sita.get(`${LISTINGS}/${id}`)).body.data.isSaved).toBe(true);
-    await sita.delete(`${LISTINGS}/${id}/saved`).expect(200);
+    await sita.delete(`/api/v1/saved/listing/${id}`).expect(200);
     expect(await saved()).toEqual([]);
-    await browser().get(`${LISTINGS}/saved`).expect(401);
+    await browser().get('/api/v1/saved').expect(401);
   });
 
   it('deletes a listing with its photos and favourites', async () => {
@@ -145,7 +145,7 @@ describe('listings', () => {
     const { id } = await create(client, {
       photoIds: [`mana/listing/${userId}/a`, `mana/listing/${userId}/b`],
     });
-    await sita.put(`${LISTINGS}/${id}/saved`);
+    await sita.put(`/api/v1/saved/listing/${id}`);
     await sita.delete(`${LISTINGS}/${id}`).expect(403);
     const cloud = vi.fn(async () => new Response('{}'));
     vi.stubGlobal('fetch', cloud);

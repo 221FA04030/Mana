@@ -4,12 +4,13 @@ import { DetailState } from '../../components/DetailState.jsx';
 import { Facts } from '../../components/Facts.jsx';
 import { Gallery } from '../../components/Gallery.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
+import { SaveButton } from '../../components/SaveButton.jsx';
 import { ShareButton } from '../../components/ShareButton.jsx';
 import { pillButton } from '../../components/StateCard.jsx';
 import { EVENTS } from '../../config/events.js';
 import { formatEventSpan, formatPrice, joinParts } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { KINDS } from '../review/kinds.js';
+import { isLive, KINDS } from '../review/kinds.js';
 import { ReviewTools } from '../review/ReviewTools.jsx';
 import { useReviewed } from '../review/useReviewed.js';
 
@@ -63,8 +64,9 @@ function Event({ event }) {
           <p className="text-[14px] leading-relaxed break-words whitespace-pre-line">{event.description}</p>
         )}
         <div className="flex flex-wrap items-center gap-2">
+          {!event.isMine && isLive(event) && <SaveButton kind="event" item={event} />}
           <ShareButton title={event.name} path={`/events/${event.id}`} />
-          {!event.isMine && <ReportButton targetType="event" targetId={event.id} />}
+          {!event.isMine && isLive(event) && <ReportButton kind="event" targetId={event.id} />}
         </div>
       </div>
     </article>

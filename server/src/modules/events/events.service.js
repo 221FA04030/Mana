@@ -1,5 +1,5 @@
 import { REVIEW } from '../../db/fields.js';
-import { wordFilter } from '../../utils/search.js';
+import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
 import { endOfDayInTenali } from '../../utils/tenaliTime.js';
 import { reviewedContent } from '../review/review.service.js';
 import { Event } from './event.model.js';
@@ -22,7 +22,7 @@ export const events = {
   /** What is on or still to come; an event that has started stays until it ends. */
   list({ page, q, locality, when, price }, config) {
     const now = new Date();
-    const words = wordFilter(q, ['name', 'venue', 'description']);
+    const words = wordFilter(q, WORD_FIELDS.event);
     const filter = { status: REVIEW.APPROVED, endsAt: { $gt: now }, ...words };
     if (locality) filter.locality = locality;
     if (when) filter.startsAt = { $lte: endOfDayInTenali(now, DAYS_AHEAD[when]) };

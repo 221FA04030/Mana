@@ -20,6 +20,8 @@ export function openApp(path, answers = {}) {
     'GET /auth/me': [200, { data: null }],
     'GET /auth/options': [200, { data: { googleClientId: null, uploads: true, sample: false } }],
     'GET /home': [200, { data: {} }],
+    'GET /notifications/unread': [200, { data: { count: 0 } }],
+    'GET /moderation/summary': [200, { data: { reported: 0, waiting: 0 } }],
     ...answers,
   };
   const fetchMock = vi.fn(async (url, init) => {

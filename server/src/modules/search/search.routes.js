@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { validQuery } from '../../middleware/validate.js';
+import { search } from './search.service.js';
+
+const query = z.object({ q: z.string().trim().max(80, 'Use at most 80 characters').default('') });
+
+export function searchRoutes({ config }) {
+  const router = Router();
+  router.get('/', validQuery(query), async (req, res) => {
+    res.json({ data: await search(req.valid.query.q, config) });
+  });
+  return router;
+}

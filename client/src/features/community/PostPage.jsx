@@ -10,6 +10,7 @@ import { apiGet, apiSend } from '../../lib/api.js';
 import { joinParts, timeAgo } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { useAction } from '../auth/useAuth.js';
+import { ModerationTools } from '../moderation/ModerationTools.jsx';
 import { Comments } from './Comments.jsx';
 import { LikeButton } from './LikeButton.jsx';
 
@@ -31,7 +32,7 @@ function Post({ post }) {
           />
         ))}
         <div className="flex flex-wrap items-center gap-3 border-y border-border py-2 text-[13px] font-semibold text-ink-muted">
-          <LikeButton post={post} />
+          {!post.isHidden && <LikeButton post={post} />}
           <ShareButton title={`${post.author.name} on Mana Tenali`} path={`/posts/${post.id}`} />
           {post.canDelete ? (
             <ConfirmButton
@@ -43,12 +44,13 @@ function Post({ post }) {
               }
             />
           ) : (
-            <ReportButton targetType="post" targetId={post.id} />
+            <ReportButton kind="post" targetId={post.id} />
           )}
         </div>
         <FormError error={remove.error} />
+        <ModerationTools kind="post" item={post} isHidden={post.isHidden} />
       </article>
-      <Comments postId={post.id} />
+      {!post.isHidden && <Comments postId={post.id} />}
     </>
   );
 }

@@ -70,7 +70,7 @@ function Offer({ offer }) {
       <Facts rows={rows} />
       <div className="flex flex-wrap items-center gap-2">
         <ShareButton title={offer.title} path={`/offers/${offer.id}`} />
-        {!offer.isMine && <ReportButton targetType="promotion" targetId={offer.id} />}
+        {!offer.isMine && <ReportButton kind="promotion" targetId={offer.id} />}
       </div>
     </article>
   );

@@ -1,0 +1,89 @@
+import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Icon } from '../../components/Icon.jsx';
+import { PagedList } from '../../components/PagedList.jsx';
+import { StateCard } from '../../components/StateCard.jsx';
+import { CONTENT } from '../../config/content.js';
+import { apiSend } from '../../lib/api.js';
+import { timeAgo } from '../../lib/format.js';
+import { usePages } from '../../lib/usePages.js';
+import { SignedIn } from '../account/SignedIn.jsx';
+import { useAction } from '../auth/useAuth.js';
+
+const OUTCOMES = {
+  approved: 'was approved and is live',
+  rejected: 'needs changes before it can go live',
+  hidden: 'was hidden by an admin',
+  restored: 'is visible again',
+};
+const ICONS = { like: 'favorite_fill', comment: 'chat_bubble', decision: 'check' };
+
+function sentence({ type, kind, actor, others, outcome }) {
+  const { noun } = CONTENT[kind];
+  if (type === 'decision') return `Your ${noun} ${OUTCOMES[outcome]}`;
+  const more = others && ` and ${others} ${others === 1 ? 'other' : 'others'}`;
+  const who = `${actor?.name ?? 'Someone'}${more || ''}`;
+  return `${who} ${type === 'like' ? 'liked' : 'commented on'} your ${noun}`;
+}
+
+function News({ item }) {
+  const { type, kind, targetId, targetName, canOpen, note, at, isNew } = item;
+  const box = `flex items-start gap-3 rounded-2xl border border-border p-3 ${isNew ? 'bg-tile-green' : 'bg-surface'}`;
+  const content = (
+    <>
+      <Icon name={ICONS[type]} size={20} className="mt-0.5 shrink-0 text-brand-green" />
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-[14px] font-bold break-words">
+          {isNew && <span className="sr-only">New: </span>}
+          {sentence(item)}
+        </span>
+        <span className="truncate text-[13px]">{targetName}</span>
+        {note && <span className="text-[13px] break-words">Reason: {note}</span>}
+        <span className="text-[12px] text-ink-muted">{timeAgo(at)}</span>
+      </span>
+    </>
+  );
+  return canOpen ? (
+    <Link to={`${CONTENT[kind].page}/${targetId}`} className={box}>
+      {content}
+    </Link>
+  ) : (
+    <div className={box}>{content}</div>
+  );
+}
+
+function List() {
+  const news = usePages(['notifications', 'list'], '/notifications', {}, { staleTime: 0 });
+  const { mutate: markRead } = useAction((until) => apiSend('POST', '/notifications/read', { until }), {
+    refresh: [['notifications', 'unread']], // not the list: what is new stays marked while it is read
+  });
+  const newest = news.items[0];
+  const until = newest?.isNew && !news.isFetching ? newest.at : null;
+  useEffect(() => {
+    if (until) markRead(until);
+  }, [until, markRead]);
+  return (
+    <PagedList
+      pages={news}
+      className="flex flex-col gap-2"
+      errorTitle="Notifications didn't load"
+      empty={
+        <StateCard icon="notifications" title="Nothing new yet">
+          Likes, comments and decisions about what you publish show up here.
+        </StateCard>
+      }
+    >
+      {(item) => <News item={item} />}
+    </PagedList>
+  );
+}
+
+export const NotificationsPage = () => (
+  <SignedIn
+    title="Notifications"
+    icon="notifications"
+    reason="Sign in to see likes, comments and decisions about what you publish."
+  >
+    {() => <List />}
+  </SignedIn>
+);

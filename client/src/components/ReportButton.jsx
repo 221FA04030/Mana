@@ -5,7 +5,7 @@ import { FormError, inputClass } from './Field.jsx';
 import { quietButton } from './PagedList.jsx';
 import { pillButton } from './StateCard.jsx';
 
-const REASONS = {
+export const REASONS = {
   spam: 'Spam or repeated',
   scam: 'Looks like a scam',
   offensive: 'Offensive or harmful',
@@ -13,7 +13,7 @@ const REASONS = {
   other: 'Something else',
 };
 
-export function ReportButton({ targetType, targetId }) {
+export function ReportButton({ kind, targetId }) {
   const [open, setOpen] = useState(false);
   const guard = useGuard();
   const report = useAction((body) => apiSend('POST', '/reports', body));
@@ -35,7 +35,7 @@ export function ReportButton({ targetType, targetId }) {
   function onSubmit(event) {
     event.preventDefault();
     const { reason, note } = Object.fromEntries(new FormData(event.currentTarget));
-    report.mutate({ targetType, targetId, reason, note: note.trim() || undefined });
+    report.mutate({ kind, targetId, reason, note: note.trim() || undefined });
   }
   return (
     <form onSubmit={onSubmit} className="flex w-full flex-col gap-2 rounded-2xl border border-border p-3">

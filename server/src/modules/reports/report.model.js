@@ -7,7 +7,7 @@ export const REPORT_REASONS = Object.freeze(['spam', 'scam', 'offensive', 'wrong
 const reportSchema = new mongoose.Schema(
   {
     reporterId: person,
-    targetType: { type: String, enum: ['post', 'listing', 'place', 'event', 'promotion'], required: true },
+    kind: { type: String, enum: ['post', 'listing', 'place', 'event', 'promotion'], required: true },
     targetId: { type: mongoose.Schema.Types.ObjectId, required: true },
     reason: { type: String, enum: REPORT_REASONS, required: true },
     note: text(500),
@@ -15,7 +15,11 @@ const reportSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
-reportSchema.index({ reporterId: 1, targetType: 1, targetId: 1 }, { unique: true });
+reportSchema.index({ reporterId: 1, targetId: 1 }, { unique: true });
 reportSchema.index({ status: 1, createdAt: 1 });
+reportSchema.index({ targetId: 1 });
 
 export const Report = mongoose.model('Report', reportSchema);
+
+export const closeReports = (targetId) =>
+  Report.updateMany({ targetId, status: 'open' }, { status: 'closed' });

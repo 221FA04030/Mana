@@ -1,5 +1,5 @@
 import { REVIEW } from '../../db/fields.js';
-import { wordFilter } from '../../utils/search.js';
+import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
 import { reviewedContent } from '../review/review.service.js';
 import { Place } from './place.model.js';
 import { toPlace, toPlaceCard } from './place.view.js';
@@ -17,7 +17,7 @@ const content = reviewedContent({
 export const places = {
   ...content,
   list({ page, type, q, locality }, config) {
-    const words = wordFilter(q, ['name', 'category', 'knownFor', 'description']);
+    const words = wordFilter(q, WORD_FIELDS.place);
     const filter = { status: REVIEW.APPROVED, ...words };
     if (type) filter.type = type;
     if (locality) filter.locality = locality;

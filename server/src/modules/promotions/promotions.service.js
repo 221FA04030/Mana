@@ -1,6 +1,7 @@
 import { REVIEW } from '../../db/fields.js';
 import { AppError } from '../../utils/AppError.js';
 import { getPage } from '../../utils/pages.js';
+import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
 import { Event } from '../events/event.model.js';
 import { Place } from '../places/place.model.js';
 import { reviewedContent } from '../review/review.service.js';
@@ -20,7 +21,7 @@ const MODULE_OF_PLACE = {
 const findTarget = (type, filter) => TARGETS[type].findOne({ ...filter, status: REVIEW.APPROVED }).lean();
 
 /** Leaves out promotions whose place or event is gone or hidden: they would open nothing. */
-async function withLiveTarget(promotions) {
+export async function withLiveTarget(promotions) {
   const live = new Set();
   await Promise.all(
     Object.entries(TARGETS).map(async ([type, Model]) => {
@@ -35,12 +36,13 @@ async function withLiveTarget(promotions) {
   return promotions.filter((p) => !p.targetId || live.has(String(p.targetId)));
 }
 
-const running = (placement, now) =>
+const running = (placement, now, q) =>
   Promotion.find({
     status: REVIEW.APPROVED,
     placement,
     startsAt: { $lte: now },
     endsAt: { $gt: now },
+    ...wordFilter(q, WORD_FIELDS.promotion),
   }).sort(ENDING_SOONEST);
 
 /** What Home shows now. */
@@ -76,8 +78,8 @@ const content = reviewedContent({
 
 export const promotions = {
   ...content,
-  async list({ page, placement }, config) {
-    const { docs, meta } = await getPage(running(placement, new Date()), page);
+  async list({ page, placement, q }, config) {
+    const { docs, meta } = await getPage(running(placement, new Date(), q), page);
     return { data: (await withLiveTarget(docs)).map((doc) => toPromotionCard(doc, config)), meta };
   },
 };

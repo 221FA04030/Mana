@@ -1,8 +1,7 @@
 import { PagedList } from '../../components/PagedList.jsx';
-import { StateCard } from '../../components/StateCard.jsx';
 import { usePages } from '../../lib/usePages.js';
-import { SignedIn } from '../account/SignedIn.jsx';
 import { EventCard } from '../home/components/cards.jsx';
+import { AdminPage } from '../moderation/AdminPage.jsx';
 import { PromotionCard } from '../offers/PromotionCard.jsx';
 import { PlaceCard } from '../places/PlaceCard.jsx';
 import { KINDS } from './kinds.js';
@@ -33,14 +32,10 @@ function Queue({ kind, title, Card }) {
 /** For admins: what to check, longest waiting first. Each opens its page, where the decision is made. */
 export function WaitingPage() {
   return (
-    <SignedIn title="Waiting for approval" icon="storefront" reason="Sign in as an admin.">
-      {(user) =>
-        user.role === 'admin' ? (
-          QUEUES.map((queue) => <Queue key={queue.title} {...queue} />)
-        ) : (
-          <StateCard icon="storefront" title="This page is for admins" />
-        )
-      }
-    </SignedIn>
+    <AdminPage title="Waiting for approval">
+      {QUEUES.map((queue) => (
+        <Queue key={queue.title} {...queue} />
+      ))}
+    </AdminPage>
   );
 }

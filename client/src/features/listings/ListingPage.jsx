@@ -5,12 +5,14 @@ import { DetailState } from '../../components/DetailState.jsx';
 import { Facts } from '../../components/Facts.jsx';
 import { Gallery } from '../../components/Gallery.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
+import { SaveButton } from '../../components/SaveButton.jsx';
 import { ShareButton } from '../../components/ShareButton.jsx';
 import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { apiGet } from '../../lib/api.js';
 import { formatPrice, joinParts, timeAgo } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { Contact, OwnerTools, SaveButton } from './ListingActions.jsx';
+import { ModerationTools } from '../moderation/ModerationTools.jsx';
+import { Contact, OwnerTools } from './ListingActions.jsx';
 
 const plainLabel = (label) => label.replace(/\?| \(optional\)/g, '');
 
@@ -38,16 +40,21 @@ function Listing({ listing }) {
           </p>
           <p className="text-[12px] text-ink-muted">Listed: {timeAgo(listing.createdAt)}</p>
         </div>
-        {isMine ? <OwnerTools listing={listing} type={type} /> : <Contact listing={listing} />}
+        {isMine ? (
+          <OwnerTools listing={listing} type={type} />
+        ) : (
+          listing.status === 'active' && <Contact listing={listing} />
+        )}
+        <ModerationTools kind="listing" item={listing} isHidden={listing.status === 'hidden'} />
         <Facts rows={factRows(listing, type)} />
         {listing.description && (
           <p className="text-[14px] leading-relaxed break-words whitespace-pre-line">{listing.description}</p>
         )}
         <Author person={listing.owner} note={listing.owner.locality} />
         <div className="flex flex-wrap items-center gap-2">
-          {!isMine && <SaveButton listing={listing} />}
+          {!isMine && listing.status === 'active' && <SaveButton kind="listing" item={listing} />}
           <ShareButton title={listing.title} path={`/listings/${listing.id}`} />
-          {!isMine && <ReportButton targetType="listing" targetId={listing.id} />}
+          {!isMine && listing.status === 'active' && <ReportButton kind="listing" targetId={listing.id} />}
         </div>
         {!isMine && (
           <p className="text-[12px] text-ink-muted">

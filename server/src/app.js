@@ -6,14 +6,18 @@ import { sameOrigin } from './middleware/sameOrigin.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { createGoogleVerifier } from './modules/auth/google.js';
 import { createSessions } from './modules/auth/sessions.js';
+import { favouritesRoutes } from './modules/favourites/favourites.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import { homeRoutes } from './modules/home/home.routes.js';
 import { eventsRoutes } from './modules/events/events.routes.js';
 import { listingsRoutes } from './modules/listings/listings.routes.js';
+import { moderationRoutes } from './modules/moderation/moderation.routes.js';
+import { notificationsRoutes } from './modules/notifications/notifications.routes.js';
 import { placesRoutes } from './modules/places/places.routes.js';
 import { postsRoutes } from './modules/posts/posts.routes.js';
 import { promotionsRoutes } from './modules/promotions/promotions.routes.js';
 import { reportsRoutes } from './modules/reports/reports.routes.js';
+import { searchRoutes } from './modules/search/search.routes.js';
 import { uploadsRoutes } from './modules/uploads/uploads.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
 
@@ -33,6 +37,7 @@ export function createApp(config, { verifyGoogle = createGoogleVerifier(config.g
   app.use(express.json({ limit: '100kb' }));
 
   app.use('/api/v1/home', homeRoutes(deps)); // public and the same for everyone: no session needed
+  app.use('/api/v1/search', searchRoutes(deps));
   app.use('/api/v1', sessions.load);
   app.use('/api/v1/auth', authRoutes(deps));
   app.use('/api/v1/users', usersRoutes(deps));
@@ -42,6 +47,9 @@ export function createApp(config, { verifyGoogle = createGoogleVerifier(config.g
   app.use('/api/v1/events', eventsRoutes(deps));
   app.use('/api/v1/promotions', promotionsRoutes(deps));
   app.use('/api/v1/reports', reportsRoutes(deps));
+  app.use('/api/v1/saved', favouritesRoutes(deps));
+  app.use('/api/v1/notifications', notificationsRoutes(deps));
+  app.use('/api/v1/moderation', moderationRoutes(deps));
   app.use('/api/v1/uploads', uploadsRoutes(deps));
 
   app.use(notFound);

@@ -3,6 +3,7 @@ import { PagedList } from '../../components/PagedList.jsx';
 import { pillButton, StateCard } from '../../components/StateCard.jsx';
 import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { usePages } from '../../lib/usePages.js';
+import { ContentCard } from '../../components/ContentCard.jsx';
 import { FeedPost } from '../community/FeedPost.jsx';
 import { EventCard, ListingCard } from '../home/components/cards.jsx';
 import { PromotionCard } from '../offers/PromotionCard.jsx';
@@ -56,17 +57,15 @@ function MyListings() {
 }
 
 function Saved() {
-  const listings = usePages(['listings', 'saved'], '/listings/saved');
+  const saved = usePages(['saved'], '/saved');
   return (
     <PagedList
-      pages={listings}
+      pages={saved}
       className={grid}
-      errorTitle="Saved listings didn't load"
-      empty={
-        <Nothing icon="favorite" title="Nothing saved yet" to="/marketplace" label="Browse Buy & Sell" />
-      }
+      errorTitle="Saved items didn't load"
+      empty={<Nothing icon="favorite" title="Nothing saved yet" to="/explore" label="Explore Tenali" />}
     >
-      {(item) => <ListingCard item={item} />}
+      {({ kind, card }) => <ContentCard kind={kind} item={card} />}
     </PagedList>
   );
 }

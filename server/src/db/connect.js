@@ -3,6 +3,7 @@ import '../modules/auth/session.model.js';
 import '../modules/events/event.model.js';
 import '../modules/favourites/favourite.model.js';
 import '../modules/listings/listing.model.js';
+import '../modules/notifications/notification.model.js';
 import '../modules/places/place.model.js';
 import '../modules/posts/comment.model.js';
 import '../modules/posts/post.model.js';

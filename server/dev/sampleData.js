@@ -9,6 +9,7 @@ import { Comment } from '../src/modules/posts/comment.model.js';
 import { Post } from '../src/modules/posts/post.model.js';
 import { Promotion } from '../src/modules/promotions/promotion.model.js';
 import { hashPassword } from '../src/modules/auth/password.js';
+import { Report } from '../src/modules/reports/report.model.js';
 import { ROLES, User } from '../src/modules/users/user.model.js';
 
 const HOUR = 3_600_000;
@@ -69,6 +70,13 @@ export async function seedSampleData(now = Date.now()) {
   ];
 
   await Promise.all([
+    Report.create({
+      reporterId: lakshmi._id,
+      kind: 'post',
+      targetId: posts[2]._id,
+      reason: 'wrong',
+      note: 'The game was last week.',
+    }),
     Comment.insertMany(comments.map((row, i) => ({ ...row, createdAt: at(-(i + 1) * 60_000) }))),
     ...posts.map((post) => {
       const commentCount = comments.filter(({ postId }) => postId === post._id).length;

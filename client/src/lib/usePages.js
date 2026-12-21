@@ -2,13 +2,13 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { apiGet } from './api.js';
 
 /** A list the API answers page by page. `items` holds everything loaded so far, without repeats. */
-export function usePages(key, path, query = {}, { enabled = true } = {}) {
+export function usePages(key, path, query = {}, options = {}) {
   const result = useInfiniteQuery({
     queryKey: [...key, query],
     queryFn: ({ pageParam, signal }) => apiGet(path, { query: { ...query, page: pageParam }, signal }),
     initialPageParam: 1,
     getNextPageParam: (last) => (last.meta.hasMore ? last.meta.page + 1 : undefined),
-    enabled,
+    ...options,
   });
   // Something new at the top pushes an item onto the next page, where it would show twice.
   const all = result.data?.pages.flatMap((page) => page.data) ?? [];

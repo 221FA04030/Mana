@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { objectId } from '../../middleware/validate.js';
-import { optionalText, photoList, requiredText } from '../../utils/inputs.js';
+import { optionalText, photoList, requiredText, searchFilter } from '../../utils/inputs.js';
 import { pageField } from '../../utils/pages.js';
 import { dayEnds, dayStarts } from '../../utils/tenaliTime.js';
 import { PLACEMENTS, TARGET_TYPES, TONES } from './promotion.model.js';
@@ -36,4 +36,8 @@ export const promotionBody = z
     else if (endsAt - startsAt > LONGEST * DAY) problem(`It can run for at most ${LONGEST} days`);
   });
 
-export const listQuery = z.object({ ...pageField, placement: z.enum(PLACEMENTS).default('offer') });
+export const listQuery = z.object({
+  ...pageField,
+  q: searchFilter,
+  placement: z.enum(PLACEMENTS).default('offer'),
+});

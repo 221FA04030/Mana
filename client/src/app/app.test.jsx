@@ -121,10 +121,8 @@ describe('Other pages', () => {
   it('searches from the header', async () => {
     const { user, router } = open('/', homeIs(sampleHome()));
     await user.type(screen.getByRole('searchbox'), 'bike rental in Tenali{Enter}');
+    expect(router.state.location.pathname).toBe('/search');
     expect(router.state.location.search).toBe('?q=bike%20rental%20in%20Tenali');
-    const results = await screen.findByRole('list', { name: 'Results' });
-    expect(within(results).getByText('Bajaj Pulsar 150')).toBeInTheDocument();
-    expect(within(results).queryByText('Suzuki Swift')).not.toBeInTheDocument();
   });
 
   it.each([

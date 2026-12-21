@@ -35,6 +35,7 @@ const PATHS = [
   '/offers/new',
   '/explore',
   '/search?q=rent',
+  '/notifications',
   '/activity',
   '/profile',
   '/login',
@@ -247,6 +248,13 @@ async function checkPostsAndListings(browser) {
   await see(buyer, 'Yes, ours too');
   const liked = await buyer.$('button[aria-label="Like, 1 so far"][aria-pressed="true"]');
   check('a like and a comment survive a reload', Boolean(liked));
+  await seller.reload({ waitUntil: 'networkidle0' });
+  await seller.waitForSelector('a[aria-label="Notifications, 2 new"]');
+  await seller.$eval('a[aria-label^="Notifications"]', (a) => a.click());
+  await see(seller, 'Kiran commented on your post');
+  await seller.waitForSelector('a[aria-label="Notifications"]');
+  await seller.screenshot({ path: `${OUT}notifications.png`, fullPage: true });
+  check('the author hears about a like and a comment', true);
 
   await seller.goto(`${URL_}/listings/new?type=product`, { waitUntil: 'networkidle0' });
   await press(seller, 'Publish');
@@ -346,6 +354,21 @@ async function checkApproval(browser) {
   });
   check('an approved banner opens its business', banner?.href.startsWith('/places/'), JSON.stringify(banner));
   check('the banner is labelled', banner?.text.includes('Sponsored'));
+
+  await admin.goto(`${URL_}/reports`, { waitUntil: 'networkidle0' });
+  await see(admin, 'The game was last week.');
+  await admin.screenshot({ path: `${OUT}reports.png`, fullPage: true });
+  await press(admin, 'Hide it');
+  await admin.type('input[name="note"]', 'The game is over');
+  await press(admin, 'Hide it');
+  await see(admin, 'Nothing has been reported');
+  await visitor.goto(`${URL_}/search?q=badminton`, { waitUntil: 'networkidle0' });
+  await see(visitor, 'Nothing found');
+  check('a reported post can be hidden', true);
+  await visitor.goto(`${URL_}/search?q=tailors`, { waitUntil: 'networkidle0' });
+  await see(visitor, 'Meena Tailors');
+  await visitor.screenshot({ path: `${OUT}search.png`, fullPage: true });
+  check('search finds what was just approved', true);
 }
 
 /** Resolves once the sample API is listening; rejects if it stops first. */

@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ConfirmButton } from '../../components/ConfirmButton.jsx';
-import { Field, FormError } from '../../components/Field.jsx';
+import { FormError } from '../../components/Field.jsx';
 import { quietButton } from '../../components/PagedList.jsx';
 import { pillButton } from '../../components/StateCard.jsx';
 import { apiSend } from '../../lib/api.js';
 import { useAction, useMe } from '../auth/useAuth.js';
+import { ReasonForm } from '../moderation/ReasonForm.jsx';
 import { STATUS } from './kinds.js';
 
 const box = 'flex flex-col gap-2 rounded-2xl bg-surface-soft p-3';
@@ -16,7 +17,7 @@ const NOTES = {
   rejected: resubmit,
   hidden: resubmit,
 };
-const listsOf = (kind) => [[kind.list], ['promotions'], ['promotion'], ['home']];
+const listsOf = (kind) => [[kind.list], ['promotions'], ['promotion'], ['home'], ['moderation']];
 
 function OwnerTools({ item, kind, warning }) {
   const navigate = useNavigate();
@@ -60,32 +61,16 @@ function AdminTools({ item, kind }) {
     { refresh: [[kind.key, item.id], ...listsOf(kind)] },
   );
 
-  function onRefuse(event) {
-    event.preventDefault();
-    const note = new FormData(event.currentTarget).get('note');
-    review.mutate({ decision: refusal.decision, note });
-  }
-
   return (
     <section aria-label="Review" className={box}>
       <p className="text-[13px] font-bold">Admin: {STATUS[status]}</p>
       {isRefusing ? (
-        <form noValidate onSubmit={onRefuse} className="flex flex-col gap-2">
-          <Field
-            label="Reason for the owner"
-            name="note"
-            maxLength={300}
-            error={review.error?.fields?.note}
-          />
-          <span className="flex gap-2">
-            <button type="submit" disabled={review.isPending} className={`${pillButton} disabled:opacity-60`}>
-              {refusal.label}
-            </button>
-            <button type="button" onClick={() => setRefusing(false)} className={quietButton}>
-              Cancel
-            </button>
-          </span>
-        </form>
+        <ReasonForm
+          label={refusal.label}
+          action={review}
+          onSend={(note) => review.mutate({ decision: refusal.decision, note })}
+          onCancel={() => setRefusing(false)}
+        />
       ) : (
         <div className="flex flex-wrap gap-2">
           {status !== 'approved' && (

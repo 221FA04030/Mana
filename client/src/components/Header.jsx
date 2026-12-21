@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMe } from '../features/auth/useAuth.js';
+import { useUnread } from '../features/notifications/useUnread.js';
 import { Icon } from './Icon.jsx';
 import { LocalityPicker } from './LocalityPicker.jsx';
 import { NAV_ITEMS } from './navItems.js';
@@ -39,6 +40,28 @@ function SearchForm() {
   );
 }
 
+/** The number is news not seen yet; signed-out people are asked to sign in on the page itself. */
+function Bell() {
+  const count = useUnread();
+  return (
+    <Link
+      to="/notifications"
+      aria-label={count ? `Notifications, ${count} new` : 'Notifications'}
+      className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-ink"
+    >
+      <Icon name="notifications" size={20} />
+      {count > 0 && (
+        <span
+          aria-hidden="true"
+          className="absolute -top-1 -right-1 min-w-4.5 rounded-full bg-coral-red px-1 text-center text-[11px] leading-4.5 font-bold text-surface tabular-nums"
+        >
+          {count > 9 ? '9+' : count}
+        </span>
+      )}
+    </Link>
+  );
+}
+
 export function Header() {
   const { user } = useMe();
   return (
@@ -61,13 +84,7 @@ export function Header() {
             ))}
           </nav>
           <div className="flex shrink-0 items-center gap-2">
-            <Link
-              to="/activity"
-              aria-label="Notifications"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-ink"
-            >
-              <Icon name="notifications" size={20} />
-            </Link>
+            <Bell />
             <Link
               to="/profile"
               aria-label="Your profile"

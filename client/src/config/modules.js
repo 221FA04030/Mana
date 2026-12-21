@@ -1,8 +1,4 @@
-/**
- * The platform's modules, in the shortcut-grid order of the reference design.
- * `keywords` help search
- * understand everyday words ("scooty", "plumber").
- */
+/** The platform's modules, in the shortcut-grid order of the reference design. */
 export const MODULES = [
   {
     key: 'community',
@@ -11,7 +7,6 @@ export const MODULES = [
     icon: 'forum_fill',
     tile: 'blue',
     about: 'Posts and updates from people nearby',
-    keywords: 'posts news photos',
   },
   {
     key: 'marketplace',
@@ -20,7 +15,6 @@ export const MODULES = [
     icon: 'sell',
     tile: 'green',
     about: 'Second-hand things from people in town',
-    keywords: 'second hand used furniture electronics mobile',
   },
   {
     key: 'bikes',
@@ -29,7 +23,6 @@ export const MODULES = [
     icon: 'two_wheeler',
     tile: 'green',
     about: 'Scooters and motorcycles by the day',
-    keywords: 'scooter scooty motorcycle rent ride',
   },
   {
     key: 'cars',
@@ -38,7 +31,6 @@ export const MODULES = [
     icon: 'directions_car',
     tile: 'green',
     about: 'Self-drive or with a driver',
-    keywords: 'taxi cab self drive rent ride',
   },
   {
     key: 'houses',
@@ -47,7 +39,6 @@ export const MODULES = [
     icon: 'home_work',
     tile: 'red',
     about: 'Houses, flats, rooms and hostels',
-    keywords: 'flat room hostel pg bhk rent home',
   },
   {
     key: 'streetfood',
@@ -56,7 +47,6 @@ export const MODULES = [
     icon: 'ramen_dining',
     tile: 'red',
     about: 'Punugulu, chaat and local favourites',
-    keywords: 'snacks punugulu bajji chaat tiffin',
   },
   {
     key: 'restaurants',
@@ -65,7 +55,6 @@ export const MODULES = [
     icon: 'restaurant',
     tile: 'red',
     about: 'Restaurants, tiffin centres and bakeries',
-    keywords: 'biryani meals tiffin bakery dining food',
   },
   {
     key: 'hotels',
@@ -74,7 +63,6 @@ export const MODULES = [
     icon: 'hotel',
     tile: 'blue',
     about: 'Hotels, lodges and guest houses',
-    keywords: 'lodge stay room accommodation',
   },
   {
     key: 'events',
@@ -83,7 +71,6 @@ export const MODULES = [
     icon: 'celebration',
     tile: 'amber',
     about: 'Festivals, college and cultural events',
-    keywords: 'festival college cultural sports programme',
   },
   {
     key: 'services',
@@ -92,7 +79,6 @@ export const MODULES = [
     icon: 'handyman',
     tile: 'blue',
     about: 'Electricians, plumbers, tutors and more',
-    keywords: 'electrician plumber mechanic tutor repair',
   },
   {
     key: 'businesses',
@@ -101,7 +87,6 @@ export const MODULES = [
     icon: 'storefront',
     tile: 'green',
     about: 'Shops and businesses around town',
-    keywords: 'shop store textile silk',
   },
   {
     key: 'offers',
@@ -110,7 +95,6 @@ export const MODULES = [
     icon: 'campaign',
     tile: 'amber',
     about: 'Deals and sponsored promotions',
-    keywords: 'deal discount coupon sale advertisement',
   },
 ];
 

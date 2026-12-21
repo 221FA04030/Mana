@@ -16,8 +16,9 @@ const validate = (part) => (schema) => (req, _res, next) => {
 
 export const validBody = validate('body');
 export const validQuery = validate('query');
+export const validParams = validate('params');
 
 export const objectId = z.string().regex(/^[0-9a-f]{24}$/, 'Not a valid id');
 /** Checks every named id in the address: validIds('id'), validIds('id', 'commentId'). */
 export const validIds = (...names) =>
-  validate('params')(z.object(Object.fromEntries(names.map((name) => [name, objectId]))));
+  validParams(z.object(Object.fromEntries(names.map((name) => [name, objectId]))));

@@ -65,7 +65,7 @@ describe('email sign-in', () => {
     await register(client);
     for (let i = 0; i < 10; i += 1) await login(client, { password: 'wrong wrong' }).expect(401);
     await login(client).expect(429);
-  });
+  }, 20_000); // each try costs a real password hash
 
   it('uses a locked-down cookie in production', async () => {
     const res = await register(browser({ isProduction: true }));

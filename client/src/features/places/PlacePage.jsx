@@ -4,11 +4,12 @@ import { DetailState } from '../../components/DetailState.jsx';
 import { Facts } from '../../components/Facts.jsx';
 import { Gallery } from '../../components/Gallery.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
+import { SaveButton } from '../../components/SaveButton.jsx';
 import { ShareButton } from '../../components/ShareButton.jsx';
 import { PLACE_TYPES } from '../../config/placeTypes.js';
 import { formatPrice, joinParts } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { KINDS } from '../review/kinds.js';
+import { isLive, KINDS } from '../review/kinds.js';
 import { ReviewTools } from '../review/ReviewTools.jsx';
 import { useReviewed } from '../review/useReviewed.js';
 
@@ -48,8 +49,9 @@ function Place({ place }) {
           <p className="text-[14px] leading-relaxed break-words whitespace-pre-line">{place.description}</p>
         )}
         <div className="flex flex-wrap items-center gap-2">
+          {!place.isMine && isLive(place) && <SaveButton kind="place" item={place} />}
           <ShareButton title={place.name} path={`/places/${place.id}`} />
-          {!place.isMine && <ReportButton targetType="place" targetId={place.id} />}
+          {!place.isMine && isLive(place) && <ReportButton kind="place" targetId={place.id} />}
         </div>
       </div>
     </article>

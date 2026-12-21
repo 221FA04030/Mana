@@ -115,7 +115,7 @@ describe('a post', () => {
     await user.selectOptions(screen.getByLabelText("What's wrong?"), 'scam');
     await user.click(screen.getByRole('button', { name: 'Send report' }));
     expect(await screen.findByText(/Thanks/)).toBeInTheDocument();
-    expect(sent('POST', '/reports')).toEqual([{ targetType: 'post', targetId: 'p1', reason: 'scam' }]);
+    expect(sent('POST', '/reports')).toEqual([{ kind: 'post', targetId: 'p1', reason: 'scam' }]);
   });
 
   it('says so when it is gone', async () => {

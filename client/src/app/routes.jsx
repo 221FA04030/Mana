@@ -14,6 +14,8 @@ import { HomePage } from '../features/home/HomePage.jsx';
 import { BrowsePage } from '../features/listings/BrowsePage.jsx';
 import { EditListingPage, NewListingPage } from '../features/listings/ListingFormPage.jsx';
 import { ListingPage } from '../features/listings/ListingPage.jsx';
+import { ReportsPage } from '../features/moderation/ReportsPage.jsx';
+import { NotificationsPage } from '../features/notifications/NotificationsPage.jsx';
 import { EditOfferPage, NewOfferPage } from '../features/offers/OfferFormPage.jsx';
 import { OfferPage } from '../features/offers/OfferPage.jsx';
 import { OffersPage } from '../features/offers/OffersPage.jsx';
@@ -59,6 +61,8 @@ export const routes = [
       { path: 'offers/:id', element: <OfferPage /> },
       { path: 'offers/:id/edit', element: <EditOfferPage /> },
       { path: 'review', element: <WaitingPage /> },
+      { path: 'reports', element: <ReportsPage /> },
+      { path: 'notifications', element: <NotificationsPage /> },
       { path: 'explore', element: <ExplorePage /> },
       { path: 'search', element: <SearchPage /> },
       { path: 'activity', element: <ActivityPage /> },

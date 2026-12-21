@@ -138,11 +138,11 @@ describe('public profile and reports', () => {
     const { client } = await signUp();
     const { id } = await create(client);
     const report = (body) =>
-      client.post('/api/v1/reports').send({ targetType: 'post', targetId: id, reason: 'spam', ...body });
+      client.post('/api/v1/reports').send({ kind: 'post', targetId: id, reason: 'spam', ...body });
     await report().expect(204);
     await report({ reason: 'scam' }).expect(204);
     await report({ reason: 'boring' }).expect(400);
-    await report({ targetType: 'listing' }).expect(404);
+    await report({ kind: 'listing' }).expect(404);
     const { Report } = await import('../reports/report.model.js');
     expect((await Report.find().lean()).map((r) => r.reason)).toEqual(['scam']);
   });

@@ -19,6 +19,7 @@ export const toPost = (post, config, { likedByMe, canDelete }) => ({
   photos: largePhotos(config, post.photoIds),
   likedByMe,
   canDelete,
+  isHidden: post.status === 'hidden',
 });
 
 export const toComment = (comment, config, { canDelete }) => ({

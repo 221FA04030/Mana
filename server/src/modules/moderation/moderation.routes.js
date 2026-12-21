@@ -1,0 +1,41 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { objectId, validBody, validParams, validQuery } from '../../middleware/validate.js';
+import { requiredText } from '../../utils/inputs.js';
+import { pageField } from '../../utils/pages.js';
+import { requireAdmin } from '../auth/sessions.js';
+import { KIND_NAMES } from '../content/kinds.js';
+import { closeReports } from '../reports/report.model.js';
+import * as moderation from './moderation.service.js';
+
+const target = validParams(z.object({ kind: z.enum(KIND_NAMES), id: objectId }));
+const hideBody = z.strictObject({ note: requiredText(300, 'Tell the owner why') });
+
+export function moderationRoutes({ config }) {
+  const router = Router();
+  router.use(requireAdmin);
+
+  router.get('/summary', async (_req, res) => {
+    res.json({ data: await moderation.getSummary() });
+  });
+  router.get('/reports', validQuery(z.object(pageField)), async (req, res) => {
+    res.json(await moderation.listReported(req.valid.query, config));
+  });
+  router.post('/:kind/:id/hide', target, validBody(hideBody), async (req, res) => {
+    const { kind, id } = req.valid.params;
+    await moderation.hide(kind, id, req.valid.body.note, req.user);
+    res.status(204).end();
+  });
+  router.post('/:kind/:id/restore', target, async (req, res) => {
+    const { kind, id } = req.valid.params;
+    await moderation.restore(kind, id, req.user);
+    res.status(204).end();
+  });
+  /** Nothing wrong with it: closes its reports. */
+  router.post('/:kind/:id/keep', target, async (req, res) => {
+    await closeReports(req.valid.params.id);
+    res.status(204).end();
+  });
+
+  return router;
+}

@@ -1,13 +1,18 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { objectId, validBody, validIds, validQuery } from '../../middleware/validate.js';
-import { localityFilter, photoList, requiredText } from '../../utils/inputs.js';
+import { localityFilter, photoList, requiredText, searchFilter } from '../../utils/inputs.js';
 import { pageField } from '../../utils/pages.js';
 import { requireUser } from '../auth/sessions.js';
 import { ownPhotos } from '../uploads/ownPhotos.js';
 import * as posts from './posts.service.js';
 
-const listQuery = z.object({ ...pageField, locality: localityFilter, author: objectId.optional() });
+const listQuery = z.object({
+  ...pageField,
+  q: searchFilter,
+  locality: localityFilter,
+  author: objectId.optional(),
+});
 const postBody = z.strictObject({
   text: requiredText(1000, 'Write something'),
   locality: localityFilter,

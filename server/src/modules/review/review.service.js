@@ -2,6 +2,10 @@ import { REVIEW } from '../../db/fields.js';
 import { AppError } from '../../utils/AppError.js';
 import { assertMayRemove, isAdmin, isOwner } from '../../utils/owner.js';
 import { getPage } from '../../utils/pages.js';
+import { forgetContent } from '../content/forget.js';
+import { isSavedBy } from '../favourites/favourite.model.js';
+import { notifyDecision } from '../notifications/notify.js';
+import { closeReports } from '../reports/report.model.js';
 import { deletePhotos } from '../uploads/cloudinary.js';
 
 const NEWEST = { createdAt: -1, _id: -1 };
@@ -9,6 +13,7 @@ const LONGEST_WAITING = { updatedAt: 1, _id: 1 };
 
 /**
  * Content an admin approves before anyone else sees it: places, events and promotions.
+ * `noun` is also its name in content/kinds.js.
  * `toCard(doc, config)` and `toView(doc, config, access)` shape the answers; `optional` names what an
  * edit clears when the form leaves it empty; `prepare(input, user)` may check or complete the input.
  */
@@ -28,6 +33,7 @@ export function reviewedContent({ Model, noun, toCard, toView, optional, prepare
     return {
       ...(await toView(doc, config, access)),
       isMine: access.isMine,
+      isSaved: await isSavedBy(viewer, id),
       review: access.isMine || access.isAdmin ? review : null,
     };
   }
@@ -70,6 +76,9 @@ export function reviewedContent({ Model, noun, toCard, toView, optional, prepare
         if (!(await Model.exists({ _id: id }))) throw gone();
         throw AppError.conflict(`This ${noun} changed while you were reading it. Reload and check it again.`);
       }
+      if (decision === REVIEW.HIDDEN) await closeReports(id);
+      const news = { kind: noun, targetId: id, ownerId: doc.ownerId, actorId: admin._id };
+      await notifyDecision({ ...news, outcome: decision, note });
       return get(id, admin, config);
     },
 
@@ -78,6 +87,7 @@ export function reviewedContent({ Model, noun, toCard, toView, optional, prepare
       if (!doc) throw gone();
       assertMayRemove(user, doc.ownerId);
       await Model.deleteOne({ _id: id });
+      await forgetContent(id);
       await deletePhotos(config, doc.photoIds);
     },
   };
