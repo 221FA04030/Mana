@@ -362,7 +362,7 @@ async function checkApproval(browser) {
   await admin.type('input[name="note"]', 'The game is over');
   await press(admin, 'Hide it');
   await see(admin, 'Nothing has been reported');
-  await visitor.goto(`${URL_}/search?q=badminton`, { waitUntil: 'networkidle0' });
+  await visitor.goto(`${URL_}/search?q=weekend%20badminton%20players`, { waitUntil: 'networkidle0' });
   await see(visitor, 'Nothing found');
   check('a reported post can be hidden', true);
   await visitor.goto(`${URL_}/search?q=tailors`, { waitUntil: 'networkidle0' });

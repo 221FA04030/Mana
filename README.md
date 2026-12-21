@@ -20,7 +20,8 @@ To use a real database, copy `server/.env.example` to `server/.env`, fill in `MO
 
 New businesses, events and promotions wait for an admin's approval. To make an existing account an admin on a real database, run
 `npm run make-admin -w server -- someone@example.com`. The sample site has one ready: `admin@sample.invalid`,
-password `sample-admin`; approvals and reports are linked from its Profile page.
+password `sample-admin`; approvals and reports are linked from its Profile page. It also has an ordinary account with
+listings, saved items and notifications: `user@sample.invalid`, password `sample-user`.
 
 Sample data lives in `server/dev/`. Only `dev:sample` and the tests load it, never `npm start`.
 

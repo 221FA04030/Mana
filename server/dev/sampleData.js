@@ -12,9 +12,13 @@ import { hashPassword } from '../src/modules/auth/password.js';
 import { Report } from '../src/modules/reports/report.model.js';
 import { ROLES, User } from '../src/modules/users/user.model.js';
 
-const HOUR = 3_600_000;
-const DAY = 24 * HOUR;
-const PHONE = '+910000000000';
+export const HOUR = 3_600_000;
+export const DAY = 24 * HOUR;
+export const PHONE = '+910000000000';
+const INDIA_AHEAD = 5.5 * HOUR;
+/** A full hour on a day from now, on Tenali's clock: tenaliHour(now, 2, 18) is 6 PM in two days. */
+export const tenaliHour = (now, days, hour) =>
+  new Date(Math.floor((now + INDIA_AHEAD) / DAY) * DAY - INDIA_AHEAD + days * DAY + hour * HOUR);
 /** Signs in to the throwaway site to try the approval queue; see README. */
 export const SAMPLE_ADMIN = { email: 'admin@sample.invalid', password: 'sample-admin' };
 
@@ -177,8 +181,8 @@ export async function seedSampleData(now = Date.now()) {
         venue: 'Kaviraja Park',
         locality: 'Morrispet',
         price: 0,
-        startsAt: at(5 * DAY),
-        endsAt: at(5 * DAY + 3 * HOUR),
+        startsAt: tenaliHour(now, 5, 18),
+        endsAt: tenaliHour(now, 5, 21),
         description: 'Students from three local schools perform. Seats are first come, first served.',
       },
       {
@@ -186,8 +190,8 @@ export async function seedSampleData(now = Date.now()) {
         venue: 'Town Hall',
         locality: 'Gandhi Chowk',
         price: 100,
-        startsAt: at(12 * DAY),
-        endsAt: at(12 * DAY + 6 * HOUR),
+        startsAt: tenaliHour(now, 12, 10),
+        endsAt: tenaliHour(now, 12, 16),
         registrationUrl: 'https://example.com/register',
       },
     ]),
