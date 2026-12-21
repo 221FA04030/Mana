@@ -24,6 +24,11 @@ const toIndian = (pattern, message) =>
 export const mobile = toIndian(/^[6-9]\d{9}$/, 'Enter a 10-digit mobile number');
 /** A shop may give a landline: area code and number are ten digits too. */
 export const anyPhone = toIndian(/^[1-9]\d{9}$/, 'Enter a 10-digit phone number');
+export const optionalPhone = z
+  .literal('')
+  .transform(() => undefined)
+  .or(anyPhone)
+  .optional();
 
 export const MAX_PRICE = 1_000_000_000;
 export const photoList = (max) =>

@@ -38,10 +38,10 @@ const LISTS = {
   events: (i) => ['events', i.name, i.venue],
   services: (i) => ['services', i.name, i.trade, i.locality],
   businesses: (i) => ['businesses', i.name, i.category, i.address],
-  offers: (i) => ['offers', i.title, i.description],
+  offers: (i) => ['offers', i.title, i.subtitle],
 };
 
-/** Lists whose items have a page of their own. */
+/** Where each list's items open. */
 const ITEM_PAGES = {
   community: '/posts/',
   marketplace: '/listings/',
@@ -51,13 +51,15 @@ const ITEM_PAGES = {
   stays: '/places/',
   services: '/places/',
   businesses: '/places/',
+  events: '/events/',
+  offers: '/offers/',
 };
 
 const toEntries = (home) =>
   Object.entries(LISTS).flatMap(([list, describe]) =>
     home[list].map((item) => {
       const [key, title, ...details] = describe(item);
-      const to = ITEM_PAGES[list] && ITEM_PAGES[list] + item.id;
+      const to = ITEM_PAGES[list] + item.id;
       return { id: item.id, to, module: byKey[key], title, detail: details.filter(Boolean).join(' · ') };
     }),
   );

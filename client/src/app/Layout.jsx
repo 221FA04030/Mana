@@ -4,14 +4,12 @@ import { BottomNav } from '../components/BottomNav.jsx';
 import { Header } from '../components/Header.jsx';
 import { useAuthOptions } from '../features/auth/useAuth.js';
 
-/** New pages open at the top; addresses like /#sec-events jump to that section every time they are pressed. */
-function useScrollToTarget() {
-  const { pathname, hash, key } = useLocation();
+/** New pages open at the top. Going to the same address again counts too. */
+function useScrollToTop() {
+  const { pathname, key } = useLocation();
   useEffect(() => {
-    const target = hash && document.getElementById(hash.slice(1));
-    if (target) target.scrollIntoView({ block: 'start', inline: 'center' });
-    else window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [pathname, hash, key]);
+    window.scrollTo({ top: 0, behavior: 'instant' }); // not returned: newer browsers answer with a promise
+  }, [pathname, key]);
 }
 
 function SampleNotice() {
@@ -28,7 +26,7 @@ function SampleNotice() {
 }
 
 export function Layout() {
-  useScrollToTarget();
+  useScrollToTop();
   return (
     <div className="flex min-h-dvh flex-col">
       <a

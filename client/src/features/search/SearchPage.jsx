@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { Icon } from '../../components/Icon.jsx';
 import { LoadError, pillButton, StateCard } from '../../components/StateCard.jsx';
-import { moduleLink, TILE_CLASSES } from '../../config/modules.js';
+import { TILE_CLASSES } from '../../config/modules.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { useHome } from '../home/useHome.js';
 import { searchHome } from './searchHome.js';
@@ -22,7 +22,7 @@ function NothingFound({ query }) {
 function CategoryChip({ module }) {
   return (
     <Link
-      to={moduleLink(module)}
+      to={module.path}
       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[12px] font-bold ${TILE_CLASSES[module.tile]}`}
     >
       <Icon name={module.icon} size={16} />
@@ -34,10 +34,7 @@ function CategoryChip({ module }) {
 function ResultRow({ item }) {
   const { module, title, detail } = item;
   return (
-    <Link
-      to={item.to ?? moduleLink(module)}
-      className="flex items-center gap-3 p-3 -outline-offset-2 hover:bg-surface-soft"
-    >
+    <Link to={item.to} className="flex items-center gap-3 p-3 -outline-offset-2 hover:bg-surface-soft">
       <span
         className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${TILE_CLASSES[module.tile]}`}
       >

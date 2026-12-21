@@ -1,0 +1,83 @@
+import { REVIEW } from '../../db/fields.js';
+import { AppError } from '../../utils/AppError.js';
+import { getPage } from '../../utils/pages.js';
+import { Event } from '../events/event.model.js';
+import { Place } from '../places/place.model.js';
+import { reviewedContent } from '../review/review.service.js';
+import { Promotion } from './promotion.model.js';
+import { toPromotion, toPromotionCard } from './promotion.view.js';
+
+const ENDING_SOONEST = { endsAt: 1, _id: 1 };
+const TARGETS = { place: Place, event: Event };
+const MODULE_OF_PLACE = {
+  'street-food': 'streetfood',
+  restaurant: 'restaurants',
+  hotel: 'hotels',
+  service: 'services',
+  business: 'businesses',
+};
+
+const findTarget = (type, filter) => TARGETS[type].findOne({ ...filter, status: REVIEW.APPROVED }).lean();
+
+/** Leaves out promotions whose place or event is gone or hidden: they would open nothing. */
+async function withLiveTarget(promotions) {
+  const live = new Set();
+  await Promise.all(
+    Object.entries(TARGETS).map(async ([type, Model]) => {
+      const ids = promotions.filter((p) => p.targetType === type).map((p) => p.targetId);
+      if (!ids.length) return;
+      const found = await Model.find({ _id: { $in: ids }, status: REVIEW.APPROVED })
+        .select('_id')
+        .lean();
+      for (const { _id } of found) live.add(String(_id));
+    }),
+  );
+  return promotions.filter((p) => !p.targetId || live.has(String(p.targetId)));
+}
+
+const running = (placement, now) =>
+  Promotion.find({
+    status: REVIEW.APPROVED,
+    placement,
+    startsAt: { $lte: now },
+    endsAt: { $gt: now },
+  }).sort(ENDING_SOONEST);
+
+/** What Home shows now. */
+export async function runningPromotions(placement, limit, config, now = new Date()) {
+  const found = await withLiveTarget(await running(placement, now).limit(limit).lean());
+  return found.map((doc) => toPromotionCard(doc, config));
+}
+
+/** Checks the target is this person's own, and fills in what they may not choose. */
+async function prepare(input, user) {
+  const target = await findTarget(input.targetType, { _id: input.targetId, ownerId: user._id });
+  if (!target) {
+    const message = 'Choose one of your own approved places or events';
+    throw AppError.invalid(message, [{ field: 'targetId', message }]);
+  }
+  const module = input.targetType === 'event' ? 'events' : MODULE_OF_PLACE[target.type];
+  return { ...input, module, sponsored: true };
+}
+
+const content = reviewedContent({
+  Model: Promotion,
+  noun: 'promotion',
+  toCard: toPromotionCard,
+  toView: async (doc, config, { isMine, isAdmin }) => {
+    const target = doc.targetId && (await findTarget(doc.targetType, { _id: doc.targetId }));
+    const isShown = (target || !doc.targetId) && doc.startsAt <= new Date();
+    if (!isShown && !isMine && !isAdmin) throw AppError.notFound('This promotion is no longer here.');
+    return toPromotion(doc, config, target);
+  },
+  optional: ['code', 'tone'],
+  prepare,
+});
+
+export const promotions = {
+  ...content,
+  async list({ page, placement }, config) {
+    const { docs, meta } = await getPage(running(placement, new Date()), page);
+    return { data: (await withLiveTarget(docs)).map((doc) => toPromotionCard(doc, config)), meta };
+  },
+};

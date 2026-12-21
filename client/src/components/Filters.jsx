@@ -66,14 +66,15 @@ export function Filters({ type, values, onApply, hasPrices = true }) {
           <input name="q" type="search" maxLength={80} defaultValue={values.q} className={boxClass} />
         </label>
         <Pick name="locality" label="Locality" options={LOCALITY_OPTIONS} value={values.locality} />
-        {type.filter && (
+        {(type.filters ?? []).map(({ name, label, options }) => (
           <Pick
-            name={type.filter.name}
-            label={type.filter.label}
-            options={{ '': 'Any', ...type.filter.options }}
-            value={values[type.filter.name]}
+            key={name}
+            name={name}
+            label={label}
+            options={{ '': 'Any', ...options }}
+            value={values[name]}
           />
-        )}
+        ))}
         {hasPrices && (
           <>
             <Amount name="minPrice" label="From ₹" value={values.minPrice} />

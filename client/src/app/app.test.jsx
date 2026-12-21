@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { createMemoryRouter, matchRoutes, RouterProvider } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { sampleHome } from '../test/homeFixture.js';
 import { MODULES } from '../config/modules.js';
@@ -15,7 +15,7 @@ const NONE = { data: [], meta: { page: 1, hasMore: false } };
 function open(path, fetchMock, options = null) {
   vi.stubGlobal('fetch', async (url, init) => {
     if (url.startsWith('/api/v1/home')) return fetchMock(url, init);
-    if (url.startsWith('/api/v1/posts')) return json(NONE);
+    if (/v1\/(posts|events)/.test(url)) return json(NONE);
     return json({ data: url.endsWith('/auth/options') ? options : null });
   });
   const router = createMemoryRouter(routes, { initialEntries: [path] });
@@ -51,25 +51,17 @@ describe('Home', () => {
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 
-  it('has exactly one target for every shortcut, loading, full or empty', async () => {
-    const targets = () => MODULES.map((m) => document.querySelectorAll(`[id="${m.section}"]`).length);
-    const once = MODULES.map(() => 1);
-    let answer;
-    open('/', () => new Promise((resolve) => (answer = resolve)));
-    expect(targets()).toEqual(once);
-    answer(json({ data: sampleHome() }));
-    await screen.findByText('Royal Enfield 350');
-    expect(targets()).toEqual(once);
+  it('says so when a section is empty, and still opens its page', async () => {
+    const { user, router } = open('/', homeIs({}));
+    expect(await screen.findByText('Nothing for sale yet.')).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Events' }));
+    expect(router.state.location.pathname).toBe('/events');
   });
 
-  it('says so when a section is empty, and keeps its shortcut working', async () => {
-    const { user } = open('/', homeIs({}));
-    expect(await screen.findByText('Nothing for sale yet.')).toBeInTheDocument();
-    for (const { section } of MODULES) expect(document.querySelectorAll(`[id="${section}"]`)).toHaveLength(1);
-    await user.click(screen.getByRole('link', { name: 'Events' }));
-    expect(HTMLElement.prototype.scrollIntoView.mock.contexts).toContain(
-      document.getElementById('sec-events'),
-    );
+  it('has a page for every category', async () => {
+    const paths = MODULES.map(({ path }) => path);
+    expect(new Set(paths).size).toBe(MODULES.length);
+    for (const path of paths) expect(matchRoutes(routes, path).at(-1).route.path, path).toBe(path.slice(1));
   });
 
   it('labels sample data', async () => {
@@ -100,6 +92,7 @@ describe('Home', () => {
       '/street-food',
       '/hotels',
       '/services',
+      '/offers',
     ];
     const main = screen.getByRole('main');
     for (const to of seeAll) expect(main.querySelector(`section a[href="${to}"]`)).toBeInTheDocument();

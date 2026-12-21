@@ -5,40 +5,39 @@ import { Field, FormError } from '../../components/Field.jsx';
 import { quietButton } from '../../components/PagedList.jsx';
 import { pillButton } from '../../components/StateCard.jsx';
 import { apiSend } from '../../lib/api.js';
-import { useAction } from '../auth/useAuth.js';
+import { useAction, useMe } from '../auth/useAuth.js';
+import { STATUS } from './kinds.js';
 
 const box = 'flex flex-col gap-2 rounded-2xl bg-surface-soft p-3';
-const LISTS = [['places'], ['home']];
-export const PLACE_STATUS = {
-  pending: 'Waiting for approval',
-  approved: 'Live',
-  rejected: 'Needs changes',
-  hidden: 'Hidden by an admin',
-};
+const resubmit = 'Edit it to send it for another check.';
 const NOTES = {
-  pending: 'We check every new or changed place before others can see it.',
+  pending: 'We check everything new or changed before others can see it.',
   approved: 'Everyone can see it. If you edit it, it is checked again before it reappears.',
-  rejected: 'Edit it to send it for another check.',
-  hidden: 'Edit it to send it for another check.',
+  rejected: resubmit,
+  hidden: resubmit,
 };
+const listsOf = (kind) => [[kind.list], ['promotions'], ['promotion'], ['home']];
 
-export function OwnerTools({ place }) {
+function OwnerTools({ item, kind, warning }) {
   const navigate = useNavigate();
-  const { status, note } = place.review;
-  const remove = useAction(() => apiSend('DELETE', `/places/${place.id}`), { refresh: LISTS });
-  const leave = () => navigate('/activity?tab=places', { replace: true });
+  const { status, note } = item.review;
+  const remove = useAction(() => apiSend('DELETE', `${kind.api}/${item.id}`), {
+    // Not this item's own page: it would ask for something that is gone.
+    refresh: listsOf(kind).filter(([key]) => key !== kind.key),
+  });
+  const leave = () => navigate(`/activity?tab=${kind.list}`, { replace: true });
   return (
-    <section aria-label="Your place" className={box}>
-      <p className="text-[13px] font-bold">{PLACE_STATUS[status]}</p>
+    <section aria-label={`Your ${kind.noun}`} className={box}>
+      <p className="text-[13px] font-bold">{STATUS[status]}</p>
       {note && <p className="text-[13px] break-words">Reason: {note}</p>}
-      <p className="text-[12px] text-ink-muted">{NOTES[status]}</p>
+      <p className="text-[12px] text-ink-muted">{(status === 'approved' && warning) || NOTES[status]}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <Link to={`/places/${place.id}/edit`} className={quietButton}>
+        <Link to={`${kind.page}/${item.id}/edit`} className={quietButton}>
           Edit
         </Link>
         <ConfirmButton
           label="Delete"
-          question="Delete this place?"
+          question={`Delete this ${kind.noun}?`}
           disabled={remove.isPending}
           onConfirm={() => remove.mutate(undefined, { onSuccess: leave })}
         />
@@ -48,27 +47,28 @@ export function OwnerTools({ place }) {
   );
 }
 
-/** For admins: approve, or send back or hide with a reason the owner can read. */
-export function ReviewTools({ place }) {
+/** Approve, or send back or hide with a reason the owner can read. */
+function AdminTools({ item, kind }) {
   const [isRefusing, setRefusing] = useState(false);
-  const { status, version } = place.review;
+  const { status, version } = item.review;
   const refusal =
     status === 'approved'
       ? { decision: 'hidden', label: 'Hide it' }
       : { decision: 'rejected', label: 'Send back' };
-  const review = useAction((body) => apiSend('PATCH', `/places/${place.id}/review`, { ...body, version }), {
-    refresh: [...LISTS, ['place', place.id]],
-  });
+  const review = useAction(
+    (body) => apiSend('PATCH', `${kind.api}/${item.id}/review`, { ...body, version }),
+    { refresh: [[kind.key, item.id], ...listsOf(kind)] },
+  );
 
   function onRefuse(event) {
     event.preventDefault();
     const note = new FormData(event.currentTarget).get('note');
-    review.mutate({ decision: refusal.decision, note }, { onSuccess: () => setRefusing(false) });
+    review.mutate({ decision: refusal.decision, note });
   }
 
   return (
     <section aria-label="Review" className={box}>
-      <p className="text-[13px] font-bold">Admin: {PLACE_STATUS[status]}</p>
+      <p className="text-[13px] font-bold">Admin: {STATUS[status]}</p>
       {isRefusing ? (
         <form noValidate onSubmit={onRefuse} className="flex flex-col gap-2">
           <Field
@@ -107,5 +107,17 @@ export function ReviewTools({ place }) {
       )}
       <FormError error={review.error} />
     </section>
+  );
+}
+
+/** What the owner and admins see on an item's page; nothing for everyone else. */
+export function ReviewTools({ item, kind, warning }) {
+  const { user } = useMe();
+  if (!item.review) return null;
+  return (
+    <>
+      {item.isMine && <OwnerTools item={item} kind={kind} warning={warning} />}
+      {user?.role === 'admin' && <AdminTools key={item.review.version} item={item} kind={kind} />}
+    </>
   );
 }

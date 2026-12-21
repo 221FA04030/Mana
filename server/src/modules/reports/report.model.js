@@ -3,11 +3,11 @@ import { person, text } from '../../db/fields.js';
 
 export const REPORT_REASONS = Object.freeze(['spam', 'scam', 'offensive', 'wrong', 'other']);
 
-/** Someone asking an admin to look at a post, a listing or a place. */
+/** Someone asking an admin to look at something people published. */
 const reportSchema = new mongoose.Schema(
   {
     reporterId: person,
-    targetType: { type: String, enum: ['post', 'listing', 'place'], required: true },
+    targetType: { type: String, enum: ['post', 'listing', 'place', 'event', 'promotion'], required: true },
     targetId: { type: mongoose.Schema.Types.ObjectId, required: true },
     reason: { type: String, enum: REPORT_REASONS, required: true },
     note: text(500),

@@ -1,15 +1,9 @@
 import { Link } from 'react-router-dom';
 
-/**
- * A Home section. Some hold two modules (bikes and cars): `anchors` are shortcut targets
- * that must exist even when no card carries them.
- */
-export function Section({ id, anchors = [], title, seeAll, children }) {
+/** A Home section with its title and the way to its own page. */
+export function Section({ id, title, seeAll, children }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="flex flex-col gap-3">
-      {anchors.map((anchor) => (
-        <span key={anchor} id={anchor} className="absolute" />
-      ))}
       <div className="flex items-center justify-between px-4">
         <h2 id={`${id}-title`} className="text-[17px] font-extrabold text-ink">
           {title}
@@ -54,11 +48,11 @@ export function Rail({ items, isLoading, empty, skeleton, children }) {
 }
 
 /** Full-width cards: one column on phones, two from tablets up. */
-export function Stack({ id, items, isLoading, empty, skeleton, children }) {
+export function Stack({ items, isLoading, empty, skeleton, children }) {
   if (isLoading) return <div role="status" aria-label="Loading" className={`mx-4 ${pulse} ${skeleton}`} />;
   if (!items.length) return <EmptyNote>{empty}</EmptyNote>;
   return (
-    <ul id={id} className="grid gap-3 px-4 md:grid-cols-2">
+    <ul className="grid gap-3 px-4 md:grid-cols-2">
       {items.map((item) => (
         <li key={item.id} className="min-w-0">
           {children(item)}

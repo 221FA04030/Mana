@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { REVIEW } from '../../db/fields.js';
 import {
   anyPhone,
   locality,
   localityFilter,
   MAX_PRICE,
+  optionalPhone,
   optionalText,
   photoList,
   requiredText,
@@ -22,11 +22,6 @@ const common = {
   photoIds: photoList(8),
 };
 const address = requiredText(160, 'Enter the address', 3);
-const phone = z
-  .literal('')
-  .transform(() => undefined)
-  .or(anyPhone)
-  .optional();
 const rate = z
   .number()
   .int('Use whole rupees')
@@ -40,14 +35,14 @@ const place = (type, fields) => z.strictObject({ type: z.literal(type), ...commo
 export const placeBody = z.discriminatedUnion(
   'type',
   [
-    place('street-food', { address, phone, knownFor: optionalText(80) }),
-    place('restaurant', { address, phone, knownFor: optionalText(80) }),
-    place('hotel', { address, phone, priceFrom: rate, priceTo: rate }).refine(
+    place('street-food', { address, phone: optionalPhone, knownFor: optionalText(80) }),
+    place('restaurant', { address, phone: optionalPhone, knownFor: optionalText(80) }),
+    place('hotel', { address, phone: optionalPhone, priceFrom: rate, priceTo: rate }).refine(
       ({ priceFrom, priceTo }) => priceTo === undefined || (priceFrom !== undefined && priceTo >= priceFrom),
       { path: ['priceTo'], message: 'Must not be lower than the starting price' },
     ),
     place('service', { address: optionalText(160), phone: anyPhone }), // someone to call, often without a shop
-    place('business', { address, phone }),
+    place('business', { address, phone: optionalPhone }),
   ],
   'Choose what you are adding',
 );
@@ -58,15 +53,3 @@ export const listQuery = z.object({
   q: searchFilter,
   locality: localityFilter,
 });
-
-/** `version` is the updatedAt the admin saw, so nobody approves words that changed meanwhile. */
-export const reviewBody = z
-  .strictObject({
-    decision: z.enum([REVIEW.APPROVED, REVIEW.REJECTED, REVIEW.HIDDEN]),
-    note: optionalText(300),
-    version: z.iso.datetime(),
-  })
-  .refine(({ decision, note }) => decision === REVIEW.APPROVED || note, {
-    path: ['note'],
-    message: 'Tell the owner why',
-  });

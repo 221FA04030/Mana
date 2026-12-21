@@ -1,17 +1,16 @@
 import { useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { DetailState } from '../../components/DetailState.jsx';
-import { Field, FormError } from '../../components/Field.jsx';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Field } from '../../components/Field.jsx';
 import { LocalitySelect } from '../../components/LocalitySelect.jsx';
 import { PhotoPicker } from '../../components/PhotoPicker.jsx';
-import { pillButton, StateCard } from '../../components/StateCard.jsx';
 import { TextArea } from '../../components/TextArea.jsx';
 import { TypeChoice } from '../../components/TypeChoice.jsx';
 import { PLACE_TYPES } from '../../config/placeTypes.js';
-import { apiSend } from '../../lib/api.js';
 import { SignedIn } from '../account/SignedIn.jsx';
-import { useAction, useAuthOptions } from '../auth/useAuth.js';
-import { usePlace } from './PlacePage.jsx';
+import { useAuthOptions } from '../auth/useAuth.js';
+import { KINDS } from '../review/kinds.js';
+import { EditReviewed, ReviewedForm } from '../review/ReviewedForm.jsx';
+import { useSaveReviewed } from '../review/useReviewed.js';
 
 function toBody(form, typeKey, photos) {
   const body = Object.fromEntries(new FormData(form));
@@ -21,17 +20,13 @@ function toBody(form, typeKey, photos) {
   return { ...body, type: typeKey, photoIds: photos.map((photo) => photo.id) };
 }
 
-/** Adds a place, or edits the given one. Either way it goes to review. */
 function PlaceForm({ typeKey, place }) {
   const type = PLACE_TYPES[typeKey];
   const navigate = useNavigate();
   const options = useAuthOptions();
   const [photos, setPhotos] = useState(place?.photos ?? []);
   const [isUploading, setUploading] = useState(false);
-  const save = useAction(
-    (body) => (place ? apiSend('PUT', `/places/${place.id}`, body) : apiSend('POST', '/places', body)),
-    { refresh: [['places'], ['place'], ['home']] },
-  );
+  const save = useSaveReviewed(KINDS.place, place);
   const errors = save.error?.fields ?? {};
   const bound = (name) => ({ name, defaultValue: place?.[name] ?? undefined, error: errors[name] });
 
@@ -43,12 +38,7 @@ function PlaceForm({ typeKey, place }) {
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex max-w-lg flex-col gap-3">
-      <p className="text-[13px] text-ink-muted">
-        {place
-          ? 'Your changes are checked before others can see them. Until then the place is not shown.'
-          : 'We check every place before others can see it.'}
-      </p>
+    <ReviewedForm save={save} isEditing={Boolean(place)} isUploading={isUploading} onSubmit={onSubmit}>
       <Field label="Name" maxLength={100} {...bound('name')} />
       <Field label="Kind" maxLength={60} hint={type.categoryHint} {...bound('category')} />
       <LocalitySelect defaultValue={place?.locality} emptyLabel="Choose a locality" error={errors.locality} />
@@ -70,15 +60,7 @@ function PlaceForm({ typeKey, place }) {
       {options?.uploads && (
         <PhotoPicker purpose="place" max={8} photos={photos} onChange={setPhotos} onBusy={setUploading} />
       )}
-      <FormError error={save.error} />
-      <button
-        type="submit"
-        disabled={save.isPending || isUploading}
-        className={`${pillButton} h-11 disabled:opacity-60`}
-      >
-        {save.isPending ? 'Sending…' : 'Send for approval'}
-      </button>
-    </form>
+    </ReviewedForm>
   );
 }
 
@@ -103,30 +85,8 @@ export function NewPlacePage() {
   );
 }
 
-function EditForm({ id }) {
-  return (
-    <DetailState
-      query={usePlace(id)}
-      icon="storefront"
-      missing="This place is no longer here"
-      back={{ to: '/activity?tab=places', label: 'Your places' }}
-    >
-      {(data) =>
-        data.isMine ? (
-          <PlaceForm key={data.id} typeKey={data.type} place={data} />
-        ) : (
-          <StateCard icon="storefront" title="Only its owner can edit this place" />
-        )
-      }
-    </DetailState>
-  );
-}
-
-export function EditPlacePage() {
-  const { id } = useParams();
-  return (
-    <SignedIn title="Edit place" icon="storefront" reason="Sign in to edit your place.">
-      {() => <EditForm id={id} />}
-    </SignedIn>
-  );
-}
+export const EditPlacePage = () => (
+  <EditReviewed kind={KINDS.place} icon="storefront">
+    {(place) => <PlaceForm key={place.id} typeKey={place.type} place={place} />}
+  </EditReviewed>
+);

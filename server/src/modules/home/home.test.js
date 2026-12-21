@@ -34,7 +34,7 @@ describe('GET /home', () => {
   it('never leaks owners or emails', async () => {
     await seedSampleData();
     expect(JSON.stringify(await home())).not.toMatch(
-      /phone":"\+(?!910000000000)|ownerId|authorId|organiserId|@sample|isSample/,
+      /phone":"\+(?!910000000000)|ownerId|authorId|@sample|isSample/,
     );
   });
 

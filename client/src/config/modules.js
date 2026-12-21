@@ -1,6 +1,6 @@
 /**
  * The platform's modules, in the shortcut-grid order of the reference design.
- * `path` is its page; `section` is its place on Home. `keywords` help search
+ * `keywords` help search
  * understand everyday words ("scooty", "plumber").
  */
 export const MODULES = [
@@ -10,7 +10,6 @@ export const MODULES = [
     label: 'Community',
     icon: 'forum_fill',
     tile: 'blue',
-    section: 'sec-community',
     about: 'Posts and updates from people nearby',
     keywords: 'posts news photos',
   },
@@ -20,7 +19,6 @@ export const MODULES = [
     label: 'Buy & Sell',
     icon: 'sell',
     tile: 'green',
-    section: 'sec-marketplace',
     about: 'Second-hand things from people in town',
     keywords: 'second hand used furniture electronics mobile',
   },
@@ -30,7 +28,6 @@ export const MODULES = [
     label: 'Bike Rentals',
     icon: 'two_wheeler',
     tile: 'green',
-    section: 'sec-bikes',
     about: 'Scooters and motorcycles by the day',
     keywords: 'scooter scooty motorcycle rent ride',
   },
@@ -40,7 +37,6 @@ export const MODULES = [
     label: 'Car Rentals',
     icon: 'directions_car',
     tile: 'green',
-    section: 'sec-cars',
     about: 'Self-drive or with a driver',
     keywords: 'taxi cab self drive rent ride',
   },
@@ -50,7 +46,6 @@ export const MODULES = [
     label: 'House Rentals',
     icon: 'home_work',
     tile: 'red',
-    section: 'sec-houses',
     about: 'Houses, flats, rooms and hostels',
     keywords: 'flat room hostel pg bhk rent home',
   },
@@ -60,7 +55,6 @@ export const MODULES = [
     label: 'Street Food',
     icon: 'ramen_dining',
     tile: 'red',
-    section: 'sec-streetfood',
     about: 'Punugulu, chaat and local favourites',
     keywords: 'snacks punugulu bajji chaat tiffin',
   },
@@ -70,7 +64,6 @@ export const MODULES = [
     label: 'Restaurants',
     icon: 'restaurant',
     tile: 'red',
-    section: 'sec-restaurants',
     about: 'Restaurants, tiffin centres and bakeries',
     keywords: 'biryani meals tiffin bakery dining food',
   },
@@ -80,16 +73,15 @@ export const MODULES = [
     label: 'Hotels',
     icon: 'hotel',
     tile: 'blue',
-    section: 'sec-hotels',
     about: 'Hotels, lodges and guest houses',
     keywords: 'lodge stay room accommodation',
   },
   {
     key: 'events',
+    path: '/events',
     label: 'Events',
     icon: 'celebration',
     tile: 'amber',
-    section: 'sec-events',
     about: 'Festivals, college and cultural events',
     keywords: 'festival college cultural sports programme',
   },
@@ -99,7 +91,6 @@ export const MODULES = [
     label: 'Services',
     icon: 'handyman',
     tile: 'blue',
-    section: 'sec-services',
     about: 'Electricians, plumbers, tutors and more',
     keywords: 'electrician plumber mechanic tutor repair',
   },
@@ -109,23 +100,19 @@ export const MODULES = [
     label: 'Businesses',
     icon: 'storefront',
     tile: 'green',
-    section: 'sec-businesses',
     about: 'Shops and businesses around town',
     keywords: 'shop store textile silk',
   },
   {
     key: 'offers',
+    path: '/offers',
     label: 'Offers',
     icon: 'campaign',
     tile: 'amber',
-    section: 'sec-offers',
     about: 'Deals and sponsored promotions',
     keywords: 'deal discount coupon sale advertisement',
   },
 ];
-
-/** A module's own page, or its section on Home until that page exists. */
-export const moduleLink = ({ path, section }) => path ?? `/#${section}`;
 
 export const TILE_CLASSES = {
   green: 'bg-tile-green text-brand-green',

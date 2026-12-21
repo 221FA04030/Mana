@@ -163,7 +163,7 @@ export async function seedSampleData(now = Date.now()) {
         status: 'pending',
       },
     ]),
-    save(Event, { organiserId: ownerId, status: 'approved' }, [
+    save(Event, { ownerId, status: 'approved' }, [
       {
         name: 'Kuchipudi Evening',
         venue: 'Kaviraja Park',
@@ -171,6 +171,16 @@ export async function seedSampleData(now = Date.now()) {
         price: 0,
         startsAt: at(5 * DAY),
         endsAt: at(5 * DAY + 3 * HOUR),
+        description: 'Students from three local schools perform. Seats are first come, first served.',
+      },
+      {
+        name: 'Inter-college Coding Day',
+        venue: 'Town Hall',
+        locality: 'Gandhi Chowk',
+        price: 100,
+        startsAt: at(12 * DAY),
+        endsAt: at(12 * DAY + 6 * HOUR),
+        registrationUrl: 'https://example.com/register',
       },
     ]),
     save(Promotion, { ...running, placement: 'banner', sponsored: false }, [

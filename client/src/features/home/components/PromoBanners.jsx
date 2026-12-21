@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Photo } from '../../../components/Photo.jsx';
-import { moduleLink, MODULES } from '../../../config/modules.js';
+import { MODULES } from '../../../config/modules.js';
+import { targetPath } from '../../offers/targets.js';
 
 const PLAIN_TAG = 'border border-border bg-surface';
 const TONES = {
@@ -70,12 +71,12 @@ const HOUSE_BANNERS = [
 const MIN_CARDS = 4; // enough to fill the widest layout, so the loop never shows a gap
 const RESUME_AFTER_MS = 4000;
 
-function BannerCard({ banner }) {
+export function BannerCard({ banner }) {
   const tone = TONES[banner.tone] ?? TONES.blue;
   const module = MODULES.find((m) => m.key === banner.module) ?? MODULES[0];
   return (
     <Link
-      to={moduleLink(module)}
+      to={targetPath(banner) ?? module.path}
       className={`flex h-[118px] w-[300px] shrink-0 items-center justify-between gap-2.5 overflow-hidden rounded-2xl border border-border bg-linear-to-r p-3.5 -outline-offset-2 sm:w-[340px] ${tone.card}`}
     >
       <span className="min-w-0 flex-1">

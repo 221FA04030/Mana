@@ -25,3 +25,17 @@ export const formatEventTime = (iso) =>
 
 /** Joins the parts that exist: missing details never leave a stray separator. */
 export const joinParts = (...parts) => parts.filter(Boolean).join(' · ');
+
+const fullDay = new Intl.DateTimeFormat('en-GB', { ...IST, day: 'numeric', month: 'short', year: 'numeric' });
+const weekday = new Intl.DateTimeFormat('en-GB', { ...IST, weekday: 'short' });
+
+/** "26 Dec 2026", in Tenali's time zone. */
+export const formatDay = (iso) => fullDay.format(new Date(iso));
+
+/** "Sat, 26 Dec 2026, 6:00 PM to 9:00 PM"; the end day is named only when it differs. */
+export function formatEventSpan(startsAt, endsAt) {
+  const moment = (iso) =>
+    `${weekday.format(new Date(iso))}, ${formatDay(iso)}, ${eventTime.format(new Date(iso))}`;
+  const isSameDay = formatDay(startsAt) === formatDay(endsAt);
+  return `${moment(startsAt)} to ${isSameDay ? eventTime.format(new Date(endsAt)) : moment(endsAt)}`;
+}

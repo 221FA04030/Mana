@@ -195,17 +195,19 @@ export function StayCard({ item }) {
 export function EventCard({ item }) {
   const price = item.price === 0 ? 'Free' : item.price && formatPrice(item.price);
   return (
-    <PhotoCard
-      item={item}
-      icon="celebration"
-      tile="amber"
-      label={
-        <time dateTime={item.startsAt} className={`${eyebrow} text-gold-ink`}>
-          {formatEventTime(item.startsAt)}
-        </time>
-      }
-      detail={joinParts(item.venue, price)}
-    />
+    <Link to={`/events/${item.id}`} className="block h-full rounded-2xl">
+      <PhotoCard
+        item={item}
+        icon="celebration"
+        tile="amber"
+        label={
+          <time dateTime={item.startsAt} className={`${eyebrow} text-gold-ink`}>
+            {formatEventTime(item.startsAt)}
+          </time>
+        }
+        detail={joinParts(item.venue, price)}
+      />
+    </Link>
   );
 }
 
@@ -270,7 +272,7 @@ export function OfferCard({ item }) {
         )}
       </div>
       <h3 className="mt-2 text-[15px] font-extrabold text-brand-green-deep">{item.title}</h3>
-      <p className="mt-0.5 text-[12px] text-brand-green-dark">{item.description}</p>
+      <p className="mt-0.5 text-[12px] text-brand-green-dark">{item.subtitle}</p>
     </article>
   );
 }

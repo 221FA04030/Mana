@@ -1,0 +1,32 @@
+import { REVIEW } from '../../db/fields.js';
+import { wordFilter } from '../../utils/search.js';
+import { endOfDayInTenali } from '../../utils/tenaliTime.js';
+import { reviewedContent } from '../review/review.service.js';
+import { Event } from './event.model.js';
+import { toEvent, toEventCard } from './event.view.js';
+
+const SOONEST = { startsAt: 1, _id: 1 };
+/** How many days after today each choice reaches. */
+const DAYS_AHEAD = { today: 0, week: 6, month: 29 };
+
+const content = reviewedContent({
+  Model: Event,
+  noun: 'event',
+  toCard: toEventCard,
+  toView: toEvent,
+  optional: ['description', 'price', 'registrationUrl', 'phone'],
+});
+
+export const events = {
+  ...content,
+  /** What is on or still to come; an event that has started stays until it ends. */
+  list({ page, q, locality, when, price }, config) {
+    const now = new Date();
+    const words = wordFilter(q, ['name', 'venue', 'description']);
+    const filter = { status: REVIEW.APPROVED, endsAt: { $gt: now }, ...words };
+    if (locality) filter.locality = locality;
+    if (when) filter.startsAt = { $lte: endOfDayInTenali(now, DAYS_AHEAD[when]) };
+    if (price === 'free') filter.price = 0;
+    return content.cards(Event.find(filter).sort(SOONEST), page, config);
+  },
+};

@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { Icon } from '../../../components/Icon.jsx';
-import { moduleLink, MODULES, TILE_CLASSES } from '../../../config/modules.js';
+import { MODULES, TILE_CLASSES } from '../../../config/modules.js';
 
 const SHORTCUTS = [
-  ...MODULES.filter((m) => m.key !== 'offers').map((m) => ({ ...m, to: moduleLink(m) })),
+  ...MODULES.filter((m) => m.key !== 'offers').map((m) => ({ ...m, to: m.path })),
   { key: 'more', label: 'More', icon: 'apps', tile: 'gray', to: '/explore' },
 ];
 

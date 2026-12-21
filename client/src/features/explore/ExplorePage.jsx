@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Icon } from '../../components/Icon.jsx';
-import { moduleLink, MODULES, TILE_CLASSES } from '../../config/modules.js';
+import { MODULES, TILE_CLASSES } from '../../config/modules.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 
 export function ExplorePage() {
@@ -14,7 +14,7 @@ export function ExplorePage() {
           return (
             <li key={key}>
               <Link
-                to={moduleLink(module)}
+                to={module.path}
                 className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3 shadow-xs hover:bg-surface-soft"
               >
                 <span

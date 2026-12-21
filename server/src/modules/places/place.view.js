@@ -29,8 +29,8 @@ export const toPlaceCard = (d, config) => ({
   ...cardFields[d.type](d),
 });
 
-/** Details nobody gave are null, never guessed. Only the owner and admins see the review. */
-export const toPlace = (d, config, { isMine, isAdmin }) => ({
+/** Details nobody gave are null, never guessed. */
+export const toPlace = (d, config) => ({
   id: String(d._id),
   type: d.type,
   name: d.name,
@@ -46,6 +46,4 @@ export const toPlace = (d, config, { isMine, isAdmin }) => ({
   rating: rating(d),
   ratingCount: d.ratingCount,
   photos: largePhotos(config, d.photoIds),
-  isMine,
-  review: isMine || isAdmin ? { status: d.status, note: d.reviewNote ?? null, version: d.updatedAt } : null,
 });

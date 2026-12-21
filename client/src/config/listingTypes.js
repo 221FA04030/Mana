@@ -22,7 +22,7 @@ export const LISTING_TYPES = {
     titleHint: 'For example: Teak study table',
     closed: 'Sold',
     empty: 'Nothing for sale here yet',
-    filter: { name: 'condition', label: 'Condition', options: CONDITIONS },
+    filters: [{ name: 'condition', label: 'Condition', options: CONDITIONS }],
     fields: [{ name: 'condition', label: 'Condition', options: CONDITIONS, initial: 'good' }],
   },
   bike: {
@@ -72,7 +72,7 @@ export const LISTING_TYPES = {
     titleHint: 'For example: Bright 2BHK flat',
     closed: 'Rented',
     empty: 'No homes for rent here yet',
-    filter: { name: 'kind', label: 'Type', options: HOUSE_KINDS },
+    filters: [{ name: 'kind', label: 'Type', options: HOUSE_KINDS }],
     fields: [
       { name: 'kind', label: 'Type', options: HOUSE_KINDS, initial: 'flat' },
       { name: 'bedrooms', label: 'Bedrooms (optional)', kind: 'number' },

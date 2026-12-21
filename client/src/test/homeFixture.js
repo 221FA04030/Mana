@@ -229,7 +229,7 @@ export function sampleHome(locality) {
       {
         id: 'o1',
         title: '20% Off Family Feast at Spice Courtyard',
-        description: 'Valid on dine-in and takeaway orders on Bose Road.',
+        subtitle: 'Valid on dine-in and takeaway orders on Bose Road.',
         code: 'TENALI20',
         sponsored: true,
       },

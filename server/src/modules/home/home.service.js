@@ -1,13 +1,13 @@
 import { REVIEW } from '../../db/fields.js';
 import { Event } from '../events/event.model.js';
+import { toEventCard } from '../events/event.view.js';
 import { Listing } from '../listings/listing.model.js';
 import { toListingCard } from '../listings/listing.view.js';
 import { Place } from '../places/place.model.js';
 import { toPlaceCard } from '../places/place.view.js';
 import { Post } from '../posts/post.model.js';
 import { toPostCard } from '../posts/post.view.js';
-import { Promotion } from '../promotions/promotion.model.js';
-import * as view from './home.view.js';
+import { runningPromotions } from '../promotions/promotions.service.js';
 
 const NEWEST = { createdAt: -1 };
 
@@ -30,11 +30,6 @@ async function nearFirst(Model, filter, limit, locality) {
 export async function getHome({ locality }, config, now = new Date()) {
   const listings = (type, limit) => nearFirst(Listing, { status: 'active', type }, limit, locality);
   const places = (type, limit) => nearFirst(Place, { status: REVIEW.APPROVED, type }, limit, locality);
-  const promotions = (placement, limit) =>
-    Promotion.find({ status: REVIEW.APPROVED, placement, startsAt: { $lte: now }, endsAt: { $gt: now } })
-      .sort({ endsAt: 1 })
-      .limit(limit)
-      .lean();
 
   const [
     banners,
@@ -51,7 +46,7 @@ export async function getHome({ locality }, config, now = new Date()) {
     businesses,
     offers,
   ] = await Promise.all([
-    promotions('banner', 8),
+    runningPromotions('banner', 8, config, now),
     nearFirst(Post, { status: 'published' }, 10, locality),
     listings('product', 10),
     listings('bike', 5),
@@ -66,13 +61,13 @@ export async function getHome({ locality }, config, now = new Date()) {
       .lean(),
     places('service', 4),
     places('business', 4),
-    promotions('offer', 4),
+    runningPromotions('offer', 4, config, now),
   ]);
   await Post.populate(posts, { path: 'authorId', select: 'name avatarId' });
 
   const show = (toView, ...lists) => lists.flat().map((doc) => toView(doc, config));
   return {
-    banners: show(view.banner, banners),
+    banners,
     community: show(
       toPostCard,
       posts.filter((post) => post.authorId), // skips deleted authors
@@ -82,9 +77,9 @@ export async function getHome({ locality }, config, now = new Date()) {
     homes: show(toListingCard, houses),
     food: show(toPlaceCard, streetFood, restaurants),
     stays: show(toPlaceCard, hotels),
-    events: show(view.event, events),
+    events: show(toEventCard, events),
     services: show(toPlaceCard, services),
     businesses: show(toPlaceCard, businesses),
-    offers: show(view.offer, offers),
+    offers,
   };
 }

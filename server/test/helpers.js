@@ -4,6 +4,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, inject } from 'vitest';
 import { createApp } from '../src/app.js';
 import { connect } from '../src/db/connect.js';
+import { User } from '../src/modules/users/user.model.js';
 
 export const ORIGIN = 'http://localhost:5180';
 export const config = {
@@ -38,4 +39,10 @@ export async function signUp(name = 'Ravi Teja', overrides) {
     .send({ ...RAVI, name, email })
     .expect(201);
   return { client, ...body.data };
+}
+
+export async function signUpAdmin() {
+  const { client, id } = await signUp('Admin One');
+  await User.updateOne({ _id: id }, { role: 'admin' });
+  return client;
 }

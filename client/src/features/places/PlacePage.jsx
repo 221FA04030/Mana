@@ -1,26 +1,18 @@
-import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
+import { ContactLinks } from '../../components/ContactLinks.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { Facts } from '../../components/Facts.jsx';
 import { Gallery } from '../../components/Gallery.jsx';
-import { quietButton } from '../../components/PagedList.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
 import { ShareButton } from '../../components/ShareButton.jsx';
-import { pillButton } from '../../components/StateCard.jsx';
 import { PLACE_TYPES } from '../../config/placeTypes.js';
-import { apiGet } from '../../lib/api.js';
 import { formatPrice, joinParts } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { useMe } from '../auth/useAuth.js';
-import { OwnerTools, ReviewTools } from './PlaceTools.jsx';
-
-function directionsTo({ name, address, locality }) {
-  const destination = [name, address, locality, 'Tenali, Andhra Pradesh'].filter(Boolean).join(', ');
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
-}
+import { KINDS } from '../review/kinds.js';
+import { ReviewTools } from '../review/ReviewTools.jsx';
+import { useReviewed } from '../review/useReviewed.js';
 
 function Place({ place }) {
-  const { user } = useMe();
   const type = PLACE_TYPES[place.type];
   const prices = [place.priceFrom, place.priceTo].filter(Boolean).map(formatPrice).join(' to ');
   const rows = [
@@ -46,28 +38,11 @@ function Place({ place }) {
             </p>
           )}
         </div>
-        {place.isMine && <OwnerTools place={place} />}
-        {user?.role === 'admin' && place.review && <ReviewTools key={place.review.version} place={place} />}
-        <div className="flex gap-2">
-          {place.phone && (
-            <a
-              href={`tel:${place.phone}`}
-              className={`${pillButton} inline-flex h-11 flex-1 items-center justify-center`}
-            >
-              Call
-            </a>
-          )}
-          {place.address && (
-            <a
-              href={directionsTo(place)}
-              target="_blank"
-              rel="noreferrer"
-              className={`${quietButton} inline-flex h-11 flex-1 items-center justify-center`}
-            >
-              Directions
-            </a>
-          )}
-        </div>
+        <ReviewTools item={place} kind={KINDS.place} />
+        <ContactLinks
+          phone={place.phone}
+          where={place.address ? [place.name, place.address, place.locality] : []}
+        />
         <Facts rows={rows} />
         {place.description && (
           <p className="text-[14px] leading-relaxed break-words whitespace-pre-line">{place.description}</p>
@@ -81,16 +56,9 @@ function Place({ place }) {
   );
 }
 
-export function usePlace(id) {
-  return useQuery({
-    queryKey: ['place', id],
-    queryFn: async ({ signal }) => (await apiGet(`/places/${id}`, { signal })).data,
-  });
-}
-
 export function PlacePage() {
   const { id } = useParams();
-  const place = usePlace(id);
+  const place = useReviewed(KINDS.place, id);
   usePageTitle(place.data?.name ?? 'Place');
   return (
     <div className="px-4">

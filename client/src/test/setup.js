@@ -2,8 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 
-window.HTMLElement.prototype.scrollIntoView = vi.fn();
-window.scrollTo = vi.fn();
+window.scrollTo = vi.fn(async () => {});
 
 afterEach(() => {
   cleanup();

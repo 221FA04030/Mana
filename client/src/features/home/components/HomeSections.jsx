@@ -1,72 +1,23 @@
+import { PromotionCard } from '../../offers/PromotionCard.jsx';
 import { PlaceCard } from '../../places/PlaceCard.jsx';
-import { EventCard, ListingCard, OfferCard, PostCard, ServiceRow } from './cards.jsx';
+import { EventCard, ListingCard, PostCard, ServiceRow } from './cards.jsx';
 import { EmptyNote, Rail, Section, Stack } from './Section.jsx';
-
-function Rides({ items = [], isLoading }) {
-  const firstCar = items.findIndex((i) => i.type === 'car');
-  return (
-    <Section id="sec-bikes" anchors={firstCar < 0 ? ['sec-cars'] : []} title="Find Your Ride" seeAll="/bikes">
-      <Rail
-        items={items}
-        isLoading={isLoading}
-        skeleton="h-[190px] w-52"
-        empty="No bikes or cars for rent yet."
-      >
-        {(item, i) => (
-          <li key={item.id} id={i === firstCar ? 'sec-cars' : undefined} className="w-52 shrink-0">
-            <ListingCard item={item} />
-          </li>
-        )}
-      </Rail>
-    </Section>
-  );
-}
-
-function Food({ items = [], isLoading }) {
-  const firstRestaurant = items.findIndex((i) => i.type === 'restaurant');
-  return (
-    <Section
-      id="sec-streetfood"
-      anchors={firstRestaurant < 0 ? ['sec-restaurants'] : []}
-      title="Explore Street Food & Dining"
-      seeAll="/street-food"
-    >
-      <Rail items={items} isLoading={isLoading} skeleton="h-[190px] w-52" empty="No food places listed yet.">
-        {(item, i) => (
-          <li
-            key={item.id}
-            id={i === firstRestaurant ? 'sec-restaurants' : undefined}
-            className="w-52 shrink-0"
-          >
-            <PlaceCard item={item} />
-          </li>
-        )}
-      </Rail>
-    </Section>
-  );
-}
 
 function StaysAndEvents({ stays = [], events = [], isLoading }) {
   const items = [
     ...stays.map((item) => ({ item, Card: PlaceCard })),
     ...events.map((item) => ({ item, Card: EventCard })),
   ];
-  const firstEvent = events.length ? stays.length : -1;
   return (
-    <Section
-      id="sec-hotels"
-      anchors={firstEvent < 0 ? ['sec-events'] : []}
-      title="Stay & Events in Tenali"
-      seeAll="/hotels"
-    >
+    <Section id="sec-hotels" title="Stay & Events in Tenali" seeAll={stays.length ? '/hotels' : '/events'}>
       <Rail
         items={items}
         isLoading={isLoading}
         skeleton="h-[190px] w-56"
         empty="No stays or events listed yet."
       >
-        {({ item, Card }, i) => (
-          <li key={item.id} id={i === firstEvent ? 'sec-events' : undefined} className="w-56 shrink-0">
+        {({ item, Card }) => (
+          <li key={item.id} className="w-56 shrink-0">
             <Card item={item} />
           </li>
         )}
@@ -80,9 +31,8 @@ function ProsAndBusinesses({ services = [], businesses = [], isLoading }) {
   return (
     <Section
       id="sec-services"
-      anchors={businesses.length ? [] : ['sec-businesses']}
       title="Local Pros & Businesses"
-      seeAll="/services"
+      seeAll={services.length ? '/services' : '/businesses'}
     >
       {nothing && <EmptyNote>No services or businesses listed yet.</EmptyNote>}
       {services.length > 0 && (
@@ -95,7 +45,7 @@ function ProsAndBusinesses({ services = [], businesses = [], isLoading }) {
         </ul>
       )}
       {(isLoading || businesses.length > 0) && (
-        <Stack id="sec-businesses" items={businesses} isLoading={isLoading} skeleton="h-64">
+        <Stack items={businesses} isLoading={isLoading} skeleton="h-64">
           {(item) => <PlaceCard item={item} />}
         </Stack>
       )}
@@ -136,18 +86,44 @@ export function HomeSections({ home }) {
           )}
         </Rail>
       </Section>
-      <Rides items={home?.rides} isLoading={isLoading} />
+      <Section id="sec-rides" title="Find Your Ride" seeAll="/bikes">
+        <Rail
+          items={home?.rides}
+          isLoading={isLoading}
+          skeleton="h-[190px] w-52"
+          empty="No bikes or cars for rent yet."
+        >
+          {(item) => (
+            <li key={item.id} className="w-52 shrink-0">
+              <ListingCard item={item} />
+            </li>
+          )}
+        </Rail>
+      </Section>
       <Section id="sec-houses" title="Find Your Next Home" seeAll="/houses">
         <Stack items={home?.homes} isLoading={isLoading} skeleton="h-[118px]" empty="No homes for rent yet.">
           {(item) => <ListingCard item={item} />}
         </Stack>
       </Section>
-      <Food items={home?.food} isLoading={isLoading} />
+      <Section id="sec-food" title="Explore Street Food & Dining" seeAll="/street-food">
+        <Rail
+          items={home?.food}
+          isLoading={isLoading}
+          skeleton="h-[190px] w-52"
+          empty="No food places listed yet."
+        >
+          {(item) => (
+            <li key={item.id} className="w-52 shrink-0">
+              <PlaceCard item={item} />
+            </li>
+          )}
+        </Rail>
+      </Section>
       <StaysAndEvents stays={home?.stays} events={home?.events} isLoading={isLoading} />
       <ProsAndBusinesses services={home?.services} businesses={home?.businesses} isLoading={isLoading} />
-      <Section id="sec-offers" title="Local Offers & Deals">
+      <Section id="sec-offers" title="Local Offers & Deals" seeAll="/offers">
         <Stack items={home?.offers} isLoading={isLoading} skeleton="h-[104px]" empty="No offers right now.">
-          {(item) => <OfferCard item={item} />}
+          {(item) => <PromotionCard item={item} />}
         </Stack>
       </Section>
     </>

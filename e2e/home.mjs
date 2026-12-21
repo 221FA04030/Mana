@@ -29,6 +29,10 @@ const PATHS = [
   '/services',
   '/businesses',
   '/places/new',
+  '/events',
+  '/events/new',
+  '/offers',
+  '/offers/new',
   '/explore',
   '/search?q=rent',
   '/activity',
@@ -45,10 +49,15 @@ function check(name, ok, detail = '') {
   else failures.push(`${name} ${detail}`);
 }
 
+let visitors = 0;
+
 async function openPage(browser, width, { reduced = false, expected = 0 } = {}) {
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
   await page.setViewport({ width, height: 844 });
+  // Each visitor has their own address, so the API's per-address limits stay on and count as in real life.
+  visitors += 1;
+  await page.setExtraHTTPHeaders({ 'X-Forwarded-For': `10.0.0.${visitors}` });
   if (reduced) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   page.on('console', (m) => {
     // Chrome logs every refused request; `expected` is the status a check causes on purpose.
@@ -81,6 +90,8 @@ const ITEM_LINKS = [
   ['/houses', LISTING_LINK],
   ['/community', 'main a[href^="/people/"]'],
   ['/restaurants', PLACE_LINK],
+  ['/events', 'main a[href^="/events/"]:not([href*="new"])'],
+  ['/offers', 'main a[href^="/offers/"]:not([href*="new"])'],
 ];
 
 async function checkWidth(browser, width) {
@@ -114,17 +125,11 @@ async function checkBehaviour(browser) {
     all.map((a) => a.getAttribute('href')),
   );
   check('12 shortcuts', shortcuts.length === 12, String(shortcuts.length));
-  for (const href of shortcuts.filter((h) => h.startsWith('/#'))) {
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.$eval(`nav[aria-label="Categories"] a[href="${href}"]`, (a) => a.click());
-    await new Promise((r) => setTimeout(r, 120));
-    const ok = await page.evaluate((id) => {
-      const box = document.getElementById(id).getBoundingClientRect();
-      const header = document.querySelector('header').getBoundingClientRect().bottom;
-      return box.top >= header - 1 && box.top < window.innerHeight && box.left < window.innerWidth;
-    }, href.slice(2));
-    check(`shortcut ${href} lands in view`, ok);
-  }
+  check(
+    'every shortcut opens a page',
+    shortcuts.every((href) => /^\/[a-z-]+$/.test(href)),
+    shortcuts.join(' '),
+  );
   const still = await page.$eval('.promo-track', (t) => getComputedStyle(t).animationName);
   check('no banner motion when reduced motion is asked for', still === 'none', still);
 
@@ -278,6 +283,16 @@ async function checkPostsAndListings(browser) {
   check('the owner can take a listing down', true);
 }
 
+/** Fills a date box with a day some days from now, the way its own picker does. */
+const setDate = (page, name, days) =>
+  page.$eval(
+    `input[name="${name}"]`,
+    (box, value) => {
+      box.value = value;
+    },
+    new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10),
+  );
+
 /** An owner adds a shop; an admin approves it; a visitor finds it. */
 async function checkApproval(browser) {
   const [owner, admin] = await Promise.all([signUp(browser, 'Meena'), openPage(browser, 390)]);
@@ -310,13 +325,34 @@ async function checkApproval(browser) {
   await visitor.goto(search, { waitUntil: 'networkidle0' });
   await see(visitor, 'Meena Tailors');
   check('an approved business can be found', true);
+
+  // With a live business, its owner can promote it.
+  await owner.goto(`${URL_}/offers/new`, { waitUntil: 'networkidle0' });
+  await owner.select('select[name="placement"]', 'banner');
+  await owner.type('input[name="title"]', 'Blouse stitching from 250');
+  await owner.type('input[name="subtitle"]', 'This week at Meena Tailors');
+  await setDate(owner, 'endsAt', 7);
+  await owner.screenshot({ path: `${OUT}offer-form.png`, fullPage: true });
+  await press(owner, 'Send for approval');
+  await see(owner, 'Waiting for approval');
+  await owner.screenshot({ path: `${OUT}banner-waiting.png`, fullPage: true });
+  await admin.goto(owner.url(), { waitUntil: 'networkidle0' });
+  await press(admin, 'Approve');
+  await see(admin, 'Admin: Live');
+  await visitor.goto(URL_, { waitUntil: 'networkidle0' });
+  const banner = await visitor.$$eval('.promo-track > div:first-child a', (all) => {
+    const found = all.find((a) => a.textContent.includes('Blouse stitching'));
+    return found && { href: found.getAttribute('href'), text: found.textContent };
+  });
+  check('an approved banner opens its business', banner?.href.startsWith('/places/'), JSON.stringify(banner));
+  check('the banner is labelled', banner?.text.includes('Sponsored'));
 }
 
 /** Resolves once the sample API is listening; rejects if it stops first. */
 function startApi() {
   const api = spawn(process.execPath, ['dev/sampleServer.js'], {
     cwd: fileURLToPath(new URL('../server/', import.meta.url)),
-    env: { ...process.env, PORT: String(API_PORT), APP_ORIGIN: URL_ },
+    env: { ...process.env, PORT: String(API_PORT), APP_ORIGIN: URL_, TRUST_PROXY: '1' },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   const ready = new Promise((resolve, reject) => {

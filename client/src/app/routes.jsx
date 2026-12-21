@@ -6,16 +6,22 @@ import { ProfilePage } from '../features/account/ProfilePage.jsx';
 import { AuthPage } from '../features/auth/AuthPage.jsx';
 import { NewPostPage } from '../features/community/NewPostPage.jsx';
 import { PostPage } from '../features/community/PostPage.jsx';
+import { EditEventPage, NewEventPage } from '../features/events/EventFormPage.jsx';
+import { EventPage } from '../features/events/EventPage.jsx';
+import { EventsPage } from '../features/events/EventsPage.jsx';
 import { ExplorePage } from '../features/explore/ExplorePage.jsx';
 import { HomePage } from '../features/home/HomePage.jsx';
 import { BrowsePage } from '../features/listings/BrowsePage.jsx';
 import { EditListingPage, NewListingPage } from '../features/listings/ListingFormPage.jsx';
 import { ListingPage } from '../features/listings/ListingPage.jsx';
+import { EditOfferPage, NewOfferPage } from '../features/offers/OfferFormPage.jsx';
+import { OfferPage } from '../features/offers/OfferPage.jsx';
+import { OffersPage } from '../features/offers/OffersPage.jsx';
 import { PersonPage } from '../features/people/PersonPage.jsx';
 import { EditPlacePage, NewPlacePage } from '../features/places/PlaceFormPage.jsx';
 import { PlacePage } from '../features/places/PlacePage.jsx';
 import { PlacesPage } from '../features/places/PlacesPage.jsx';
-import { WaitingPage } from '../features/places/WaitingPage.jsx';
+import { WaitingPage } from '../features/review/WaitingPage.jsx';
 import { SearchPage } from '../features/search/SearchPage.jsx';
 import { CrashPage, NotFoundPage } from './ErrorPages.jsx';
 import { Layout } from './Layout.jsx';
@@ -44,6 +50,14 @@ export const routes = [
       { path: 'places/new', element: <NewPlacePage /> },
       { path: 'places/:id', element: <PlacePage /> },
       { path: 'places/:id/edit', element: <EditPlacePage /> },
+      { path: 'events', element: <EventsPage /> },
+      { path: 'events/new', element: <NewEventPage /> },
+      { path: 'events/:id', element: <EventPage /> },
+      { path: 'events/:id/edit', element: <EditEventPage /> },
+      { path: 'offers', element: <OffersPage /> },
+      { path: 'offers/new', element: <NewOfferPage /> },
+      { path: 'offers/:id', element: <OfferPage /> },
+      { path: 'offers/:id/edit', element: <EditOfferPage /> },
       { path: 'review', element: <WaitingPage /> },
       { path: 'explore', element: <ExplorePage /> },
       { path: 'search', element: <SearchPage /> },

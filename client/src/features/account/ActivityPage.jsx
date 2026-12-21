@@ -4,9 +4,10 @@ import { pillButton, StateCard } from '../../components/StateCard.jsx';
 import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { usePages } from '../../lib/usePages.js';
 import { FeedPost } from '../community/FeedPost.jsx';
-import { ListingCard } from '../home/components/cards.jsx';
+import { EventCard, ListingCard } from '../home/components/cards.jsx';
+import { PromotionCard } from '../offers/PromotionCard.jsx';
 import { PlaceCard } from '../places/PlaceCard.jsx';
-import { PLACE_STATUS } from '../places/PlaceTools.jsx';
+import { KINDS, STATUS } from '../review/kinds.js';
 import { SignedIn } from './SignedIn.jsx';
 
 const grid = 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3';
@@ -84,35 +85,62 @@ function MyPosts({ user }) {
   );
 }
 
-function MyPlaces() {
-  const places = usePages(['places', 'mine'], '/places/mine');
+/** The person's own places, events or promotions, each with where it stands. */
+function Mine({ kind, Card, ...nothing }) {
+  const mine = usePages([kind.list, 'mine'], `${kind.api}/mine`);
   return (
-    <PagedList
-      pages={places}
-      className={grid}
-      errorTitle="Your places didn't load"
-      empty={
-        <Nothing
-          icon="storefront"
-          title="You haven't added a business yet"
-          to="/places/new"
-          label="Add your business"
-        />
-      }
-    >
-      {(item) => (
-        <div className="flex h-full flex-col gap-1">
-          <PlaceCard item={item} />
-          <p className="px-1 text-[12px] font-bold text-ink-muted">{PLACE_STATUS[item.status]}</p>
-        </div>
-      )}
+    <PagedList pages={mine} className={grid} errorTitle="This didn't load" empty={<Nothing {...nothing} />}>
+      {(item) => {
+        const isOver = item.endsAt && new Date(item.endsAt) <= new Date();
+        return (
+          <div className="flex h-full flex-col gap-1">
+            <Card item={item} />
+            <p className="px-1 text-[12px] font-bold text-ink-muted">
+              {isOver ? 'Ended' : STATUS[item.status]}
+            </p>
+          </div>
+        );
+      }}
     </PagedList>
   );
 }
 
+const MyPlaces = () => (
+  <Mine
+    kind={KINDS.place}
+    Card={PlaceCard}
+    icon="storefront"
+    title="You haven't added a business yet"
+    to="/places/new"
+    label="Add your business"
+  />
+);
+const MyEvents = () => (
+  <Mine
+    kind={KINDS.event}
+    Card={EventCard}
+    icon="celebration"
+    title="You haven't added an event yet"
+    to="/events/new"
+    label="Add an event"
+  />
+);
+const MyPromotions = () => (
+  <Mine
+    kind={KINDS.promotion}
+    Card={PromotionCard}
+    icon="campaign"
+    title="You haven't promoted anything yet"
+    to="/offers/new"
+    label="Promote your business"
+  />
+);
+
 const TABS = {
   listings: { label: 'Your listings', Tab: MyListings },
   places: { label: 'Your businesses', Tab: MyPlaces },
+  events: { label: 'Your events', Tab: MyEvents },
+  promotions: { label: 'Your offers', Tab: MyPromotions },
   saved: { label: 'Saved', Tab: Saved },
   posts: { label: 'Your posts', Tab: MyPosts },
 };

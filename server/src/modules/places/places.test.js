@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { browser, signUp, useDatabase } from '../../../test/helpers.js';
-import { User } from '../users/user.model.js';
+import { browser, signUp, signUpAdmin, useDatabase } from '../../../test/helpers.js';
 import { Place } from './place.model.js';
 
 useDatabase();
@@ -23,11 +22,6 @@ const create = async (client, type = 'restaurant', extra = {}) =>
       .expect(201)
   ).body.data;
 
-async function signUpAdmin() {
-  const admin = await signUp('Admin One');
-  await User.updateOne({ _id: admin.id }, { role: 'admin' });
-  return admin.client;
-}
 const review = (client, place, decision, note) =>
   client.patch(`${PLACES}/${place.id}/review`).send({ decision, note, version: place.review.version });
 const names = async (query = {}) =>
