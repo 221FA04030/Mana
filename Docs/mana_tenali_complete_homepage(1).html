@@ -1,0 +1,531 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mana Tenali — Complete Homepage</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#FFFFFF',
+            'surface-soft': '#F6F8F7',
+            'mint-top': '#DFF7C8',
+            'mint-hero': '#BCEB9B',
+            'lime-banner': '#C9F27B',
+            'brand-green': '#00880C',
+            'brand-green-dark': '#006208',
+            'brand-green-deep': '#0A4D0F',
+            'gold-pill': '#FFE066',
+            'gold-ink': '#4A3800',
+            'coral-flash': '#FFE6E6',
+            'coral-red': '#D92D20',
+            'tile-green': '#E4F7DF',
+            'tile-red': '#FCE6E6',
+            'tile-blue': '#E1F2FE',
+            'tile-amber': '#FEF3C7',
+            'tile-gray': '#F2F4F7',
+            ink: '#181D1A',
+            'ink-muted': '#59635D',
+            border: '#E6EAE7',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"Space Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    html, body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FFFFFF;
+      color: #181D1A;
+    }
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes promo-marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .promo-track {
+      display: flex;
+      width: max-content;
+      animation: promo-marquee 32s linear infinite;
+    }
+    .promo-viewport:hover .promo-track,
+    .promo-viewport:focus-within .promo-track {
+      animation-play-state: paused;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .promo-track {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-ink antialiased min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- 1. TOP SEARCH HEADER (Compact, Gojek-Inspired Mint Tint) -->
+  <header class="sticky top-0 z-40 bg-mint-top border-b border-border">
+    <div class="max-w-5xl mx-auto px-4 pt-2.5 pb-3 flex flex-col gap-2.5">
+      <!-- Brand + Locality + Notifications + Profile -->
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" class="flex items-center gap-2 text-left cursor-pointer min-w-0" aria-label="Change Tenali locality">
+          <span class="w-8 h-8 rounded-xl bg-brand-green text-surface inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+          </span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1">
+              <span class="text-[15px] font-extrabold text-brand-green-deep leading-none">Mana Tenali</span>
+              <span class="material-symbols-outlined text-[16px] text-brand-green-deep" aria-hidden="true">keyboard_arrow_down</span>
+            </div>
+            <p class="text-[11px] font-semibold text-brand-green-dark mt-0.5">Morrispet · Tenali, AP</p>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" aria-label="3 unread notifications" class="relative w-9 h-9 rounded-full bg-surface border border-border inline-flex items-center justify-center text-ink cursor-pointer">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-coral-red text-surface text-[10px] font-bold inline-flex items-center justify-center tabular-nums">3</span>
+          </button>
+          <button type="button" aria-label="User profile" class="w-9 h-9 rounded-full border-2 border-surface overflow-hidden shrink-0 cursor-pointer">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDqyTAf9LSZimD1Uo3PlWtM8fQ1umjGRlSneRzVNb2d9hskea28gBwrxE10F8ZCPkfsPRhmKJSASs5BFl9pw8U2if9yoE8Bmr_AOZ9OriHgLGcujOP_FqqQ3bGNOSP475C7NaDilh2HZMrW-M--l1r-RFgmX6Rrpy43_02wb-lTNlCKOrGpFy-E6c9Exvzu_jDQMPwGzRuFB-yJngjtxtDefSHtHywFVL6H1cFC19zVlbb7grJ8xQ" alt="Profile" class="w-full h-full object-cover">
+          </button>
+        </div>
+      </div>
+
+      <!-- Prominent Pill Search Bar -->
+      <div class="flex items-center gap-2 px-3.5 h-10 rounded-full bg-surface border border-border shadow-sm">
+        <span class="material-symbols-outlined text-[20px] text-ink-muted shrink-0" aria-hidden="true">search</span>
+        <input id="complete-search" type="search" placeholder="Search food, rentals, shops in Tenali..." aria-label="Search Tenali" class="w-full bg-transparent border-none p-0 text-[13px] text-ink placeholder:text-ink-muted focus:ring-0 outline-none">
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 pb-24 max-w-5xl w-full mx-auto flex flex-col gap-6 pt-3">
+
+    <!-- 2. PROMOTIONAL IMAGE CAROUSEL (Continuous Infinite Right-to-Left Scroll, Pause on Hover, Swipeable) -->
+    <section aria-label="Tenali local promotions">
+      <div class="promo-viewport overflow-x-auto no-scrollbar px-4">
+        <div class="promo-track gap-3">
+          <!-- Banner 1: Street Food Offer -->
+          <article class="w-[300px] sm:w-[340px] shrink-0 rounded-2xl overflow-hidden bg-gradient-to-r from-mint-hero to-mint-top p-3.5 flex items-center justify-between gap-2.5 border border-border">
+            <div class="min-w-0 flex-1">
+              <span class="px-2 py-0.5 rounded-full bg-brand-green text-surface text-[10px] font-bold uppercase">Street Food</span>
+              <h2 class="text-[15px] font-extrabold text-brand-green-deep leading-tight mt-1.5">Morning Punugulu Combo ₹49</h2>
+              <p class="text-[11px] font-semibold text-brand-green-dark mt-1">Babai Tiffins · Guntur Rd</p>
+            </div>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBLdrzmc_s940Yq-VbJqkV2biO5vYfRPpDikUuBi9lXqzl8OA702745lIjAKupMhmnesCUIkrW-Kra2xJpIMv3bGIFUcTa2VqP6PvWD6sjBdYWcM6b4x3wDdVUFFVwWhqp9e--5QHCMwiT4uQ702sHLmy51aZQSvmbm07j_Rb7VtaGAR_kAM3Fuum3Y59UMQaKazxjRojxfQ7gzIVbBLLf2i7h_IEZp3Iim7hIdRNN4yZZL0VIs9ik0C6UPb4X0" alt="Punugulu breakfast combo" class="w-24 h-20 rounded-xl object-cover shrink-0">
+          </article>
+
+          <!-- Banner 2: Rental Ad -->
+          <article class="w-[300px] sm:w-[340px] shrink-0 rounded-2xl overflow-hidden bg-gradient-to-r from-tile-blue to-surface p-3.5 flex items-center justify-between gap-2.5 border border-border">
+            <div class="min-w-0 flex-1">
+              <span class="inline-block px-2 py-0.5 rounded-full bg-surface text-ink border border-border text-[10px] font-bold uppercase">No Broker</span>
+              <h2 class="text-[15px] font-extrabold text-ink leading-tight mt-1.5">2BHK Flat in Morrispet</h2>
+              <p class="text-[11px] font-semibold text-ink-muted mt-1">₹11,500/mo · Covered Parking</p>
+            </div>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC79vgAPTA_aTdVDIVlTYBAFF4eWEBqaytpyes8GA1vbaVnD3UxQQJntGgLnYL6cGqZo2HH-YC1MDG-BDK8WSuwMznhB7bv-Av_HwpLMPkiYQxWbZVMSD8hP798i3VgyAuEug0BHCI3Zk0r8FSvWQ37-bRxs6xqRY84uBHvCidxtFz21IFRkOgbkiamifY3S18Ou91CO1AhPHeX8sbkboU9IRG-YRrIw7Mc18vdhHYuYkkRQRz1qNgt9ps" alt="2BHK flat in Morrispet" class="w-24 h-20 rounded-xl object-cover shrink-0">
+          </article>
+
+          <!-- Banner 3: New Shop / Business Promo -->
+          <article class="w-[300px] sm:w-[340px] shrink-0 rounded-2xl overflow-hidden bg-gradient-to-r from-coral-flash to-surface p-3.5 flex items-center justify-between gap-2.5 border border-border">
+            <div class="min-w-0 flex-1">
+              <span class="inline-block px-2 py-0.5 rounded-full bg-surface text-ink border border-border text-[10px] font-bold uppercase">Festive Sale</span>
+              <h2 class="text-[15px] font-extrabold text-ink leading-tight mt-1.5">15% Off Handloom Silks</h2>
+              <p class="text-[11px] font-semibold text-ink-muted mt-1">Venkateswara Silks · Main Rd</p>
+            </div>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAK_7KNSBxU8TTEnKkCK_nvbQuMSjUHKPFtk4gTFrHzDF-dQWriQqO5hrf7XFOZpVHeikllxfOVgKiOsAbW02jBAzFMYvb8j4lJA7xCI7bAENVzdLBWDFR2LBZ45QSv1n0FZXRCcixU1rW2HPjRV3HHEAteRTWDJD-Hcy-jwOLkdY9lNVo5cFwO-mYxtCER3xumWIYuN9wdhXsxTADnNIeggVg9z6ljJ1VBOvNTcFgD2C4mprl6owqpveNtMcM2" alt="Andhra handloom silk sarees" class="w-24 h-20 rounded-xl object-cover shrink-0">
+          </article>
+
+          <!-- Banner 4: Event -->
+          <article class="w-[300px] sm:w-[340px] shrink-0 rounded-2xl overflow-hidden bg-gradient-to-r from-tile-amber to-surface p-3.5 flex items-center justify-between gap-2.5 border border-border">
+            <div class="min-w-0 flex-1">
+              <span class="inline-block px-2 py-0.5 rounded-full bg-surface text-gold-ink border border-border text-[10px] font-bold uppercase">Dec 26 Event</span>
+              <h2 class="text-[15px] font-extrabold text-ink leading-tight mt-1.5">Tenali Kuchipudi Evening</h2>
+              <p class="text-[11px] font-semibold text-ink-muted mt-1">Kaviraja Park · Free Entry</p>
+            </div>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAMB1Duiq835zfQLUpU717ZAMmPWSYUzQZ5xq3VPuqQqVqXM9YitYk7MCUDwAl0hO8eDvZGM8ZHumP9UQ9tvCQza1zh5X4RBEiXQwXAE8ZhOP5tVVTEdVGXnN27AerBXpLTCZPO9YU7_5QyYt4x6RMvFT4rZrrHKvzBtRUJHSCLz-q68zaX_TJlj5EeGhLVFwuP48xHx-zIS-kuil-hJHbr6-ixjxwGOPHcmAbjsouzNPWqUwzGrbymz1LhDYe64ac" alt="Tenali cultural evening" class="w-24 h-20 rounded-xl object-cover shrink-0">
+          </article>
+
+          <!-- Duplicated Track for Seamless Infinite Loop -->
+          <article class="w-[300px] sm:w-[340px] shrink-0 rounded-2xl overflow-hidden bg-gradient-to-r from-mint-hero to-mint-top p-3.5 flex items-center justify-between gap-2.5 border border-border" aria-hidden="true">
+            <div class="min-w-0 flex-1">
+              <span class="px-2 py-0.5 rounded-full bg-brand-green text-surface text-[10px] font-bold uppercase">Street Food</span>
+              <h2 class="text-[15px] font-extrabold text-brand-green-deep leading-tight mt-1.5">Morning Punugulu Combo ₹49</h2>
+              <p class="text-[11px] font-semibold text-brand-green-dark mt-1">Babai Tiffins · Guntur Rd</p>
+            </div>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBLdrzmc_s940Yq-VbJqkV2biO5vYfRPpDikUuBi9lXqzl8OA702745lIjAKupMhmnesCUIkrW-Kra2xJpIMv3bGIFUcTa2VqP6PvWD6sjBdYWcM6b4x3wDdVUFFVwWhqp9e--5QHCMwiT4uQ702sHLmy51aZQSvmbm07j_Rb7VtaGAR_kAM3Fuum3Y59UMQaKazxjRojxfQ7gzIVbBLLf2i7h_IEZp3Iim7hIdRNN4yZZL0VIs9ik0C6UPb4X0" alt class="w-24 h-20 rounded-xl object-cover shrink-0">
+          </article>
+
+          <article class="w-[300px] sm:w-[340px] shrink-0 rounded-2xl overflow-hidden bg-gradient-to-r from-tile-blue to-surface p-3.5 flex items-center justify-between gap-2.5 border border-border" aria-hidden="true">
+            <div class="min-w-0 flex-1">
+              <span class="px-2 py-0.5 rounded-full bg-ink text-surface text-[10px] font-bold uppercase">No Broker</span>
+              <h2 class="text-[15px] font-extrabold text-ink leading-tight mt-1.5">2BHK Flat in Morrispet</h2>
+              <p class="text-[11px] font-semibold text-ink-muted mt-1">₹11,500/mo · Covered Parking</p>
+            </div>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC79vgAPTA_aTdVDIVlTYBAFF4eWEBqaytpyes8GA1vbaVnD3UxQQJntGgLnYL6cGqZo2HH-YC1MDG-BDK8WSuwMznhB7bv-Av_HwpLMPkiYQxWbZVMSD8hP798i3VgyAuEug0BHCI3Zk0r8FSvWQ37-bRxs6xqRY84uBHvCidxtFz21IFRkOgbkiamifY3S18Ou91CO1AhPHeX8sbkboU9IRG-YRrIw7Mc18vdhHYuYkkRQRz1qNgt9ps" alt class="w-24 h-20 rounded-xl object-cover shrink-0">
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. QUICK SHORTCUT GRID (All 12 Requested Categories) -->
+    <section class="px-4" aria-label="Quick category shortcuts">
+      <div class="grid grid-cols-4 sm:grid-cols-6 gap-y-4 gap-x-2 text-center">
+        <a href="#sec-community" class="flex flex-col items-center gap-1.5">
+          <span class="w-13 h-13 p-3 rounded-2xl bg-tile-blue inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px] text-brand-green" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">forum</span></span>
+          <span class="text-[11px] font-semibold text-ink leading-tight">Community</span>
+        </a>
+        <a href="#sec-marketplace" class="flex flex-col items-center gap-1.5">
+          <span class="w-13 h-13 p-3 rounded-2xl bg-tile-green inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px] text-brand-green" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">sell</span></span>
+          <span class="text-[11px] font-semibold text-ink leading-tight">Buy &amp; Sell</span>
+        </a>
+        <a href="#sec-bikes" class="flex flex-col items-center gap-1.5">
+          <span class="w-13 h-13 p-3 rounded-2xl bg-tile-green inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px] text-brand-green" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">two_wheeler</span></span>
+          <span class="text-[11px] font-semibold text-ink leading-tight">Bike Rentals</span>
+        </a>
+        <a href="#sec-cars" class="flex flex-col items-center gap-1.5">
+          <span class="w-13 h-13 p-3 rounded-2xl bg-tile-green inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px] text-brand-green" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">directions_car</span></span>
+          <span class="text-[11px] font-semibold text-ink leading-tight">Car Rentals</span>
+        </a>
+        <a href="#sec-houses" class="flex flex-col items-center gap-1.5">
+          <span class="w-13 h-13 p-3 rounded-2xl bg-tile-red inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px] text-coral-red" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home_work</span></span>
+          <span class="text-[11px] font-semibold text-ink leading-tight">House Rentals</span>
+        </a>
+        <a href="#sec-streetfood" class="flex flex-col items-center gap-1.5">
+          <span class="w-13 h-13 p-3 rounded-2xl bg-tile-red inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px] text-coral-red" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">ramen_dining</span></span>
+          <span class="text-[11px] font-semibold text-ink leading-tight">Street Food</span>
+        </a>
+        <a href="#sec-restaurants" class="flex flex-col items-center gap-1.5">
+          <span class="w-13 h-13 p-3 rounded-2xl bg-tile-red inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px] text-coral-red" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">restaurant</span></span>
+          <span class="text-[11px] font-semibold text-ink leading-tight">Restaurants</span>
+        </a>
+        <a href="#sec-hotels" class="flex flex-col items-center gap-1.5">
+          <span class="w-13 h-13 p-3 rounded-2xl bg-tile-blue inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px] text-brand-green" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">hotel</span></span>
+          <span class="text-[11px] font-semibold text-ink leading-tight">Hotels</span>
+        </a>
+        <a href="#sec-events" class="flex flex-col items-center gap-1.5">
+          <span class="w-13 h-13 p-3 rounded-2xl bg-tile-amber inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px] text-gold-ink" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">celebration</span></span>
+          <span class="text-[11px] font-semibold text-ink leading-tight">Events</span>
+        </a>
+        <a href="#sec-services" class="flex flex-col items-center gap-1.5">
+          <span class="w-13 h-13 p-3 rounded-2xl bg-tile-blue inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px] text-brand-green" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">handyman</span></span>
+          <span class="text-[11px] font-semibold text-ink leading-tight">Services</span>
+        </a>
+        <a href="#sec-businesses" class="flex flex-col items-center gap-1.5">
+          <span class="w-13 h-13 p-3 rounded-2xl bg-tile-green inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px] text-brand-green" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">storefront</span></span>
+          <span class="text-[11px] font-semibold text-ink leading-tight">Businesses</span>
+        </a>
+        <a href="#sec-offers" class="flex flex-col items-center gap-1.5">
+          <span class="w-13 h-13 p-3 rounded-2xl bg-tile-gray inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px] text-ink" aria-hidden="true">apps</span></span>
+          <span class="text-[11px] font-semibold text-ink leading-tight">More</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 4. COMMUNITY FEED CAROUSEL ("Community Around You") -->
+    <section id="sec-community" class="flex flex-col gap-3">
+      <div class="px-4 flex items-center justify-between">
+        <h2 class="text-[17px] font-extrabold text-ink">Community Around You</h2>
+        <a href="#sec-community" class="text-[12px] font-bold text-brand-green">See All</a>
+      </div>
+
+      <div class="flex gap-3 overflow-x-auto no-scrollbar px-4 pb-1">
+        <article class="w-[272px] shrink-0 rounded-2xl border border-border bg-surface overflow-hidden shadow-sm flex flex-col">
+          <div class="p-3 flex items-center gap-2.5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDqyTAf9LSZimD1Uo3PlWtM8fQ1umjGRlSneRzVNb2d9hskea28gBwrxE10F8ZCPkfsPRhmKJSASs5BFl9pw8U2if9yoE8Bmr_AOZ9OriHgLGcujOP_FqqQ3bGNOSP475C7NaDilh2HZMrW-M--l1r-RFgmX6Rrpy43_02wb-lTNlCKOrGpFy-E6c9Exvzu_jDQMPwGzRuFB-yJngjtxtDefSHtHywFVL6H1cFC19zVlbb7grJ8xQ" alt="Ramesh Babu" class="w-8 h-8 rounded-full object-cover">
+            <div class="min-w-0">
+              <h3 class="text-[13px] font-bold text-ink leading-tight">Ramesh Babu</h3>
+              <p class="text-[11px] text-ink-muted">Morrispet · 20m ago</p>
+            </div>
+          </div>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrD0q4slk3Ewwtwhv6rMTy0_V57hPypETcuXrtFVenaVT9kKkt3LXgqDQzLysFq-AYcK1UUJFnLafTI78bnshl68R_ravpjRWHGIu8COaYB0ydFkNtasrnYhpdkkZcdw0r9kmd9Mbayy_s-rniMA2TGq6THzBmpNgHkXMD8xr1LRYXBjujEr_vVW_OwxyG2geX-9q3unRNiiKmCw9_UF2nLOiGA-dHBAtzacSRgKr6QK7sjnLDUveuNzWaw" alt="Gandhi Chowk morning market" class="w-full h-28 object-cover">
+          <div class="p-3 flex flex-col gap-2">
+            <p class="text-[12px] text-ink leading-snug">Fresh Kolakaluru organic greens and gongura stalls are open near Gandhi Chowk until 8:30 PM.</p>
+            <div class="flex items-center gap-4 text-[11px] font-semibold text-ink-muted pt-1 border-t border-border">
+              <button type="button" class="like-btn inline-flex items-center gap-1 cursor-pointer" aria-pressed="false">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">favorite</span>
+                <span class="like-val tabular-nums">34</span>
+              </button>
+              <span class="inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">chat_bubble</span>
+                <span class="tabular-nums">12</span>
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <article class="w-[272px] shrink-0 rounded-2xl border border-border bg-surface overflow-hidden shadow-sm flex flex-col">
+          <div class="p-3 flex items-center gap-2.5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCjWYyPG_iIAS1rkZeK4LbFHM1odew8xKuE6qdyJM3B9dTomOob_VZ6tfiYoX2gDmDGrLsu5Ize3EI5mo7KfiY1uPbXYY1Le1uHP9oeNUoJgu9RIV8EST317gNhIBFQyDysc3GT1ZgdjT1qUiRr2pJGn0t3HgoZ3YvHjgQVrIzoNR8Roi1ClDxeA0Ewtx2AHuRWUdojeyQga3YfrEpj2Pvs7O1Clr13KRwGnZgzHSHJfmbc_GNQiPww" alt="Lakshmi Prasanna" class="w-8 h-8 rounded-full object-cover">
+            <div class="min-w-0">
+              <h3 class="text-[13px] font-bold text-ink leading-tight">Lakshmi Prasanna</h3>
+              <p class="text-[11px] text-ink-muted">Chenchupet · 1h ago</p>
+            </div>
+          </div>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBLdrzmc_s940Yq-VbJqkV2biO5vYfRPpDikUuBi9lXqzl8OA702745lIjAKupMhmnesCUIkrW-Kra2xJpIMv3bGIFUcTa2VqP6PvWD6sjBdYWcM6b4x3wDdVUFFVwWhqp9e--5QHCMwiT4uQ702sHLmy51aZQSvmbm07j_Rb7VtaGAR_kAM3Fuum3Y59UMQaKazxjRojxfQ7gzIVbBLLf2i7h_IEZp3Iim7hIdRNN4yZZL0VIs9ik0C6UPb4X0" alt="Morning tiffin stall" class="w-full h-28 object-cover">
+          <div class="p-3 flex flex-col gap-2">
+            <p class="text-[12px] text-ink leading-snug">Tried the new ginger chutney punugulu near RTC Bus Stand—crispy and super fresh!</p>
+            <div class="flex items-center gap-4 text-[11px] font-semibold text-ink-muted pt-1 border-t border-border">
+              <button type="button" class="like-btn inline-flex items-center gap-1 cursor-pointer" aria-pressed="false">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">favorite</span>
+                <span class="like-val tabular-nums">28</span>
+              </button>
+              <span class="inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">chat_bubble</span>
+                <span class="tabular-nums">9</span>
+              </span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5A. MARKETPLACE ("Buy & Sell in Tenali") -->
+    <section id="sec-marketplace" class="flex flex-col gap-3">
+      <div class="px-4 flex items-center justify-between">
+        <h2 class="text-[17px] font-extrabold text-ink">Buy &amp; Sell in Tenali</h2>
+        <a href="#sec-marketplace" class="text-[12px] font-bold text-brand-green">View All</a>
+      </div>
+      <div class="flex gap-3 overflow-x-auto no-scrollbar px-4 pb-1">
+        <article class="w-44 shrink-0 rounded-2xl border border-border bg-surface overflow-hidden shadow-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrB7BnnuXouBtxiFpC8vCLBzAXd8_JffROBh-wCh3R7MWdccFlAi2gb4uGAF-kxIp8muSowCKoP4aH45sqkFopBiSAhshrfIoeH3U28eDotX5Ojm09YR8lMtNdpRSXmOv4wfgxl_KkEmO1qDHoXfxlWgK3rl_l9Q-YYcHzc_kfS1okcAp-_8_Egv-MM4x_NK_Hfq-YkV-ho-99VzDoXWoJHvcmXRZb1w2VdCYhwewlqhvEcj72lGltdDzke9ij0" alt="Royal Enfield Classic 350" class="w-full h-28 object-cover">
+          <div class="p-2.5">
+            <span class="px-1.5 py-0.5 rounded bg-tile-green text-brand-green-dark text-[10px] font-bold">Like New</span>
+            <h3 class="text-[13px] font-bold text-ink mt-1 leading-tight">Royal Enfield 350</h3>
+            <p class="text-[13px] font-extrabold text-brand-green mt-0.5 tabular-nums">₹1,45,000</p>
+            <p class="text-[11px] text-ink-muted mt-0.5">Morrispet</p>
+          </div>
+        </article>
+        <article class="w-44 shrink-0 rounded-2xl border border-border bg-surface overflow-hidden shadow-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBxMzSe55Y4UHHf2F5p3AjJANVSAXYVkgFi5OanfmjpskQ3T8jDVUzT63aD1kmRy6zKZoVCzBkwK-q-jznp-6ky01ycyfDKMx0RpI7Qpww6H0gmUKWFtvM0wg3btGgvVneSuTXS7hxlywZ6TfUOzCmlk9RH1TJlwsBjS4U8FlX8o2qZ6-0O6mRduKlMzzQAUZhfapV6GStXslTDkn5GPhQ7UBZR7X-q7NqUNu6jffr_MFgGBJ8LzguQe_i0gA" alt="Honda Activa 6G" class="w-full h-28 object-cover">
+          <div class="p-2.5">
+            <span class="px-1.5 py-0.5 rounded bg-tile-blue text-ink text-[10px] font-bold">Good</span>
+            <h3 class="text-[13px] font-bold text-ink mt-1 leading-tight">Activa 6G (2023)</h3>
+            <p class="text-[13px] font-extrabold text-brand-green mt-0.5 tabular-nums">₹64,000</p>
+            <p class="text-[11px] text-ink-muted mt-0.5">Kothapet</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5B & 5C. BIKE & CAR RENTALS -->
+    <section id="sec-bikes" class="flex flex-col gap-3">
+      <div class="px-4 flex items-center justify-between">
+        <h2 class="text-[17px] font-extrabold text-ink">Find Your Ride</h2>
+        <a href="#sec-bikes" class="text-[12px] font-bold text-brand-green">View All</a>
+      </div>
+      <div class="flex gap-3 overflow-x-auto no-scrollbar px-4 pb-1">
+        <article class="w-52 shrink-0 rounded-2xl border border-border bg-surface overflow-hidden shadow-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBxMzSe55Y4UHHf2F5p3AjJANVSAXYVkgFi5OanfmjpskQ3T8jDVUzT63aD1kmRy6zKZoVCzBkwK-q-jznp-6ky01ycyfDKMx0RpI7Qpww6H0gmUKWFtvM0wg3btGgvVneSuTXS7hxlywZ6TfUOzCmlk9RH1TJlwsBjS4U8FlX8o2qZ6-0O6mRduKlMzzQAUZhfapV6GStXslTDkn5GPhQ7UBZR7X-q7NqUNu6jffr_MFgGBJ8LzguQe_i0gA" alt="Honda Activa 6G rental" class="w-full h-28 object-cover">
+          <div class="p-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold text-brand-green uppercase">Available Now</span>
+              <span class="text-[12px] font-extrabold text-ink tabular-nums">₹350/day</span>
+            </div>
+            <h3 class="text-[13px] font-bold text-ink mt-1">Honda Activa 6G</h3>
+            <p class="text-[11px] text-ink-muted">Near Railway Station</p>
+          </div>
+        </article>
+        <article id="sec-cars" class="w-52 shrink-0 rounded-2xl border border-border bg-surface overflow-hidden shadow-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCIgsMe4ixPx9vy-_dyk3tzjGKNPPCdFxUo_rZbi8ttBSQLhR3LSsT4Egx-pt7TPZlrjSJ_IQHXYetl0tHeXBXHvFAmKBBcrnvEPLpanj2-BWbkjAQ5Obey-oxhayKPVvVc5gateNHvT5F8zjIBmrd-FY58aJK2LdsPZCSbk7ZpWG8bzthvVgPOKx3BssuMYWtsLigB9lRkXsuO9vmhFgZg4j6kZynje1MGwJCjN0XleFD5E410acNz0xc" alt="Suzuki Swift car rental" class="w-full h-28 object-cover">
+          <div class="p-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold text-brand-green uppercase">5 Seater · AC</span>
+              <span class="text-[12px] font-extrabold text-ink tabular-nums">₹1,400/day</span>
+            </div>
+            <h3 class="text-[13px] font-bold text-ink mt-1">Cars: Suzuki Swift</h3>
+            <p class="text-[11px] text-ink-muted">Self-drive or with driver</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5D. HOUSE RENTALS ("Find Your Next Home") -->
+    <section id="sec-houses" class="px-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[17px] font-extrabold text-ink">Find Your Next Home</h2>
+        <a href="#sec-houses" class="text-[12px] font-bold text-brand-green">View All</a>
+      </div>
+      <article class="rounded-2xl border border-border bg-surface overflow-hidden shadow-sm flex items-center gap-3 p-2.5">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrC79vgAPTA_aTdVDIVlTYBAFF4eWEBqaytpyes8GA1vbaVnD3UxQQJntGgLnYL6cGqZo2HH-YC1MDG-BDK8WSuwMznhB7bv-Av_HwpLMPkiYQxWbZVMSD8hP798i3VgyAuEug0BHCI3Zk0r8FSvWQ37-bRxs6xqRY84uBHvCidxtFz21IFRkOgbkiamifY3S18Ou91CO1AhPHeX8sbkboU9IRG-YRrIw7Mc18vdhHYuYkkRQRz1qNgt9ps" alt="2BHK flat in Morrispet" class="w-24 h-24 rounded-xl object-cover shrink-0">
+        <div class="min-w-0 flex-1">
+          <span class="px-2 py-0.5 rounded bg-tile-green text-brand-green-dark text-[10px] font-bold">2 BHK · Family</span>
+          <h3 class="text-[14px] font-bold text-ink mt-1">Bright 2BHK Flat</h3>
+          <p class="text-[12px] text-ink-muted">Morrispet 3rd Lane</p>
+          <p class="text-[14px] font-extrabold text-brand-green mt-1 tabular-nums">₹11,500 / month</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- 5E & 5F. STREET FOOD & RESTAURANTS -->
+    <section id="sec-streetfood" class="flex flex-col gap-3">
+      <div class="px-4 flex items-center justify-between">
+        <h2 class="text-[17px] font-extrabold text-ink">Explore Street Food &amp; Dining</h2>
+        <a href="#sec-restaurants" class="text-[12px] font-bold text-brand-green">View All</a>
+      </div>
+      <div class="flex gap-3 overflow-x-auto no-scrollbar px-4 pb-1">
+        <article class="w-52 shrink-0 rounded-2xl border border-border bg-surface overflow-hidden shadow-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBLdrzmc_s940Yq-VbJqkV2biO5vYfRPpDikUuBi9lXqzl8OA702745lIjAKupMhmnesCUIkrW-Kra2xJpIMv3bGIFUcTa2VqP6PvWD6sjBdYWcM6b4x3wDdVUFFVwWhqp9e--5QHCMwiT4uQ702sHLmy51aZQSvmbm07j_Rb7VtaGAR_kAM3Fuum3Y59UMQaKazxjRojxfQ7gzIVbBLLf2i7h_IEZp3Iim7hIdRNN4yZZL0VIs9ik0C6UPb4X0" alt="Babai Tiffins" class="w-full h-28 object-cover">
+          <div class="p-2.5">
+            <span class="text-[10px] font-bold text-coral-red uppercase">Street Food</span>
+            <h3 class="text-[13px] font-bold text-ink mt-0.5">Babai Tiffins</h3>
+            <p class="text-[11px] text-ink-muted">Punugulu · Guntur Rd</p>
+          </div>
+        </article>
+        <article id="sec-restaurants" class="w-52 shrink-0 rounded-2xl border border-border bg-surface overflow-hidden shadow-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrB5MoQIpVg7EugS0uDBa8MoZEUh3t-Mx2TkyX16ja32mdfAx4bD3YY5eFZ96BWoPdSJljFWds00qSjf5NJEarHer7NRKbBlegk5p7YF-WNPun5vNwFdwvM3ayS_TOrCunWnwFjDKewz7YKKe3ed86anHOMktbx52LLATe3NtodzuOhEC-UOTQ-boV2D5M4Ow9xr1DoeNaF0tYi90wzdAeWhBHPbaAwS2ZENHvO9ElA1LKoOXet09L5S8A" alt="Sri Sai Andhra Spice House" class="w-full h-28 object-cover">
+          <div class="p-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold text-brand-green uppercase">Andhra Dining</span>
+              <span class="text-[11px] font-bold text-ink">★ 4.7</span>
+            </div>
+            <h3 class="text-[13px] font-bold text-ink mt-0.5">Sai Andhra Spice</h3>
+            <p class="text-[11px] text-ink-muted">Dum Biryani · Bose Rd</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5G & 5H. HOTELS & EVENTS -->
+    <section id="sec-hotels" class="flex flex-col gap-3">
+      <div class="px-4 flex items-center justify-between">
+        <h2 class="text-[17px] font-extrabold text-ink">Stay &amp; Events in Tenali</h2>
+        <a href="#sec-events" class="text-[12px] font-bold text-brand-green">View All</a>
+      </div>
+      <div class="flex gap-3 overflow-x-auto no-scrollbar px-4 pb-1">
+        <article class="w-56 shrink-0 rounded-2xl border border-border bg-surface overflow-hidden shadow-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCAr2_I_khQCmIc_LHO7QTOWTWT0Bu8hOx-nlSUUar_ZSVY4jamoukB_LpkLxKFhG3j-ulIPPA88luLlgage6RviMZrIdmEfCu90OSAP4UfEI0Hi8_WExyEA4r1V4jki74y9Nq8dVz83hau4gwr96YRtQlXykKiHPiV6x_dy9mz2sG8sskbtF-moTU4Dd7iGaIZ9AFnVFqqUACFPYaC9fpto9MIGBVFp9qEoDHcaAh-YGHFtOLjqc_0GtuA" alt="Hotel Mourya Grand" class="w-full h-28 object-cover">
+          <div class="p-2.5">
+            <span class="text-[10px] font-bold text-brand-green uppercase">Stay in Tenali</span>
+            <h3 class="text-[13px] font-bold text-ink mt-0.5">Hotel Mourya Grand</h3>
+            <p class="text-[11px] text-ink-muted">₹1,650–₹2,800 · Station Rd</p>
+          </div>
+        </article>
+        <article id="sec-events" class="w-56 shrink-0 rounded-2xl border border-border bg-surface overflow-hidden shadow-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAMB1Duiq835zfQLUpU717ZAMmPWSYUzQZ5xq3VPuqQqVqXM9YitYk7MCUDwAl0hO8eDvZGM8ZHumP9UQ9tvCQza1zh5X4RBEiXQwXAE8ZhOP5tVVTEdVGXnN27AerBXpLTCZPO9YU7_5QyYt4x6RMvFT4rZrrHKvzBtRUJHSCLz-q68zaX_TJlj5EeGhLVFwuP48xHx-zIS-kuil-hJHbr6-ixjxwGOPHcmAbjsouzNPWqUwzGrbymz1LhDYe64ac" alt="Tenali Kuchipudi Evening" class="w-full h-28 object-cover">
+          <div class="p-2.5">
+            <span class="text-[10px] font-bold text-gold-ink uppercase">Dec 26 · 6:00 PM</span>
+            <h3 class="text-[13px] font-bold text-ink mt-0.5">Kuchipudi Evening</h3>
+            <p class="text-[11px] text-ink-muted">Kaviraja Park · Free</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5I & 5J. LOCAL SERVICES & BUSINESSES -->
+    <section id="sec-services" class="px-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[17px] font-extrabold text-ink">Local Pros &amp; Businesses</h2>
+        <a href="#sec-businesses" class="text-[12px] font-bold text-brand-green">View All</a>
+      </div>
+
+      <div class="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
+        <div class="p-3 flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold text-brand-green uppercase">Electrician</span>
+            <h3 class="text-[13px] font-bold text-ink">Srinivas Electricals</h3>
+            <p class="text-[11px] text-ink-muted">Morrispet · 20 min arrival</p>
+          </div>
+          <button type="button" class="px-3 py-1.5 rounded-full bg-tile-green text-brand-green-dark text-[11px] font-bold cursor-pointer">Call</button>
+        </div>
+        <div class="p-3 flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold text-brand-green uppercase">AC &amp; Plumbing</span>
+            <h3 class="text-[13px] font-bold text-ink">Nagarjuna Home Care</h3>
+            <p class="text-[11px] text-ink-muted">Nazirpet · ★ 4.9</p>
+          </div>
+          <button type="button" class="px-3 py-1.5 rounded-full bg-tile-green text-brand-green-dark text-[11px] font-bold cursor-pointer">Call</button>
+        </div>
+      </div>
+
+      <article id="sec-businesses" class="rounded-2xl border border-border bg-surface p-2.5 flex items-center gap-3 shadow-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAK_7KNSBxU8TTEnKkCK_nvbQuMSjUHKPFtk4gTFrHzDF-dQWriQqO5hrf7XFOZpVHeikllxfOVgKiOsAbW02jBAzFMYvb8j4lJA7xCI7bAENVzdLBWDFR2LBZ45QSv1n0FZXRCcixU1rW2HPjRV3HHEAteRTWDJD-Hcy-jwOLkdY9lNVo5cFwO-mYxtCER3xumWIYuN9wdhXsxTADnNIeggVg9z6ljJ1VBOvNTcFgD2C4mprl6owqpveNtMcM2" alt="Sri Venkateswara Silk Emporium" class="w-16 h-16 rounded-xl object-cover shrink-0">
+        <div class="min-w-0 flex-1">
+          <span class="text-[10px] font-bold text-ink-muted uppercase">Handloom &amp; Bridal</span>
+          <h3 class="text-[13px] font-bold text-ink">Sri Venkateswara Silks</h3>
+          <p class="text-[11px] text-ink-muted">Main Road, Gandhi Chowk</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- 6. LOCAL OFFERS AND PROMOTIONS (Clearly Labelled Sponsored) -->
+    <section id="sec-offers" class="px-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[17px] font-extrabold text-ink">Local Offers &amp; Deals</h2>
+      </div>
+      <div class="rounded-2xl bg-gradient-to-r from-lime-banner via-mint-top to-lime-banner p-4 border border-border">
+        <div class="flex items-center justify-between gap-2">
+          <span class="px-2 py-0.5 rounded-full bg-surface text-ink text-[10px] font-extrabold uppercase">Sponsored</span>
+          <span class="font-mono text-[11px] font-bold text-brand-green-deep">Code: TENALI20</span>
+        </div>
+        <h3 class="text-[15px] font-extrabold text-brand-green-deep mt-2">20% Off Family Feast at Spice Courtyard</h3>
+        <p class="text-[12px] text-brand-green-dark mt-0.5">Valid on dine-in and takeaway orders on Bose Road.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 7. MOBILE BOTTOM NAVIGATION (5 Items: Home, Community, Explore, Activity, Profile) -->
+  <nav aria-label="Bottom app navigation" class="fixed bottom-0 inset-x-0 z-50 bg-surface border-t border-border">
+    <div class="max-w-5xl mx-auto h-16 px-2 grid grid-cols-5 items-center">
+      <a href="#" class="relative h-full flex flex-col items-center justify-center gap-0.5 text-brand-green" aria-current="page">
+        <span class="absolute top-0 inset-x-3 h-0.5 bg-brand-green rounded-full" aria-hidden="true"></span>
+        <span class="material-symbols-outlined text-[21px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+        <span class="text-[11px] font-bold">Home</span>
+      </a>
+      <a href="#sec-community" class="h-full flex flex-col items-center justify-center gap-0.5 text-ink-muted hover:text-ink">
+        <span class="material-symbols-outlined text-[21px]" aria-hidden="true">forum</span>
+        <span class="text-[11px] font-medium">Community</span>
+      </a>
+      <a href="#sec-marketplace" class="h-full flex flex-col items-center justify-center gap-0.5 text-ink-muted hover:text-ink">
+        <span class="material-symbols-outlined text-[21px]" aria-hidden="true">explore</span>
+        <span class="text-[11px] font-medium">Explore</span>
+      </a>
+      <a href="#sec-events" class="h-full flex flex-col items-center justify-center gap-0.5 text-ink-muted hover:text-ink">
+        <span class="material-symbols-outlined text-[21px]" aria-hidden="true">receipt_long</span>
+        <span class="text-[11px] font-medium">Activity</span>
+      </a>
+      <a href="#sec-services" class="h-full flex flex-col items-center justify-center gap-0.5 text-ink-muted hover:text-ink">
+        <span class="material-symbols-outlined text-[21px]" aria-hidden="true">person</span>
+        <span class="text-[11px] font-medium">Profile</span>
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.like-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const pressed = btn.getAttribute('aria-pressed') === 'true';
+          const countEl = btn.querySelector('.like-val');
+          const count = parseInt(countEl.textContent, 10) || 0;
+          btn.setAttribute('aria-pressed', String(!pressed));
+          countEl.textContent = String(pressed ? count - 1 : count + 1);
+          btn.classList.toggle('text-coral-red', !pressed);
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

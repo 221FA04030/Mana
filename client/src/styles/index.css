@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+
+/* Design tokens, taken one for one from Docs/mana_tenali_complete_homepage(1).html. */
+@theme {
+  --color-surface: #ffffff;
+  --color-surface-soft: #f6f8f7;
+  --color-mint-top: #dff7c8;
+  --color-mint-hero: #bceb9b;
+  --color-lime-banner: #c9f27b;
+  --color-brand-green: #00880c;
+  --color-brand-green-dark: #006208;
+  --color-brand-green-deep: #0a4d0f;
+  --color-gold-ink: #4a3800;
+  --color-coral-flash: #ffe6e6;
+  --color-coral-red: #d92d20;
+  --color-tile-green: #e4f7df;
+  --color-tile-red: #fce6e6;
+  --color-tile-blue: #e1f2fe;
+  --color-tile-amber: #fef3c7;
+  --color-tile-gray: #f2f4f7;
+  --color-ink: #181d1a;
+  --color-ink-muted: #59635d;
+  --color-border: #e6eae7;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-mono: 'Space Mono', monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-surface text-ink font-sans antialiased;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-green);
+    outline-offset: 2px;
+  }
+  /* Shortcuts jump to sections; keep the heading clear of the sticky header. */
+  section[id],
+  [id^='sec-'] {
+    scroll-margin-top: 8rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Two identical groups slide by exactly one group width, so the loop has no visible seam. */
+@keyframes promo-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.promo-track {
+  display: flex;
+  width: max-content;
+  animation: promo-marquee 32s linear infinite;
+}
+.promo-viewport:hover .promo-track,
+.promo-viewport:focus-within .promo-track,
+.promo-viewport[data-paused='true'] .promo-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .promo-track {
+    animation: none;
+  }
+  .promo-copy {
+    display: none;
+  }
+}

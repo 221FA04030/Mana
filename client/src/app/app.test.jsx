@@ -1,0 +1,126 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
+import { sampleHome } from '../../dev/sampleHome.js';
+import { MODULES } from '../config/modules.js';
+import { Providers } from './Providers.jsx';
+import { routes } from './routes.jsx';
+
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
+const homeIs = (data, meta) => vi.fn(async () => json({ data, meta }));
+
+function open(path, fetchMock) {
+  vi.stubGlobal('fetch', fetchMock);
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(
+    <Providers>
+      <RouterProvider router={router} />
+    </Providers>,
+  );
+  return { router, user: userEvent.setup(), fetchMock };
+}
+
+describe('Home', () => {
+  it('shows the sections in the reference order, with real API data', async () => {
+    open('/', homeIs(sampleHome()));
+    await screen.findByText('Royal Enfield 350');
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(headings).toEqual([
+      'Community Around You',
+      'Buy & Sell in Tenali',
+      'Find Your Ride',
+      'Find Your Next Home',
+      'Explore Street Food & Dining',
+      'Stay & Events in Tenali',
+      'Local Pros & Businesses',
+      'Local Offers & Deals',
+    ]);
+    expect(screen.getByText('₹1,45,000')).toBeInTheDocument();
+    expect(screen.getByText('Sponsored')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Call Srinivas Electricals' })).toHaveAttribute(
+      'href',
+      'tel:+910000000000',
+    );
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+  });
+
+  it('has exactly one target for every shortcut, loading, full or empty', async () => {
+    const targets = () => MODULES.map((m) => document.querySelectorAll(`[id="${m.section}"]`).length);
+    const once = MODULES.map(() => 1);
+    let answer;
+    open('/', () => new Promise((resolve) => (answer = resolve)));
+    expect(targets()).toEqual(once);
+    answer(json({ data: sampleHome() }));
+    await screen.findByText('Royal Enfield 350');
+    expect(targets()).toEqual(once);
+  });
+
+  it('says so when a section is empty, and keeps its shortcut working', async () => {
+    const { user } = open('/', homeIs({}));
+    expect(await screen.findByText('Nothing for sale yet.')).toBeInTheDocument();
+    for (const { section } of MODULES) expect(document.querySelectorAll(`[id="${section}"]`)).toHaveLength(1);
+    await user.click(screen.getByRole('link', { name: 'Car Rentals' }));
+    expect(HTMLElement.prototype.scrollIntoView.mock.contexts).toContain(document.getElementById('sec-cars'));
+  });
+
+  it('labels sample data', async () => {
+    open('/', homeIs(sampleHome(), { sample: true }));
+    expect(await screen.findByRole('note')).toHaveTextContent('Sample data');
+  });
+
+  it('offers a retry when loading fails, and recovers', async () => {
+    const fetchMock = vi.fn(async () => json({ error: { message: 'Not found' } }, 404));
+    const { user } = open('/', fetchMock);
+    expect(await screen.findByRole('alert')).toHaveTextContent("Local listings didn't load");
+    expect(screen.getByRole('link', { name: 'Hotels' })).toBeInTheDocument();
+    fetchMock.mockImplementation(homeIs(sampleHome()));
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Royal Enfield 350')).toBeInTheDocument();
+  });
+
+  it('hides repeated banners from assistive technology', async () => {
+    open('/', homeIs(sampleHome()));
+    await screen.findByText('Royal Enfield 350');
+    const promos = screen.getByRole('region', { name: 'Promotions' });
+    expect(within(promos).getAllByRole('link')).toHaveLength(4);
+  });
+});
+
+describe('Locality', () => {
+  it('asks the API for the chosen locality and remembers it', async () => {
+    const { user, fetchMock } = open('/', homeIs(sampleHome()));
+    await user.click(await screen.findByRole('button', { name: /Change locality/ }));
+    await user.click(screen.getByRole('button', { name: 'Kothapet' }));
+    await waitFor(() => expect(fetchMock.mock.lastCall[0]).toBe('/api/v1/home?locality=Kothapet'));
+    expect(screen.getByText('Kothapet · Tenali, AP')).toBeInTheDocument();
+    expect(localStorage.getItem('mana.locality')).toBe('Kothapet');
+  });
+});
+
+describe('Other pages', () => {
+  it('searches from the header', async () => {
+    const { user, router } = open('/', homeIs(sampleHome()));
+    await user.type(screen.getByRole('searchbox'), 'bike rental in Tenali{Enter}');
+    expect(router.state.location.search).toBe('?q=bike%20rental%20in%20Tenali');
+    const results = await screen.findByRole('list', { name: 'Results' });
+    expect(within(results).getByText('Bajaj Pulsar 150')).toBeInTheDocument();
+    expect(within(results).queryByText('Suzuki Swift')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['/community', 'Community Around You'],
+    ['/explore', 'Explore Tenali'],
+    ['/activity', 'Activity'],
+    ['/profile', 'Profile'],
+    ['/search?q=zzzz', 'Results for "zzzz"'],
+  ])('opens %s', async (path, title) => {
+    open(path, homeIs(sampleHome()));
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+  });
+
+  it('shows a way back from an unknown address', async () => {
+    open('/nope', homeIs({}));
+    expect(await screen.findByRole('link', { name: 'Go to Home' })).toHaveAttribute('href', '/');
+  });
+});
