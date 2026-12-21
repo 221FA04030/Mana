@@ -26,6 +26,13 @@ export const KINDS = {
     name: (d) => d.title,
   },
 };
+/** Leaves out events that are over and promotions that are not running. */
+export function currentOnly(kind, now) {
+  if (kind === 'event') return { endsAt: { $gt: now } };
+  if (kind === 'promotion') return { startsAt: { $lte: now }, endsAt: { $gt: now } };
+  return {};
+}
+
 export const KIND_NAMES = Object.freeze(Object.keys(KINDS));
 
 /** Runs a query for cards; a post's card needs its author, and one whose author is gone is left out. */

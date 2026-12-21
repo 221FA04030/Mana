@@ -10,4 +10,5 @@ const mongo = await MongoMemoryServer.create();
 const config = loadEnv({ ...process.env, NODE_ENV: 'development', MONGODB_URI: mongo.getUri('mana_sample') });
 await connect(config.mongoUri);
 await seedSampleData();
-start({ ...config, isSample: true }, () => mongo.stop());
+// SITE_DIR: also serve a built client, as production does (e2e/site.mjs).
+start({ ...config, isSample: true, siteDir: process.env.SITE_DIR }, () => mongo.stop());

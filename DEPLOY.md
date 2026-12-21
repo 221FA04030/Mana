@@ -1,0 +1,53 @@
+# Putting Mana Tenali online
+
+One Docker image runs everything: the API, which also serves the website. Any host that runs a Dockerfile works.
+It must be one address: sign-in cookies and the security rules rely on it.
+
+## What you need
+
+1. **A host** that builds the `Dockerfile` and gives you an https address.
+2. **MongoDB Atlas**: a cluster, a database user with read and write access to one database, and the host's
+   outgoing addresses in the network access list.
+3. **Cloudinary**, for photos: cloud name, API key and API secret. Without it, photo uploads are switched off.
+4. **Google sign-in**, optional: an OAuth client ID of type "Web application", with the site's address under
+   "Authorised JavaScript origins". Without it, the Google button is not shown.
+
+## Settings
+
+Set these in the host's dashboard, never in a file that is committed.
+
+| Name                                                                   | Value                                                                                                                              |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_ORIGIN`                                                           | The site's address, for example `https://example.com`. Must be https, without a path.                                              |
+| `MONGODB_URI`                                                          | The Atlas connection string, including a database name.                                                                            |
+| `TRUST_PROXY`                                                          | How many proxies the host puts in front, usually `1`. Too low and all visitors share one limit; too high and limits can be dodged. |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | All three or none.                                                                                                                 |
+| `GOOGLE_CLIENT_ID`                                                     | Optional.                                                                                                                          |
+
+Most hosts set `PORT` themselves. The image sets `NODE_ENV=production`. A wrong setting stops the start with a message that
+names it.
+
+Health check address: `/api/v1/health`. It answers 200 only while the database is connected.
+
+Run **one instance**. Rate limits are counted in memory, so a second instance would count separately.
+
+## After the first start
+
+1. Sign up on the site, then make that account an admin:
+   `npm run make-admin -w server -- you@example.com`, with `MONGODB_URI` pointing at the real database.
+2. Add the site to Google Search Console and submit `/sitemap.xml`.
+3. Turn on backups in Atlas.
+
+## Before inviting people
+
+- Password reset and email verification are not built yet: they need an email service.
+- Try one photo upload and one Google sign-in on the real site. Automated checks cannot cover those.
+
+## Try the image on your computer
+
+```
+docker build -t mana-tenali .
+docker run --rm -p 4100:4100 --env-file server/.env -e NODE_ENV=production -e APP_ORIGIN=https://localhost mana-tenali
+```
+
+This serves the pages, but signing in needs https, so use `npm run dev` for that.

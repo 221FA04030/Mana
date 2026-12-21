@@ -16,8 +16,10 @@ const limiter = (options) =>
 /** Counts live in this process: with more than one server instance, move them to a shared store. */
 export function createRateLimits() {
   return {
-    all: limiter({ limit: 1000 }),
-    auth: limiter({ limit: 50 }),
+    /** Only stops floods: mobile networks put hundreds of people behind one address. */
+    all: limiter({ limit: 6000 }),
+    /** Signing in and up, per address. One account's wrong passwords are counted separately below. */
+    auth: limiter({ limit: 100 }),
     /** Wrong passwords for one account, from anywhere. */
     account: limiter({
       limit: 10,

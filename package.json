@@ -18,6 +18,8 @@
     "lint": "eslint .",
     "test": "npm test -w client && npm test -w server",
     "test:browser": "node e2e/home.mjs",
+    "test:site": "node e2e/site.mjs",
+    "start": "npm start -w server",
     "format": "prettier --write ."
   },
   "devDependencies": {

@@ -1,5 +1,5 @@
 import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
-import { findDocs, KINDS } from '../content/kinds.js';
+import { currentOnly, findDocs, KINDS } from '../content/kinds.js';
 import { withLiveTarget } from '../promotions/promotions.service.js';
 import { CATEGORIES } from './categories.js';
 
@@ -28,12 +28,6 @@ export const toWords = (query) =>
 
 const NAMES = Object.fromEntries(CATEGORIES.map(({ key, words }) => [key, split(words).map(stem)]));
 const namesCategory = (word, key) => word.length > 1 && NAMES[key].some((name) => name.startsWith(word));
-
-function currentOnly(kind, now) {
-  if (kind === 'event') return { endsAt: { $gt: now } };
-  if (kind === 'promotion') return { startsAt: { $lte: now }, endsAt: { $gt: now } };
-  return {};
-}
 
 /** What is wanted beyond the category's own name. No words left means everything in the category. */
 async function searchCategory({ key, kind, filter }, words, config, now) {

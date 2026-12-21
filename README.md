@@ -31,6 +31,7 @@ npm run lint
 npm test
 npm run build
 npm run test:browser   # needs Chrome; set CHROME_PATH if it is not in the default Windows location
+npm run test:site      # the built site as production serves it; run the build first
 ```
 
 ## Layout
@@ -40,3 +41,5 @@ npm run test:browser   # needs Chrome; set CHROME_PATH if it is not in the defau
 - `server/`: Express API. `src/modules/<module>` holds each module. Settings: `server/.env.example`.
 - `e2e/`: browser checks.
 - `Docs/`: design references.
+
+To put it online, see `DEPLOY.md`.

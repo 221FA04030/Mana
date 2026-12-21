@@ -1,4 +1,7 @@
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+
+const BUILT_CLIENT = fileURLToPath(new URL('../../../client/dist', import.meta.url));
 
 /** An empty line in .env ("GOOGLE_CLIENT_ID=") means "not set". */
 const optional = z.preprocess((value) => (value === '' ? undefined : value), z.string().optional());
@@ -36,6 +39,8 @@ export function loadEnv(source = process.env) {
   return {
     isProduction: env.NODE_ENV === 'production',
     port: env.PORT,
+    /** In production this server also serves the built client; in development Vite does. */
+    siteDir: env.NODE_ENV === 'production' ? BUILT_CLIENT : undefined,
     appOrigin: new URL(env.APP_ORIGIN).origin,
     mongoUri: env.MONGODB_URI,
     trustProxy: env.TRUST_PROXY,
