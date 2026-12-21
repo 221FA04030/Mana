@@ -1,0 +1,42 @@
+import mongoose from 'mongoose';
+import { isSample, person, photoIds, required, rupees, text } from '../../db/fields.js';
+
+/** Things people sell or rent out. One collection; each type adds its own fields below. */
+const listingSchema = new mongoose.Schema(
+  {
+    ownerId: person,
+    title: required(100),
+    description: text(2000),
+    /** For a product the whole price; for bikes and cars per day; for houses per month. */
+    price: { ...rupees, required: true },
+    locality: required(60),
+    address: text(160),
+    photoIds,
+    status: { type: String, enum: ['active', 'closed', 'hidden'], default: 'active' },
+    isSample,
+  },
+  { timestamps: true, discriminatorKey: 'type' },
+);
+listingSchema.index({ status: 1, type: 1, locality: 1, createdAt: -1 });
+listingSchema.index({ status: 1, type: 1, createdAt: -1 });
+listingSchema.index({ ownerId: 1, createdAt: -1 });
+
+export const Listing = mongoose.model('Listing', listingSchema);
+
+const type = (name, fields) => Listing.discriminator(name, new mongoose.Schema(fields), name.toLowerCase());
+
+export const Product = type('Product', {
+  condition: { type: String, enum: ['new', 'like_new', 'good', 'fair'], required: true },
+});
+export const Bike = type('Bike', { available: { type: Boolean, default: true } });
+export const Car = type('Car', {
+  available: { type: Boolean, default: true },
+  seats: { type: Number, min: 2, max: 20, required: true },
+  ac: { type: Boolean, default: false },
+  driver: { type: String, enum: ['self', 'with_driver', 'both'], required: true },
+});
+export const House = type('House', {
+  kind: { type: String, enum: ['house', 'flat', 'room', 'hostel'], required: true },
+  bedrooms: { type: Number, min: 0, max: 20 },
+  suits: { type: String, enum: ['family', 'bachelors', 'anyone'], default: 'anyone' },
+});

@@ -1,6 +1,6 @@
 /**
- * Sample Home data for local development, based on the reference design's own examples.
- * Phone numbers are deliberately undiallable. The shape is the contract for GET /api/v1/home.
+ * Test fixture: an answer from GET /api/v1/home.
+ * Its shape follows server/src/modules/home/home.view.js; phone numbers are undiallable.
  */
 const HOUR = 3_600_000;
 const ago = (ms) => new Date(Date.now() - ms).toISOString();

@@ -1,7 +1,9 @@
 import { Link, NavLink, useNavigate, useSearchParams } from 'react-router-dom';
+import { useMe } from '../features/auth/useAuth.js';
 import { Icon } from './Icon.jsx';
 import { LocalityPicker } from './LocalityPicker.jsx';
 import { NAV_ITEMS } from './navItems.js';
+import { Photo } from './Photo.jsx';
 
 function SearchForm() {
   const navigate = useNavigate();
@@ -38,6 +40,7 @@ function SearchForm() {
 }
 
 export function Header() {
+  const { user } = useMe();
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-mint-top pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex max-w-5xl flex-col gap-2.5 px-4 pt-2.5 pb-3">
@@ -68,9 +71,15 @@ export function Header() {
             <Link
               to="/profile"
               aria-label="Your profile"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-surface bg-tile-green text-brand-green"
+              className="inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border-2 border-surface"
             >
-              <Icon name="person_fill" size={20} />
+              <Photo
+                src={user?.avatarUrl}
+                icon="person_fill"
+                iconSize={20}
+                tile="green"
+                className="h-full w-full"
+              />
             </Link>
           </div>
         </div>

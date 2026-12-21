@@ -1,18 +1,30 @@
 /**
- * Browser checks for Home against the dev-only sample data. Starts and stops its own dev server.
- * CHROME_PATH overrides the browser. Screenshots go to e2e/output/.
+ * Browser checks against the real API on its throwaway sample database (server/dev/sampleServer.js).
+ * Starts and stops its own servers. CHROME_PATH overrides the browser. Screenshots go to e2e/output/.
  */
+import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
 import { createServer } from 'vite';
 
 const PORT = 5190;
+const API_PORT = 4190;
 const URL_ = `http://localhost:${PORT}`;
 const OUT = fileURLToPath(new URL('./output/', import.meta.url));
 const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const WIDTHS = [320, 390, 768, 1024, 1440];
-const PATHS = ['/', '/community', '/explore', '/search?q=rent', '/activity', '/profile', '/nope'];
+const PATHS = [
+  '/',
+  '/community',
+  '/explore',
+  '/search?q=rent',
+  '/activity',
+  '/profile',
+  '/login',
+  '/signup',
+  '/nope',
+];
 
 const failures = [];
 let passed = 0;
@@ -120,27 +132,90 @@ async function checkBanner(browser) {
   check('banner loop has no jump', seam < 0.5, `${seam}px`);
 }
 
+/** Type into a field found by its label. */
+const fill = async (page, label, value) =>
+  page.locator(`::-p-aria([name="${label}"][role="textbox"])`).fill(value);
+const press = (page, name) => page.locator(`::-p-aria([name="${name}"][role="button"])`).click();
+const see = (page, text) =>
+  page.waitForFunction((t) => document.querySelector('main').innerText.includes(t), { timeout: 8000 }, text);
+
+/** A new person: sign up, change details, reload, sign out, sign back in. */
+async function checkAccount(browser) {
+  const page = await openPage(browser, 390);
+  await page.goto(`${URL_}/activity`, { waitUntil: 'networkidle0' });
+  await page.$eval('main a[href^="/signup"]', (a) => a.click());
+  await page.waitForSelector('input[name="name"]');
+  await page.screenshot({ path: `${OUT}signup.png` });
+  await fill(page, 'Your name', 'Ravi Teja');
+  await fill(page, 'Email', 'ravi@example.com');
+  await page.type('input[name="password"]', 'correct horse');
+  await press(page, 'Create account');
+  await see(page, 'Nothing here yet');
+  check('sign-up returns to the page that asked for it', page.url().endsWith('/activity'), page.url());
+
+  await page.goto(`${URL_}/profile`, { waitUntil: 'networkidle0' });
+  await page.select('select[name="locality"]', 'Kothapet');
+  await press(page, 'Save');
+  await see(page, 'Saved');
+  await page.reload({ waitUntil: 'networkidle0' });
+  const locality = await page.$eval('select[name="locality"]', (s) => s.value);
+  check('profile survives a reload', locality === 'Kothapet', locality);
+  await page.screenshot({ path: `${OUT}profile.png` });
+  const readable = await page.evaluate(() => document.cookie);
+  check('scripts cannot read the session cookie', readable === '', readable);
+
+  await press(page, 'Sign out');
+  await see(page, "You're not signed in");
+  await page.goto(`${URL_}/login`, { waitUntil: 'networkidle0' });
+  await fill(page, 'Email', 'ravi@example.com');
+  await page.type('input[name="password"]', 'correct horse');
+  await press(page, 'Sign in');
+  await see(page, 'ravi@example.com');
+  check('signs back in', page.url().endsWith('/profile'), page.url());
+}
+
+/** Resolves once the sample API is listening; rejects if it stops first. */
+function startApi() {
+  const api = spawn(process.execPath, ['dev/sampleServer.js'], {
+    cwd: fileURLToPath(new URL('../server/', import.meta.url)),
+    env: { ...process.env, PORT: String(API_PORT), APP_ORIGIN: URL_ },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  const ready = new Promise((resolve, reject) => {
+    api.stdout.on('data', (text) => String(text).includes('Mana Tenali API') && resolve());
+    api.on('exit', (code) => reject(new Error(`the API stopped with code ${code}`)));
+  });
+  return { api, ready };
+}
+
 mkdirSync(OUT, { recursive: true });
+process.env.API_URL = `http://localhost:${API_PORT}`;
 const root = fileURLToPath(new URL('../client/', import.meta.url));
-const server = await createServer({
-  root,
-  mode: 'sample',
-  configFile: `${root}vite.config.js`,
-  server: { port: PORT },
-  logLevel: 'error',
-});
+const { api, ready } = startApi();
+let vite;
 let browser;
 try {
-  await server.listen();
+  vite = await createServer({
+    root,
+    configFile: `${root}vite.config.js`,
+    server: { port: PORT },
+    logLevel: 'error',
+  });
+  await Promise.all([ready, vite.listen()]);
   browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--disable-gpu'] });
   await (await openPage(browser, 390)).goto(URL_, { waitUntil: 'networkidle0' }); // warms the dev server once
-  await Promise.all([...WIDTHS.map((w) => checkWidth(browser, w)), checkBanner(browser)]);
+  await Promise.all([
+    ...WIDTHS.map((w) => checkWidth(browser, w)),
+    checkBanner(browser),
+    checkAccount(browser),
+  ]);
   await checkBehaviour(browser);
 } catch (err) {
   failures.push(`stopped early: ${err.stack}`);
 } finally {
   await browser?.close();
-  await server.close();
+  await vite?.close();
+  api.kill();
 }
 console.log(`${passed} checks passed, ${failures.length} failed`);
 failures.forEach((f) => console.log(`FAIL ${f}`));

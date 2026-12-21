@@ -20,7 +20,7 @@ export function HomePage() {
           role="note"
           className="mx-4 rounded-xl bg-tile-amber px-3 py-2 text-[12px] font-semibold text-gold-ink"
         >
-          Sample data for local development. These people, places and prices are not real listings.
+          Sample data from the local test database. These people, places and prices are not real listings.
         </p>
       )}
       <PromoBanners banners={data?.banners ?? NO_BANNERS} />

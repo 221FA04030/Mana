@@ -1,12 +1,7 @@
-import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
+import { connect } from './db/connect.js';
+import { start } from './start.js';
 
-const env = loadEnv();
-const server = createApp().listen(env.PORT, (err) => {
-  if (err) throw err;
-  console.log(`Mana Tenali API on http://localhost:${env.PORT}`);
-});
-
-for (const signal of ['SIGINT', 'SIGTERM']) {
-  process.on(signal, () => server.close(() => process.exit(0)));
-}
+const config = loadEnv();
+await connect(config.mongoUri);
+start(config);

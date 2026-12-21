@@ -1,15 +1,36 @@
 import express from 'express';
 import helmet from 'helmet';
 import { errorHandler, notFound } from './middleware/errors.js';
+import { createRateLimits } from './middleware/rateLimits.js';
+import { sameOrigin } from './middleware/sameOrigin.js';
+import { authRoutes } from './modules/auth/auth.routes.js';
+import { createGoogleVerifier } from './modules/auth/google.js';
+import { createSessions } from './modules/auth/sessions.js';
 import { healthRoutes } from './modules/health/health.routes.js';
+import { homeRoutes } from './modules/home/home.routes.js';
+import { uploadsRoutes } from './modules/uploads/uploads.routes.js';
+import { usersRoutes } from './modules/users/users.routes.js';
 
-/** Builds the app without listening, so tests can use it directly. */
-export function createApp() {
+/** Builds the app without connecting or listening, so tests can use it directly. */
+export function createApp(config, { verifyGoogle = createGoogleVerifier(config.googleClientId) } = {}) {
+  const sessions = createSessions(config);
+  const limits = createRateLimits();
+  const deps = { config, sessions, limits, verifyGoogle };
+
   const app = express();
+  app.set('trust proxy', config.trustProxy);
   app.use(helmet());
+  app.use('/api/v1/health', healthRoutes); // before the limits: hosting platforms ask often
+
+  app.use(limits.all);
+  app.use(sameOrigin(config.appOrigin));
   app.use(express.json({ limit: '100kb' }));
 
-  app.use('/api/v1/health', healthRoutes);
+  app.use('/api/v1/home', homeRoutes(deps)); // public and the same for everyone: no session needed
+  app.use('/api/v1', sessions.load);
+  app.use('/api/v1/auth', authRoutes(deps));
+  app.use('/api/v1/users', usersRoutes(deps));
+  app.use('/api/v1/uploads', uploadsRoutes(deps));
 
   app.use(notFound);
   app.use(errorHandler);

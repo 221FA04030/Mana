@@ -1,0 +1,122 @@
+import { describe, expect, it } from 'vitest';
+import { browser, RAVI, useDatabase } from '../../../test/helpers.js';
+import { User } from '../users/user.model.js';
+import { Session } from './session.model.js';
+
+useDatabase();
+const me = async (client) => (await client.get('/api/v1/auth/me').expect(200)).body.data;
+const register = (client, extra) => client.post('/api/v1/auth/register').send({ ...RAVI, ...extra });
+const login = (client, extra) =>
+  client.post('/api/v1/auth/login').send({ email: RAVI.email, password: RAVI.password, ...extra });
+
+describe('email sign-in', () => {
+  it('registers, stays signed in, signs out and back in', async () => {
+    const client = browser();
+    expect(await me(client)).toBeNull();
+    const res = await register(client, { email: ' Ravi@Example.com ' }).expect(201);
+    expect(res.body.data).toMatchObject({ name: 'Ravi Teja', email: 'ravi@example.com', role: 'user' });
+    expect(JSON.stringify(res.body)).not.toMatch(/password|hash/i);
+    expect(res.headers['set-cookie'][0]).toMatch(/HttpOnly; SameSite=Lax/);
+    expect((await me(client)).name).toBe('Ravi Teja');
+    await client.post('/api/v1/auth/logout').expect(204);
+    expect(await me(client)).toBeNull();
+    await login(client).expect(200);
+    expect((await me(client)).email).toBe('ravi@example.com');
+  });
+
+  it('stores neither the password nor the session token', async () => {
+    const res = await register(browser());
+    const token = res.headers['set-cookie'][0].match(/mana=([^;]+)/)[1];
+    const user = await User.findOne().select('+passwordHash').lean();
+    expect(user.passwordHash).toMatch(/^scrypt\$/);
+    expect(JSON.stringify([user, await Session.find().lean()])).not.toMatch(
+      new RegExp(`${RAVI.password}|${token}`),
+    );
+  });
+
+  it('gives the same answer for a wrong password and an unknown email', async () => {
+    await register(browser());
+    const wrong = await login(browser(), { password: 'nope nope' }).expect(401);
+    const unknown = await login(browser(), { email: 'nobody@example.com' }).expect(401);
+    expect(wrong.body).toEqual(unknown.body);
+  });
+
+  it('allows one account per email, even at the same moment', async () => {
+    const results = await Promise.all([register(browser()), register(browser())]);
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+  });
+
+  it.each([
+    ['name', { name: ' ' }],
+    ['email', { email: 'nope' }],
+    ['email', { email: { $gt: '' } }],
+    ['password', { password: 'short' }],
+  ])('points at a bad %s', async (field, extra) => {
+    const res = await register(browser(), extra).expect(400);
+    expect(res.body.error.details[0].field).toBe(field);
+  });
+
+  it('ignores a role sent with registration', async () => {
+    expect((await register(browser(), { role: 'admin' })).body.data.role).toBe('user');
+  });
+
+  it('stops guessing one account after ten wrong passwords', async () => {
+    const client = browser();
+    await register(client);
+    for (let i = 0; i < 10; i += 1) await login(client, { password: 'wrong wrong' }).expect(401);
+    await login(client).expect(429);
+  });
+
+  it('uses a locked-down cookie in production', async () => {
+    const res = await register(browser({ isProduction: true }));
+    expect(res.headers['set-cookie'][0]).toMatch(/^__Host-mana=.*Path=\/;.*Secure/);
+  });
+});
+
+describe('sessions', () => {
+  it('signs out every device', async () => {
+    const [phone, laptop] = [browser(), browser()];
+    await register(phone);
+    await login(laptop).expect(200);
+    await phone.post('/api/v1/auth/logout-all').expect(204);
+    expect(await me(laptop)).toBeNull();
+  });
+
+  it('refuses an expired session', async () => {
+    const client = browser();
+    await register(client);
+    await Session.updateMany({}, { expiresAt: new Date(Date.now() - 1000) });
+    expect(await me(client)).toBeNull();
+  });
+});
+
+describe('Google sign-in', () => {
+  const identity = { googleId: 'g-1', email: RAVI.email, name: 'Ravi G' };
+  const withGoogle = () => browser({}, { verifyGoogle: async () => identity });
+  const google = (client) => client.post('/api/v1/auth/google').send({ credential: 'signed-token' });
+
+  it('creates an account once', async () => {
+    const first = await google(withGoogle()).expect(200);
+    const second = await google(withGoogle()).expect(200);
+    expect(second.body.data.id).toBe(first.body.data.id);
+  });
+
+  it('takes an unproven password account back from whoever registered the email', async () => {
+    const stranger = browser();
+    await register(stranger);
+    await google(withGoogle()).expect(200);
+    expect(await me(stranger)).toBeNull();
+    await login(browser()).expect(401);
+    expect(await User.countDocuments()).toBe(1);
+  });
+
+  it('refuses a token Google did not sign', async () => {
+    await google(browser({ googleClientId: 'our-client' })).expect(401);
+  });
+
+  it('says so when it is not set up', async () => {
+    await google(browser()).expect(503);
+    const { body } = await browser().get('/api/v1/auth/options');
+    expect(body.data).toEqual({ googleClientId: null, uploads: true });
+  });
+});

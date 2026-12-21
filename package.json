@@ -13,7 +13,7 @@
   },
   "scripts": {
     "dev": "concurrently -n server,client -c green,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
-    "dev:sample": "npm run dev:sample -w client",
+    "dev:sample": "concurrently -k -n server,client -c green,cyan \"npm run dev:sample -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w client",
     "lint": "eslint .",
     "test": "npm test -w client && npm test -w server",

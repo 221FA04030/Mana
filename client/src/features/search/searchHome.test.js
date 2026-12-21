@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sampleHome } from '../../../dev/sampleHome.js';
+import { sampleHome } from '../../test/homeFixture.js';
 import { searchHome, toWords } from './searchHome.js';
 
 const home = sampleHome();

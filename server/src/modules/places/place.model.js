@@ -1,0 +1,32 @@
+import mongoose from 'mongoose';
+import { isSample, person, photoIds, required, reviewStatus, rupees, text } from '../../db/fields.js';
+
+export const PLACE_TYPES = Object.freeze(['street-food', 'restaurant', 'hotel', 'service', 'business']);
+
+/** Somewhere to eat, stay, shop, or someone to call. */
+const placeSchema = new mongoose.Schema(
+  {
+    ownerId: person,
+    type: { type: String, enum: PLACE_TYPES, required: true },
+    name: required(100),
+    category: required(60), // "Andhra Dining", "Electrician", "Handloom & Bridal"
+    knownFor: text(80), // "Dum Biryani"
+    description: text(2000),
+    locality: required(60),
+    address: text(160),
+    phone: { type: String, match: /^\+\d{8,15}$/ },
+    priceFrom: rupees,
+    priceTo: rupees,
+    ratingAverage: { type: Number, min: 1, max: 5 },
+    ratingCount: { type: Number, default: 0, min: 0 },
+    photoIds,
+    status: reviewStatus,
+    isSample,
+  },
+  { timestamps: true },
+);
+placeSchema.index({ status: 1, type: 1, locality: 1, createdAt: -1 });
+placeSchema.index({ status: 1, type: 1, createdAt: -1 });
+placeSchema.index({ ownerId: 1, createdAt: -1 });
+
+export const Place = mongoose.model('Place', placeSchema);

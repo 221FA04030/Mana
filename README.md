@@ -9,12 +9,16 @@ Needs Node 22.12 or newer.
 
 ```
 npm install
-npm run dev:sample   # the site with marked sample data, no server or database: http://localhost:5180
-npm run dev          # the site and the API (http://localhost:4100)
+npm run dev:sample   # everything, on a throwaway local database with marked sample data
 ```
 
-`GET /api/v1/home` is not built yet, so with `npm run dev` Home shows its "didn't load" message.
-Sample data lives in `client/dev/`, is served only by the dev server, and never reaches a build.
+Then open http://localhost:5180. Accounts you create there disappear when you stop it. The first run downloads
+a MongoDB binary.
+
+To use a real database, copy `server/.env.example` to `server/.env`, fill in `MONGODB_URI`, and run
+`npm run dev`. Google sign-in and photo uploads switch on when their settings are filled in.
+
+Sample data lives in `server/dev/`. Only `dev:sample` and the tests load it, never `npm start`.
 
 ## Check it
 

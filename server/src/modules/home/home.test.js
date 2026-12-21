@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+import { seedSampleData } from '../../../dev/sampleData.js';
+import { browser, useDatabase } from '../../../test/helpers.js';
+import { Event } from '../events/event.model.js';
+import { Listing, Product } from '../listings/listing.model.js';
+import { Place } from '../places/place.model.js';
+import { Post } from '../posts/post.model.js';
+import { Promotion } from '../promotions/promotion.model.js';
+import { User } from '../users/user.model.js';
+
+useDatabase();
+const home = async (query = {}) => (await browser().get('/api/v1/home').query(query).expect(200)).body;
+
+describe('GET /home', () => {
+  it('answers an empty database with empty lists', async () => {
+    const { data, meta } = await home();
+    expect(Object.values(data)).toHaveLength(11);
+    expect(Object.values(data).flat()).toEqual([]);
+    expect(meta).toEqual({ sample: false });
+  });
+
+  it('fills every section, and marks sample data', async () => {
+    await seedSampleData();
+    const { data, meta } = await home();
+    expect(meta.sample).toBe(true);
+    for (const [name, list] of Object.entries(data)) expect(list.length, name).toBeGreaterThan(0);
+    expect(data.rides.map((r) => r.label)).toEqual(['Available Now', 'Available Now', '5 Seater · AC']);
+    expect(data.homes[0].tag).toBe('2 BHK · Family');
+    expect(data.community[0]).toMatchObject({ author: { name: 'Ramesh Babu' }, likeCount: 34 });
+  });
+
+  it('never leaks owners or emails', async () => {
+    await seedSampleData();
+    expect(JSON.stringify(await home())).not.toMatch(/ownerId|authorId|organiserId|@sample|isSample/);
+  });
+
+  it('puts the chosen locality first and still fills the list', async () => {
+    await seedSampleData();
+    const { data } = await home({ locality: 'Kothapet' });
+    expect(data.marketplace.map((i) => i.title)).toEqual([
+      'Activa 6G (2023)',
+      'Royal Enfield 350',
+      'Teak study table',
+      'Air cooler, 40 litres',
+    ]);
+  });
+
+  it('shows only published, approved and current content', async () => {
+    await seedSampleData();
+    const past = new Date(Date.now() - 1000);
+    await Promise.all([
+      Post.updateMany({}, { status: 'hidden' }),
+      Listing.updateMany({}, { status: 'closed' }),
+      Place.updateMany({}, { status: 'pending' }),
+      Event.updateMany({}, { endsAt: past }),
+      Promotion.updateMany({}, { endsAt: past }),
+    ]);
+    expect(Object.values((await home()).data).flat()).toEqual([]);
+  });
+
+  it('skips posts whose author is gone', async () => {
+    await seedSampleData();
+    await User.deleteOne({ name: 'Ramesh Babu' });
+    expect((await home()).data.community).toHaveLength(2);
+  });
+
+  it('caps long lists', async () => {
+    const ownerId = (await User.create({ name: 'Shop', email: 's@example.com' }))._id;
+    await Product.insertMany(
+      Array.from({ length: 14 }, (_, i) => ({
+        ownerId,
+        title: `Item ${i}`,
+        price: 10,
+        condition: 'good',
+        locality: i < 3 ? 'Morrispet' : 'Kothapet',
+      })),
+    );
+    expect((await home({ locality: 'Morrispet' })).data.marketplace).toHaveLength(10);
+  });
+
+  it('labels a sponsored banner', async () => {
+    await seedSampleData();
+    await Promotion.updateMany({ placement: 'banner' }, { sponsored: true });
+    expect((await home()).data.banners.every((b) => b.tag === 'Sponsored')).toBe(true);
+  });
+
+  it('refuses a locality that is not text', async () => {
+    await browser().get('/api/v1/home?locality[$ne]=x&locality[$ne]=y').expect(200); // read as an unknown plain key
+    await browser().get('/api/v1/home?locality=a&locality=b').expect(400);
+  });
+});

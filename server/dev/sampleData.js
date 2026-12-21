@@ -1,0 +1,189 @@
+/**
+ * Sample content for the local throwaway database, based on the reference design's own examples.
+ * Every record is marked isSample and the site says so. Phone numbers are deliberately undiallable.
+ */
+import { Event } from '../src/modules/events/event.model.js';
+import { Bike, Car, House, Product } from '../src/modules/listings/listing.model.js';
+import { Place } from '../src/modules/places/place.model.js';
+import { Post } from '../src/modules/posts/post.model.js';
+import { Promotion } from '../src/modules/promotions/promotion.model.js';
+import { User } from '../src/modules/users/user.model.js';
+
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+const PHONE = '+910000000000';
+
+export async function seedSampleData(now = Date.now()) {
+  const at = (ms) => new Date(now + ms);
+  /** Saves records so that the first one listed is the newest. */
+  const save = (Model, common, rows) =>
+    Model.insertMany(
+      rows.map((row, i) => ({ createdAt: at(-(i + 1) * HOUR), ...common, ...row, isSample: true })),
+    );
+
+  const [ramesh, lakshmi, anil] = await save(User, {}, [
+    { name: 'Ramesh Babu', email: 'ramesh@sample.invalid' },
+    { name: 'Lakshmi Prasanna', email: 'lakshmi@sample.invalid' },
+    { name: 'Anil Kumar', email: 'anil@sample.invalid' },
+  ]);
+  const ownerId = ramesh._id;
+  const approved = { ownerId, status: 'approved' };
+  const running = { ...approved, startsAt: at(-DAY), endsAt: at(30 * DAY) };
+
+  await Promise.all([
+    save(Post, {}, [
+      {
+        authorId: ramesh._id,
+        locality: 'Morrispet',
+        createdAt: at(-HOUR / 3),
+        text: 'Fresh Kolakaluru organic greens and gongura stalls are open near Gandhi Chowk until 8:30 PM.',
+        likeCount: 34,
+        commentCount: 12,
+      },
+      {
+        authorId: lakshmi._id,
+        locality: 'Chenchupet',
+        text: 'Tried the new ginger chutney punugulu near RTC Bus Stand, crispy and super fresh!',
+        createdAt: at(-HOUR),
+        likeCount: 28,
+        commentCount: 9,
+      },
+      {
+        authorId: anil._id,
+        locality: 'Kothapet',
+        createdAt: at(-5 * HOUR),
+        text: 'Anyone up for weekend badminton? We need two more players.',
+        likeCount: 11,
+        commentCount: 6,
+      },
+    ]),
+    save(Product, { ownerId }, [
+      { title: 'Royal Enfield 350', price: 145000, condition: 'like_new', locality: 'Morrispet' },
+      { title: 'Activa 6G (2023)', price: 64000, condition: 'good', locality: 'Kothapet' },
+      { title: 'Teak study table', price: 3500, condition: 'good', locality: 'Nazirpet' },
+      { title: 'Air cooler, 40 litres', price: 2800, condition: 'fair', locality: 'Chenchupet' },
+    ]),
+    save(Bike, { ownerId }, [
+      { title: 'Honda Activa 6G', price: 350, locality: 'Morrispet', address: 'Near Railway Station' },
+      { title: 'Bajaj Pulsar 150', price: 500, locality: 'Bose Road' },
+    ]),
+    save(Car, { ownerId }, [
+      { title: 'Suzuki Swift', price: 1400, seats: 5, ac: true, driver: 'both', locality: 'Kothapet' },
+    ]),
+    save(House, { ownerId }, [
+      {
+        title: 'Bright 2BHK Flat',
+        price: 11500,
+        kind: 'flat',
+        bedrooms: 2,
+        suits: 'family',
+        locality: 'Morrispet',
+        address: 'Morrispet 3rd Lane',
+      },
+      { title: 'Single Room near RTC', price: 4500, kind: 'room', suits: 'bachelors', locality: 'Kothapet' },
+    ]),
+    save(Place, approved, [
+      {
+        type: 'street-food',
+        name: 'Babai Tiffins',
+        category: 'Street Food',
+        knownFor: 'Punugulu',
+        locality: 'Kothapet',
+        address: 'Guntur Rd',
+      },
+      {
+        type: 'restaurant',
+        name: 'Sai Andhra Spice',
+        category: 'Andhra Dining',
+        knownFor: 'Dum Biryani',
+        locality: 'Bose Road',
+        address: 'Bose Rd',
+        ratingAverage: 4.7,
+        ratingCount: 31,
+      },
+      {
+        type: 'hotel',
+        name: 'Hotel Mourya Grand',
+        category: 'Hotel',
+        priceFrom: 1650,
+        priceTo: 2800,
+        locality: 'Morrispet',
+        address: 'Station Rd',
+      },
+      {
+        type: 'service',
+        name: 'Srinivas Electricals',
+        category: 'Electrician',
+        locality: 'Morrispet',
+        phone: PHONE,
+      },
+      {
+        type: 'service',
+        name: 'Nagarjuna Home Care',
+        category: 'AC & Plumbing',
+        locality: 'Nazirpet',
+        phone: PHONE,
+        ratingAverage: 4.9,
+        ratingCount: 18,
+      },
+      {
+        type: 'business',
+        name: 'Sri Venkateswara Silks',
+        category: 'Handloom & Bridal',
+        locality: 'Gandhi Chowk',
+        address: 'Main Road',
+      },
+    ]),
+    save(Event, { organiserId: ownerId, status: 'approved' }, [
+      {
+        name: 'Kuchipudi Evening',
+        venue: 'Kaviraja Park',
+        locality: 'Morrispet',
+        price: 0,
+        startsAt: at(5 * DAY),
+        endsAt: at(5 * DAY + 3 * HOUR),
+      },
+    ]),
+    save(Promotion, { ...running, placement: 'banner', sponsored: false }, [
+      {
+        module: 'streetfood',
+        tone: 'mint',
+        tag: 'Street Food',
+        title: 'Morning Punugulu Combo ₹49',
+        subtitle: 'Babai Tiffins · Guntur Rd',
+        endsAt: at(10 * DAY),
+      },
+      {
+        module: 'houses',
+        tone: 'blue',
+        tag: 'No Broker',
+        title: '2BHK Flat in Morrispet',
+        subtitle: '₹11,500/mo · Covered Parking',
+        endsAt: at(11 * DAY),
+      },
+      {
+        module: 'businesses',
+        tone: 'coral',
+        tag: 'Festive Sale',
+        title: '15% Off Handloom Silks',
+        subtitle: 'Venkateswara Silks · Main Rd',
+        endsAt: at(12 * DAY),
+      },
+      {
+        module: 'events',
+        tone: 'amber',
+        tag: 'Event',
+        title: 'Tenali Kuchipudi Evening',
+        subtitle: 'Kaviraja Park · Free Entry',
+        endsAt: at(13 * DAY),
+      },
+    ]),
+    save(Promotion, { ...running, placement: 'offer', sponsored: true }, [
+      {
+        title: '20% Off Family Feast at Spice Courtyard',
+        subtitle: 'Valid on dine-in and takeaway orders on Bose Road.',
+        code: 'TENALI20',
+      },
+    ]),
+  ]);
+}

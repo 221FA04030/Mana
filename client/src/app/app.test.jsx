@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
-import { sampleHome } from '../../dev/sampleHome.js';
+import { sampleHome } from '../test/homeFixture.js';
 import { MODULES } from '../config/modules.js';
 import { Providers } from './Providers.jsx';
 import { routes } from './routes.jsx';
@@ -10,8 +10,11 @@ import { routes } from './routes.jsx';
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
 const homeIs = (data, meta) => vi.fn(async () => json({ data, meta }));
 
+/** `fetchMock` answers GET /home; everyone here is signed out. */
 function open(path, fetchMock) {
-  vi.stubGlobal('fetch', fetchMock);
+  vi.stubGlobal('fetch', (url, init) =>
+    url.startsWith('/api/v1/home') ? fetchMock(url, init) : Promise.resolve(json({ data: null })),
+  );
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
     <Providers>

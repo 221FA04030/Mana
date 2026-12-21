@@ -1,9 +1,29 @@
 import { z } from 'zod';
 
-const schema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(4100),
-});
+/** An empty line in .env ("GOOGLE_CLIENT_ID=") means "not set". */
+const optional = z.preprocess((value) => (value === '' ? undefined : value), z.string().optional());
+
+const schema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().min(1).max(65535).default(4100),
+    APP_ORIGIN: z.url().default('http://localhost:5180'),
+    MONGODB_URI: z.string().regex(/^mongodb(\+srv)?:\/\//, 'must be a MongoDB connection string'),
+    TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
+    GOOGLE_CLIENT_ID: optional,
+    CLOUDINARY_CLOUD_NAME: optional,
+    CLOUDINARY_API_KEY: optional,
+    CLOUDINARY_API_SECRET: optional,
+  })
+  .superRefine((env, ctx) => {
+    const cloudinary = [env.CLOUDINARY_CLOUD_NAME, env.CLOUDINARY_API_KEY, env.CLOUDINARY_API_SECRET];
+    if (cloudinary.some(Boolean) && !cloudinary.every(Boolean)) {
+      ctx.addIssue({ code: 'custom', path: ['CLOUDINARY_*'], message: 'set all three values or none' });
+    }
+    if (env.NODE_ENV === 'production' && !env.APP_ORIGIN.startsWith('https://')) {
+      ctx.addIssue({ code: 'custom', path: ['APP_ORIGIN'], message: 'must be https in production' });
+    }
+  });
 
 /** Reads and checks the environment once, at start-up, so a bad setting fails immediately. */
 export function loadEnv(source = process.env) {
@@ -12,5 +32,18 @@ export function loadEnv(source = process.env) {
     const problems = result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
     throw new Error(`Invalid environment: ${problems}`);
   }
-  return result.data;
+  const env = result.data;
+  return {
+    isProduction: env.NODE_ENV === 'production',
+    port: env.PORT,
+    appOrigin: new URL(env.APP_ORIGIN).origin,
+    mongoUri: env.MONGODB_URI,
+    trustProxy: env.TRUST_PROXY,
+    googleClientId: env.GOOGLE_CLIENT_ID,
+    cloudinary: env.CLOUDINARY_CLOUD_NAME && {
+      cloudName: env.CLOUDINARY_CLOUD_NAME,
+      apiKey: env.CLOUDINARY_API_KEY,
+      apiSecret: env.CLOUDINARY_API_SECRET,
+    },
+  };
 }

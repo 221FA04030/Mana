@@ -1,0 +1,29 @@
+import { rateLimit } from 'express-rate-limit';
+import { AppError } from '../utils/AppError.js';
+
+const FIFTEEN_MINUTES = 15 * 60 * 1000;
+
+const limiter = (options) =>
+  rateLimit({
+    windowMs: FIFTEEN_MINUTES,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: (_req, _res, next) =>
+      next(new AppError(429, 'too_many', 'Too many tries. Please wait a few minutes and try again.')),
+    ...options,
+  });
+
+/** Counts live in this process: with more than one server instance, move them to a shared store. */
+export function createRateLimits() {
+  return {
+    all: limiter({ limit: 1000 }),
+    auth: limiter({ limit: 50 }),
+    /** Wrong passwords for one account, from anywhere. */
+    account: limiter({
+      limit: 10,
+      skipSuccessfulRequests: true,
+      keyGenerator: (req) => req.valid.body.email,
+    }),
+    uploads: limiter({ limit: 40, keyGenerator: (req) => String(req.user._id) }),
+  };
+}
