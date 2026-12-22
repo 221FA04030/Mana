@@ -6,5 +6,6 @@ const likeSchema = new mongoose.Schema({
   userId: person,
 });
 likeSchema.index({ postId: 1, userId: 1 }, { unique: true }); // one like per person
+likeSchema.index({ userId: 1 });
 
 export const PostLike = mongoose.model('PostLike', likeSchema);

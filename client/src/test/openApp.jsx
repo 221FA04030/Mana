@@ -27,6 +27,8 @@ export function openApp(path, answers = {}) {
     'GET /auth/options': [200, { data: { googleClientId: null, uploads: true, sample: false } }],
     'GET /home': [200, { data: {} }],
     'GET /hero': [200, { data: [] }],
+    'GET /users/me/activity': [200, { data: { posts: 0, likes: 0, saved: 0, comments: 0 } }],
+    'GET /auth/sessions': [200, { data: [] }],
     'GET /notifications/unread': [200, { data: { count: 0 } }],
     'GET /moderation/summary': [200, { data: { reported: 0, waiting: 0 } }],
     ...answers,

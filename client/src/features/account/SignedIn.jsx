@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import { Button } from '../../components/Button.jsx';
-import { PageHeading } from '../../components/Heading.jsx';
+import { HeadingMark, PageHeading } from '../../components/Heading.jsx';
 import { Page } from '../../components/Page.jsx';
 import { Skeleton } from '../../components/Skeleton.jsx';
 import { LoadError, StateCard } from '../../components/StateCard.jsx';
@@ -25,8 +25,8 @@ function SignInCard({ icon, reason }) {
   );
 }
 
-/** A page that needs an account: `children(user)` shows only to someone signed in. */
-export function SignedIn({ title, icon, reason, children }) {
+/** A page that needs an account: `children(user)` shows only to someone signed in. `isMarked` draws the green bar. */
+export function SignedIn({ title, icon, reason, isMarked = false, children }) {
   usePageTitle(title);
   const { user, isError, error, refetch } = useMe();
   let content;
@@ -36,7 +36,10 @@ export function SignedIn({ title, icon, reason, children }) {
   else content = <Skeleton className="h-40" />;
   return (
     <Page>
-      <PageHeading>{title}</PageHeading>
+      <div className="flex items-center gap-2.5">
+        {isMarked && <HeadingMark />}
+        <PageHeading>{title}</PageHeading>
+      </div>
       {content}
     </Page>
   );

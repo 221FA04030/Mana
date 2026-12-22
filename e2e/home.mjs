@@ -47,6 +47,9 @@ const PATHS = [
   '/notifications',
   '/activity',
   '/profile',
+  '/profile/edit',
+  '/profile/security',
+  '/profile/permissions',
   '/photo-credits',
   '/nope',
 ];
@@ -273,7 +276,7 @@ async function checkAccount(browser) {
   await see(page, "You haven't listed anything yet");
   check('sign-up returns to the page that asked for it', page.url().endsWith('/activity'), page.url());
 
-  await page.goto(`${URL_}/profile`, { waitUntil: 'networkidle0' });
+  await page.goto(`${URL_}/profile/edit`, { waitUntil: 'networkidle0' });
   await page.select('select[name="locality"]', 'Kothapet');
   await press(page, 'Save');
   await see(page, 'Saved');
@@ -284,7 +287,9 @@ async function checkAccount(browser) {
   const readable = await page.evaluate(() => document.cookie);
   check('scripts cannot read the session cookie', readable === '', readable);
 
-  await press(page, 'Sign out');
+  await page.goto(`${URL_}/profile`, { waitUntil: 'networkidle0' });
+  await press(page, 'Sign Out');
+  await press(page, 'Yes, sign out');
   await page.waitForFunction(() => location.pathname === '/login');
   await page.goto(`${URL_}/profile`, { waitUntil: 'networkidle0' });
   check('signed out means signed out', new URL(page.url()).pathname === '/login', page.url());

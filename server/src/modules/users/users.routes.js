@@ -4,6 +4,7 @@ import { validBody, validIds } from '../../middleware/validate.js';
 import { AppError } from '../../utils/AppError.js';
 import { requireUser } from '../auth/sessions.js';
 import { deletePhotos, ownsPhoto } from '../uploads/cloudinary.js';
+import { countActivity } from './activity.js';
 import { User } from './user.model.js';
 import { toPrivateUser, toProfile } from './user.view.js';
 
@@ -28,6 +29,11 @@ export function usersRoutes({ config }) {
     await user.save();
     await deletePhotos(config, [replaced]);
     res.json({ data: toPrivateUser(user, config) });
+  });
+
+  /** The numbers on the person's own profile. */
+  router.get('/me/activity', requireUser, async (req, res) => {
+    res.json({ data: await countActivity(req.user._id) });
   });
 
   router.get('/:id', validIds('id'), async (req, res) => {

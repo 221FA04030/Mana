@@ -336,7 +336,10 @@ describe('Other pages', () => {
     ['/explore', 'Discover Tenali'],
     ['/photo-credits', 'Photo credits'],
     ['/activity', 'Activity'],
-    ['/profile', 'Profile'],
+    ['/profile', 'My Profile'],
+    ['/profile/edit', 'Personal Information'],
+    ['/profile/security', 'Account & Security'],
+    ['/profile/permissions', 'Notifications & Permissions'],
     ['/search?q=zzzz', 'Results for "zzzz"'],
   ])('opens %s', async (path, title) => {
     open(path, homeIs(sampleHome()));

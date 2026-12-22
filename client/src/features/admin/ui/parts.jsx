@@ -4,13 +4,13 @@ import { Badge } from '../../../components/Badge.jsx';
 import { Button } from '../../../components/Button.jsx';
 import { Dialog } from '../../../components/Dialog.jsx';
 import { Field, FormError, Select, TextArea } from '../../../components/Field.jsx';
-import { PageHeading, SectionHeading } from '../../../components/Heading.jsx';
+import { PageHeading } from '../../../components/Heading.jsx';
 import { Icon } from '../../../components/Icon.jsx';
-import { Skeleton } from '../../../components/Skeleton.jsx';
-import { LoadError } from '../../../components/StateCard.jsx';
 import { cardClass } from '../../../components/surfaces.js';
 import { usePageTitle } from '../../../lib/usePageTitle.js';
 import { formatNumber, STATUS } from '../words.js';
+
+export { Loaded, Panel } from '../../../components/Panel.jsx';
 
 /** A page's title, one line about it, and what can be done here. */
 export function AdminHead({ title, about, children }) {
@@ -26,35 +26,9 @@ export function AdminHead({ title, about, children }) {
   );
 }
 
-/** A white card with a heading: the block every admin page is made of. */
-export const Panel = ({ title, about, action, className = '', children }) => (
-  <section
-    aria-label={title}
-    className={`flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-card ${className}`}
-  >
-    {title && (
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <SectionHeading>{title}</SectionHeading>
-          {about && <p className="mt-0.5 text-small text-ink-muted">{about}</p>}
-        </div>
-        {action}
-      </div>
-    )}
-    {children}
-  </section>
-);
-
 export function StatusBadge({ status, isEnded, words = STATUS }) {
   const [label, tone] = words[isEnded ? 'ended' : status] ?? [status, 'gray'];
   return <Badge tone={tone}>{label}</Badge>;
-}
-
-/** The result of useAdmin: loading, failed, or `children(data, body)`. */
-export function Loaded({ query, title = 'This page', height = 'h-72', children }) {
-  if (query.data) return children(query.data.data, query.data);
-  if (query.isPending) return <Skeleton className={height} />;
-  return <LoadError title={`${title} didn't load`} error={query.error} onRetry={query.refetch} />;
 }
 
 const DIRECTIONS = {

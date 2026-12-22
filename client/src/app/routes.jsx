@@ -6,7 +6,10 @@ import { isRental } from '../config/rentals.js';
 import { PLACE_TYPES } from '../config/placeTypes.js';
 import { CommunityPage } from '../features/community/CommunityPage.jsx';
 import { ActivityPage } from '../features/account/ActivityPage.jsx';
+import { EditProfilePage } from '../features/account/EditProfilePage.jsx';
+import { PermissionsPage } from '../features/account/PermissionsPage.jsx';
 import { ProfilePage } from '../features/account/ProfilePage.jsx';
+import { SecurityPage } from '../features/account/SecurityPage.jsx';
 import { AuthLayout } from '../features/auth/AuthLayout.jsx';
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage.jsx';
 import { LoginPage } from '../features/auth/LoginPage.jsx';
@@ -101,6 +104,9 @@ const memberPages = [
   { path: 'search', element: <SearchPage /> },
   { path: 'activity', element: <ActivityPage /> },
   { path: 'profile', element: <ProfilePage /> },
+  { path: 'profile/edit', element: <EditProfilePage /> },
+  { path: 'profile/security', element: <SecurityPage /> },
+  { path: 'profile/permissions', element: <PermissionsPage /> },
   { path: 'photo-credits', element: <PhotoCreditsPage /> },
   { path: '*', element: <NotFoundPage /> },
 ];

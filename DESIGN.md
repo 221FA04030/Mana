@@ -73,6 +73,13 @@ button that looks as if it books.
 
 One primary button per view. A submit button is `lg`. A new variant goes into the component, never onto a page.
 
+Profile and its pages (`features/account`, drawn from `Docs/profile_page_Refrence.png`) use the reference's own palette:
+`AccountFrame` marks the page with `data-palette="profile"`, and `index.css` puts other values in place of the tokens of
+the same names, so shared components follow without variants. Muted text keeps its usual colour, because the
+reference's is too faint for small print. Profile is built from `ProfileSection`, `ActivityCard`, `RowGroup` and `Row`
+(`features/account/parts.jsx`). A card or row for something that does not exist yet has no `to`: it says "Not yet" and is
+not a link. `outline`, `dangerSoft` and `onPhoto` buttons are for this page.
+
 ## Admin pages
 
 `/admin` uses the same tokens and components in a frame of its own (`features/admin/AdminLayout.jsx`): a forest menu,
@@ -87,6 +94,7 @@ a top bar with search, and pages up to `max-w-admin` wide. Its building blocks a
 ## Checks
 
 - `npm test -w client` includes `src/app/design.test.js`: no one-off sizes, raw colours or redrawn components.
+- `npm run test:profile` presses everything on Profile and photographs it at nine widths, on the built site.
 - `npm run test:design` opens every route at 320, 390, 768 and 1280 and measures it: type, font, colour, contrast,
   corners, field heights, headings, header and navigation, sideways scrolling. Look at `e2e/output/design/` too: it
   cannot judge spacing or balance. A new route must be added there.

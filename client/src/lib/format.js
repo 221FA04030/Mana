@@ -49,3 +49,15 @@ export function formatEventSpan(startsAt, endsAt) {
   const isSameDay = formatDay(startsAt) === formatDay(endsAt);
   return `${moment(startsAt)} to ${isSameDay ? eventTime.format(new Date(endsAt)) : moment(endsAt)}`;
 }
+
+const dayAndTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kolkata',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  hour12: true,
+});
+/** "22 Dec 2026, 7:15 pm", on Tenali's clock. */
+export const formatMoment = (iso) => dayAndTime.format(new Date(iso));

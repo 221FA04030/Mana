@@ -239,7 +239,7 @@ describe('mandatory sign-in', () => {
 
 describe('profile', () => {
   it('saves details, and Home follows the new locality', async () => {
-    const { user, sent } = open('/profile', {
+    const { user, sent } = open('/profile/edit', {
       'PATCH /users/me': (init) => [200, { data: { ...RAVI, ...JSON.parse(init.body) } }],
     });
     const name = await screen.findByLabelText('Your name');
@@ -256,7 +256,8 @@ describe('profile', () => {
     const { user, router } = open('/', { 'POST /auth/logout': [204] });
     await screen.findAllByRole('navigation', { name: 'Main' });
     await router.navigate('/profile');
-    await user.click(await screen.findByRole('button', { name: 'Sign out' }));
+    await user.click(await screen.findByRole('button', { name: 'Sign Out' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, sign out' }));
     await screen.findByRole('heading', { name: 'Welcome Back' });
     expect(router.state.location.pathname).toBe('/login');
     expect(router.state.location.search).toBe('');
@@ -264,7 +265,7 @@ describe('profile', () => {
     await router.navigate(-1); // Back, to the page before the profile
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
     expect(await screen.findByRole('heading', { name: 'Welcome Back' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sign Out' })).not.toBeInTheDocument();
   });
 
   it('asks the server again when Back restores a page from the browser cache', async () => {
@@ -277,12 +278,12 @@ describe('profile', () => {
   });
 
   it('goes to sign-in when the session has ended', async () => {
-    const { user, router } = open('/profile', {
+    const { user, router } = open('/profile/edit', {
       'PATCH /users/me': [401, { error: { message: 'Please sign in to continue.' } }],
     });
     await user.click(await screen.findByRole('button', { name: 'Save' }));
     await screen.findByRole('heading', { name: 'Welcome Back' });
-    expect(router.state.location.search).toBe('?next=%2Fprofile');
+    expect(router.state.location.search).toBe('?next=%2Fprofile%2Fedit');
   });
 
   it('goes to sign-in when the session expires while reading a page', async () => {
@@ -294,7 +295,7 @@ describe('profile', () => {
   });
 
   it('refuses a file that is not a photo before uploading', async () => {
-    const { sent } = open('/profile');
+    const { sent } = open('/profile/edit');
     await screen.findByRole('button', { name: 'Change photo' });
     const noFilter = userEvent.setup({ applyAccept: false });
     await noFilter.upload(

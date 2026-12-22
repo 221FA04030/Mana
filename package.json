@@ -27,6 +27,7 @@
     "test:features": "node e2e/features.mjs",
     "test:site": "node e2e/site.mjs",
     "test:promotions": "node e2e/promotions.mjs",
+    "test:profile": "node e2e/profile.mjs",
     "start": "npm start -w server",
     "format": "prettier --write ."
   },

@@ -11,6 +11,10 @@ const VARIANTS = {
   bright: 'bg-lime-banner text-brand-green-deep hover:bg-mint-hero',
   danger: 'bg-coral-red text-surface hover:bg-coral-deep',
   text: 'text-ink-muted hover:text-ink',
+  /** Profile: beside each other at the end of the page, and on its picture. */
+  outline: 'border border-brand-green bg-surface text-brand-green hover:bg-tile-green',
+  dangerSoft: 'bg-coral-flash text-coral-deep hover:bg-tile-red',
+  onPhoto: 'bg-surface text-brand-green shadow-card hover:bg-tile-green',
   /** Sign-in pages: the main action, and the way to the other page. */
   leaf: 'bg-linear-to-b from-leaf to-leaf-deep text-surface shadow-leaf hover:brightness-110 active:translate-y-px active:brightness-95',
   leafQuiet: 'border border-leaf bg-tile-green text-leaf-deep hover:bg-mint-top active:translate-y-px',

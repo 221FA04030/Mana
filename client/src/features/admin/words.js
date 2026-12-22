@@ -108,14 +108,4 @@ export function formatDuration(ms) {
   return `${rounded} ${unit}${rounded === 1 ? '' : 's'}`;
 }
 
-const moment = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Asia/Kolkata',
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-  hour12: true,
-});
-/** "22 Dec 2026, 7:15 pm", on Tenali's clock. */
-export const formatMoment = (iso) => moment.format(new Date(iso));
+export { formatMoment } from '../../lib/format.js';

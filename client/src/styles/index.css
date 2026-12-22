@@ -120,6 +120,22 @@
 }
 
 @layer base {
+  /*
+   * Profile and its pages: the palette of Docs/profile_page_Refrence.png, put in place of the tokens of the same
+   * names so that every shared component follows it. Muted text stays as it is: the reference's #718074 is too
+   * faint on white for small print (4.0 to 1; 4.5 is the least).
+   */
+  :root:has([data-palette='profile']) {
+    --color-page: #f7faf6;
+    --color-surface-soft: #f0f6ee;
+    --color-border: #e2ebdf;
+    --color-tile-green: #eaf7e5;
+    --color-brand-green: #087c32;
+    --color-brand-green-dark: #07552b;
+    --color-brand-green-deep: #07552b;
+    --color-lime-banner: #b8f078;
+    --color-ink: #202820;
+  }
   body {
     @apply bg-page text-ink font-sans antialiased;
   }
