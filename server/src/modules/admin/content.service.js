@@ -41,14 +41,24 @@ const RULES = {
   listing: {
     body: listingBody,
     optional:
-      'description address bedrooms brand kind pricePerHour pricePerWeek pricePerMonth terms category furnishing'.split(
+      'description address bedrooms brand kind pricePerHour pricePerWeek pricePerMonth terms category furnishing fuel gearbox'.split(
         ' ',
       ),
     remove: deleteListing,
   },
   place: {
     body: placeBody,
-    optional: ['description', 'address', 'hours', 'phone', 'knownFor', 'priceFrom', 'priceTo', 'amenities'],
+    optional: [
+      'description',
+      'address',
+      'hours',
+      'phone',
+      'knownFor',
+      'priceFrom',
+      'priceTo',
+      'menu',
+      'amenities',
+    ],
     remove: places.remove,
   },
   event: {
@@ -62,12 +72,13 @@ const RULES = {
 const EDITABLE = {
   post: ['text', 'locality', 'topic'],
   listing:
-    'title description price locality address phone condition category available brand kind pricePerHour pricePerWeek pricePerMonth terms seats ac driver bedrooms furnishing suits'.split(
+    'title description price locality address phone condition category available brand kind pricePerHour pricePerWeek pricePerMonth terms seats ac fuel gearbox driver bedrooms furnishing suits'.split(
       ' ',
     ),
-  place: 'name category knownFor description locality address hours phone priceFrom priceTo amenities'.split(
-    ' ',
-  ),
+  place:
+    'name category knownFor description locality address hours phone priceFrom priceTo menu amenities'.split(
+      ' ',
+    ),
   event:
     'name description startsAt endsAt venue locality organizer category price registrationUrl phone'.split(
       ' ',

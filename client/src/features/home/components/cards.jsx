@@ -8,7 +8,7 @@ import { Photo } from '../../../components/Photo.jsx';
 import { Rating } from '../../../components/Rating.jsx';
 import { cardClass } from '../../../components/surfaces.js';
 import { formatPrice, formatShortDay, formatTime, joinParts, timeAgo } from '../../../lib/format.js';
-import { FURNISHING } from '../../../config/listingTypes.js';
+import { FUELS, FURNISHING, GEARBOXES } from '../../../config/listingTypes.js';
 import { AMENITIES } from '../../../config/placeTypes.js';
 import { LikeButton } from '../../community/LikeButton.jsx';
 
@@ -144,6 +144,7 @@ function ProductCard({ item }) {
           <Meta icon="location_on">
             {joinParts(item.locality, item.createdAt && timeAgo(item.createdAt))}
           </Meta>
+          {item.seller && <Meta icon="person">{item.seller.name}</Meta>}
         </div>
       </div>
     </article>
@@ -176,6 +177,9 @@ function RideCard({ item, rentedBy }) {
         )}
         <div className="mt-auto flex flex-col gap-0.5 pt-1.5">
           {isCar && !isBooked && <Meta icon="airline_seat_recline_normal">{item.label}</Meta>}
+          {(item.fuel || item.gearbox) && (
+            <Meta icon="local_gas_station">{joinParts(FUELS[item.fuel], GEARBOXES[item.gearbox])}</Meta>
+          )}
           <Meta icon={isCar ? 'person' : 'location_on'}>{item.note}</Meta>
         </div>
       </div>

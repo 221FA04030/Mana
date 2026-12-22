@@ -43,13 +43,12 @@ function PlaceForm({ typeKey, place }) {
       <Field label="Name" maxLength={100} {...bound('name')} />
       <Field label="Kind" maxLength={60} hint={type.categoryHint} {...bound('category')} />
       <LocalitySelect defaultValue={place?.locality} emptyLabel="Choose a locality" error={errors.locality} />
-      {type.fields.map(({ name, kind, ...field }) =>
-        kind === 'many' ? (
-          <CheckGroup key={name} name={name} {...field} defaultValue={place?.[name]} />
-        ) : (
-          <Field key={name} {...field} {...bound(name)} />
-        ),
-      )}
+      {type.fields.map(({ name, kind, isLong, ...field }) => {
+        if (kind === 'many')
+          return <CheckGroup key={name} name={name} {...field} defaultValue={place?.[name]} />;
+        const Box = isLong ? TextArea : Field;
+        return <Box key={name} {...field} {...bound(name)} />;
+      })}
       <Field
         label="Opening hours (optional)"
         maxLength={120}

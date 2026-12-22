@@ -18,7 +18,17 @@ const content = reviewedContent({
   noun: 'place',
   toCard: toPlaceCard,
   toView: toPlace,
-  optional: ['description', 'address', 'hours', 'phone', 'knownFor', 'priceFrom', 'priceTo', 'amenities'],
+  optional: [
+    'description',
+    'address',
+    'hours',
+    'phone',
+    'knownFor',
+    'priceFrom',
+    'priceTo',
+    'menu',
+    'amenities',
+  ],
 });
 
 export const places = {

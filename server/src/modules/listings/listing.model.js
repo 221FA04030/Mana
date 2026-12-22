@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { isSample, person, photoIds, required, reviewRecord, rupees, text } from '../../db/fields.js';
-import { BIKE_BRANDS, BIKE_KINDS, CAR_BRANDS, CAR_KINDS } from './rentals.js';
+import { BIKE_BRANDS, BIKE_KINDS, CAR_BRANDS, CAR_KINDS, FUELS, GEARBOXES } from './rentals.js';
 
 /** Things people sell or rent out. One collection; each type adds its own fields below. */
 const listingSchema = new mongoose.Schema(
@@ -61,6 +61,8 @@ export const Car = type('Car', {
   ...rental(CAR_BRANDS, CAR_KINDS),
   seats: { type: Number, min: 2, max: 20, required: true },
   ac: { type: Boolean, default: false },
+  fuel: { type: String, enum: FUELS }, // older cars have neither this nor the next
+  gearbox: { type: String, enum: GEARBOXES },
   driver: { type: String, enum: ['self', 'with_driver', 'both'], required: true },
 });
 export const House = type('House', {

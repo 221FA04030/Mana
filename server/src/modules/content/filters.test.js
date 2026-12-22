@@ -75,6 +75,36 @@ describe('the optional details people can filter by', () => {
     expect(await names('/listings?type=bike&duration=hour&maxPrice=40')).toEqual([]);
   });
 
+  it('finds cars by fuel and gearbox, and names who lists them', async () => {
+    const { client } = await signUp();
+    const car = { type: 'car', title: 'Nexon', price: 2100, seats: 5, driver: 'self', locality: 'Kothapet' };
+    const added = await add(client, '/listings', {
+      ...{ ...car, phone: PHONE, fuel: 'electric', gearbox: 'automatic' },
+    });
+    expect(added.details).toMatchObject({ fuel: 'electric', gearbox: 'automatic' });
+    await Listing.updateOne({ _id: added.id }, { status: 'active' });
+    expect(await names('/listings?type=car&fuel=electric&gearbox=automatic')).toEqual(['Nexon']);
+    expect(await names('/listings?type=car&fuel=diesel')).toEqual([]);
+    const { body } = await client.get(`${API}/listings?type=car`).expect(200);
+    expect(Object.keys(body.data[0].seller).sort()).toEqual(['avatarUrl', 'id', 'name']);
+    await client
+      .put(`${API}/listings/${added.id}`)
+      .send({ ...car, phone: PHONE })
+      .expect(200);
+    expect((await client.get(`${API}/listings/${added.id}`)).body.data.details.fuel).toBeUndefined();
+  });
+
+  it('keeps a menu for somewhere to eat, and for nowhere else', async () => {
+    const { client } = await signUp();
+    const menu = 'Idli ₹30\nDosa ₹40';
+    const added = await add(client, '/places', { ...place, type: 'restaurant', menu });
+    expect(added.menu).toBe(menu);
+    await client
+      .post(`${API}/places`)
+      .send({ ...place, type: 'hotel', menu })
+      .expect(400);
+  });
+
   it('finds posts by topic, and puts the most liked of the month first', async () => {
     const { client } = await signUp();
     const plain = await add(client, '/posts', { text: 'Hello' });

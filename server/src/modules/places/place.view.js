@@ -53,6 +53,7 @@ export const toPlace = (d, config) => ({
   phone: d.phone ?? null,
   priceFrom: d.priceFrom ?? null,
   priceTo: d.priceTo ?? null,
+  menu: d.menu ?? null,
   amenities: d.amenities ?? [],
   rating: rating(d),
   ratingCount: d.ratingCount,

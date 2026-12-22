@@ -1,5 +1,5 @@
 import { largePhotos, photoUrl } from '../uploads/cloudinary.js';
-import { toProfile } from '../users/user.view.js';
+import { toAuthor, toProfile } from '../users/user.view.js';
 
 const joined = (...parts) => parts.filter(Boolean).join(' · ');
 const DRIVER = { self: 'Self-drive', with_driver: 'With driver', both: 'Self-drive or with driver' };
@@ -21,7 +21,11 @@ const ride = (d, features, note) => ({
 const cardFields = {
   product: (d) => ({ title: d.title, price: d.price, condition: d.condition, category: d.category ?? null }),
   bike: (d) => ride(d, '', d.address ?? d.locality),
-  car: (d) => ride(d, joined(`${d.seats} Seater`, d.ac && 'AC'), DRIVER[d.driver]),
+  car: (d) => ({
+    ...ride(d, joined(`${d.seats} Seater`, d.ac && 'AC'), DRIVER[d.driver]),
+    fuel: d.fuel ?? null,
+    gearbox: d.gearbox ?? null,
+  }),
   house: (d) => ({
     title: d.title,
     tag: joined(d.bedrooms ? `${d.bedrooms} BHK` : HOUSE_KIND[d.kind], SUITS[d.suits]),
@@ -40,12 +44,14 @@ export const toListingCard = (d, config) => ({
   status: d.status,
   createdAt: d.createdAt,
   imageUrl: photoUrl(config, d.photoIds[0], { width: 560, height: 400 }),
+  /** Only where the list asked for it, with `ownerId` populated. */
+  seller: d.ownerId?.name ? toAuthor(d.ownerId, config) : null,
   ...cardFields[d.type](d),
 });
 
 const DETAILS = [
   ...['condition', 'available', 'brand', 'kind', 'seats', 'ac', 'driver', 'bedrooms', 'suits'],
-  ...['category', 'furnishing', 'pricePerHour', 'terms'],
+  ...['category', 'furnishing', 'fuel', 'gearbox', 'pricePerHour', 'terms'],
   ...['pricePerWeek', 'pricePerMonth'],
 ];
 

@@ -31,10 +31,18 @@ const TERMS = {
   bike: 'Driving licence and one ID copy. ₹1,000 deposit, returned the same day. Two helmets included. Return it with the same fuel.',
   car: 'Driving licence and address proof for self-drive. ₹3,000 deposit. Fuel and tolls are extra.',
 };
+const FUEL = {
+  ...group('petrol', 'swift i20 alto baleno'),
+  ...group('diesel', 'innova xuv500'),
+  ...group('cng', 'ertiga'),
+  ...group('electric', 'nexon'),
+};
+const GEARBOX = group('automatic', 'i20 nexon');
 export const listingDetails = ({ key, type }) => ({
   ...(CATEGORY[key] && { category: CATEGORY[key] }),
   ...(FURNISHING[key] && { furnishing: FURNISHING[key] }),
   ...(BY_THE_HOUR[key] && { pricePerHour: BY_THE_HOUR[key] }),
+  ...(FUEL[key] && { fuel: FUEL[key], gearbox: GEARBOX[key] ?? 'manual' }),
   ...(TERMS[type] && { terms: TERMS[type] }),
 });
 
@@ -63,10 +71,18 @@ const PER_PERSON = {
   'coastal-pot': [400],
   'dragon-bowl': [225],
 };
+const MENU = {
+  'nalla-punugulu': 'Punugulu, one plate ₹30',
+  'mirchi-point': 'Mirchi bajji, one ₹15\nMirchi bajji, three ₹40',
+  'idli-amma': 'Idli, four ₹30\nGhee podi idli ₹50',
+  'biryani-bandi': 'Egg biryani ₹80\nChicken biryani ₹120',
+  'annapurna-bhojanam': 'Full meals on a banana leaf ₹130',
+};
 export const placeDetails = ({ key }) => {
   const [priceFrom, priceTo] = PER_PERSON[key] ?? [];
   return {
     ...(AMENITIES[key] && { amenities: AMENITIES[key] }),
+    ...(MENU[key] && { menu: MENU[key] }),
     ...(priceFrom && { priceFrom }),
     ...(priceTo && { priceTo }),
   };

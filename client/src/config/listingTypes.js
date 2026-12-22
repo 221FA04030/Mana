@@ -55,6 +55,8 @@ const BIKE_ICONS = {
   bicycle: 'pedal_bike',
 };
 const CAR_KINDS = { hatchback: 'Hatchback', sedan: 'Sedan', suv: 'SUV', muv: 'MUV' };
+export const FUELS = { petrol: 'Petrol', diesel: 'Diesel', cng: 'CNG', electric: 'Electric' };
+export const GEARBOXES = { manual: 'Manual', automatic: 'Automatic' };
 const NOT_SAID = { '': 'Choose' };
 /** Brand and type: filters (the type is a row of chips), and a question on the form that may be left open. */
 const brandAndKind = (brands, kinds) => ({
@@ -140,6 +142,8 @@ export const LISTING_TYPES = {
       kind: 'directions_car',
       driver: 'person',
       ac: 'ac_unit',
+      fuel: 'local_gas_station',
+      gearbox: 'auto_transmission',
       brand: 'sell',
       available: 'schedule',
     },
@@ -154,11 +158,15 @@ export const LISTING_TYPES = {
     filters: [
       ...CAR.filters,
       { name: 'minSeats', label: 'Seats', options: { 4: '4 or more', 5: '5 or more', 7: '7 or more' } },
+      { name: 'fuel', label: 'Fuel', options: FUELS },
+      { name: 'gearbox', label: 'Gearbox', options: GEARBOXES },
     ],
     fields: [
       ...CAR.fields,
       AVAILABLE,
       { name: 'seats', label: 'Seats', kind: 'number', initial: 5 },
+      { name: 'fuel', label: 'Fuel', options: { ...NOT_SAID, ...FUELS }, initial: '' },
+      { name: 'gearbox', label: 'Gearbox', options: { ...NOT_SAID, ...GEARBOXES }, initial: '' },
       { name: 'ac', label: 'AC?', options: YES_NO, kind: 'boolean', initial: true },
       {
         name: 'driver',

@@ -25,6 +25,7 @@ import { PlaceCard } from './PlaceCard.jsx';
 function Place({ place }) {
   const type = PLACE_TYPES[place.type];
   const prices = [place.priceFrom, place.priceTo].filter(Boolean).map(formatPrice).join(' to ');
+  const menu = (place.menu ?? '').split('\n').filter((dish) => dish.trim());
   const isHotel = place.type === 'hotel';
   const specs = [
     {
@@ -73,6 +74,17 @@ function Place({ place }) {
                   {AMENITIES[key].label}
                 </li>
               ))}
+          </ul>
+        </Part>
+      )}
+      {menu.length > 0 && (
+        <Part title="Menu">
+          <ul className="divide-y divide-border rounded-card border border-border bg-surface px-4 text-body">
+            {menu.map((dish, i) => (
+              <li key={i} className="py-2.5 break-words">
+                {dish}
+              </li>
+            ))}
           </ul>
         </Part>
       )}

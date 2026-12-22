@@ -13,6 +13,9 @@ import { rentalTypesOn } from './rentals.service.js';
 import { isRental, PRICE_FOR } from './rentals.js';
 
 const OWNER = { path: 'ownerId', select: 'name avatarId locality createdAt' };
+const SELLER = { path: 'ownerId', select: 'name avatarId' };
+/** Filters that simply equal the field of the same name. */
+const SAME = 'type locality condition category furnishing fuel gearbox kind brand'.split(' ');
 const NEWEST = { createdAt: -1, _id: -1 };
 const SORTS = {
   newest: () => NEWEST,
@@ -24,8 +27,7 @@ const gone = () => AppError.notFound('This listing is no longer here.');
 function toFilter({ types, owner, q, group, minPrice, maxPrice, duration, ...query }) {
   const { minSeats, minBedrooms, available } = query;
   const filter = { status: 'active', ...wordFilter(q, WORD_FIELDS.listing) };
-  for (const field of ['type', 'locality', 'condition', 'category', 'furnishing', 'kind', 'brand'])
-    if (query[field]) filter[field] = query[field];
+  for (const field of SAME) if (query[field]) filter[field] = query[field];
   if (owner) filter.ownerId = owner;
   if (group && !query.type) filter.type = { $in: types };
   if (available) filter.available = true;
@@ -48,7 +50,7 @@ export async function listListings(query, config, settings) {
   const found = Listing.find(toFilter({ ...query, types }), null, { strictQuery: false }).sort(
     SORTS[query.sort](PRICE_FOR[query.duration]),
   );
-  return cards(await getPage(found, query.page), config);
+  return cards(await getPage(found.populate(SELLER), query.page), config);
 }
 
 export async function listMine(user, { page }, config) {
@@ -106,6 +108,7 @@ export async function updateListing(id, input, user, config, settings) {
     address: undefined,
     ...(type === 'house' && { bedrooms: undefined, furnishing: undefined }),
     ...(type === 'product' && { category: undefined }),
+    ...(type === 'car' && { fuel: undefined, gearbox: undefined }),
     ...(isRental(type) && {
       pricePerHour: undefined,
       terms: undefined,

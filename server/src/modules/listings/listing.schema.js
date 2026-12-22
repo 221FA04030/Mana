@@ -12,7 +12,7 @@ import {
 } from '../../utils/inputs.js';
 import { pageField } from '../../utils/pages.js';
 import { FURNISHING, LISTING_TYPES, PRODUCT_CATEGORIES } from './listing.model.js';
-import { BIKE_BRANDS, BIKE_KINDS, CAR_BRANDS, CAR_KINDS, PRICE_FOR } from './rentals.js';
+import { BIKE_BRANDS, BIKE_KINDS, CAR_BRANDS, CAR_KINDS, FUELS, GEARBOXES, PRICE_FOR } from './rentals.js';
 
 const CONDITIONS = ['new', 'like_new', 'good', 'fair'];
 const HOUSE_KINDS = ['house', 'flat', 'room', 'hostel'];
@@ -63,6 +63,8 @@ export const listingBody = z.discriminatedUnion(
         .min(2, 'At least 2 seats')
         .max(20, 'At most 20 seats'),
       ac: z.boolean().default(false),
+      fuel: z.enum(FUELS, 'Choose the fuel').optional(),
+      gearbox: z.enum(GEARBOXES, 'Choose the gearbox').optional(),
       driver: z.enum(['self', 'with_driver', 'both'], 'Choose how it is driven'),
     }),
     z.strictObject({
@@ -91,6 +93,8 @@ export const listQuery = z.object({
   condition: z.enum(CONDITIONS).optional(),
   category: z.enum(PRODUCT_CATEGORIES).optional(),
   furnishing: z.enum(FURNISHING).optional(),
+  fuel: z.enum(FUELS).optional(),
+  gearbox: z.enum(GEARBOXES).optional(),
   minBedrooms: z.coerce.number().int().min(1).max(20).optional(),
   kind: z.enum([...HOUSE_KINDS, ...BIKE_KINDS, ...CAR_KINDS]).optional(),
   brand: z.enum([...new Set([...BIKE_BRANDS, ...CAR_BRANDS])]).optional(),

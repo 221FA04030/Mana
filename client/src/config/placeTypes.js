@@ -30,6 +30,13 @@ const PER_PERSON = [
   { name: 'priceFrom', label: 'Cost for one from (₹, optional)', type: 'number' },
   { name: 'priceTo', label: 'Up to, for one (₹, optional)', type: 'number' },
 ];
+const MENU = {
+  name: 'menu',
+  label: 'Menu (optional)',
+  hint: 'One dish to a line. For example: Idli, 3 pieces ₹30',
+  isLong: true,
+  maxLength: 1500,
+};
 
 export const PLACE_TYPES = {
   'street-food': {
@@ -45,7 +52,7 @@ export const PLACE_TYPES = {
     tile: 'red',
     categoryHint: 'For example: Tiffins, Chaat, Bajji stall',
     empty: 'No street food here yet',
-    fields: [KNOWN_FOR, ...PER_PERSON, ADDRESS, PHONE],
+    fields: [KNOWN_FOR, ...PER_PERSON, MENU, ADDRESS, PHONE],
   },
   restaurant: {
     path: '/restaurants',
@@ -60,7 +67,7 @@ export const PLACE_TYPES = {
     tile: 'red',
     categoryHint: 'For example: Andhra Dining, Bakery',
     empty: 'No restaurants here yet',
-    fields: [KNOWN_FOR, ...PER_PERSON, ADDRESS, PHONE],
+    fields: [KNOWN_FOR, ...PER_PERSON, MENU, ADDRESS, PHONE],
   },
   hotel: {
     path: '/hotels',

@@ -30,6 +30,7 @@ const placeSchema = new mongoose.Schema(
     address: text(160),
     hours: text(120), // as people say it: "6 AM to 11 AM, closed on Sunday"
     phone: { type: String, match: /^\+\d{8,15}$/ },
+    menu: text(1500), // somewhere to eat only; one dish to a line
     /** A hotel's rooms per night; somewhere to eat, for one person. */
     priceFrom: rupees,
     priceTo: rupees,

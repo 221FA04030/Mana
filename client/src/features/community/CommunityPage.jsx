@@ -20,7 +20,7 @@ import { FeedPost } from './FeedPost.jsx';
 export function CommunityPage() {
   usePageTitle('Community');
   const { locality, choose } = useLocality();
-  const [words, setWords] = useFilters(['q', 'topic']);
+  const [words, setWords] = useFilters(['q', 'topic', 'sort']);
   const isEverywhere = locality === ALL_TENALI;
   const where = isEverywhere ? {} : { locality };
   const posts = usePages(['posts'], '/posts', { ...words, ...where });
@@ -38,7 +38,7 @@ export function CommunityPage() {
         about="Ask, share and help out with people who live here."
         action={{ to: '/community/new', label: 'Create post' }}
       />
-      <Filters noun="discussions" values={words} onApply={setWords} hidden={['topic']} isWordsOnly />
+      <Filters noun="discussions" values={words} onApply={setWords} hidden={['topic', 'sort']} isWordsOnly />
       <Chips
         label="Topics"
         options={toChips(TOPICS, TOPIC_ICONS)}
@@ -59,7 +59,12 @@ export function CommunityPage() {
           {(post) => <PostCard post={post} />}
         </PickRail>
       )}
-      <ListHead title={TOPICS[words.topic] ?? 'Latest posts'} />
+      <ListHead
+        title={TOPICS[words.topic] ?? (words.sort ? 'Trending this month' : 'Latest posts')}
+        sorts={{ '': 'Latest', popular: 'Trending' }}
+        values={words}
+        onApply={setWords}
+      />
       <PagedList
         pages={posts}
         className={WIDE_GRID}

@@ -32,7 +32,14 @@ const rate = z
 /** Strict, so nobody can send their own rating, status or owner. */
 const place = (type, fields) => z.strictObject({ type: z.literal(type), ...common, ...fields });
 
-const food = { address, phone: optionalPhone, knownFor: optionalText(80), priceFrom: rate, priceTo: rate };
+const food = {
+  address,
+  phone: optionalPhone,
+  knownFor: optionalText(80),
+  priceFrom: rate,
+  priceTo: rate,
+  menu: optionalText(1500),
+};
 const inOrder = [
   ({ priceFrom, priceTo }) => priceTo === undefined || (priceFrom !== undefined && priceTo >= priceFrom),
   { path: ['priceTo'], message: 'Must not be lower than the starting price' },

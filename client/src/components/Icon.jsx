@@ -1,4 +1,6 @@
 import confirmationNumber from '@material-symbols/svg-400/outlined/confirmation_number.svg?raw';
+import autoTransmission from '@material-symbols/svg-400/outlined/auto_transmission.svg?raw';
+import localGasStation from '@material-symbols/svg-400/outlined/local_gas_station.svg?raw';
 import acUnit from '@material-symbols/svg-400/outlined/ac_unit.svg?raw';
 import airlineSeatReclineNormal from '@material-symbols/svg-400/outlined/airline_seat_recline_normal.svg?raw';
 import apartment from '@material-symbols/svg-400/outlined/apartment.svg?raw';
@@ -242,6 +244,8 @@ const SOURCES = {
   trending_down: trendingDown,
   trending_flat: trendingFlat,
   trending_up: trendingUp,
+  auto_transmission: autoTransmission,
+  local_gas_station: localGasStation,
   two_wheeler: twoWheeler,
   verified,
   visibility,
