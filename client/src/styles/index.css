@@ -2,51 +2,52 @@
 
 /*
  * Mana's design tokens: the only place a colour, size, radius, shadow or timing is decided.
- * Colours and proportions come from Docs/home_page_refrence.png. How to use them: DESIGN.md.
+ * Proportions come from Docs/home_page_refrence.png, colours from the ManaTenali palette. How to use them: DESIGN.md.
  * client/src/app/design.test.js fails when a page goes around them.
  */
 @theme {
   /* Colour */
   --color-surface: #ffffff;
-  --color-surface-soft: #f5fbf2;
-  --color-page: #eaf8e5; /* the ground of every page */
-  --color-mint-top: #e2f6d8;
-  --color-mint-hero: #bceb9b;
-  --color-lime-banner: #c9f27b;
-  --color-brand-green: #087a28;
-  --color-brand-green-dark: #075b20;
-  --color-brand-green-deep: #0a4d0f;
+  --color-surface-soft: #f0f6ee;
+  --color-page: #f7faf6; /* the ground of every page */
+  --color-mint-top: #eaf7e5;
+  --color-mint-hero: #b8f078;
+  --color-lime-banner: #b8f078;
+  --color-brand-green: #087c32;
+  --color-brand-green-dark: #07552b;
+  --color-brand-green-deep: #07552b;
   /* The admin's menu: a street at dusk */
-  --color-forest: #06301a;
-  --color-forest-mid: #0c4425;
-  --color-forest-soft: #175c35;
+  --color-forest: #07552b;
+  --color-forest-mid: #07622d;
+  --color-forest-soft: #08702f;
   --color-forest-line: #2f8050;
   /* Sign-in pages: the ManaTenali brand and the ground its artwork sits on */
-  --color-leaf-deep: #064e35;
-  --color-leaf: #087a45;
+  --color-leaf-deep: #07552b;
+  --color-leaf: #087c32;
   --color-leaf-night: #003d25; /* the edge of the MT mark's disc */
   --color-leaf-fresh: #42b83f;
   --color-leaf-lime: #82d52c;
-  --color-leaf-line: #5b9c80; /* the edge of a field */
+  --color-leaf-line: #e2ebdf; /* the edge of a field */
   --color-sky-high: #b9e3fb;
   --color-sky: #e4f6ff;
-  --color-dew: #fafcfa;
-  --color-bark: #17251c;
+  --color-dew: #f7faf6;
+  --color-bark: #202820;
   /* Charts: the first series is brand-green, then these, in this order. Checked for colour blindness. */
   --color-chart-2: #2a78d6;
   --color-chart-3: #b45309;
   --color-gold-ink: #4a3800;
-  --color-coral-flash: #ffe6e6;
-  --color-coral-red: #d92d20;
+  --color-coral-flash: #fbe9e9;
+  --color-coral-red: #d94343;
+  --color-warning: #d99a28; /* never for text: tile-amber is its tint, gold-ink its words */
   --color-coral-deep: #b42318; /* coral text on a coral surface */
-  --color-tile-green: #e4f7df;
-  --color-tile-red: #fce6e6;
-  --color-tile-blue: #e1f2fe;
-  --color-tile-amber: #fef3c7;
-  --color-tile-gray: #f2f4f7;
-  --color-ink: #181d1a;
-  --color-ink-muted: #66736a;
-  --color-border: #dceedd;
+  --color-tile-green: #eaf7e5;
+  --color-tile-red: #fbe9e9;
+  --color-tile-blue: #eaf7e5;
+  --color-tile-amber: #f9f0df;
+  --color-tile-gray: #f0f6ee;
+  --color-ink: #202820;
+  --color-ink-muted: #718074;
+  --color-border: #e2ebdf;
   --color-border-strong: #b7c3bb; /* a card under the pointer */
 
   /* Type: one size per role */
@@ -76,7 +77,7 @@
   --radius-control: 0.75rem; /* fields, notices, thumbnails */
   --radius-card: 1rem; /* cards, panels, dialogs, icon tiles */
   --radius-panel: 1.5rem; /* Home's hero and its business banner */
-  --shadow-card: 0 2px 8px -2px rgb(7 91 32 / 0.1);
+  --shadow-card: 0 2px 8px -2px rgb(7 85 43 / 0.1);
   --shadow-float:
     0 8px 24px -4px rgb(6 48 26 / 0.18), 0 2px 6px 0 rgb(6 48 26 / 0.08); /* what floats over the page */
   --shadow-leaf: 0 6px 14px -4px rgb(6 78 53 / 0.45); /* the main button of the sign-in pages */
@@ -120,22 +121,6 @@
 }
 
 @layer base {
-  /*
-   * Profile and its pages: the palette of Docs/profile_page_Refrence.png, put in place of the tokens of the same
-   * names so that every shared component follows it. Muted text stays as it is: the reference's #718074 is too
-   * faint on white for small print (4.0 to 1; 4.5 is the least).
-   */
-  :root:has([data-palette='profile']) {
-    --color-page: #f7faf6;
-    --color-surface-soft: #f0f6ee;
-    --color-border: #e2ebdf;
-    --color-tile-green: #eaf7e5;
-    --color-brand-green: #087c32;
-    --color-brand-green-dark: #07552b;
-    --color-brand-green-deep: #07552b;
-    --color-lime-banner: #b8f078;
-    --color-ink: #202820;
-  }
   body {
     @apply bg-page text-ink font-sans antialiased;
   }
