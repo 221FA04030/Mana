@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom';
-import { Badge } from '../../../components/Badge.jsx';
-import { Photo } from '../../../components/Photo.jsx';
-import { MODULES, moduleOf } from '../../../config/modules.js';
-import { targetPath } from '../../offers/targets.js';
-import { Rail, Section } from './Section.jsx';
+import { Badge } from '../../components/Badge.jsx';
+import { Photo } from '../../components/Photo.jsx';
+import { MODULES, moduleOf } from '../../config/modules.js';
+import { targetPath } from './targets.js';
 
 const TONES = {
   mint: {
@@ -60,17 +59,3 @@ export function BannerCard({ banner }) {
     </Link>
   );
 }
-
-/** Advertisements running now that the hero does not already show. Nothing shows when there are none. */
-export const PromoBanners = ({ banners }) =>
-  banners.length > 0 && (
-    <Section id="sec-promotions" title="Featured in Tenali">
-      <Rail items={banners}>
-        {(banner) => (
-          <li key={banner.id} className="shrink-0">
-            <BannerCard banner={banner} />
-          </li>
-        )}
-      </Rail>
-    </Section>
-  );

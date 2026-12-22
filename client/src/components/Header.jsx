@@ -1,42 +1,65 @@
 import { Link, NavLink, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMe } from '../features/auth/useAuth.js';
 import { useUnread } from '../features/notifications/useUnread.js';
+import { useVoice } from '../lib/useVoice.js';
 import { Icon } from './Icon.jsx';
 import { LocalityPicker } from './LocalityPicker.jsx';
 import { MenuDrawer } from './MenuDrawer.jsx';
 import { HEADER_ITEMS } from './navItems.js';
+import { Notice } from './Notice.jsx';
 import { Photo } from './Photo.jsx';
+
+const MOST_LETTERS = 80;
 
 function SearchForm() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const current = params.get('q') ?? '';
 
+  const find = (words) => {
+    const q = words.trim().slice(0, MOST_LETTERS);
+    if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
+  };
+  const voice = useVoice(find);
+
   function submit(event) {
     event.preventDefault();
-    const q = new FormData(event.currentTarget).get('q').trim();
-    if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
+    find(new FormData(event.currentTarget).get('q'));
   }
 
   return (
-    <form
-      role="search"
-      onSubmit={submit}
-      className="flex h-control items-center gap-2.5 rounded-full border border-border bg-surface px-4 shadow-card focus-within:border-brand-green"
-    >
-      <Icon name="search" size={20} className="text-ink-muted" />
-      {/* Keyed by the address, so Back and Forward refill the box. */}
-      <input
-        key={current}
-        name="q"
-        type="search"
-        enterKeyHint="search"
-        maxLength={80}
-        defaultValue={current}
-        placeholder="Search food, rentals, shops in Tenali..."
-        aria-label="Search Tenali"
-        className="w-full bg-transparent text-body text-ink outline-none placeholder:text-ink-muted"
-      />
+    <form role="search" onSubmit={submit} className="flex flex-col gap-2">
+      <div className="flex h-control items-center gap-2.5 rounded-full border border-mint-hero bg-surface px-4 shadow-card focus-within:border-brand-green">
+        <Icon name="search" size={22} className="text-brand-green" />
+        {/* Keyed by the address, so Back and Forward refill the box. */}
+        <input
+          key={current}
+          name="q"
+          type="search"
+          enterKeyHint="search"
+          maxLength={MOST_LETTERS}
+          defaultValue={current}
+          placeholder={voice.isListening ? 'Listening...' : 'Search for food, shops, rentals, services...'}
+          aria-label="Search Tenali"
+          className="w-full bg-transparent text-body text-ink text-ellipsis outline-none placeholder:text-small placeholder:text-ink-muted sm:placeholder:text-body"
+        />
+        {voice.isSupported && (
+          <button
+            type="button"
+            aria-label="Search by voice"
+            aria-pressed={voice.isListening}
+            onClick={voice.toggle}
+            className={`-mr-4 inline-flex h-control w-control shrink-0 items-center justify-center rounded-full ${voice.isListening ? 'text-coral-red motion-safe:animate-pulse' : 'text-brand-green'}`}
+          >
+            <Icon name="mic" size={22} />
+          </button>
+        )}
+      </div>
+      {voice.problem && (
+        <Notice tone="warning" role="status">
+          {voice.problem}
+        </Notice>
+      )}
     </form>
   );
 }
@@ -48,7 +71,7 @@ function Bell() {
     <Link
       to="/notifications"
       aria-label={count ? `Notifications, ${count} new` : 'Notifications'}
-      className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-ink"
+      className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface text-brand-green-dark shadow-card"
     >
       <Icon name="notifications" size={20} />
       {count > 0 && (
@@ -63,11 +86,30 @@ function Bell() {
   );
 }
 
+/** Leaves and a pale landmark behind the header's first row. Decoration only. */
+const Artwork = () => (
+  <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
+    <img
+      src="/images/home/leaves-decoration.svg"
+      alt=""
+      className="absolute -top-10 left-0 w-28 lg:-top-9 lg:w-44"
+    />
+    <div className="relative mx-auto h-full max-w-page">
+      <img
+        src="/images/home/header-illustration.svg"
+        alt=""
+        className="absolute top-4 right-12 h-14 md:right-24 opacity-50 lg:right-28"
+      />
+    </div>
+  </div>
+);
+
 export function Header() {
   const { user } = useMe();
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-mint-top pt-[env(safe-area-inset-top)]">
-      <div className="mx-auto flex max-w-page flex-col gap-2.5 px-4 pt-2.5 pb-3">
+    <header className="sticky top-0 z-40 bg-linear-to-b from-mint-top to-page pt-[env(safe-area-inset-top)]">
+      <Artwork />
+      <div className="relative mx-auto flex max-w-page flex-col gap-2.5 px-4 pt-4 pb-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1">
             <MenuDrawer />
@@ -92,13 +134,13 @@ export function Header() {
             <Link
               to="/profile"
               aria-label="Your profile"
-              className="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-surface"
+              className="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-surface bg-surface shadow-card"
             >
               <Photo
                 src={user?.avatarUrl}
                 icon="person_fill"
                 iconSize={20}
-                tile="green"
+                tile="plain"
                 className="h-full w-full"
               />
             </Link>

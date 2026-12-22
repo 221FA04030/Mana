@@ -16,7 +16,6 @@ const OUT = at('./output/promotions/');
 const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const STRIP = 'main [aria-label="Slides"]';
 const HERO = 'main section[aria-label="Events and promotions"]';
-const FALLBACK = 'main section[aria-label="Around Tenali"]';
 const PHOTOS = { event: 'kuchipudi', offer: 'garelu', ad: 'market' };
 const photoFile = (name) => at(`../client/src/assets/photos/${name}-800.webp`);
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -112,17 +111,18 @@ const type = async (page, fields) => {
 const setBox = (page, name, value) =>
   page.$eval(`input[name="${name}"]`, (box, v) => void (box.value = v), value);
 const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+/** The slides people published: not the first, of Tenali, nor the town's own photographs. */
 const slides = (page) =>
   page.$$eval(`${STRIP} > [role="group"]:not([inert])`, (all) =>
-    all.map((s) => ({ text: s.innerText, href: s.querySelector('a').getAttribute('href') })),
+    all
+      .map((s) => ({ text: s.innerText, href: s.querySelector('a').getAttribute('href') }))
+      .filter(({ href }) => /^\/(events|offers)\//.test(href)),
   );
 const home = async (page) => {
   await go(page, '/');
-  return (await page.$(HERO)) ? slides(page) : [];
+  return slides(page);
 };
-const isFallback = async (page) =>
-  Boolean(await page.$(FALLBACK)) &&
-  (await page.$eval(FALLBACK, (s) => s.innerText)).includes('Gandhi Chowk');
+const isFallback = async (page) => (await page.$(`${STRIP} a[href="/marketplace"]`)) !== null;
 const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
 async function attach(page, kind) {
@@ -134,7 +134,7 @@ async function attach(page, kind) {
 /** "Create Promotion" on Events & Promotions, then the choice named. */
 async function create(page, choice) {
   await go(page, '/');
-  await page.tap('main nav[aria-label="Categories"] a[href="/promotions"]');
+  await page.tap('#sec-happening a[href="/promotions"]');
   await see(page, 'Create Promotion');
   await page.tap('main a[href="/promotions/new"]');
   await see(page, 'Create an Advertisement');
@@ -185,7 +185,7 @@ async function swipe(page, by) {
   await session.detach();
 }
 
-/** With three slides: moves by itself, pauses, follows a finger, goes round, plays again. */
+/** With four slides: moves by itself, pauses, follows a finger, goes round, plays again. */
 async function checkMovement(page) {
   await go(page, '/');
   const place = () => page.$eval(STRIP, (s) => Math.round((s.scrollLeft / s.clientWidth) * 100) / 100);
@@ -207,6 +207,8 @@ async function checkMovement(page) {
   check('the hero pauses', (await place()) === 1, String(await place()));
   await swipe(page, -220);
   await step('it follows a swipe', 2, 3000);
+  await swipe(page, -220);
+  await step('and the next', 3, 3000);
   await swipe(page, -220);
   await step('after the last slide comes the first', 0, 3000);
   await swipe(page, -220);
@@ -271,18 +273,8 @@ try {
   ];
 
   await home(visitor);
-  check('Gandhi Chowk shows when there is nothing to promote', await isFallback(visitor));
+  check('the town shows when there is nothing to promote', await isFallback(visitor));
   await visitor.screenshot({ path: `${OUT}home-empty.png` });
-  const shortcuts = await visitor.$$eval('main nav[aria-label="Categories"] a', (all) =>
-    all.map((a) => a.innerText),
-  );
-  check(
-    'one shortcut for all three',
-    shortcuts.includes('Events & Promotions') &&
-      !shortcuts.some((t) => ['Events', 'Offers', 'Ads'].includes(t)),
-    shortcuts.join(', '),
-  );
-
   await create(author, '/events');
   await type(author, {
     name: 'Sankranti Sambaralu',
@@ -307,9 +299,8 @@ try {
     /EVENT[\s\S]*Sankranti Sambaralu/i.test(only?.text) && !rest.length,
     only?.text,
   );
-  check('one slide needs no pause button', !(await visitor.$('button[aria-label="Pause slides"]')));
   await visitor.screenshot({ path: `${OUT}home-event.png` });
-  await visitor.tap(`${STRIP} a`);
+  await visitor.$eval(`${STRIP} a[href^="/events/"]`, (a) => a.click());
   await see(visitor, 'Town youth club');
   check('tapping it opens the event', visitor.url() === event, visitor.url());
   await visitor.screenshot({ path: `${OUT}event.png`, fullPage: true });
@@ -359,7 +350,7 @@ try {
     );
   }
   const drawn = await visitor.$$eval(`${STRIP} img`, (imgs) => imgs.map((img) => img.src));
-  check('every slide has its photo', drawn.length === 4, String(drawn.length));
+  check('every slide has its photo', drawn.length === 5, String(drawn.length));
   await go(visitor, ad);
   const link = await visitor.$eval('main a[target="_blank"]', (a) => [a.innerText.trim(), a.href]);
   check(

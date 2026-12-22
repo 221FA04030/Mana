@@ -43,7 +43,7 @@ function Categories({ current, values }) {
             <IconTile icon={icon} tile={tile} />
             <span className="min-w-0">
               <span className="block text-lead font-extrabold">{label}</span>
-              <span className="block text-small text-ink-muted">
+              <span className="block text-small text-ink">
                 {counts ? `${counts[key]} available` : '\u00a0'}
               </span>
             </span>

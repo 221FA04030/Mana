@@ -1,30 +1,21 @@
-import { LoadError } from '../../components/StateCard.jsx';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { HeroCarousel } from './components/HeroCarousel.jsx';
-import { HomeSections } from './components/HomeSections.jsx';
-import { ShortcutGrid } from './components/ShortcutGrid.jsx';
-import { Welcome } from './components/Welcome.jsx';
+import { LocalBusinessBanner } from './components/LocalBusinessBanner.jsx';
+import { QuickServices } from './components/QuickServices.jsx';
+import { WhatsHappening } from './components/WhatsHappening.jsx';
 import { useHome } from './useHome.js';
 
-/** Home. The greeting, the hero and the shortcuts never wait for data. */
+/** Home, as Docs/home_page_refrence.png draws it. Only What's Happening waits for data. */
 export function HomePage() {
   usePageTitle(null);
-  const { data, isError, error, refetch } = useHome();
-
+  const query = useHome();
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <Welcome />
-        <HeroCarousel />
-        <ShortcutGrid />
-      </div>
-      {isError && !data ? (
-        <div className="px-4">
-          <LoadError title="Local listings didn't load" error={error} onRetry={refetch} />
-        </div>
-      ) : (
-        <HomeSections home={data} />
-      )}
+    <div className="flex flex-col gap-5 md:gap-8">
+      <h1 className="sr-only">ManaTenali home</h1>
+      <HeroCarousel />
+      <QuickServices />
+      <WhatsHappening query={query} />
+      <LocalBusinessBanner />
     </div>
   );
 }

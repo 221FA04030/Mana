@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, matchRoutes, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -33,35 +33,99 @@ function open(path, fetchMock, options = null, hero = []) {
 }
 
 describe('Home', () => {
-  it('shows the sections in the reference order, with real API data', async () => {
+  const inDays = (days) => new Date(Date.now() + days * 86_400_000).toISOString();
+  const services = async () =>
+    within(await screen.findByRole('region', { name: 'Quick Services' })).getAllByRole('link');
+  const cards = async () => {
+    const region = await screen.findByRole('region', { name: "What's Happening in Tenali" });
+    await within(region).findByText('Event');
+    return within(region).getAllByRole('listitem');
+  };
+
+  it('has the parts of the reference, in its order', async () => {
     open('/', homeIs(sampleHome()));
-    await screen.findByText('Royal Enfield 350');
+    await cards();
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-    expect(headings).toEqual([
-      'Community Around You',
-      'Featured in Tenali',
-      'Buy & Sell in Tenali',
-      'Find Your Ride',
-      'Find Your Next Home',
-      'Explore Street Food & Dining',
-      'Stay & Events in Tenali',
-      'Local Pros & Businesses',
-      'Local Offers & Deals',
-    ]);
-    expect(screen.getByText('₹1,45,000')).toBeInTheDocument();
-    expect(screen.getByText('Sponsored')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Call Srinivas Electricals' })).toHaveAttribute(
-      'href',
-      'tel:+910000000000',
-    );
+    expect(headings).toEqual(['Quick Services', "What's Happening in Tenali", 'Explore Local Businesses']);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ManaTenali home');
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 
-  it('says so when a section is empty, and still opens its page', async () => {
+  it('has eight services, each opening a page of its own', async () => {
     const { user, router } = open('/', homeIs({}));
-    expect(await screen.findByText('Nothing for sale yet.')).toBeInTheDocument();
-    await user.click(screen.getByRole('link', { name: 'Restaurants' }));
+    const links = (await services()).filter((link) => link.closest('li'));
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Community', '/community'],
+      ['Buy & Sell', '/marketplace'],
+      ['Bike Rentals', '/rentals?type=bike'],
+      ['Car Rentals', '/rentals?type=car'],
+      ['House Rentals', '/houses'],
+      ['Food & Restaurants', '/restaurants'],
+      ['Events', '/events'],
+      ['More', '/explore'],
+    ]);
+    for (const link of links) {
+      const [path] = link.getAttribute('href').split('?');
+      expect(matchRoutes(routes, path).at(-1).route.path, path).toBe(path.slice(1));
+    }
+    await user.click(links[5]);
     expect(router.state.location.pathname).toBe('/restaurants');
+  });
+
+  it('leaves out what an administrator has switched off', async () => {
+    open('/', homeIs({}), { switchedOff: ['bikes', 'offers', 'businesses'] });
+    await waitFor(async () => expect(await services()).toHaveLength(8)); // seven and View All
+    expect(screen.queryByRole('link', { name: 'Bike Rentals' })).not.toBeInTheDocument();
+    expect((await cards()).map((card) => card.querySelector('h3').textContent)).toEqual([
+      'Events in Tenali',
+      'Updates from your town',
+    ]);
+    expect(screen.queryByText('Explore Local Businesses')).not.toBeInTheDocument();
+  });
+
+  it('shows a real event, offer and post, and never calls a post news', async () => {
+    const home = {
+      events: [
+        { id: 'e1', name: 'College fest', startsAt: inDays(2), endsAt: inDays(2) },
+        {
+          id: 'e2',
+          name: 'Sankranti Jathara',
+          startsAt: '2099-01-10T06:00:00Z',
+          endsAt: '2099-01-14T06:00:00Z',
+          imageUrl: 'https://res.cloudinary.com/demo/e2',
+        },
+      ],
+      offers: [{ id: 'o1', title: 'Biryani Fest', discountPercent: 40, endsAt: inDays(5) }],
+      community: [{ id: 'p1', text: 'Road work near the bus stand', locality: 'Kothapet' }],
+    };
+    open('/', homeIs(home));
+    const shown = await cards();
+    expect(shown.map((card) => card.textContent)).toEqual([
+      'EventSankranti JatharaJan 10 – Jan 14',
+      'OfferBiryani Fest40% off',
+      'UpdateRoad work near the bus standKothapet',
+    ]);
+    expect(shown.map((card) => card.querySelector('a').getAttribute('href'))).toEqual([
+      '/events/e2',
+      '/offers/o1',
+      '/posts/p1',
+    ]);
+    const pictures = shown.map((card) => card.querySelector('img')?.getAttribute('src'));
+    expect(pictures).toEqual([
+      'https://res.cloudinary.com/demo/e2',
+      '/images/home/biryani-offer.jpg',
+      undefined,
+    ]);
+  });
+
+  it('says so when there is nothing yet, and invents nothing', async () => {
+    open('/', homeIs({}));
+    const shown = await cards();
+    expect(shown.map((card) => [card.textContent, card.querySelector('a').getAttribute('href')])).toEqual([
+      ['EventEvents in TenaliNone yet', '/events'],
+      ['OfferOffers from local shopsNone yet', '/offers'],
+      ['UpdateUpdates from your townNone yet', '/community'],
+    ]);
   });
 
   it('has a page for every category', async () => {
@@ -78,77 +142,27 @@ describe('Home', () => {
   it('offers a retry when loading fails, and recovers', async () => {
     const fetchMock = vi.fn(async () => json({ error: { message: 'Not found' } }, 404));
     const { user } = open('/', fetchMock);
-    expect(await screen.findByRole('alert')).toHaveTextContent("Local listings didn't load");
-    expect(screen.getByRole('link', { name: 'Restaurants' })).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent("Local updates didn't load");
+    expect(await services()).toHaveLength(9);
     fetchMock.mockImplementation(homeIs(sampleHome()));
     await user.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('Royal Enfield 350')).toBeInTheDocument();
+    expect(await cards()).toHaveLength(3);
   });
 
-  it('links every post and listing, and each section with a page, to that page', async () => {
-    open('/', homeIs(sampleHome()));
-    const listing = (await screen.findByText('Royal Enfield 350')).closest('a');
-    expect(listing).toHaveAttribute('href', '/listings/m1');
-    expect(screen.getByText(/gongura stalls/).closest('a')).toHaveAttribute('href', '/posts/p1');
-    const seeAll = [
-      '/community',
-      '/marketplace',
-      '/rentals',
-      '/houses',
-      '/street-food',
-      '/hotels',
-      '/services',
-      '/offers',
-    ];
-    const main = screen.getByRole('main');
-    for (const to of seeAll) expect(main.querySelector(`section a[href="${to}"]`)).toBeInTheDocument();
-  });
-
-  it('shows running promotions, and no empty section without them', async () => {
-    open('/', homeIs(sampleHome()));
-    const promos = await screen.findByRole('region', { name: 'Featured in Tenali' });
-    expect(within(promos).getAllByRole('link')).toHaveLength(4);
-    cleanup();
+  it('leads to every local business', async () => {
     open('/', homeIs({}));
-    await screen.findByText('No posts yet.');
-    expect(screen.queryByRole('region', { name: 'Featured in Tenali' })).not.toBeInTheDocument();
+    const banner = await screen.findByRole('region', { name: 'Explore Local Businesses' });
+    expect(within(banner).getByRole('link')).toHaveAttribute('href', '/businesses');
   });
 
-  it('greets the person signed in by name', async () => {
-    open('/', homeIs({}));
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
-      /^Good (morning|afternoon|evening), Ravi Teja$/,
-    );
-  });
-
-  it('has one Rentals shortcut instead of bikes and cars', async () => {
-    open('/', homeIs({}));
-    const shortcuts = await screen.findByRole('navigation', { name: 'Categories' });
-    expect(within(shortcuts).getByRole('link', { name: 'Rentals' })).toHaveAttribute('href', '/rentals');
-    expect(within(shortcuts).queryByRole('link', { name: /bike|car/i })).not.toBeInTheDocument();
-  });
-
-  it('has eight shortcuts, and every category in the menu', async () => {
+  it('has every category in the menu', async () => {
     const { user, router } = open('/', homeIs({}));
-    const shortcuts = await screen.findByRole('navigation', { name: 'Categories' });
-    expect(within(shortcuts).getAllByRole('link')).toHaveLength(8);
-    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    await user.click(await screen.findByRole('button', { name: 'Menu' }));
     const menu = screen.getByRole('dialog', { name: 'Menu' });
     for (const { label } of MODULES) expect(within(menu).getByRole('link', { name: label })).toBeVisible();
     await user.click(within(menu).getByRole('link', { name: 'Services' }));
     expect(router.state.location.pathname).toBe('/services');
     await waitFor(() => expect(menu).not.toHaveAttribute('open'));
-  });
-
-  it('likes a post without leaving Home; an older API without likes still shows the number', async () => {
-    const home = sampleHome();
-    home.community[0].likedByMe = false;
-    const { user, router } = open('/', homeIs(home));
-    const region = await screen.findByRole('region', { name: 'Community Around You' });
-    await user.click(await within(region).findByRole('button', { name: 'Like, 34 so far' }));
-    expect(router.state.location.pathname).toBe('/');
-    expect(within(region).getAllByRole('button')).toHaveLength(1);
-    expect(within(region).getByText('28')).toBeInTheDocument();
   });
 });
 
@@ -183,42 +197,34 @@ const SLIDES = [
 describe('Home hero', () => {
   afterEach(() => vi.useRealTimers());
 
-  it('shows each promotion with its kind, words and button, in the order the API gives', async () => {
+  const hrefs = (hero) =>
+    within(hero)
+      .getAllByRole('group', { name: / of / })
+      .map((slide) => within(slide).getByRole('link').getAttribute('href'));
+
+  it('starts with Tenali, then each promotion with its kind, words and button, in the order given', async () => {
     open('/', homeIs({}), null, SLIDES);
-    const hero = await screen.findByRole('region', { name: 'Events and promotions' });
-    const slides = within(hero).getAllByRole('group', { name: /of 3/ });
-    expect(slides.map((slide) => within(slide).getByRole('link').getAttribute('href'))).toEqual([
-      '/events/e1',
-      '/offers/o1',
-      '/offers/a1',
-    ]);
-    expect(slides[0]).toHaveTextContent('EventSankranti SambaraluJan 14 · 6:00 PM · Kaviraja ParkSee event');
-    expect(slides[1]).toHaveTextContent('OfferBiryani for twoWeekday lunchView offer');
-    expect(slides[2]).toHaveTextContent('AdNew silksOn Main RoadShop now');
-    expect(hero.querySelectorAll('[data-current]')).toHaveLength(3);
-    expect(screen.queryByRole('region', { name: 'Around Tenali' })).not.toBeInTheDocument();
+    await screen.findByText('Sankranti Sambaralu');
+    const hero = screen.getByRole('region', { name: 'Events and promotions' });
+    expect(hrefs(hero)).toEqual(['/explore', '/events/e1', '/offers/o1', '/offers/a1']);
+    const slides = within(hero).getAllByRole('group', { name: / of 4/ });
+    expect(slides[0]).toHaveTextContent('DiscoverTenaliFood • Shops • Rentals • EventsExplore Now');
+    expect(slides[1]).toHaveTextContent('EventSankranti SambaraluJan 14 · 6:00 PM · Kaviraja ParkSee event');
+    expect(slides[2]).toHaveTextContent('OfferBiryani for twoWeekday lunchView offer');
+    expect(slides[3]).toHaveTextContent('AdNew silksOn Main RoadShop now');
+    expect(hero.querySelectorAll('[data-current]')).toHaveLength(4);
   });
 
-  it('shows Gandhi Chowk only when there is nothing to promote, or it cannot be loaded', async () => {
+  it('shows the town itself when there is nothing to promote, or it cannot be loaded', async () => {
+    const town = ['/explore', '/marketplace', '/restaurants'];
+    const hero = () => screen.getByRole('region', { name: 'Events and promotions' });
     open('/', homeIs({}));
-    expect(await screen.findByRole('region', { name: 'Around Tenali' })).toHaveTextContent('Gandhi Chowk');
-    expect(screen.queryByRole('button', { name: /slides/ })).not.toBeInTheDocument();
+    await screen.findByText('Eat like a local');
+    expect(hrefs(hero())).toEqual(town);
     cleanup();
     open('/', homeIs({}), null, () => json({ error: { message: 'Not found' } }, 404));
-    expect(await screen.findByRole('region', { name: 'Around Tenali' })).toHaveTextContent('Gandhi Chowk');
-  });
-
-  it('has nothing to move or pause with one slide', async () => {
-    open('/', homeIs({}), null, SLIDES.slice(0, 1));
-    expect(await screen.findByText('Sankranti Sambaralu')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /slides/ })).not.toBeInTheDocument();
-  });
-
-  it('does not show an advertisement a second time below', async () => {
-    const [banner] = sampleHome().banners;
-    open('/', homeIs(sampleHome()), null, [{ ...SLIDES[2], id: banner.id }]);
-    const below = await screen.findByRole('region', { name: 'Featured in Tenali' });
-    expect(within(below).getAllByRole('link')).toHaveLength(3);
+    await screen.findByText('Eat like a local');
+    expect(hrefs(hero())).toEqual(town);
   });
 
   it('moves on by itself until paused', async () => {
@@ -248,12 +254,12 @@ describe('Home hero', () => {
 describe('The floating navigation', () => {
   it('has five places, with Create in the middle', async () => {
     const { user, router } = open('/', homeIs({}));
-    await screen.findByText('No posts yet.');
+    await screen.findByText('Events in Tenali');
     const bar = screen.getAllByRole('navigation', { name: 'Main' }).at(-1);
     const names = within(bar)
       .getAllByRole('link')
       .map((a) => a.getAttribute('aria-label') ?? a.textContent);
-    expect(names).toEqual(['Home', 'Discover', 'Create post', 'Community', 'Profile']);
+    expect(names).toEqual(['Home', 'Explore', 'Create post', 'Community', 'Profile']);
     expect(within(bar).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     await user.click(within(bar).getByRole('link', { name: 'Create post' }));
     expect(router.state.location.pathname).toBe('/community/new');
@@ -266,8 +272,54 @@ describe('Locality', () => {
     await user.click(await screen.findByRole('button', { name: /Change locality/ }));
     await user.click(screen.getByRole('button', { name: 'Kothapet' }));
     await waitFor(() => expect(fetchMock.mock.lastCall[0]).toBe('/api/v1/home?locality=Kothapet'));
-    expect(screen.getByText('Kothapet · Tenali, AP')).toBeInTheDocument();
+    expect(screen.getByText('Kothapet, Tenali')).toBeInTheDocument();
     expect(localStorage.getItem('mana.locality')).toBe('Kothapet');
+  });
+});
+
+describe('Voice search', () => {
+  let heard;
+  class Recognition {
+    constructor() {
+      heard = this;
+    }
+    start() {}
+    stop() {
+      this.onend();
+    }
+    abort() {}
+  }
+
+  it('searches for what was said', async () => {
+    vi.stubGlobal('webkitSpeechRecognition', Recognition);
+    const { user, router } = open('/', homeIs({}));
+    const mic = await screen.findByRole('button', { name: 'Search by voice' });
+    await user.click(mic);
+    expect(mic).toHaveAttribute('aria-pressed', 'true');
+    act(() => {
+      heard.onresult({ results: [[{ transcript: 'Biryani near me.' }]] });
+      heard.onend();
+    });
+    await waitFor(() => expect(router.state.location.search).toBe('?q=Biryani%20near%20me'));
+    expect(screen.getByRole('searchbox')).toHaveValue('Biryani near me');
+  });
+
+  it('says what to do when the microphone is not allowed', async () => {
+    vi.stubGlobal('webkitSpeechRecognition', Recognition);
+    const { user } = open('/', homeIs({}));
+    await user.click(await screen.findByRole('button', { name: 'Search by voice' }));
+    act(() => {
+      heard.onerror({ error: 'not-allowed' });
+      heard.onend();
+    });
+    expect(screen.getByText(/Allow the microphone/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Search by voice' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('is left out where the browser cannot listen', async () => {
+    open('/', homeIs({}));
+    await screen.findByRole('searchbox');
+    expect(screen.queryByRole('button', { name: 'Search by voice' })).not.toBeInTheDocument();
   });
 });
 

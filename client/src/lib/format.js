@@ -23,21 +23,12 @@ const eventTime = new Intl.DateTimeFormat('en-US', { ...IST, hour: 'numeric', mi
 export const formatEventTime = (iso) =>
   `${eventDay.format(new Date(iso))} · ${eventTime.format(new Date(iso))}`;
 
-const today = new Intl.DateTimeFormat('en-GB', { ...IST, weekday: 'long', day: 'numeric', month: 'long' });
-const hourOfDay = new Intl.DateTimeFormat('en-GB', { ...IST, hour: 'numeric', hourCycle: 'h23' });
+/** "Dec 26", in Tenali's time zone. */
+export const formatShortDay = (iso) => eventDay.format(new Date(iso));
 
-/** "Tuesday, 22 December", in Tenali's time zone. */
-export function formatToday(now = new Date()) {
-  const part = Object.fromEntries(today.formatToParts(now).map(({ type, value }) => [type, value]));
-  return `${part.weekday}, ${part.day} ${part.month}`;
-}
-
-/** "Good evening", by Tenali's clock. */
-export function greeting(now = new Date()) {
-  const hour = Number(hourOfDay.format(now));
-  if (hour >= 4 && hour < 12) return 'Good morning';
-  return hour >= 12 && hour < 17 ? 'Good afternoon' : 'Good evening';
-}
+/** "Jan 10 – Jan 14", or "Jan 10" when it is over the same day. */
+export const formatDates = (startsAt, endsAt) =>
+  [...new Set([startsAt, endsAt].filter(Boolean).map(formatShortDay))].join(' – ');
 
 /** Joins the parts that exist: missing details never leave a stray separator. */
 export const joinParts = (...parts) => parts.filter(Boolean).join(' · ');

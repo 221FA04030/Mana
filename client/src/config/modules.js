@@ -128,4 +128,5 @@ export const TILE_CLASSES = {
   blue: 'bg-tile-blue text-brand-green',
   amber: 'bg-tile-amber text-gold-ink',
   gray: 'bg-tile-gray text-ink',
+  plain: 'bg-surface text-brand-green-dark',
 };

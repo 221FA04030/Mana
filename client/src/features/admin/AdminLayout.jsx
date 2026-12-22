@@ -305,7 +305,7 @@ function Frame() {
       >
         <div className={`flex h-16 shrink-0 items-center ${isSlim ? 'justify-center' : 'px-4'}`}>
           {isSlim ? (
-            <Link to="/" aria-label="Mana Tenali, home" className={onForest}>
+            <Link to="/" aria-label="ManaTenali, home" className={onForest}>
               <BrandMark />
             </Link>
           ) : (

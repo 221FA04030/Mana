@@ -9,7 +9,7 @@ import { BrandMark } from './Logo.jsx';
 export function LocalityPicker() {
   const { locality, choose } = useLocality();
   const dialog = useRef(null);
-  const place = locality === ALL_TENALI ? 'Tenali, AP' : `${locality} · Tenali, AP`;
+  const place = locality === ALL_TENALI ? 'Tenali, Andhra Pradesh' : `${locality}, Tenali`;
 
   function pick(next) {
     choose(next);
@@ -25,12 +25,13 @@ export function LocalityPicker() {
       >
         <BrandMark />
         <span className="min-w-0">
-          <span className="flex items-center gap-1 text-brand-green-deep">
-            <span className="text-lead leading-none font-extrabold">Mana Tenali</span>
-            <Icon name="keyboard_arrow_down" size={16} />
+          <span className="block text-title leading-none font-extrabold text-brand-green-dark">
+            ManaTenali
           </span>
-          <span className="mt-0.5 block truncate text-caption font-semibold text-brand-green-dark">
-            {place}
+          <span className="mt-1 flex items-center gap-0.5 text-caption font-semibold text-ink">
+            <Icon name="location_on" size={13} className="text-brand-green" />
+            <span className="truncate">{place}</span>
+            <Icon name="keyboard_arrow_down" size={16} className="text-brand-green" />
           </span>
         </span>
         <span className="sr-only">Change locality</span>

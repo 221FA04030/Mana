@@ -3,8 +3,12 @@
 One product, one design. Every page uses the same tokens and the same components. Layouts may differ with what a
 page is for; the brand, type, colour, spacing, controls and behaviour may not.
 
-The look comes from `Docs/mana_tenali_complete_homepage(1).html`: a mint header, white pages, Plus Jakarta Sans,
-green actions, tinted icon tiles, softly rounded bordered cards.
+The look comes from `Docs/home_page_refrence.png`: a light green ground (`page`), a header that fades into it with leaves
+and a pale landmark behind, white cards, green line icons, Plus Jakarta Sans, and the round MT mark with `ManaTenali`.
+
+Home is six parts in this order: header, hero, Quick Services, What's Happening, the business banner, the floating bar. Its
+pictures are in `client/public/images/home` and are shown through `HomePicture`. They are decoration: one stands in for a
+missing photo only when the item's own words name it (`features/home/happenings.js`), and nothing is ever made up.
 
 ## Tokens
 
@@ -13,6 +17,7 @@ All in `client/src/styles/index.css`. Nothing else decides a colour, size, corne
 | What                                | Use                                                                                                                                                                                          |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sign-in pages only                  | `text-welcome` (22 to 28 with the screen) heading, `text-input` (16) fields and buttons, `h-control-lg` (52), the `leaf` colours, `sky`, `dew`, `bark`, `shadow-leaf` and the `auth-*` sizes |
+| Home's first slide                  | `text-hero`, `text-hero-name` in `font-serif`: the words Discover Tenali, nowhere else                                                                                                       |
 | Page heading                        | `text-headline` (20), through `PageHeading`                                                                                                                                                  |
 | Section heading, dialog title       | `text-title` (17), through `SectionHeading`                                                                                                                                                  |
 | Banner and offer titles, the brand  | `text-lead` (15)                                                                                                                                                                             |
@@ -24,7 +29,7 @@ All in `client/src/styles/index.css`. Nothing else decides a colour, size, corne
 | Main action, links, prices          | `brand-green`; on a tint, `brand-green-dark` or `-deep`                                                                                                                                      |
 | Errors, deleting, saved hearts      | `coral-red`; on a coral tint, `coral-deep`                                                                                                                                                   |
 | Text                                | `ink`, `ink-muted`                                                                                                                                                                           |
-| Corners                             | `rounded-card` (16), `rounded-control` (12), `rounded-full` for buttons and badges                                                                                                           |
+| Corners                             | `rounded-card` (16), `rounded-control` (12), `rounded-full` for buttons and badges; `rounded-panel` (24) for Home's hero and banner                                                          |
 | Depth                               | `shadow-card`, on cards; `shadow-float`, on the floating navigation only                                                                                                                     |
 | Widths                              | `max-w-page`, `max-w-reading`, `max-w-form`, `max-w-narrow`                                                                                                                                  |
 | Spacing                             | 16 page margin and between parts of a page, 12 between cards and fields, 8 between buttons                                                                                                   |

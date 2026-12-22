@@ -7,6 +7,8 @@ const TONES = {
   amber: 'bg-tile-amber text-gold-ink',
   red: 'bg-coral-flash text-coral-deep',
   gray: 'bg-tile-gray text-ink',
+  /** On a photo. */
+  leaf: 'bg-surface text-brand-green-dark shadow-card',
   dark: 'bg-ink/75 text-surface',
 };
 

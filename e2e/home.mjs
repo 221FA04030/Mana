@@ -164,18 +164,20 @@ async function checkWidths(browser, widths) {
 async function checkBehaviour(browser) {
   const page = await openPage(browser, 390, { reduced: true });
   await page.goto(URL_, { waitUntil: 'networkidle0' });
-  const shortcuts = await page.$$eval('main nav[aria-label="Categories"] a', (all) =>
-    all.map((a) => a.getAttribute('href')),
-  );
-  check('8 shortcuts', shortcuts.length === 8, String(shortcuts.length));
+  const shortcuts = await page.$$eval('#sec-services li a', (all) => all.map((a) => a.getAttribute('href')));
+  check('8 services', shortcuts.length === 8, String(shortcuts.length));
   check(
-    'every shortcut opens a page',
-    shortcuts.every((href) => /^\/[a-z-]+$/.test(href)),
+    'every service opens a page',
+    shortcuts.every((href) => /^\/[a-z-]+(\?type=(bike|car))?$/.test(href)),
     shortcuts.join(' '),
   );
   check(
-    'the hero falls back to Gandhi Chowk',
-    Boolean(await page.$('main section[aria-label="Around Tenali"]')),
+    'the hero shows the town when there is nothing to promote',
+    (
+      await page.$$(
+        'main [aria-label="Slides"] > :not([inert]) a:is([href="/marketplace"], [href="/restaurants"])',
+      )
+    ).length === 2,
   );
 
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -186,10 +188,10 @@ async function checkBehaviour(browser) {
     [...document.querySelectorAll('dialog button')].find((b) => b.textContent === 'Kothapet').click(),
   );
   await page.waitForFunction(
-    () => document.querySelector('#sec-marketplace h3').textContent === 'Activa 6G (2023)',
+    () => document.querySelector('#sec-happening li:last-child p')?.textContent === 'Kothapet',
     { timeout: 5000 },
   );
-  check('locality reorders listings', true);
+  check('locality brings what is near first', true);
 }
 
 /** Drags a finger across the middle of something, as on a phone. */
@@ -212,19 +214,19 @@ async function swipe(page, selector, by) {
   await session.detach();
 }
 
-/** The posts and the bar. The hero has its own checks in promotions.mjs. */
+/** The three cards and the bar. The hero has its own checks in promotions.mjs. */
 async function checkPhone(browser) {
-  const page = await openPage(browser, 390);
-  await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const page = await openPage(browser, 320);
+  await page.setViewport({ width: 320, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   await page.goto(URL_, { waitUntil: 'networkidle0' });
-  const rail = '#sec-community ul';
+  const rail = '#sec-happening ul';
   await page.$eval(rail, (el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await pause(300);
   const before = await page.evaluate(() => window.scrollY);
-  await swipe(page, rail, -240);
+  await swipe(page, rail, -200);
   await pause(600);
   const moved = await page.$eval(rail, (el) => el.scrollLeft);
-  check('posts move sideways under a finger', moved > 150, String(moved));
+  check('cards move sideways under a finger', moved > 30, String(moved));
   const after = await page.evaluate(() => window.scrollY);
   check('and the page stays where it is', Math.abs(after - before) < 2, `${before} ${after}`);
 
@@ -232,7 +234,7 @@ async function checkPhone(browser) {
   await pause(300);
   const gap = await page.evaluate(() => {
     const bar = document.querySelector('nav[aria-label="Main"].fixed > div').getBoundingClientRect();
-    return bar.top - document.querySelector('#sec-offers').getBoundingClientRect().bottom;
+    return bar.top - document.querySelector('#sec-businesses').getBoundingClientRect().bottom;
   });
   check('the bar never covers the end of the page', gap > 0, `${gap}px`);
   await page.tap('a[aria-label="Create post"]');
@@ -440,12 +442,12 @@ async function checkApproval(browser) {
   await admin.goto(owner.url(), { waitUntil: 'networkidle0' });
   await press(admin, 'Approve');
   await see(admin, 'Admin: Live');
-  await visitor.goto(URL_, { waitUntil: 'networkidle0' });
-  const banner = await visitor.$$eval('#sec-promotions a', (all) => {
+  await visitor.goto(`${URL_}/ads`, { waitUntil: 'networkidle0' });
+  const banner = await visitor.$$eval('main a[href^="/offers/"]', (all) => {
     const found = all.find((a) => a.textContent.includes('Blouse stitching'));
     return found && { href: found.getAttribute('href'), text: found.textContent };
   });
-  check('an approved banner opens its business', banner?.href.startsWith('/places/'), JSON.stringify(banner));
+  check('an approved banner is listed', Boolean(banner), JSON.stringify(banner));
   check('the banner is labelled', banner?.text.includes('Sponsored'));
 
   await admin.goto(`${URL_}/reports`, { waitUntil: 'networkidle0' });

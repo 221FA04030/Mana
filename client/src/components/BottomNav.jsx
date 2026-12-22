@@ -7,7 +7,7 @@ const Destination = ({ to, label, icon }) => (
     to={to}
     end
     className={({ isActive }) =>
-      `flex h-14 min-w-0 flex-1 flex-col max-xs:flex-auto items-center justify-center gap-0.5 rounded-full transition active:scale-95 ${isActive ? 'bg-tile-green text-brand-green-dark' : 'text-ink-muted hover:text-ink'}`
+      `flex h-14 min-w-0 flex-1 flex-col max-xs:flex-auto items-center justify-center gap-0.5 rounded-full transition active:scale-95 ${isActive ? 'bg-brand-green text-surface' : 'text-ink-muted hover:text-ink'}`
     }
   >
     {({ isActive }) => (

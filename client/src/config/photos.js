@@ -81,6 +81,25 @@ export const PHOTOS = {
 
 const fileOf = (name, width, format) => files[`../assets/photos/${name}-${width}.${format}`];
 
+/** Home's own pictures that are photographs by others (client/public/images/home). The rest were made for the site. */
+export const HOME_PHOTOS = [
+  {
+    file: '/images/home/biryani-offer.webp',
+    title: 'Hyderabadi Dum Biryani',
+    by: 'Mahi Tatavarty',
+    source: commons('%22Hyderabadi_Dum_Biryani%22.jpg'),
+    ...BY_SA_4,
+  },
+  {
+    file: '/images/home/theatre-news.webp',
+    title: 'Empty Movie Theater Seats',
+    by: 'Eden, Janine and Jim',
+    source: commons('Empty_Movie_Theater_Seats_(54279616742).jpg'),
+    license: 'CC BY 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+  },
+];
+
 /** What an <img> needs: a srcset per format, and the size that keeps its place while it loads. */
 export function photoSources(name) {
   const { widths, ratio } = PHOTOS[name];

@@ -1,3 +1,10 @@
+import groups from '@material-symbols/svg-400/outlined/groups.svg?raw';
+import groupsFill from '@material-symbols/svg-400/outlined/groups-fill.svg?raw';
+import shoppingBag from '@material-symbols/svg-400/outlined/shopping_bag.svg?raw';
+import event from '@material-symbols/svg-400/outlined/event.svg?raw';
+import percent from '@material-symbols/svg-400/outlined/percent.svg?raw';
+import gridView from '@material-symbols/svg-400/outlined/grid_view.svg?raw';
+import mic from '@material-symbols/svg-400/outlined/mic.svg?raw';
 import add from '@material-symbols/svg-400/outlined/add.svg?raw';
 import arrowForward from '@material-symbols/svg-400/outlined/arrow_forward.svg?raw';
 import apps from '@material-symbols/svg-400/outlined/apps.svg?raw';
@@ -76,6 +83,13 @@ import visibilityOff from '@material-symbols/svg-400/outlined/visibility_off.svg
 
 /** The reference design's icons and the admin pages', bundled as paths: no icon font to download. */
 const SOURCES = {
+  groups,
+  groups_fill: groupsFill,
+  shopping_bag: shoppingBag,
+  event,
+  percent,
+  grid_view: gridView,
+  mic,
   add,
   apps,
   arrow_forward: arrowForward,
