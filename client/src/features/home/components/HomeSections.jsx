@@ -1,7 +1,8 @@
 import { PromotionCard } from '../../offers/PromotionCard.jsx';
 import { PlaceCard } from '../../places/PlaceCard.jsx';
+import { useHero } from '../useHero.js';
 import { EventCard, ListingCard, PostCard } from './cards.jsx';
-import { Featured } from './Featured.jsx';
+import { PromoBanners } from './PromoBanners.jsx';
 import { Rail, Section } from './Section.jsx';
 
 /** One row of cards that may mix kinds: `items` are { item, Card }. */
@@ -23,10 +24,12 @@ const as = (Card, items = []) => items.map((item) => ({ item, Card }));
 /** Every listing section, top to bottom. `home` is undefined while it loads. */
 export function HomeSections({ home }) {
   const isLoading = !home;
-  const { stays = [], services = [] } = home ?? {};
+  const { stays = [], services = [], banners = [] } = home ?? {};
+  const hero = useHero();
+  const inHero = new Set(hero.data?.map(({ id }) => id));
+  const otherAds = hero.isPending ? [] : banners.filter(({ id }) => !inHero.has(id));
   return (
     <>
-      <Featured home={home} />
       <Section
         id="sec-community"
         title="Community Around You"
@@ -41,6 +44,7 @@ export function HomeSections({ home }) {
           empty="No posts yet."
         />
       </Section>
+      <PromoBanners banners={otherAds} />
       <Section id="sec-marketplace" title="Buy & Sell in Tenali" seeAll="/marketplace">
         <CardRail
           items={as(ListingCard, home?.marketplace)}

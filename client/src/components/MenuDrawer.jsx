@@ -29,7 +29,7 @@ export function MenuDrawer() {
         aria-label="Menu"
         aria-haspopup="dialog"
         onClick={() => drawer.current.showModal()}
-        className="-ml-2.5 inline-flex h-control w-control shrink-0 items-center justify-center rounded-full text-surface hover:bg-forest-soft"
+        className="-ml-2.5 inline-flex h-control w-control shrink-0 items-center justify-center rounded-full text-brand-green-deep hover:bg-mint-hero"
       >
         <Icon name="menu" size={26} />
       </button>

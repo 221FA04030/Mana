@@ -9,21 +9,21 @@
   /* Colour */
   --color-surface: #ffffff;
   --color-surface-soft: #f6f8f7;
-  --color-cream: #fffdf5; /* the ground under every page; cards on it are white */
   --color-mint-top: #dff7c8;
   --color-mint-hero: #bceb9b;
-  --color-lime-banner: #b9ef72;
+  --color-lime-banner: #c9f27b;
   --color-brand-green: #00880c;
   --color-brand-green-dark: #006208;
   --color-brand-green-deep: #0a4d0f;
-  /* The header on every page, the top of Home, the welcome panel beside sign-in and the admin's menu */
-  --color-forest: #003d25;
-  --color-forest-mid: #00512f;
-  --color-forest-soft: #006b3c;
+  /* The admin's menu: a street at dusk */
+  --color-forest: #06301a;
+  --color-forest-mid: #0c4425;
+  --color-forest-soft: #175c35;
   --color-forest-line: #2f8050;
   /* Sign-in pages: the ManaTenali brand and the ground its artwork sits on */
   --color-leaf-deep: #064e35;
   --color-leaf: #087a45;
+  --color-leaf-night: #003d25; /* the edge of the MT mark's disc */
   --color-leaf-fresh: #42b83f;
   --color-leaf-lime: #82d52c;
   --color-leaf-line: #5b9c80; /* the edge of a field */
@@ -76,8 +76,7 @@
     0 8px 24px -4px rgb(6 48 26 / 0.18), 0 2px 6px 0 rgb(6 48 26 / 0.08); /* what floats over the page */
   --shadow-leaf: 0 6px 14px -4px rgb(6 78 53 / 0.45); /* the main button of the sign-in pages */
   --aspect-hero: 19 / 10;
-  --aspect-hero-wide: 3 / 1;
-  --aspect-feature: 4 / 3; /* Home's photo cards */
+  --aspect-hero-wide: 5 / 2;
 
   /* Layout widths: max-w-page, max-w-reading, ... */
   --container-page: 64rem;
@@ -118,7 +117,7 @@
 
 @layer base {
   body {
-    @apply bg-cream text-ink font-sans antialiased;
+    @apply bg-surface text-ink font-sans antialiased;
   }
   html {
     scroll-padding-bottom: var(--spacing-bar); /* keyboard focus stays clear of the floating navigation */
@@ -153,33 +152,6 @@
   &::-webkit-scrollbar {
     display: none;
   }
-}
-
-/* Keyboard focus on a forest ground. Dialogs opened from there are white and keep the usual green. */
-@utility on-forest {
-  & :focus-visible:not(dialog *) {
-    outline-color: var(--color-lime-banner);
-  }
-}
-
-/*
- * The top of Home: forest, lit from above, under a faint muggu (the dots and loops drawn at a doorstep).
- * One still picture, so it costs nothing while scrolling.
- */
-@utility bg-doorstep {
-  background-color: var(--color-forest);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23b9ef72' stroke-opacity='.07'%3E%3Cpath d='M36 6q18 12 0 30Q18 18 36 6Zm0 60q18-12 0-30-18 18 0 30ZM6 36q12-18 30 0Q18 54 6 36Zm60 0Q54 18 36 36q18 18 30 0Z'/%3E%3Cg fill='%23b9ef72' fill-opacity='.1' stroke='none'%3E%3Ccircle r='1.5'/%3E%3Ccircle cx='72' r='1.5'/%3E%3Ccircle cy='72' r='1.5'/%3E%3Ccircle cx='72' cy='72' r='1.5'/%3E%3Ccircle cx='36' cy='21' r='1'/%3E%3Ccircle cx='36' cy='51' r='1'/%3E%3Ccircle cx='21' cy='36' r='1'/%3E%3Ccircle cx='51' cy='36' r='1'/%3E%3C/g%3E%3C/svg%3E"),
-    radial-gradient(
-      70rem 24rem at 80% 26rem,
-      color-mix(in oklab, var(--color-forest-soft) 85%, transparent),
-      transparent
-    ),
-    radial-gradient(
-      48rem 34rem at 0% 70%,
-      color-mix(in oklab, var(--color-forest-soft) 65%, transparent),
-      transparent
-    );
 }
 
 /*

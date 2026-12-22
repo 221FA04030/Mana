@@ -25,11 +25,13 @@ export function LocalityPicker() {
       >
         <BrandMark />
         <span className="min-w-0">
-          <span className="flex items-center gap-1 text-surface">
+          <span className="flex items-center gap-1 text-brand-green-deep">
             <span className="text-lead leading-none font-extrabold">Mana Tenali</span>
             <Icon name="keyboard_arrow_down" size={16} />
           </span>
-          <span className="mt-0.5 block truncate text-caption font-semibold text-mint-hero">{place}</span>
+          <span className="mt-0.5 block truncate text-caption font-semibold text-brand-green-dark">
+            {place}
+          </span>
         </span>
         <span className="sr-only">Change locality</span>
       </button>

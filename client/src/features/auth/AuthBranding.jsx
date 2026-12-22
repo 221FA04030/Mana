@@ -10,7 +10,7 @@ export const MtLogo = ({ className = '' }) => (
       </linearGradient>
       <radialGradient id="mt-disc" cx=".4" cy=".3" r=".8">
         <stop stopColor="var(--color-leaf-deep)" />
-        <stop offset="1" stopColor="var(--color-forest)" />
+        <stop offset="1" stopColor="var(--color-leaf-night)" />
       </radialGradient>
     </defs>
     <circle cx="60" cy="60" r="60" fill="url(#mt-ring)" />

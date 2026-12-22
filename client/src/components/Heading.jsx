@@ -7,11 +7,9 @@ export const PageHeading = ({ size = 'md', children }) => (
   </h1>
 );
 
-const SECTION_SIZES = { md: 'text-title', lg: 'text-welcome' };
-
-/** An h2: a part of a page, or a dialog's title. `lg` is for the words on a banner. */
-export const SectionHeading = ({ id, size = 'md', children }) => (
-  <h2 id={id} className={`${SECTION_SIZES[size]} leading-tight font-extrabold`}>
+/** An h2: a part of a page, or a dialog's title. */
+export const SectionHeading = ({ id, children }) => (
+  <h2 id={id} className="text-title leading-tight font-extrabold">
     {children}
   </h2>
 );

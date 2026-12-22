@@ -16,9 +16,9 @@ function Checking() {
   return (
     <div
       role="status"
-      className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-forest text-surface"
+      className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-mint-top text-brand-green-deep"
     >
-      <Logo tone="light" />
+      <Logo />
       <Spinner />
       <span className="sr-only">Checking your account…</span>
     </div>

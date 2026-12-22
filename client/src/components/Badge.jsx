@@ -8,7 +8,6 @@ const TONES = {
   red: 'bg-coral-flash text-coral-deep',
   gray: 'bg-tile-gray text-ink',
   dark: 'bg-ink/75 text-surface',
-  lime: 'bg-lime-banner text-forest',
 };
 
 /** A short label on a card or photo. `caps` is for what kind of thing it is, not for its state. */

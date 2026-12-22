@@ -181,15 +181,14 @@ export function FoodCard({ item }) {
   );
 }
 
-/** A photo above a kind, a name and one more line: `item` gives `name` and `imageUrl`. */
-export function PhotoCard({ item, icon, tile, label, detail }) {
+function PhotoCard({ item, icon, tile, label, detail }) {
   return (
     <article className={`${card} h-full`}>
       <Photo src={item.imageUrl} alt={item.name} icon={icon} tile={tile} className={topPhoto} />
       <div className="p-2.5">
         {label}
-        <h3 className={`${heading} mt-0.5 line-clamp-2`}>{item.name}</h3>
-        <p className={`${small} line-clamp-2`}>{detail}</p>
+        <h3 className={`${heading} mt-0.5`}>{item.name}</h3>
+        <p className={small}>{detail}</p>
       </div>
     </article>
   );

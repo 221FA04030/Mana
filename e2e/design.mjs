@@ -288,9 +288,7 @@ function measure(isMember, isAdmin) {
       if (Math.round(box.height) !== fieldHeight) wrong(`field height ${box.height}`, el);
     if (el.matches('textarea') && box.height < 80) wrong(`text box only ${box.height} high`, el);
     if (el.matches('h1, h2')) {
-      // A banner's h2 is as large as the sign-in heading; it is the only other use of that size.
-      const isBanner = el.matches('h2') && el.closest('main section')?.querySelector('picture');
-      const size = isBanner ? sizes[9] : !el.matches('h1') ? sizes[6] : isMember ? sizes[7] : sizes[9];
+      const size = !el.matches('h1') ? sizes[6] : isMember ? sizes[7] : sizes[9];
       if (Math.abs(parseFloat(style.fontSize) - Number(size)) > 0.1 || style.fontWeight !== '800')
         wrong(`heading ${style.fontSize}/${style.fontWeight}`, el);
     }

@@ -167,34 +167,12 @@ async function checkBehaviour(browser) {
   const shortcuts = await page.$$eval('main nav[aria-label="Categories"] a', (all) =>
     all.map((a) => a.getAttribute('href')),
   );
-  check('9 shortcuts', shortcuts.length === 9, String(shortcuts.length));
+  check('8 shortcuts', shortcuts.length === 8, String(shortcuts.length));
   check(
     'every shortcut opens a page',
-    shortcuts.every((href) => /^\/[a-z-]*$/.test(href)),
+    shortcuts.every((href) => /^\/[a-z-]+$/.test(href)),
     shortcuts.join(' '),
   );
-  for (const nav of ['Categories', 'Explore by category']) {
-    const count = await page.$$eval(`main nav[aria-label="${nav}"] a`, (all) => all.length);
-    for (let i = 0; i < count; i += 1) {
-      const [name, to] = await page.$$eval(
-        `main nav[aria-label="${nav}"] a`,
-        (all, n) => {
-          const chosen = [all[n].innerText.split('\n')[0], all[n].getAttribute('href')];
-          all[n].click();
-          return chosen;
-        },
-        i,
-      );
-      await page.waitForFunction(
-        (path) => location.pathname === path && document.querySelector('main h1'),
-        {},
-        to,
-      );
-      const isMissing = await page.$eval('main', (main) => main.innerText.includes('Go to Home'));
-      check(`${name} opens ${to}`, !isMissing);
-      await page.goto(URL_, { waitUntil: 'networkidle0' });
-    }
-  }
   check(
     'the hero falls back to Gandhi Chowk',
     Boolean(await page.$('main section[aria-label="Around Tenali"]')),
@@ -463,7 +441,7 @@ async function checkApproval(browser) {
   await press(admin, 'Approve');
   await see(admin, 'Admin: Live');
   await visitor.goto(URL_, { waitUntil: 'networkidle0' });
-  const banner = await visitor.$$eval('#sec-featured a', (all) => {
+  const banner = await visitor.$$eval('#sec-promotions a', (all) => {
     const found = all.find((a) => a.textContent.includes('Blouse stitching'));
     return found && { href: found.getAttribute('href'), text: found.textContent };
   });

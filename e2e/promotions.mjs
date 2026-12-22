@@ -134,7 +134,7 @@ async function attach(page, kind) {
 /** "Create Promotion" on Events & Promotions, then the choice named. */
 async function create(page, choice) {
   await go(page, '/');
-  await page.tap('main nav[aria-label="Explore by category"] a[href="/promotions"]');
+  await page.tap('main nav[aria-label="Categories"] a[href="/promotions"]');
   await see(page, 'Create Promotion');
   await page.tap('main a[href="/promotions/new"]');
   await see(page, 'Create an Advertisement');
@@ -273,12 +273,13 @@ try {
   await home(visitor);
   check('Gandhi Chowk shows when there is nothing to promote', await isFallback(visitor));
   await visitor.screenshot({ path: `${OUT}home-empty.png` });
-  const shortcuts = await visitor.$$eval('main nav[aria-label="Explore by category"] a', (all) =>
+  const shortcuts = await visitor.$$eval('main nav[aria-label="Categories"] a', (all) =>
     all.map((a) => a.innerText),
   );
   check(
-    'one card for all three',
-    shortcuts.some((t) => t.startsWith('Events & Offers & Ads')),
+    'one shortcut for all three',
+    shortcuts.includes('Events & Promotions') &&
+      !shortcuts.some((t) => ['Events', 'Offers', 'Ads'].includes(t)),
     shortcuts.join(', '),
   );
 

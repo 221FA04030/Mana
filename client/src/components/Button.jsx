@@ -8,8 +8,6 @@ const VARIANTS = {
   chosen: 'border border-border bg-surface text-coral-red hover:bg-surface-soft',
   soft: 'bg-tile-green text-brand-green-dark hover:bg-mint-hero',
   danger: 'bg-coral-red text-surface hover:bg-coral-deep',
-  /** On a forest ground or a darkened photo. */
-  lime: 'bg-lime-banner text-forest hover:bg-mint-hero',
   text: 'text-ink-muted hover:text-ink',
   /** Sign-in pages: the main action, and the way to the other page. */
   leaf: 'bg-linear-to-b from-leaf to-leaf-deep text-surface shadow-leaf hover:brightness-110 active:translate-y-px active:brightness-95',

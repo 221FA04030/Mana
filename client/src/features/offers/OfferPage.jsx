@@ -13,7 +13,7 @@ import { moduleOf } from '../../config/modules.js';
 import { formatDay, joinParts } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { OfferPrice } from '../home/components/cards.jsx';
-import { BannerCard } from '../home/components/BannerCard.jsx';
+import { BannerCard } from '../home/components/PromoBanners.jsx';
 import { KINDS } from '../review/kinds.js';
 import { ReviewTools } from '../review/ReviewTools.jsx';
 import { useReviewed } from '../review/useReviewed.js';
