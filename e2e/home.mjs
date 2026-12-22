@@ -9,12 +9,15 @@ import puppeteer from 'puppeteer-core';
 import { createServer } from 'vite';
 import { SAMPLE_ADMIN } from '../server/dev/sampleData.js';
 
-const PORT = 5190;
-const API_PORT = 4190;
+/** `node e2e/home.mjs pages`, `phone` or `flows` runs one part, on ports of its own; no argument runs them all. */
+const part = process.argv[2];
+const offset = ['pages', 'phone', 'flows'].indexOf(part) + 1;
+const PORT = 5190 + offset * 10;
+const API_PORT = 4190 + offset * 10;
 const URL_ = `http://localhost:${PORT}`;
 const OUT = fileURLToPath(new URL('./output/', import.meta.url));
 const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const WIDTHS = [320, 360, 390, 430, 768, 1024, 1440];
+const WIDTHS = [320, 360, 375, 390, 430, 768, 1024, 1440];
 const PATHS = [
   '/',
   '/community',
@@ -38,8 +41,13 @@ const PATHS = [
   '/notifications',
   '/activity',
   '/profile',
+  '/photo-credits',
   '/nope',
 ];
+
+/** The strip of Home's hero that scrolls. */
+const STRIP = 'main [aria-label="Photos"]';
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const failures = [];
 let passed = 0;
@@ -152,20 +160,21 @@ async function checkWidths(browser, widths) {
 async function checkBehaviour(browser) {
   const page = await openPage(browser, 390, { reduced: true });
   await page.goto(URL_, { waitUntil: 'networkidle0' });
-  const shortcuts = await page.$$eval('nav[aria-label="Categories"] a', (all) =>
+  const shortcuts = await page.$$eval('main nav[aria-label="Categories"] a', (all) =>
     all.map((a) => a.getAttribute('href')),
   );
-  check('12 shortcuts', shortcuts.length === 12, String(shortcuts.length));
+  check('8 shortcuts', shortcuts.length === 8, String(shortcuts.length));
   check(
     'every shortcut opens a page',
     shortcuts.every((href) => /^\/[a-z-]+$/.test(href)),
     shortcuts.join(' '),
   );
-  const still = await page.$eval('.promo-track', (t) => getComputedStyle(t).animationName);
-  check('no banner motion when reduced motion is asked for', still === 'none', still);
+  await pause(5500);
+  const still = await page.$eval(STRIP, (s) => s.scrollLeft);
+  check('the hero stays still when reduced motion is asked for', still === 0, String(still));
 
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.click('header button');
+  await page.click('header button:has(+ dialog[aria-labelledby="locality-title"])');
   await page.waitForSelector('dialog[open]');
   await page.screenshot({ path: `${OUT}locality.png` });
   await page.evaluate(() =>
@@ -178,33 +187,87 @@ async function checkBehaviour(browser) {
   check('locality reorders listings', true);
 }
 
-async function checkBanner(browser) {
-  const page = await openPage(browser, 390);
-  await page.goto(URL_, { waitUntil: 'networkidle0' });
-  const x = () => page.$eval('.promo-track', (t) => t.getBoundingClientRect().left);
-  const from = await x();
-  await new Promise((r) => setTimeout(r, 500));
-  check('banner moves', (await x()) < from);
-  await page.hover('.promo-viewport');
-  await new Promise((r) => setTimeout(r, 100)); // the pause applies on the next frame
-  const held = await x();
-  await new Promise((r) => setTimeout(r, 400));
-  check('banner pauses under the pointer', Math.abs((await x()) - held) < 0.5);
-  // Last: once a script has played an animation, CSS can no longer pause it.
-  const seam = await page.$eval('.promo-track', (t) => {
-    const animation = t.getAnimations()[0];
-    animation.pause();
-    const at = (ms, card) => {
-      animation.currentTime = ms;
-      return card.getBoundingClientRect().left;
-    };
-    const [first, copy] = t.children;
-    const jump = Math.abs(at(0, first) - at(31_999.99, copy));
-    animation.currentTime = 0;
-    animation.play();
-    return jump;
+/** Drags a finger across the middle of something, as on a phone. */
+async function swipe(page, selector, by) {
+  const box = await page.$eval(selector, (el) => {
+    const { left, top, width, height } = el.getBoundingClientRect();
+    return { x: left + width / 2, y: top + height / 2 };
   });
-  check('banner loop has no jump', seam < 0.5, `${seam}px`);
+  await page.bringToFront();
+  const session = await page.createCDPSession();
+  const touch = (type, x) =>
+    session.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y: box.y }] });
+  const STEPS = 12;
+  await touch('touchStart', box.x - by / 2);
+  for (let i = 1; i <= STEPS; i += 1) {
+    await touch('touchMove', box.x - by / 2 + (by * i) / STEPS);
+    await pause(16);
+  }
+  await touch('touchEnd');
+  await session.detach();
+}
+
+/** The hero: moves by itself, pauses, plays, follows a finger, goes round. Then the posts and the bar. */
+async function checkPhone(browser) {
+  const page = await openPage(browser, 390);
+  await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  await page.goto(URL_, { waitUntil: 'networkidle0' });
+  const slide = () => page.$eval(STRIP, (s) => Math.round((s.scrollLeft / s.clientWidth) * 100) / 100);
+  const reaches = (n, timeout) =>
+    page
+      .waitForFunction(
+        (strip, at) => {
+          const el = document.querySelector(strip);
+          return Math.abs(el.scrollLeft / el.clientWidth - at) < 0.01;
+        },
+        { timeout },
+        STRIP,
+        n,
+      )
+      .then(
+        () => true,
+        () => false,
+      );
+  check('the hero moves by itself', await reaches(1, 9000), String(await slide()));
+  await pause(200);
+  const dot = await page.$$eval('main [data-current]', (all) =>
+    all.findIndex((d) => d.dataset.current === 'true'),
+  );
+  check('its indicator follows', dot === 1, String(dot));
+  await page.tap('button[aria-label="Pause slides"]');
+  await pause(5800);
+  check('the hero pauses', (await slide()) === 1, String(await slide()));
+  await swipe(page, STRIP, -220);
+  check('the hero follows a swipe', await reaches(2, 3000), String(await slide()));
+  await swipe(page, STRIP, 220);
+  check('and a swipe back', await reaches(1, 3000), String(await slide()));
+  await page.$eval(STRIP, (s) => s.scrollTo({ left: 4 * s.clientWidth, behavior: 'instant' }));
+  await swipe(page, STRIP, -220);
+  check('after the last slide comes the first', await reaches(0, 3000), String(await slide()));
+  await page.tap('button[aria-label="Play slides"]');
+  check('the hero plays again', await reaches(1, 14_000), String(await slide()));
+
+  const rail = '#sec-community ul';
+  await page.$eval(rail, (el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await pause(300);
+  const before = await page.evaluate(() => window.scrollY);
+  await swipe(page, rail, -240);
+  await pause(600);
+  const moved = await page.$eval(rail, (el) => el.scrollLeft);
+  check('posts move sideways under a finger', moved > 150, String(moved));
+  const after = await page.evaluate(() => window.scrollY);
+  check('and the page stays where it is', Math.abs(after - before) < 2, `${before} ${after}`);
+
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await pause(300);
+  const gap = await page.evaluate(() => {
+    const bar = document.querySelector('nav[aria-label="Main"].fixed > div').getBoundingClientRect();
+    return bar.top - document.querySelector('#sec-offers').getBoundingClientRect().bottom;
+  });
+  check('the bar never covers the end of the page', gap > 0, `${gap}px`);
+  await page.tap('a[aria-label="Create post"]');
+  await page.waitForSelector('textarea[name="text"]');
+  check('Create opens the post form', page.url().endsWith('/community/new'), page.url());
 }
 
 /** Type into a field found by its label. */
@@ -395,7 +458,7 @@ async function checkApproval(browser) {
   await press(admin, 'Approve');
   await see(admin, 'Admin: Live');
   await visitor.goto(URL_, { waitUntil: 'networkidle0' });
-  const banner = await visitor.$$eval('.promo-track > div:first-child a', (all) => {
+  const banner = await visitor.$$eval('#sec-promotions a', (all) => {
     const found = all.find((a) => a.textContent.includes('Blouse stitching'));
     return found && { href: found.getAttribute('href'), text: found.textContent };
   });
@@ -448,19 +511,16 @@ try {
   await Promise.all([ready, vite.listen()]);
   browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--disable-gpu'] });
   await (await openPage(browser, 390)).goto(URL_, { waitUntil: 'networkidle0' }); // warms the dev server once
-  // `node e2e/home.mjs pages` or `flows` runs half, to use less memory; no argument runs both, one after the other.
-  const part = process.argv[2];
-  if (part !== 'flows') {
-    await Promise.all([
-      checkWidths(browser, WIDTHS.slice(0, 4)),
-      checkWidths(browser, WIDTHS.slice(4)),
-      checkBanner(browser),
-    ]);
+  if (!part || part === 'pages') {
+    await Promise.all([checkWidths(browser, WIDTHS.slice(0, 5)), checkWidths(browser, WIDTHS.slice(5))]);
     await closeVisitors();
+  }
+  if (!part || part === 'phone') {
+    await checkPhone(browser);
     await checkBehaviour(browser);
     await closeVisitors();
   }
-  if (part !== 'pages') {
+  if (!part || part === 'flows') {
     await Promise.all([checkAccount(browser), checkPostsAndListings(browser), checkApproval(browser)]);
   }
 } catch (err) {

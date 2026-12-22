@@ -1,36 +1,46 @@
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { Icon } from './Icon.jsx';
-import { NAV_ITEMS } from './navItems.js';
+import { BAR_AFTER, BAR_BEFORE, CREATE } from './navItems.js';
 
+const Destination = ({ to, label, icon }) => (
+  <NavLink
+    to={to}
+    end
+    className={({ isActive }) =>
+      `flex h-14 min-w-0 flex-1 flex-col max-xs:flex-auto items-center justify-center gap-0.5 rounded-full transition active:scale-95 ${isActive ? 'bg-tile-green text-brand-green-dark' : 'text-ink-muted hover:text-ink'}`
+    }
+  >
+    {({ isActive }) => (
+      <>
+        <Icon name={isActive ? `${icon}_fill` : icon} size={22} />
+        <span className={`text-caption leading-tight ${isActive ? 'font-bold' : 'font-medium'}`}>
+          {label}
+        </span>
+      </>
+    )}
+  </NavLink>
+);
+
+/** The floating bar on phones and tablets. Taps beside it reach the page underneath. */
 export function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-[env(safe-area-inset-bottom)] z-50 px-2 pb-3 xs:px-3 lg:hidden"
     >
-      <div className="mx-auto grid h-16 max-w-page grid-cols-5 items-center px-2">
-        {NAV_ITEMS.map(({ to, label, icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end
-            className={({ isActive }) =>
-              `relative flex h-full flex-col items-center justify-center gap-0.5 ${isActive ? 'text-brand-green' : 'text-ink-muted hover:text-ink'}`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-3 top-0 h-0.5 rounded-full bg-brand-green"
-                  />
-                )}
-                <Icon name={isActive ? `${icon}_fill` : icon} size={21} />
-                <span className={`text-caption ${isActive ? 'font-bold' : 'font-medium'}`}>{label}</span>
-              </>
-            )}
-          </NavLink>
+      <div className="pointer-events-auto mx-auto flex max-w-narrow items-center rounded-full border border-border bg-surface p-1.5 shadow-float">
+        {BAR_BEFORE.map((item) => (
+          <Destination key={item.to} {...item} />
+        ))}
+        <Link
+          to={CREATE.to}
+          aria-label={CREATE.label}
+          className="mx-0.5 inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-green text-surface shadow-float transition hover:bg-brand-green-dark active:scale-95 xs:mx-2"
+        >
+          <Icon name={CREATE.icon} size={30} />
+        </Link>
+        {BAR_AFTER.map((item) => (
+          <Destination key={item.to} {...item} />
         ))}
       </div>
     </nav>

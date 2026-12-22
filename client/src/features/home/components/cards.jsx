@@ -7,6 +7,7 @@ import { Photo } from '../../../components/Photo.jsx';
 import { Rating } from '../../../components/Rating.jsx';
 import { cardClass } from '../../../components/surfaces.js';
 import { formatEventTime, formatPrice, joinParts, timeAgo } from '../../../lib/format.js';
+import { LikeButton } from '../../community/LikeButton.jsx';
 
 const card = `overflow-hidden ${cardClass}`;
 const topPhoto = 'h-28 w-full';
@@ -24,41 +25,58 @@ const CONDITIONS = {
 function Count({ icon, value, label }) {
   return (
     <span className="inline-flex items-center gap-1">
-      <Icon name={icon} size={15} />
+      <Icon name={icon} size={18} />
       {value}
       <span className="sr-only"> {label}</span>
     </span>
   );
 }
 
-/** The compact post in Home's carousel; the whole card opens the post. */
+/**
+ * The compact post in Home's carousel, search and saved items. The text's link covers the whole card; the
+ * like button sits above it. Lists that do not say whether you liked the post show only the number.
+ */
 export function PostCard({ post }) {
+  const to = `/posts/${post.id}`;
   return (
-    <CardLink to={`/posts/${post.id}`}>
-      <article className={`${card} flex h-full flex-col`}>
-        <div className="flex items-center gap-2.5 p-3">
+    <div className="group relative h-full">
+      <article className={`${card} flex h-full flex-col p-3 pb-1`}>
+        <div className="flex items-center gap-2.5">
           <Photo
             src={post.author.avatarUrl}
             icon="person_fill"
             iconSize={20}
             tile="green"
-            className="h-8 w-8 rounded-full"
+            className="h-9 w-9 rounded-full"
           />
           <div className="min-w-0">
             <h3 className="truncate text-body leading-tight font-bold text-ink">{post.author.name}</h3>
-            <p className={small}>{joinParts(post.locality, timeAgo(post.createdAt))}</p>
+            <p className={`${small} truncate`}>{joinParts(post.locality, timeAgo(post.createdAt))}</p>
           </div>
         </div>
-        <Photo src={post.imageUrl} icon="forum_fill" tile="blue" className={topPhoto} />
-        <div className="flex flex-1 flex-col justify-between gap-2 p-3">
-          <p className="line-clamp-3 text-small leading-snug break-words text-ink">{post.text}</p>
-          <p className="flex items-center gap-4 border-t border-border pt-1 text-caption font-semibold text-ink-muted tabular-nums">
+        <div className="mt-2.5 flex flex-1 items-start gap-3">
+          <Link
+            to={to}
+            className="min-w-0 flex-1 text-reading leading-snug text-ink after:absolute after:inset-0 after:rounded-card after:content-['']"
+          >
+            <span className="line-clamp-3 break-words">{post.text}</span>
+          </Link>
+          {post.imageUrl && (
+            <Photo src={post.imageUrl} icon="forum_fill" tile="blue" className="h-16 w-24 rounded-control" />
+          )}
+        </div>
+        <div className="mt-2 flex min-h-9 items-center gap-5 text-small font-semibold text-ink-muted tabular-nums">
+          {post.likedByMe === undefined ? (
             <Count icon="favorite" value={post.likeCount} label="likes" />
-            <Count icon="chat_bubble" value={post.commentCount} label="comments" />
-          </p>
+          ) : (
+            <span className="relative z-1 inline-flex">
+              <LikeButton post={post} />
+            </span>
+          )}
+          <Count icon="chat_bubble" value={post.commentCount} label="comments" />
         </div>
       </article>
-    </CardLink>
+    </div>
   );
 }
 

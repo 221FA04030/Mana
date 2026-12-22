@@ -28,7 +28,19 @@ describe('GET /home', () => {
       author: { name: 'Ramesh Babu' },
       likeCount: 0,
       commentCount: 2,
+      likedByMe: false,
     });
+  });
+
+  it('says which posts the person asking has liked', async () => {
+    await seedSampleData();
+    const [sita, ravi] = [await member(), await member()];
+    const ask = async (who) => (await who.get('/api/v1/home').expect(200)).body.data.community;
+    const [{ id }] = await ask(sita);
+    await sita.put(`/api/v1/posts/${id}/like`).expect(200);
+    const mine = await ask(sita);
+    expect(mine.filter((p) => p.likedByMe).map((p) => p.id)).toEqual([id]);
+    expect((await ask(ravi)).some((p) => p.likedByMe)).toBe(false);
   });
 
   it('never leaks owners or emails', async () => {

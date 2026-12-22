@@ -58,6 +58,10 @@
   --radius-control: 0.75rem; /* fields, notices, thumbnails */
   --radius-card: 1rem; /* cards, panels, dialogs, icon tiles */
   --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-float:
+    0 8px 24px -4px rgb(6 48 26 / 0.18), 0 2px 6px 0 rgb(6 48 26 / 0.08); /* what floats over the page */
+  --aspect-hero: 19 / 10;
+  --aspect-hero-wide: 5 / 2;
 
   /* Layout widths: max-w-page, max-w-reading, ... */
   --container-page: 64rem;
@@ -72,19 +76,24 @@
   /* Component sizes, on top of the 4px spacing scale. Card heights are what their skeletons reserve. */
   --spacing-control: 2.75rem;
   --spacing-control-lg: 3.5rem; /* sign-in pages: 56 for thumbs, 52 beside the welcome panel (below) */
-  --spacing-card-post: 17.125rem;
+  --spacing-card-post: 10.75rem;
+  --spacing-rail-post: 16.5rem; /* the next card always shows, on the smallest phone too */
+  --spacing-rail-row: 17rem; /* cards with the photo at the side */
   --spacing-card-product: 13.625rem;
   --spacing-card-photo: 12rem;
   --spacing-card-row: 7.375rem;
   --spacing-card-place: 5.375rem;
   --spacing-card-offer: 6.625rem;
+  --spacing-bar: calc(
+    env(safe-area-inset-bottom) + 7rem
+  ); /* room for the floating navigation at a page's end */
   --spacing-banner: 18.75rem;
   --spacing-banner-wide: 21.25rem;
 
-  /* Motion: state changes are quick; only the promotions band keeps moving. */
+  /* Motion: state changes are quick; only Home's hero moves by itself, and it can be paused. */
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
-  --animate-marquee: promo-marquee 32s linear infinite;
+  --animate-rise: rise 300ms cubic-bezier(0.2, 0, 0, 1) backwards;
 }
 
 @layer base {
@@ -97,6 +106,7 @@
     }
   }
   html {
+    scroll-padding-bottom: var(--spacing-bar); /* keyboard focus stays clear of the floating navigation */
     accent-color: var(--color-brand-green);
     caret-color: var(--color-brand-green);
   }
@@ -130,27 +140,10 @@
   }
 }
 
-/* Two identical groups slide by exactly one group width, so the loop has no visible seam. */
-@keyframes promo-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-.promo-track {
-  display: flex;
-  width: max-content;
-  animation: var(--animate-marquee);
-}
-.promo-viewport:hover .promo-track,
-.promo-viewport:focus-within .promo-track,
-.promo-viewport[data-paused='true'] .promo-track {
-  animation-play-state: paused;
-}
-@media (prefers-reduced-motion: reduce) {
-  .promo-track {
-    animation: none;
-  }
-  .promo-copy {
-    display: none;
+/* Cards settle into place when their list arrives. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
   }
 }

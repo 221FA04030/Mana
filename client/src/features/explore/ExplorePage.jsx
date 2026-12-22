@@ -6,10 +6,10 @@ import { MODULES } from '../../config/modules.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 
 export function ExplorePage() {
-  usePageTitle('Explore');
+  usePageTitle('Discover');
   return (
     <Page>
-      <PageHeading>Explore Tenali</PageHeading>
+      <PageHeading>Discover Tenali</PageHeading>
       <ul className={CARD_GRID}>
         {MODULES.map((module) => {
           const { key, label, icon, tile, about } = module;

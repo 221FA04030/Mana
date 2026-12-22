@@ -10,7 +10,7 @@ export function homeRoutes({ config }) {
   router.get('/', validQuery(homeQuery), async (req, res) => {
     // Members only, so it keeps the API's "private, no-cache": the browser asks again every time, and
     // after signing out it gets 401 instead of a copy it kept.
-    res.json({ data: await getHome(req.valid.query, config) });
+    res.json({ data: await getHome(req.valid.query, req.user, config) });
   });
   return router;
 }

@@ -21,7 +21,7 @@ export function LocalityPicker() {
       <button
         type="button"
         onClick={() => dialog.current.showModal()}
-        className="flex min-w-0 items-center gap-2 text-left"
+        className="flex min-h-control min-w-0 items-center gap-2 text-left"
       >
         <BrandMark />
         <span className="min-w-0">

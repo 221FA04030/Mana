@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-/** Every page uses the tokens in styles/index.css and the shared components. See DESIGN.md. features/credits is no longer routed. */
+/** Every page uses the tokens in styles/index.css and the shared components. See DESIGN.md. */
 const files = Object.entries(
   import.meta.glob('../**/*.{js,jsx}', { query: '?raw', import: 'default', eager: true }),
-).filter(([path]) => !/\.test\.|\/test\/|\/features\/credits\//.test(path));
+).filter(([path]) => !/\.test\.|\/test\//.test(path));
 const pages = files.filter(([path]) => path.startsWith('../features/') || path.startsWith('./'));
 
 const PALETTE =

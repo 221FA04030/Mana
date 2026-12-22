@@ -118,6 +118,7 @@ async function routes() {
     search: ['/search?q=biryani', '/search?q=bike', '/search?q=zzz', '/search'],
     activity: ['/activity', '/activity?tab=places', '/activity?tab=saved'],
     profile: ['/profile'],
+    'photo-credits': ['/photo-credits'],
     '*': ['/nope'],
     login: ['/login'],
     signup: ['/signup'],

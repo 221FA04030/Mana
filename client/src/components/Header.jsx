@@ -3,7 +3,8 @@ import { useMe } from '../features/auth/useAuth.js';
 import { useUnread } from '../features/notifications/useUnread.js';
 import { Icon } from './Icon.jsx';
 import { LocalityPicker } from './LocalityPicker.jsx';
-import { NAV_ITEMS } from './navItems.js';
+import { MenuDrawer } from './MenuDrawer.jsx';
+import { HEADER_ITEMS } from './navItems.js';
 import { Photo } from './Photo.jsx';
 
 function SearchForm() {
@@ -21,7 +22,7 @@ function SearchForm() {
     <form
       role="search"
       onSubmit={submit}
-      className="flex h-10 items-center gap-2 rounded-full border border-border bg-surface px-3.5 shadow-card focus-within:border-brand-green"
+      className="flex h-control items-center gap-2.5 rounded-full border border-border bg-surface px-4 shadow-card focus-within:border-brand-green"
     >
       <Icon name="search" size={20} className="text-ink-muted" />
       {/* Keyed by the address, so Back and Forward refill the box. */}
@@ -47,7 +48,7 @@ function Bell() {
     <Link
       to="/notifications"
       aria-label={count ? `Notifications, ${count} new` : 'Notifications'}
-      className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-ink"
+      className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-ink"
     >
       <Icon name="notifications" size={20} />
       {count > 0 && (
@@ -68,9 +69,12 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-border bg-mint-top pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex max-w-page flex-col gap-2.5 px-4 pt-2.5 pb-3">
         <div className="flex items-center justify-between gap-2">
-          <LocalityPicker />
+          <div className="flex min-w-0 items-center gap-1">
+            <MenuDrawer />
+            <LocalityPicker />
+          </div>
           <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-            {NAV_ITEMS.map(({ to, label }) => (
+            {HEADER_ITEMS.map(({ to, label }) => (
               <NavLink
                 key={to}
                 to={to}
@@ -88,7 +92,7 @@ export function Header() {
             <Link
               to="/profile"
               aria-label="Your profile"
-              className="inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border-2 border-surface"
+              className="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-surface"
             >
               <Photo
                 src={user?.avatarUrl}

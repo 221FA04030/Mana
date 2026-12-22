@@ -1,7 +1,7 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, matchRoutes, RouterProvider } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sampleHome } from '../test/homeFixture.js';
 import { MODULES } from '../config/modules.js';
 import { Providers } from './Providers.jsx';
@@ -38,6 +38,7 @@ describe('Home', () => {
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(headings).toEqual([
       'Community Around You',
+      'Featured in Tenali',
       'Buy & Sell in Tenali',
       'Find Your Ride',
       'Find Your Next Home',
@@ -58,8 +59,8 @@ describe('Home', () => {
   it('says so when a section is empty, and still opens its page', async () => {
     const { user, router } = open('/', homeIs({}));
     expect(await screen.findByText('Nothing for sale yet.')).toBeInTheDocument();
-    await user.click(screen.getByRole('link', { name: 'Events' }));
-    expect(router.state.location.pathname).toBe('/events');
+    await user.click(screen.getByRole('link', { name: 'Hotels' }));
+    expect(router.state.location.pathname).toBe('/hotels');
   });
 
   it('has a page for every category', async () => {
@@ -87,7 +88,7 @@ describe('Home', () => {
     open('/', homeIs(sampleHome()));
     const listing = (await screen.findByText('Royal Enfield 350')).closest('a');
     expect(listing).toHaveAttribute('href', '/listings/m1');
-    expect(screen.getByText('Ramesh Babu').closest('a')).toHaveAttribute('href', '/posts/p1');
+    expect(screen.getByText(/gongura stalls/).closest('a')).toHaveAttribute('href', '/posts/p1');
     const seeAll = [
       '/community',
       '/marketplace',
@@ -102,11 +103,86 @@ describe('Home', () => {
     for (const to of seeAll) expect(main.querySelector(`section a[href="${to}"]`)).toBeInTheDocument();
   });
 
-  it('hides repeated banners from assistive technology', async () => {
+  it('shows running promotions, and no empty section without them', async () => {
     open('/', homeIs(sampleHome()));
-    await screen.findByText('Royal Enfield 350');
-    const promos = screen.getByRole('region', { name: 'Promotions' });
+    const promos = await screen.findByRole('region', { name: 'Featured in Tenali' });
     expect(within(promos).getAllByRole('link')).toHaveLength(4);
+    cleanup();
+    open('/', homeIs({}));
+    await screen.findByText('No posts yet.');
+    expect(screen.queryByRole('region', { name: 'Featured in Tenali' })).not.toBeInTheDocument();
+  });
+
+  it('greets the person signed in by name', async () => {
+    open('/', homeIs({}));
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
+      /^Good (morning|afternoon|evening), Ravi Teja$/,
+    );
+  });
+
+  it('has eight shortcuts, and every category in the menu', async () => {
+    const { user, router } = open('/', homeIs({}));
+    const shortcuts = await screen.findByRole('navigation', { name: 'Categories' });
+    expect(within(shortcuts).getAllByRole('link')).toHaveLength(8);
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    const menu = screen.getByRole('dialog', { name: 'Menu' });
+    for (const { label } of MODULES) expect(within(menu).getByRole('link', { name: label })).toBeVisible();
+    await user.click(within(menu).getByRole('link', { name: 'Services' }));
+    expect(router.state.location.pathname).toBe('/services');
+    await waitFor(() => expect(menu).not.toHaveAttribute('open'));
+  });
+
+  it('likes a post without leaving Home; an older API without likes still shows the number', async () => {
+    const home = sampleHome();
+    home.community[0].likedByMe = false;
+    const { user, router } = open('/', homeIs(home));
+    const region = await screen.findByRole('region', { name: 'Community Around You' });
+    await user.click(await within(region).findByRole('button', { name: 'Like, 34 so far' }));
+    expect(router.state.location.pathname).toBe('/');
+    expect(within(region).getAllByRole('button')).toHaveLength(1);
+    expect(within(region).getByText('28')).toBeInTheDocument();
+  });
+});
+
+describe('Home hero', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('moves on by itself until paused', async () => {
+    open('/', homeIs({}));
+    const pause = await screen.findByRole('button', { name: 'Pause slides' });
+    const strip = screen.getByRole('group', { name: 'Photos' });
+    Object.defineProperty(strip, 'clientWidth', { value: 300 });
+    strip.getBoundingClientRect = () => ({ bottom: 200 });
+    strip.scrollTo = vi.fn();
+    // The clock starts with the timers: pausing and playing again makes a new one on the pretend clock.
+    vi.useFakeTimers();
+    fireEvent.click(pause);
+    vi.advanceTimersByTime(20_000);
+    expect(strip.scrollTo).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Play slides' }));
+    vi.advanceTimersByTime(5_100);
+    expect(strip.scrollTo).toHaveBeenCalledWith({ left: 300, behavior: 'smooth' });
+  });
+
+  it('starts paused for people who ask for less motion', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    open('/', homeIs({}));
+    expect(await screen.findByRole('button', { name: 'Play slides' })).toBeInTheDocument();
+  });
+});
+
+describe('The floating navigation', () => {
+  it('has five places, with Create in the middle', async () => {
+    const { user, router } = open('/', homeIs({}));
+    await screen.findByText('No posts yet.');
+    const bar = screen.getAllByRole('navigation', { name: 'Main' }).at(-1);
+    const names = within(bar)
+      .getAllByRole('link')
+      .map((a) => a.getAttribute('aria-label') ?? a.textContent);
+    expect(names).toEqual(['Home', 'Discover', 'Create post', 'Community', 'Profile']);
+    expect(within(bar).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+    await user.click(within(bar).getByRole('link', { name: 'Create post' }));
+    expect(router.state.location.pathname).toBe('/community/new');
   });
 });
 
@@ -131,7 +207,8 @@ describe('Other pages', () => {
 
   it.each([
     ['/community', 'Community Around You'],
-    ['/explore', 'Explore Tenali'],
+    ['/explore', 'Discover Tenali'],
+    ['/photo-credits', 'Photo credits'],
     ['/activity', 'Activity'],
     ['/profile', 'Profile'],
     ['/search?q=zzzz', 'Results for "zzzz"'],

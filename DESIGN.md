@@ -25,11 +25,11 @@ All in `client/src/styles/index.css`. Nothing else decides a colour, size, corne
 | Errors, deleting, saved hearts      | `coral-red`; on a coral tint, `coral-deep`                                                                                                                                                       |
 | Text                                | `ink`, `ink-muted`                                                                                                                                                                               |
 | Corners                             | `rounded-card` (16), `rounded-control` (12), `rounded-full` for buttons and badges                                                                                                               |
-| Depth                               | `shadow-card`, on cards only                                                                                                                                                                     |
+| Depth                               | `shadow-card`, on cards; `shadow-float`, on the floating navigation only                                                                                                                         |
 | Widths                              | `max-w-page`, `max-w-reading`, `max-w-form`, `max-w-narrow`                                                                                                                                      |
 | Spacing                             | 16 page margin and between parts of a page, 12 between cards and fields, 8 between buttons                                                                                                       |
-| Breakpoints                         | `xs` 375, `sm` 640, `md` 768, `lg` 1024 (navigation moves from the bottom to the header)                                                                                                         |
-| Motion                              | 150ms on state changes. The promotions band is the only thing that keeps moving. Reduced motion stops it                                                                                         |
+| Breakpoints                         | `xs` 375, `sm` 640, `md` 768, `lg` 1024 (navigation moves from the floating bar to the header)                                                                                                   |
+| Motion                              | 150ms on state changes; cards rise once as a list arrives. Only Home's hero moves by itself: it has a pause button, and starts paused under reduced motion                                       |
 
 ## Components
 
@@ -45,6 +45,7 @@ In `client/src/components`. Use these; do not redraw them on a page.
 | Cards                                    | `ContentCard` or the kind's own card; `CardLink` and `cardClass` for a new kind                      |
 | Category links                           | `IconLinkCard`, `IconTile`                                                                           |
 | Badge, rating, one-line message          | `Badge`, `Rating`, `Notice`                                                                          |
+| Sideways row of cards on Home            | `Rail`, moved only by the person; the next card always shows                                         |
 | Tabs, filters                            | `TypeTabs` (`tabClass`), `Filters`                                                                   |
 | Loading, empty page, empty part, failure | `Skeleton`, `Spinner`, `StateCard`, `EmptyNote`, `LoadError`                                         |
 | Card columns                             | `CARD_GRID`, `WIDE_GRID`, `COMPACT_GRID`                                                             |

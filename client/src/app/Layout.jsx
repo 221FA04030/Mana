@@ -26,7 +26,7 @@ export function Layout() {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-page flex-1 pt-3 pb-24 outline-none lg:pb-12"
+        className="mx-auto w-full max-w-page flex-1 pt-3 pb-bar outline-none lg:pb-12"
       >
         <div className="px-4 pb-4 empty:hidden">
           <SampleNotice />

@@ -7,6 +7,7 @@ import { Place } from '../places/place.model.js';
 import { toPlaceCard } from '../places/place.view.js';
 import { Post } from '../posts/post.model.js';
 import { toPostCard } from '../posts/post.view.js';
+import { likedIds } from '../posts/posts.service.js';
 import { runningPromotions } from '../promotions/promotions.service.js';
 
 const NEWEST = { createdAt: -1 };
@@ -27,7 +28,7 @@ async function nearFirst(Model, filter, limit, locality) {
 }
 
 /** Everything Home shows, in one answer. Only published, approved and current content. */
-export async function getHome({ locality }, config, now = new Date()) {
+export async function getHome({ locality }, viewer, config, now = new Date()) {
   const listings = (type, limit) => nearFirst(Listing, { status: 'active', type }, limit, locality);
   const places = (type, limit) => nearFirst(Place, { status: REVIEW.APPROVED, type }, limit, locality);
 
@@ -63,15 +64,17 @@ export async function getHome({ locality }, config, now = new Date()) {
     places('business', 4),
     runningPromotions('offer', 4, config, now),
   ]);
-  await Post.populate(posts, { path: 'authorId', select: 'name avatarId' });
+  const [liked] = await Promise.all([
+    likedIds(posts, viewer),
+    Post.populate(posts, { path: 'authorId', select: 'name avatarId' }),
+  ]);
 
   const show = (toView, ...lists) => lists.flat().map((doc) => toView(doc, config));
   return {
     banners,
-    community: show(
-      toPostCard,
-      posts.filter((post) => post.authorId), // skips deleted authors
-    ),
+    community: posts
+      .filter((post) => post.authorId) // skips deleted authors
+      .map((post) => ({ ...toPostCard(post, config), likedByMe: liked.has(String(post._id)) })),
     marketplace: show(toListingCard, products),
     rides: show(toListingCard, bikes, cars),
     homes: show(toListingCard, houses),

@@ -56,7 +56,7 @@ function Saved() {
       pages={saved}
       className={CARD_GRID}
       errorTitle="Saved items didn't load"
-      empty={<Nothing icon="favorite" title="Nothing saved yet" to="/explore" label="Explore Tenali" />}
+      empty={<Nothing icon="favorite" title="Nothing saved yet" to="/explore" label="Discover Tenali" />}
     >
       {({ kind, card }) => <ContentCard kind={kind} item={card} />}
     </PagedList>

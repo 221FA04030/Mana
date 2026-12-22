@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../../../components/Badge.jsx';
 import { Photo } from '../../../components/Photo.jsx';
 import { MODULES } from '../../../config/modules.js';
 import { targetPath } from '../../offers/targets.js';
+import { Rail, Section } from './Section.jsx';
 
 const TONES = {
   mint: {
@@ -31,45 +31,6 @@ const TONES = {
     text: 'text-ink-muted',
   },
 };
-
-/** The app's own banners: shown while promotions load and whenever there are none. */
-const HOUSE_BANNERS = [
-  {
-    id: 'house-food',
-    module: 'streetfood',
-    tone: 'mint',
-    tag: 'Street Food',
-    title: 'Taste Tenali, stall by stall',
-    subtitle: 'Local food spots in one place',
-  },
-  {
-    id: 'house-homes',
-    module: 'houses',
-    tone: 'blue',
-    tag: 'Rentals',
-    title: 'Find your next home',
-    subtitle: 'Houses, flats, rooms and hostels',
-  },
-  {
-    id: 'house-market',
-    module: 'marketplace',
-    tone: 'coral',
-    tag: 'Buy & Sell',
-    title: 'Good things, second time round',
-    subtitle: 'From people in your town',
-  },
-  {
-    id: 'house-events',
-    module: 'events',
-    tone: 'amber',
-    tag: 'Events',
-    title: "What's on in Tenali",
-    subtitle: 'Festivals, colleges and culture',
-  },
-];
-
-const MIN_CARDS = 4; // enough to fill the widest layout, so the loop never shows a gap
-const RESUME_AFTER_MS = 4000;
 
 export function BannerCard({ banner }) {
   const tone = TONES[banner.tone] ?? TONES.blue;
@@ -100,40 +61,16 @@ export function BannerCard({ banner }) {
   );
 }
 
-export function PromoBanners({ banners }) {
-  const [paused, setPaused] = useState(false);
-  const resumeTimer = useRef(null);
-  useEffect(() => () => clearTimeout(resumeTimer.current), []);
-
-  const source = banners.length ? banners : HOUSE_BANNERS;
-  // The track is two identical halves. The first group is real; the rest repeat it for looks only.
-  const perHalf = Math.ceil(MIN_CARDS / source.length);
-  const copies = Array.from({ length: perHalf * 2 - 1 }, (_, n) => n);
-  const cards = source.map((banner) => <BannerCard key={banner.id} banner={banner} />);
-
-  function pauseForTouch() {
-    clearTimeout(resumeTimer.current);
-    setPaused(true);
-    resumeTimer.current = setTimeout(() => setPaused(false), RESUME_AFTER_MS);
-  }
-
-  return (
-    <section aria-label="Promotions">
-      <div
-        className="promo-viewport no-scrollbar overflow-x-auto px-4"
-        data-paused={paused}
-        onTouchStart={pauseForTouch}
-        onTouchMove={pauseForTouch}
-      >
-        <div className="promo-track">
-          <div className="flex shrink-0 gap-3 pr-3">{cards}</div>
-          {copies.map((n) => (
-            <div key={n} inert aria-hidden="true" className="promo-copy flex shrink-0 gap-3 pr-3">
-              {cards}
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+/** Promotions businesses have running now. Nothing shows when there are none. */
+export const PromoBanners = ({ banners }) =>
+  banners.length > 0 && (
+    <Section id="sec-promotions" title="Featured in Tenali">
+      <Rail items={banners}>
+        {(banner) => (
+          <li key={banner.id} className="shrink-0">
+            <BannerCard banner={banner} />
+          </li>
+        )}
+      </Rail>
+    </Section>
   );
-}

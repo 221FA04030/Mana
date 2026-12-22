@@ -132,6 +132,9 @@ export function ProfilePage() {
       {(user) => (
         <div className="flex max-w-form flex-col gap-3">
           <Avatar user={user} />
+          <Button to="/activity" variant="quiet" className="self-start">
+            Your activity
+          </Button>
           {user.role === 'admin' && (
             <Button to="/review" variant="quiet" className="self-start">
               Admin: approvals and reports

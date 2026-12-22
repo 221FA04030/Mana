@@ -16,10 +16,15 @@ const LIVE = { status: 'published' };
 const DUPLICATE_KEY = 11000;
 const gone = () => AppError.notFound('This post is no longer here.');
 
-async function present(posts, viewer, config) {
+/** The ids of those of `posts` that `viewer` has liked. */
+export async function likedIds(posts, viewer) {
   const postId = { $in: posts.map((post) => post._id) };
   const likes = viewer ? await PostLike.find({ userId: viewer._id, postId }).lean() : [];
-  const liked = new Set(likes.map((like) => String(like.postId)));
+  return new Set(likes.map((like) => String(like.postId)));
+}
+
+async function present(posts, viewer, config) {
+  const liked = await likedIds(posts, viewer);
   return posts.map((post) =>
     toPost(post, config, {
       likedByMe: liked.has(String(post._id)),
