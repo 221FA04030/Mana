@@ -14,6 +14,7 @@ function AdminTabs() {
   });
   const tabs = {
     '/review': withCount('Approvals', data?.waiting),
+    '/rentals/manage': 'Rentals',
     '/reports': withCount('Reports', data?.reported),
   };
   return <TypeTabs label="Admin" tabs={tabs} />;

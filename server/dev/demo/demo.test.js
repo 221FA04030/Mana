@@ -173,7 +173,7 @@ describe('seeding the demo database', () => {
 
   it('gives the admin something to decide, and a newcomer nothing', async () => {
     const asAdmin = await signedIn(LOGINS.admin);
-    expect((await asAdmin('/moderation/summary')).data).toEqual({ reported: 3, waiting: 7 });
+    expect((await asAdmin('/moderation/summary')).data).toEqual({ reported: 3, waiting: 8 });
     const asNewcomer = await signedIn('newcomer@sample.invalid');
     expect((await asNewcomer('/saved')).data).toEqual([]);
   });

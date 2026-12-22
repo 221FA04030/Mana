@@ -50,7 +50,7 @@ export function HomeSections({ home }) {
           empty="Nothing for sale yet."
         />
       </Section>
-      <Section id="sec-rides" title="Find Your Ride" seeAll="/bikes">
+      <Section id="sec-rides" title="Find Your Ride" seeAll="/rentals">
         <CardRail
           items={as(ListingCard, home?.rides)}
           isLoading={isLoading}

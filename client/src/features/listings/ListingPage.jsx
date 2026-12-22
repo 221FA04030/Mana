@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { Author } from '../../components/Author.jsx';
+import { Button } from '../../components/Button.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { Facts } from '../../components/Facts.jsx';
 import { Gallery } from '../../components/Gallery.jsx';
@@ -13,21 +14,43 @@ import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { apiGet } from '../../lib/api.js';
 import { formatPrice, joinParts, timeAgo } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
+import { KINDS } from '../review/kinds.js';
+import { AdminTools } from '../review/ReviewTools.jsx';
 import { ModerationTools } from '../moderation/ModerationTools.jsx';
-import { Contact, OwnerTools } from './ListingActions.jsx';
+import { useMe } from '../auth/useAuth.js';
+import { Contact, DeleteListing, OwnerTools } from './ListingActions.jsx';
 
 const plainLabel = (label) => label.replace(/\?| \(optional\)/g, '');
 
 /** The type's own details in words, then where it is. */
 const factRows = (listing, type) => [
-  ...type.fields.map(({ name, label, options }) => {
+  ...type.fields.map(({ name, label, fact, options, isPrice }) => {
     const value = listing.details[name];
-    return [plainLabel(label), options ? options[value] : value];
+    const words = isPrice && value ? formatPrice(value) : value;
+    return [fact ?? plainLabel(label), options ? options[value] : words];
   }),
   ['Location', joinParts(listing.address, listing.locality)],
 ];
 
+/** For admins, on a rental: decide about it, correct it or remove it. */
+function RentalAdminTools({ listing }) {
+  return (
+    <>
+      <AdminTools key={listing.review.version} item={listing} kind={KINDS.listing} />
+      {!listing.isMine && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button to={`/listings/${listing.id}/edit`} variant="quiet">
+            Edit
+          </Button>
+          <DeleteListing listing={listing} next="/rentals/manage" />
+        </div>
+      )}
+    </>
+  );
+}
+
 function Listing({ listing }) {
+  const { user } = useMe();
   const type = LISTING_TYPES[listing.type];
   const { isMine } = listing;
   return (
@@ -45,7 +68,11 @@ function Listing({ listing }) {
       ) : (
         listing.status === 'active' && <Contact listing={listing} />
       )}
-      <ModerationTools kind="listing" item={listing} isHidden={listing.status === 'hidden'} />
+      {listing.review ? (
+        user?.role === 'admin' && <RentalAdminTools listing={listing} />
+      ) : (
+        <ModerationTools kind="listing" item={listing} isHidden={listing.status === 'hidden'} />
+      )}
       <Facts rows={factRows(listing, type)} />
       <Description>{listing.description}</Description>
       <Author person={listing.owner} note={listing.owner.locality} />

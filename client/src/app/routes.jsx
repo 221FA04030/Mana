@@ -1,4 +1,5 @@
 import { LISTING_TYPES } from '../config/listingTypes.js';
+import { isRental } from '../config/rentals.js';
 import { PLACE_TYPES } from '../config/placeTypes.js';
 import { CommunityPage } from '../features/community/CommunityPage.jsx';
 import { ActivityPage } from '../features/account/ActivityPage.jsx';
@@ -18,6 +19,8 @@ import { HomePage } from '../features/home/HomePage.jsx';
 import { BrowsePage } from '../features/listings/BrowsePage.jsx';
 import { EditListingPage, NewListingPage } from '../features/listings/ListingFormPage.jsx';
 import { ListingPage } from '../features/listings/ListingPage.jsx';
+import { ManageRentalsPage } from '../features/listings/ManageRentalsPage.jsx';
+import { NewRentalPage, OldRentalPath, RentalsPage } from '../features/listings/RentalsPage.jsx';
 import { ReportsPage } from '../features/moderation/ReportsPage.jsx';
 import { NotificationsPage } from '../features/notifications/NotificationsPage.jsx';
 import { EditOfferPage, NewOfferPage } from '../features/offers/OfferFormPage.jsx';
@@ -47,10 +50,17 @@ const memberPages = [
   { path: 'community/new', element: <NewPostPage /> },
   { path: 'posts/:id', element: <PostPage /> },
   { path: 'people/:id', element: <PersonPage /> },
-  ...Object.entries(LISTING_TYPES).map(([key, { path }]) => ({
-    path: path.slice(1),
-    element: <BrowsePage key={key} typeKey={key} />,
-  })),
+  ...Object.entries(LISTING_TYPES)
+    .filter(([key]) => !isRental(key))
+    .map(([key, { path }]) => ({
+      path: path.slice(1),
+      element: <BrowsePage key={key} typeKey={key} />,
+    })),
+  { path: 'rentals', element: <RentalsPage /> },
+  { path: 'rentals/new', element: <NewRentalPage /> },
+  { path: 'rentals/manage', element: <ManageRentalsPage /> },
+  { path: 'bikes', element: <OldRentalPath type="bike" /> },
+  { path: 'cars', element: <OldRentalPath type="car" /> },
   { path: 'listings/new', element: <NewListingPage /> },
   { path: 'listings/:id', element: <ListingPage /> },
   { path: 'listings/:id/edit', element: <EditListingPage /> },

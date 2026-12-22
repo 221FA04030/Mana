@@ -3,6 +3,7 @@ import { AppError } from '../../utils/AppError.js';
 import { toPage } from '../../utils/pages.js';
 import { HIDDEN, KINDS, loadTargets } from '../content/kinds.js';
 import { Event } from '../events/event.model.js';
+import { Listing } from '../listings/listing.model.js';
 import { notifyDecision } from '../notifications/notify.js';
 import { Place } from '../places/place.model.js';
 import { Promotion } from '../promotions/promotion.model.js';
@@ -42,7 +43,7 @@ export async function getSummary() {
   const waiting = { status: REVIEW.PENDING };
   const [reported, ...queues] = await Promise.all([
     Report.distinct('targetId', { status: 'open' }),
-    ...[Place, Event, Promotion].map((Model) => Model.countDocuments(waiting)),
+    ...[Place, Event, Promotion, Listing].map((Model) => Model.countDocuments(waiting)),
   ]);
   return { reported: reported.length, waiting: queues.reduce((sum, n) => sum + n, 0) };
 }

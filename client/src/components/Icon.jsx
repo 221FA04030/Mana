@@ -2,6 +2,7 @@ import add from '@material-symbols/svg-400/outlined/add.svg?raw';
 import apps from '@material-symbols/svg-400/outlined/apps.svg?raw';
 import call from '@material-symbols/svg-400/outlined/call-fill.svg?raw';
 import campaign from '@material-symbols/svg-400/outlined/campaign-fill.svg?raw';
+import carRental from '@material-symbols/svg-400/outlined/car_rental-fill.svg?raw';
 import celebration from '@material-symbols/svg-400/outlined/celebration-fill.svg?raw';
 import chatBubble from '@material-symbols/svg-400/outlined/chat_bubble.svg?raw';
 import check from '@material-symbols/svg-400/outlined/check.svg?raw';
@@ -51,6 +52,7 @@ const SOURCES = {
   apps,
   call,
   campaign,
+  car_rental: carRental,
   celebration,
   chat_bubble: chatBubble,
   check,

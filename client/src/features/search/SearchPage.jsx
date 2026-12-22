@@ -8,11 +8,9 @@ import { Page } from '../../components/Page.jsx';
 import { Skeleton } from '../../components/Skeleton.jsx';
 import { LoadError, StateCard } from '../../components/StateCard.jsx';
 import { CARD_GRID } from '../../components/surfaces.js';
-import { MODULES, TILE_CLASSES } from '../../config/modules.js';
+import { moduleOf, TILE_CLASSES } from '../../config/modules.js';
 import { apiGet } from '../../lib/api.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-
-const MODULE = Object.fromEntries(MODULES.map((module) => [module.key, module]));
 
 const NothingFound = ({ query }) => (
   <StateCard
@@ -36,8 +34,8 @@ const CategoryChip = ({ module }) => (
 
 function Group({ group }) {
   const { category, kind, items, hasMore, wanted } = group;
-  const { label, path } = MODULE[category];
-  const all = wanted ? `${path}?q=${encodeURIComponent(wanted)}` : path;
+  const { label, path } = moduleOf(category);
+  const all = wanted ? `${path}${path.includes('?') ? '&' : '?'}q=${encodeURIComponent(wanted)}` : path;
   return (
     <section aria-label={label} className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
@@ -70,7 +68,7 @@ function Results({ groups, query }) {
         <ul aria-label="Categories" className="flex flex-wrap gap-2">
           {named.map(({ category }) => (
             <li key={category}>
-              <CategoryChip module={MODULE[category]} />
+              <CategoryChip module={moduleOf(category)} />
             </li>
           ))}
         </ul>

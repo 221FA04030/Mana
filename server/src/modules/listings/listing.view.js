@@ -1,6 +1,8 @@
 import { largePhotos, photoUrl } from '../uploads/cloudinary.js';
 import { toProfile } from '../users/user.view.js';
 
+import { isRental, reviewStatusOf } from './rentals.js';
+
 const joined = (...parts) => parts.filter(Boolean).join(' · ');
 const DRIVER = { self: 'Self-drive', with_driver: 'With driver', both: 'Self-drive or with driver' };
 const HOUSE_KIND = { house: 'House', flat: 'Flat', room: 'Room', hostel: 'Hostel' };
@@ -9,6 +11,8 @@ const SUITS = { family: 'Family', bachelors: 'Bachelors' };
 const ride = (d, features, note) => ({
   name: d.title,
   pricePerDay: d.price,
+  pricePerWeek: d.pricePerWeek ?? null,
+  pricePerMonth: d.pricePerMonth ?? null,
   label: d.available ? features || 'Available Now' : 'Booked',
   note,
 });
@@ -34,10 +38,23 @@ export const toListingCard = (d, config) => ({
   ...cardFields[d.type](d),
 });
 
-const DETAILS = ['condition', 'available', 'seats', 'ac', 'driver', 'kind', 'bedrooms', 'suits'];
+const DETAILS = [
+  ...['condition', 'available', 'brand', 'kind', 'seats', 'ac', 'driver', 'bedrooms', 'suits'],
+  ...['pricePerWeek', 'pricePerMonth'],
+];
 
-/** `ownerId` must be populated. The phone goes only to its owner, to edit; everyone else asks for it. */
-export const toListing = (d, config, { isMine, isSaved }) => ({
+/** Where a rental stands, for its owner and admins. Other listings are not checked first. */
+const toReview = (d) => ({
+  status: reviewStatusOf(d.status),
+  note: d.reviewNote ?? null,
+  version: d.updatedAt,
+});
+
+/**
+ * `ownerId` must be populated. The phone goes only to those who may edit the listing; everyone else asks
+ * for it.
+ */
+export const toListing = (d, config, { isMine, isSaved, isAdmin }) => ({
   id: String(d._id),
   type: d.type,
   title: d.title,
@@ -50,7 +67,8 @@ export const toListing = (d, config, { isMine, isSaved }) => ({
   photos: largePhotos(config, d.photoIds),
   details: Object.fromEntries(DETAILS.filter((key) => d[key] !== undefined).map((key) => [key, d[key]])),
   owner: toProfile(d.ownerId, config),
-  phone: isMine ? d.phone : undefined,
+  phone: isMine || (isAdmin && isRental(d.type)) ? d.phone : undefined,
+  review: isRental(d.type) && (isMine || isAdmin) ? toReview(d) : undefined,
   isMine,
   isSaved,
 });

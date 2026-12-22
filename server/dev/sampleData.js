@@ -93,11 +93,28 @@ export async function seedSampleData(now = Date.now()) {
       { title: 'Air cooler, 40 litres', price: 2800, condition: 'fair', locality: 'Chenchupet' },
     ]),
     save(Bike, listed, [
-      { title: 'Honda Activa 6G', price: 350, locality: 'Morrispet', address: 'Near Railway Station' },
-      { title: 'Bajaj Pulsar 150', price: 500, locality: 'Bose Road' },
+      {
+        title: 'Honda Activa 6G',
+        price: 350,
+        pricePerWeek: 2100,
+        brand: 'Honda',
+        kind: 'scooter',
+        locality: 'Morrispet',
+        address: 'Near Railway Station',
+      },
+      { title: 'Bajaj Pulsar 150', price: 500, brand: 'Bajaj', kind: 'motorcycle', locality: 'Bose Road' },
     ]),
     save(Car, listed, [
-      { title: 'Suzuki Swift', price: 1400, seats: 5, ac: true, driver: 'both', locality: 'Kothapet' },
+      {
+        title: 'Suzuki Swift',
+        price: 1400,
+        brand: 'Maruti Suzuki',
+        kind: 'hatchback',
+        seats: 5,
+        ac: true,
+        driver: 'both',
+        locality: 'Kothapet',
+      },
     ]),
     save(House, listed, [
       {

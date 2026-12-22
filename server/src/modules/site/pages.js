@@ -9,7 +9,8 @@ export const FRONT_DOOR = '/';
 const SECTIONS = new Set([
   '/community',
   '/marketplace',
-  '/bikes',
+  '/rentals',
+  '/bikes', // now part of /rentals; the app sends people on
   '/cars',
   '/houses',
   '/street-food',
@@ -23,7 +24,7 @@ const SECTIONS = new Set([
 ]);
 
 const ONE_TASK =
-  /^\/(search|activity|profile|notifications|review|reports|login|signup|forgot-password|reset-password|community\/new|(listings|places|events|offers)\/(new|[0-9a-f]{24}\/edit))$/;
+  /^\/(search|activity|profile|notifications|review|reports|login|signup|forgot-password|reset-password|community\/new|rentals\/(new|manage)|(listings|places|events|offers)\/(new|[0-9a-f]{24}\/edit))$/;
 
 const ITEM = /^\/(posts|listings|places|events|offers|people)\/[0-9a-f]{24}$/;
 

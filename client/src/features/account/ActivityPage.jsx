@@ -40,7 +40,7 @@ function MyListings() {
           <ListingCard item={item} />
           {item.status !== 'active' && (
             <p className="px-1 text-small font-bold text-ink-muted">
-              {item.status === 'closed' ? LISTING_TYPES[item.type].closed : 'Hidden by a moderator'}
+              {item.status === 'closed' ? LISTING_TYPES[item.type].closed : STATUS[item.status]}
             </p>
           )}
         </div>

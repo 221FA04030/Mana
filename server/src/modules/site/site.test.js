@@ -60,7 +60,14 @@ describe('the pages', () => {
 
   it("tells visitors nothing about members' content, not even in link previews", async () => {
     const { table, shop, fair } = await content();
-    for (const path of [`/listings/${table.id}`, `/places/${shop.id}`, `/events/${fair.id}`, '/bikes?q=x']) {
+    for (const path of [
+      `/listings/${table.id}`,
+      `/places/${shop.id}`,
+      `/events/${fair.id}`,
+      '/bikes?q=x',
+      '/rentals?type=car',
+      '/rentals/new',
+    ]) {
       const page = await html(path);
       expect(page).toContain('<title>Mana Tenali: everything local in Tenali</title>');
       expect(page).toContain('noindex');

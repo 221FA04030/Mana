@@ -9,6 +9,7 @@ import { PhotoPicker } from '../../components/PhotoPicker.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
 import { TypeChoice } from '../../components/TypeChoice.jsx';
 import { LISTING_TYPES } from '../../config/listingTypes.js';
+import { isRental } from '../../config/rentals.js';
 import { apiGet, apiSend } from '../../lib/api.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useAction, useAuthOptions } from '../auth/useAuth.js';
@@ -17,7 +18,7 @@ import { useAction, useAuthOptions } from '../auth/useAuth.js';
 const READ = {
   number: (value) => (value === '' ? undefined : Number(value)),
   boolean: (value) => value === 'true',
-  text: (value) => value,
+  text: (value) => value || undefined, // "Choose" means nothing was said
 };
 
 function toBody(form, typeKey, photos) {
@@ -73,6 +74,8 @@ function ListingForm({ typeKey, listing, user }) {
       listing ? apiSend('PUT', `/listings/${listing.id}`, body) : apiSend('POST', '/listings', body),
     { refresh: [['listings'], ['listing'], ['home']] },
   );
+  // The API checks an owner's rentals first; an admin's change to someone else's is final.
+  const isChecked = isRental(typeKey) && (!listing || listing.isMine);
   const errors = save.error?.fields ?? {};
   const text = (name) => ({ name, defaultValue: listing?.[name], error: errors[name] });
 
@@ -85,6 +88,13 @@ function ListingForm({ typeKey, listing, user }) {
 
   return (
     <Form onSubmit={onSubmit}>
+      {isChecked && (
+        <p className="text-body text-ink-muted">
+          {listing
+            ? 'Your changes are checked first, unless you only change whether it is available.'
+            : 'We check every rental before others can see it.'}
+        </p>
+      )}
       <Field label="Title" maxLength={100} hint={type.titleHint} {...text('title')} />
       <Field label={type.priceLabel} type="number" inputMode="numeric" min={1} {...text('price')} />
       {type.fields.map((field) => (
@@ -125,11 +135,18 @@ function ListingForm({ typeKey, listing, user }) {
       />
       <FormError error={save.error} />
       <Button type="submit" disabled={save.isPending || isUploading} size="lg">
-        {save.isPending ? 'Saving…' : listing ? 'Save changes' : 'Publish'}
+        {save.isPending ? 'Saving…' : listing ? 'Save changes' : isChecked ? 'Send for approval' : 'Publish'}
       </Button>
     </Form>
   );
 }
+
+const { product, house } = LISTING_TYPES;
+const CHOICES = {
+  product,
+  rental: { action: 'Rent out a bike or car', icon: 'car_rental', tile: 'green', to: '/rentals/new' },
+  house,
+};
 
 export function NewListingPage() {
   const [params] = useSearchParams();
@@ -145,7 +162,7 @@ export function NewListingPage() {
         type ? (
           <ListingForm key={typeKey} typeKey={typeKey} user={user} />
         ) : (
-          <TypeChoice types={LISTING_TYPES} base="/listings/new" />
+          <TypeChoice types={CHOICES} base="/listings/new" />
         )
       }
     </SignedIn>
@@ -165,7 +182,7 @@ function EditForm({ id, user }) {
       back={{ to: '/activity', label: 'Your listings' }}
     >
       {(data) =>
-        data.isMine ? (
+        data.isMine || (user.role === 'admin' && data.review) ? (
           <ListingForm key={data.id} typeKey={data.type} listing={data} user={user} />
         ) : (
           <StateCard icon="sell" title="Only its owner can edit this listing" />

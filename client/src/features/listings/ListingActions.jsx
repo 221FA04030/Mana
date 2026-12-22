@@ -48,44 +48,55 @@ export function Contact({ listing }) {
 const NOTES = {
   active: () => 'This is your listing. Everyone can see it.',
   closed: (type) => `Marked "${type.closed}". Only you can see it.`,
-  hidden: () => 'A moderator hid this listing. Only you can see it.',
+  hidden: (type, isChecked) =>
+    `A moderator hid this listing. Only you can see it.${isChecked ? ' Edit it to send it for another check.' : ''}`,
+  pending: () => 'Waiting for approval. We check every rental before others can see it.',
+  rejected: () => 'Needs changes. Edit it to send it for another check.',
 };
 
-export function OwnerTools({ listing, type }) {
+export function DeleteListing({ listing, next, disabled }) {
   const navigate = useNavigate();
+  const remove = useAction(() => apiSend('DELETE', `/listings/${listing.id}`), {
+    refresh: [['listings'], ['home'], ['moderation']],
+  });
+  return (
+    <>
+      <ConfirmButton
+        label="Delete"
+        question="Delete this listing?"
+        disabled={disabled || remove.isPending}
+        onConfirm={() => remove.mutate(undefined, { onSuccess: () => navigate(next, { replace: true }) })}
+      />
+      <FormError error={remove.error} />
+    </>
+  );
+}
+
+export function OwnerTools({ listing, type }) {
   const isActive = listing.status === 'active';
   const setStatus = useAction((status) => apiSend('PATCH', `/listings/${listing.id}/status`, { status }), {
     refresh: [['listing'], ['listings'], ['home']],
   });
-  const remove = useAction(() => apiSend('DELETE', `/listings/${listing.id}`), {
-    refresh: [['listings'], ['home']],
-  });
-  const isBusy = setStatus.isPending || remove.isPending;
-  const leave = () => navigate('/activity', { replace: true });
   return (
     <div className={toolsClass}>
-      <p className="text-small font-bold text-ink-muted">{NOTES[listing.status](type)}</p>
+      <p className="text-small font-bold text-ink-muted">{NOTES[listing.status](type, listing.review)}</p>
+      {listing.review?.note && <p className="text-body break-words">Reason: {listing.review.note}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <Button to={`/listings/${listing.id}/edit`} variant="quiet">
           Edit
         </Button>
-        {listing.status !== 'hidden' && (
+        {['active', 'closed'].includes(listing.status) && (
           <Button
-            disabled={isBusy}
+            disabled={setStatus.isPending}
             onClick={() => setStatus.mutate(isActive ? 'closed' : 'active')}
             variant="quiet"
           >
             {isActive ? `Mark as ${type.closed.toLowerCase()}` : 'Show it again'}
           </Button>
         )}
-        <ConfirmButton
-          label="Delete"
-          question="Delete this listing?"
-          disabled={isBusy}
-          onConfirm={() => remove.mutate(undefined, { onSuccess: leave })}
-        />
+        <DeleteListing listing={listing} next="/activity" disabled={setStatus.isPending} />
       </div>
-      <FormError error={setStatus.error ?? remove.error} />
+      <FormError error={setStatus.error} />
     </div>
   );
 }

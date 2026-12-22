@@ -48,7 +48,7 @@ function OwnerTools({ item, kind, warning }) {
 }
 
 /** Approve, or send back or hide with a reason the owner can read. */
-function AdminTools({ item, kind }) {
+export function AdminTools({ item, kind }) {
   const [isRefusing, setRefusing] = useState(false);
   const { status, version } = item.review;
   const refusal =

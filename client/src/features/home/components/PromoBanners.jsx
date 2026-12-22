@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Badge } from '../../../components/Badge.jsx';
 import { Photo } from '../../../components/Photo.jsx';
-import { MODULES } from '../../../config/modules.js';
+import { MODULES, moduleOf } from '../../../config/modules.js';
 import { targetPath } from '../../offers/targets.js';
 import { Rail, Section } from './Section.jsx';
 
@@ -34,7 +34,7 @@ const TONES = {
 
 export function BannerCard({ banner }) {
   const tone = TONES[banner.tone] ?? TONES.blue;
-  const module = MODULES.find((m) => m.key === banner.module) ?? MODULES[0];
+  const module = moduleOf(banner.module) ?? MODULES[0];
   return (
     <Link
       to={targetPath(banner) ?? module.path}
