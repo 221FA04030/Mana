@@ -30,6 +30,19 @@ export function createRateLimits() {
     write: limiter({ limit: 40, keyGenerator: (req) => String(req.user._id) }),
     /** Sellers' phone numbers: enough for a buyer, not for a collector. */
     contact: limiter({ limit: 30, keyGenerator: (req) => String(req.user._id) }),
+    /** Giving one's own password again: wrong tries only. */
+    confirm: limiter({
+      limit: 10,
+      skipSuccessfulRequests: true,
+      keyGenerator: (req) => String(req.user._id),
+    }),
+    /** Changes made on the admin pages. */
+    admin: limiter({ limit: 200, keyGenerator: (req) => String(req.user._id) }),
+    /** Roles, suspensions, deleting people, settings. */
+    sensitive: limiter({ limit: 40, keyGenerator: (req) => String(req.user._id) }),
+    /** Announcements, which reach many people. */
+    broadcast: limiter({ limit: 5, windowMs: 60 * 60 * 1000, keyGenerator: (req) => String(req.user._id) }),
+    exports: limiter({ limit: 20, keyGenerator: (req) => String(req.user._id) }),
     uploads: limiter({ limit: 40, keyGenerator: (req) => String(req.user._id) }),
   };
 }

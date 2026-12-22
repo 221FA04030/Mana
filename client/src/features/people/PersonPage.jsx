@@ -6,11 +6,13 @@ import { PageHeading, SectionHeading } from '../../components/Heading.jsx';
 import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { Photo } from '../../components/Photo.jsx';
+import { ReportButton } from '../../components/ReportButton.jsx';
 import { CARD_GRID, WIDE_GRID } from '../../components/surfaces.js';
 import { apiGet } from '../../lib/api.js';
 import { joinParts } from '../../lib/format.js';
 import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
+import { useMe } from '../auth/useAuth.js';
 import { FeedPost } from '../community/FeedPost.jsx';
 import { ListingCard } from '../home/components/cards.jsx';
 
@@ -18,6 +20,7 @@ const monthAndYear = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'nu
 
 function Person({ person }) {
   const listings = usePages(['listings'], '/listings', { owner: person.id });
+  const { user } = useMe();
   const posts = usePages(['posts'], '/posts', { author: person.id });
   return (
     <div className="flex flex-col gap-4">
@@ -30,6 +33,11 @@ function Person({ person }) {
           </p>
         </div>
       </div>
+      {user && user.id !== person.id && (
+        <div className="max-w-form">
+          <ReportButton kind="user" targetId={person.id} />
+        </div>
+      )}
       <SectionHeading>Listings</SectionHeading>
       <PagedList
         pages={listings}

@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { isSample, person, photoIds, required, reviewStatus, text } from '../../db/fields.js';
+import { isSample, person, photoIds, required, reviewRecord, reviewStatus, text } from '../../db/fields.js';
 
 export const PLACEMENTS = Object.freeze(['banner', 'offer']);
 export const TARGET_TYPES = Object.freeze(['place', 'event']);
@@ -24,6 +24,7 @@ const promotionSchema = new mongoose.Schema(
     startsAt: { type: Date, required: true },
     endsAt: { type: Date, required: true },
     status: reviewStatus,
+    ...reviewRecord,
     reviewNote: text(300), // why an admin sent it back or hid it; for the owner
     isSample,
   },

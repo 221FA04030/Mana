@@ -1,5 +1,7 @@
 import { AppError } from '../../utils/AppError.js';
-import { assertMayRemove, isAdmin, mayRemove } from '../../utils/owner.js';
+import { canContent } from '../access/access.js';
+import { recordAudit } from '../audit/audit.js';
+import { assertMayRemove, isOwner, mayRemove } from '../../utils/owner.js';
 import { getPage } from '../../utils/pages.js';
 import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
 import { forgetContent } from '../content/forget.js';
@@ -28,7 +30,7 @@ async function present(posts, viewer, config) {
   return posts.map((post) =>
     toPost(post, config, {
       likedByMe: liked.has(String(post._id)),
-      canDelete: mayRemove(viewer, post.authorId._id),
+      canDelete: mayRemove(viewer, post.authorId._id, 'post'),
     }),
   );
 }
@@ -43,7 +45,7 @@ export async function listPosts({ page, q, locality, author }, viewer, config) {
 }
 
 export async function getPost(id, viewer, config) {
-  const post = await Post.findOne({ _id: id, ...(!isAdmin(viewer) && LIVE) })
+  const post = await Post.findOne({ _id: id, ...(!canContent(viewer, 'view', 'post') && LIVE) })
     .populate(AUTHOR)
     .lean();
   if (!post?.authorId) throw gone();
@@ -58,7 +60,7 @@ export async function createPost(input, author, config) {
 export async function deletePost(id, user, config) {
   const post = await Post.findById(id).lean();
   if (!post) throw gone();
-  assertMayRemove(user, post.authorId);
+  assertMayRemove(user, post.authorId, 'post');
   await Post.deleteOne({ _id: id });
   await Promise.all([
     PostLike.deleteMany({ postId: id }),
@@ -66,6 +68,10 @@ export async function deletePost(id, user, config) {
     forgetContent(id),
   ]);
   await deletePhotos(config, post.photoIds);
+  if (!isOwner(user, post.authorId)) {
+    const target = { targetKind: 'post', targetId: post._id, targetName: post.text };
+    await recordAudit(user, { action: 'content.delete', ...target, targetUserId: post.authorId });
+  }
 }
 
 async function findLive(id) {
@@ -120,7 +126,26 @@ export async function listComments(postId, { page }, viewer, config) {
   const { docs, meta } = await getPage(Comment.find({ postId }).sort(NEWEST).populate(AUTHOR), page);
   const data = docs
     .filter((comment) => comment.authorId)
-    .map((comment) => toComment(comment, config, { canDelete: mayRemove(viewer, comment.authorId._id) }));
+    .map((comment) =>
+      toComment(comment, config, { canDelete: mayRemove(viewer, comment.authorId._id, 'post') }),
+    );
+  return { data, meta };
+}
+
+/** For staff: every comment, newest first, with the post it is under. */
+export async function listAllComments({ page, q, post }, config) {
+  const filter = { ...wordFilter(q, WORD_FIELDS.comment), ...(post && { postId: post }) };
+  const found = Comment.find(filter)
+    .sort(NEWEST)
+    .populate(AUTHOR)
+    .populate({ path: 'postId', select: 'text' });
+  const { docs, meta } = await getPage(found, page);
+  const data = docs
+    .filter((comment) => comment.authorId && comment.postId)
+    .map((comment) => ({
+      ...toComment(comment, config, { canDelete: true }),
+      post: { id: String(comment.postId._id), text: comment.postId.text.slice(0, 120) },
+    }));
   return { data, meta };
 }
 
@@ -135,7 +160,13 @@ export async function addComment(postId, text, author, config) {
 export async function deleteComment(postId, commentId, user) {
   const comment = await Comment.findOne({ _id: commentId, postId }).lean();
   if (!comment) throw AppError.notFound();
-  assertMayRemove(user, comment.authorId);
+  assertMayRemove(user, comment.authorId, 'post');
   const { deletedCount } = await Comment.deleteOne({ _id: commentId });
-  if (deletedCount) await addToCount(postId, 'commentCount', -1);
+  if (!deletedCount) return;
+  await addToCount(postId, 'commentCount', -1);
+  await forgetContent(commentId);
+  if (!isOwner(user, comment.authorId)) {
+    const target = { targetKind: 'comment', targetId: comment._id, targetName: comment.text };
+    await recordAudit(user, { action: 'comment.delete', ...target, targetUserId: comment.authorId });
+  }
 }

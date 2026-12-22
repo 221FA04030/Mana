@@ -1,5 +1,14 @@
 import mongoose from 'mongoose';
-import { isSample, person, photoIds, required, reviewStatus, rupees, text } from '../../db/fields.js';
+import {
+  isSample,
+  person,
+  photoIds,
+  required,
+  reviewRecord,
+  reviewStatus,
+  rupees,
+  text,
+} from '../../db/fields.js';
 
 export const PLACE_TYPES = Object.freeze(['street-food', 'restaurant', 'hotel', 'service', 'business']);
 
@@ -22,6 +31,7 @@ const placeSchema = new mongoose.Schema(
     ratingCount: { type: Number, default: 0, min: 0 },
     photoIds,
     status: reviewStatus,
+    ...reviewRecord,
     reviewNote: text(300), // why an admin sent it back or hid it; for the owner
     isSample,
   },
@@ -31,5 +41,8 @@ placeSchema.index({ status: 1, type: 1, locality: 1, createdAt: -1 });
 placeSchema.index({ status: 1, type: 1, createdAt: -1 });
 placeSchema.index({ status: 1, updatedAt: 1 }); // the review queue
 placeSchema.index({ ownerId: 1, createdAt: -1 });
+
+placeSchema.index({ type: 1, createdAt: -1 }); // the admin's lists
+placeSchema.index({ phone: 1 }, { sparse: true }); // finds duplicates
 
 export const Place = mongoose.model('Place', placeSchema);

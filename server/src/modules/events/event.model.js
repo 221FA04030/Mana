@@ -1,5 +1,14 @@
 import mongoose from 'mongoose';
-import { isSample, person, photoIds, required, reviewStatus, rupees, text } from '../../db/fields.js';
+import {
+  isSample,
+  person,
+  photoIds,
+  required,
+  reviewRecord,
+  reviewStatus,
+  rupees,
+  text,
+} from '../../db/fields.js';
 
 const eventSchema = new mongoose.Schema(
   {
@@ -15,6 +24,7 @@ const eventSchema = new mongoose.Schema(
     phone: { type: String, match: /^\+\d{8,15}$/ },
     photoIds,
     status: reviewStatus,
+    ...reviewRecord,
     reviewNote: text(300), // why an admin sent it back or hid it; for the owner
     isSample,
   },

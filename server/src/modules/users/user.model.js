@@ -9,7 +9,14 @@ const userSchema = new mongoose.Schema(
     emailVerified: { type: Boolean, default: false },
     passwordHash: { type: String, select: false },
     googleId: { type: String, select: false },
-    role: { type: String, enum: Object.values(ROLES), default: ROLES.USER },
+    /** One of ROLES, a built-in admin role or a custom one: see access/permissions.js and Role. */
+    role: { type: String, match: /^[a-z][a-z0-9_]{1,59}$/, default: ROLES.USER },
+    status: { type: String, enum: ['active', 'suspended'], default: 'active' },
+    suspension: { type: { reason: String, at: Date, byName: String }, _id: false, default: undefined },
+    /** Checked by staff. Apart from emailVerified, which decides how accounts are linked at sign-in. */
+    isVerified: { type: Boolean, default: false },
+    lastLoginAt: Date,
+    lastActiveAt: Date,
     locality: { type: String, trim: true, maxlength: 60 },
     avatarId: String, // Cloudinary public id
     isSample: { type: Boolean, default: undefined },
@@ -20,5 +27,10 @@ userSchema.index(
   { googleId: 1 },
   { unique: true, partialFilterExpression: { googleId: { $type: 'string' } } },
 );
+
+userSchema.index({ createdAt: -1 });
+userSchema.index({ role: 1, createdAt: -1 });
+userSchema.index({ status: 1, createdAt: -1 });
+userSchema.index({ lastActiveAt: -1 });
 
 export const User = mongoose.model('User', userSchema);

@@ -12,6 +12,7 @@ export const config = {
   isProduction: false,
   appOrigin: ORIGIN,
   trustProxy: 0,
+  settingsKeepMs: 0, // tests change settings and expect the next answer to follow them
   cloudinary: { cloudName: 'demo', apiKey: 'key', apiSecret: 'top-secret' },
 };
 
@@ -43,19 +44,28 @@ export async function signUp(name = 'Ravi Teja', overrides) {
 }
 
 export async function signUpAdmin() {
-  const { client, id } = await signUp('Admin One');
-  await User.updateOne({ _id: id }, { role: 'admin' });
-  return client;
+  return (await signUpAs('admin', 'Admin One')).client;
+}
+
+/** Someone with an admin role, signed in: signUpAs('moderator'). */
+export async function signUpAs(role, name = `Staff ${role}`) {
+  const person = await signUp(name);
+  await User.updateOne({ _id: person.id }, { role });
+  return person;
 }
 
 /**
  * A signed-in member who owns nothing: what "anyone" sees, now that only members see Mana Tenali.
  * The session is written directly, which skips the slow password hashing of a real sign-up.
  */
-export async function member(overrides) {
-  const user = await User.create({ name: 'Mira Member', email: `${randomUUID()}@example.com` });
+export const member = async (overrides) => (await memberAs({}, overrides)).client;
+
+/** The same with chosen fields: memberAs({ role: 'moderator' }) answers { client, id, user }. */
+export async function memberAs(fields, overrides) {
+  const user = await User.create({ name: 'Mira Member', email: `${randomUUID()}@example.com`, ...fields });
   const token = randomBytes(32).toString('base64url');
   const tokenHash = createHash('sha256').update(token).digest('hex');
   await Session.create({ tokenHash, userId: user._id, expiresAt: new Date(Date.now() + 3_600_000) });
-  return browser(overrides).set('Cookie', `mana=${token}`);
+  const client = browser(overrides).set('Cookie', `mana=${token}`);
+  return { client, id: String(user._id), user };
 }

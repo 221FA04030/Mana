@@ -51,6 +51,7 @@ export const toListing = (d, config, { isMine, isSaved }) => ({
   details: Object.fromEntries(DETAILS.filter((key) => d[key] !== undefined).map((key) => [key, d[key]])),
   owner: toProfile(d.ownerId, config),
   phone: isMine ? d.phone : undefined,
+  reviewNote: isMine ? (d.reviewNote ?? null) : undefined,
   isMine,
   isSaved,
 });

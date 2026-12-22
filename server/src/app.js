@@ -4,6 +4,8 @@ import { errorHandler, notFound } from './middleware/errors.js';
 import { createRateLimits } from './middleware/rateLimits.js';
 import { sameOrigin } from './middleware/sameOrigin.js';
 import { securityHeaders } from './middleware/securityHeaders.js';
+import { adminRoutes } from './modules/admin/admin.routes.js';
+import { countUse } from './modules/analytics/track.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { createGoogleVerifier } from './modules/auth/google.js';
 import { createSessions, requireUser } from './modules/auth/sessions.js';
@@ -19,15 +21,30 @@ import { postsRoutes } from './modules/posts/posts.routes.js';
 import { promotionsRoutes } from './modules/promotions/promotions.routes.js';
 import { reportsRoutes } from './modules/reports/reports.routes.js';
 import { searchRoutes } from './modules/search/search.routes.js';
+import {
+  createSettings,
+  refuseInMaintenance,
+  requireFeature,
+  withSettings,
+} from './modules/settings/settings.js';
 import { searchEngineRoutes, siteFiles, siteRoutes } from './modules/site/site.routes.js';
 import { uploadsRoutes } from './modules/uploads/uploads.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
+
+const FEATURE_PATHS = {
+  posts: 'post',
+  listings: 'listing',
+  places: 'place',
+  events: 'event',
+  promotions: 'promotion',
+};
 
 /** Builds the app without connecting or listening, so tests can use it directly. */
 export function createApp(config, { verifyGoogle = createGoogleVerifier(config.googleClientId) } = {}) {
   const sessions = createSessions(config);
   const limits = createRateLimits();
-  const deps = { config, sessions, limits, verifyGoogle };
+  const settings = createSettings(config);
+  const deps = { config, sessions, limits, settings, verifyGoogle };
 
   const app = express();
   app.set('trust proxy', config.trustProxy);
@@ -44,10 +61,17 @@ export function createApp(config, { verifyGoogle = createGoogleVerifier(config.g
     res.set('Cache-Control', 'private, no-cache'); // answers may be personal; public ones say so themselves
     next();
   });
-  app.use('/api/v1', sessions.load);
+  app.use('/api/v1', sessions.load, withSettings(settings));
   app.use('/api/v1/auth', authRoutes(deps)); // signing in, up and out: the only API open to everyone
   // Mana Tenali is for signed-in members: everything below answers 401 without a live session.
-  app.use('/api/v1', requireUser);
+  app.use('/api/v1', requireUser, refuseInMaintenance, countUse);
+  // A feature that is switched off neither lists nor accepts anything; its admin pages still work.
+  for (const [path, kind] of Object.entries(FEATURE_PATHS)) {
+    const isOpen = requireFeature(kind, (req) => req.query.type ?? req.body?.type);
+    app.get(`/api/v1/${path}`, isOpen);
+    app.post(`/api/v1/${path}`, isOpen);
+  }
+  app.use('/api/v1/admin', adminRoutes(deps));
   app.use('/api/v1/home', homeRoutes(deps));
   app.use('/api/v1/search', searchRoutes(deps));
   app.use('/api/v1/users', usersRoutes(deps));

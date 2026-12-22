@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { isSample, person, photoIds, required, rupees, text } from '../../db/fields.js';
+import { isSample, person, photoIds, required, reviewRecord, rupees, text } from '../../db/fields.js';
 
 /** Things people sell or rent out. One collection; each type adds its own fields below. */
 const listingSchema = new mongoose.Schema(
@@ -14,7 +14,9 @@ const listingSchema = new mongoose.Schema(
     /** Given only to signed-in people who ask (POST /listings/:id/contact). */
     phone: { type: String, required: true, match: /^\+\d{8,15}$/, select: false },
     photoIds,
-    status: { type: String, enum: ['active', 'closed', 'hidden'], default: 'active' },
+    status: { type: String, enum: ['active', 'closed', 'hidden', 'pending', 'rejected'], default: 'active' },
+    reviewNote: text(300), // why a moderator sent it back or hid it; for the owner
+    ...reviewRecord,
     isSample,
   },
   { timestamps: true, discriminatorKey: 'type' },
@@ -22,6 +24,9 @@ const listingSchema = new mongoose.Schema(
 listingSchema.index({ status: 1, type: 1, locality: 1, createdAt: -1 });
 listingSchema.index({ status: 1, type: 1, createdAt: -1 });
 listingSchema.index({ ownerId: 1, createdAt: -1 });
+
+listingSchema.index({ type: 1, createdAt: -1 }); // the admin's lists
+listingSchema.index({ status: 1, updatedAt: 1 }); // the review queue
 
 export const LISTING_TYPES = Object.freeze(['product', 'bike', 'car', 'house']);
 export const Listing = mongoose.model('Listing', listingSchema);

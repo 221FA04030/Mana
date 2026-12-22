@@ -1,23 +1,26 @@
 /**
  * One design on every page: opens each route as the browser draws it and measures it against the tokens in
  * client/src/styles/index.css. `node e2e/design.mjs`. Prints a line per page; screenshots go to
- * e2e/output/design/. A route added to routes.jsx and not to ROUTES here is reported as missing.
+ * e2e/output/design/. A route added to routes.jsx or AdminApp.jsx and not here is reported as missing.
+ * `node e2e/design.mjs site` and `node e2e/design.mjs admin` check one half each, and can run side by side.
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
 import { createServer } from 'vite';
-import { SAMPLE_ADMIN } from '../server/dev/sampleData.js';
+import { SAMPLE_ADMIN, SAMPLE_SUPER_ADMIN } from '../server/dev/sampleData.js';
 
-const PORT = 5191;
-const API_PORT = 4192;
+const part = process.argv[2] ?? 'all';
+const PORT = part === 'admin' ? 5195 : 5191;
+const API_PORT = part === 'admin' ? 4196 : 4192;
 const SITE = `http://localhost:${PORT}`;
 const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 const OUT = at('./output/design/');
 const WIDTHS = [320, 390, 768, 1280];
-const SHOTS = [390, 1280];
+const ADMIN_WIDTHS = [320, 360, 390, 430, 768, 1366, 1920];
+const SHOTS = [390, 1280, 1366];
 
 const api = spawn(process.execPath, ['dev/sampleServer.js'], {
   cwd: at('../server/'),
@@ -30,6 +33,7 @@ const ready = new Promise((resolve, reject) => {
 });
 
 let cookie;
+let staffCookie;
 /** The admin's own requests, so there is something of theirs to open and edit. */
 async function call(method, path, body) {
   const response = await fetch(`${SITE}/api/v1${path}`, {
@@ -82,7 +86,8 @@ async function routes() {
     endsAt: day(7).slice(0, 10),
   });
   const [post] = home.community;
-  return {
+  const made = { post: post.id, listing: listing.id, place: place.id, event: event.id, offer: offer.id };
+  const site = {
     '/': ['/'],
     community: ['/community', '/community?q=zzz'],
     'community/new': ['/community/new'],
@@ -111,8 +116,6 @@ async function routes() {
     'offers/new': ['/offers/new'],
     'offers/:id': [`/offers/${home.offers[0].id}`, `/offers/${offer.id}`],
     'offers/:id/edit': [`/offers/${offer.id}/edit`],
-    review: ['/review'],
-    reports: ['/reports'],
     notifications: ['/notifications'],
     explore: ['/explore'],
     search: ['/search?q=biryani', '/search?q=bike', '/search?q=zzz', '/search'],
@@ -125,10 +128,69 @@ async function routes() {
     'forgot-password': ['/forgot-password'],
     'reset-password': ['/reset-password'],
   };
+  return { site, made };
+}
+
+const MODULES = {
+  community: 'post',
+  marketplace: 'listing',
+  bikes: null,
+  cars: null,
+  houses: null,
+  restaurants: null,
+  streetfood: null,
+  hotels: null,
+  services: null,
+  businesses: 'place',
+  events: 'event',
+  offers: 'offer',
+};
+
+/** The admin's pages, opened as a Super Admin so that nothing on them is left out. */
+async function adminRoutes(made) {
+  cookie = undefined;
+  await call('POST', '/auth/login', SAMPLE_SUPER_ADMIN);
+  staffCookie = cookie;
+  await call('POST', '/admin/announcements', {
+    title: 'Water supply on Sunday',
+    body: 'No water from 6 AM to noon in Kothapet.',
+    audience: { kind: 'locality', locality: 'Kothapet' },
+  });
+  const [person] = await call('GET', '/admin/users?q=lakshmi');
+  const [reported] = await call('GET', '/admin/reports');
+  return {
+    index: ['/admin', '/admin?range=today'],
+    analytics: ['/admin/analytics?range=90d'],
+    users: ['/admin/users', '/admin/users?q=zzz'],
+    'users/new': ['/admin/users/new'],
+    'users/:id': [`/admin/users/${person.id}`],
+    roles: ['/admin/roles'],
+    'roles/new': ['/admin/roles/new'],
+    'roles/:key': ['/admin/roles/moderator', '/admin/roles/super_admin'],
+    ...Object.fromEntries(
+      Object.entries(MODULES).map(([key, kind]) => {
+        const id = made[kind];
+        const item = `/admin/${key}/${id}`;
+        return [key, [`/admin/${key}`, `/admin/${key}/new`, ...(id ? [item, `${item}/edit`] : [])]];
+      }),
+    ),
+    approvals: ['/admin/approvals', '/admin/approvals?status=rejected'],
+    reports: ['/admin/reports'],
+    'reports/:kind/:id': [`/admin/reports/${reported.kind}/${reported.id}`],
+    moderation: ['/admin/moderation'],
+    notifications: ['/admin/notifications'],
+    announcements: ['/admin/announcements'],
+    audit: ['/admin/audit'],
+    settings: ['/admin/settings'],
+    profile: ['/admin/profile'],
+    search: ['/admin/search?q=biryani', '/admin/search'],
+    dashboard: ['/admin/dashboard'],
+    '*': ['/admin/nope'],
+  };
 }
 
 /** Runs in the page: everything drawn that is not one of the design's own values. */
-function measure(isMember) {
+function measure(isMember, isAdmin) {
   const root = getComputedStyle(document.documentElement);
   const token = (name) => root.getPropertyValue(name).trim();
   // Asked of a real element, so a size that follows the screen's width counts as what it is at this one.
@@ -162,6 +224,7 @@ function measure(isMember) {
     'input',
     'welcome',
     'display',
+    'figure',
   ].map((n) => px(`--text-${n}`));
   const radii = [px('--radius-control'), px('--radius-card')];
   const fieldHeight = Number(px(isMember ? '--spacing-control' : '--spacing-control-lg'));
@@ -225,6 +288,7 @@ function measure(isMember) {
   if (isMember && !document.querySelector('header form[role=search]')) found.add('no shared header');
   if (
     isMember &&
+    !isAdmin &&
     [...document.querySelectorAll('nav[aria-label="Main"]')].filter((n) => n.offsetHeight).length !== 1
   )
     found.add('not exactly one main navigation');
@@ -247,41 +311,50 @@ try {
     logLevel: 'error',
   });
   await Promise.all([ready, vite.listen()]);
-  const pages = await routes();
+  const { site, made } = await routes();
+  const memberCookie = cookie;
+  const admin = part === 'site' ? {} : await adminRoutes(made);
 
-  const source = readFileSync(at('../client/src/app/routes.jsx'), 'utf8');
-  for (const [, path] of source.matchAll(/path: '([^']+)'/g))
-    if (!pages[path]) {
-      failed += 1;
-      console.log(`FAIL ${path} is in routes.jsx but not checked here`);
-    }
+  const MOVED = ['admin/*', 'review', 'reports']; // the admin's own list, and two addresses that lead there
+  for (const [file, pages] of [
+    ['app/routes.jsx', site],
+    ['features/admin/AdminApp.jsx', part === 'site' ? null : admin],
+  ]) {
+    const source = readFileSync(at(`../client/src/${file}`), 'utf8');
+    for (const [, path] of source.matchAll(/path: '([^']+)'/g))
+      if (pages && !pages[path] && !MOVED.includes(path)) {
+        failed += 1;
+        console.log(`FAIL ${path} is in ${file} but not checked here`);
+      }
+  }
 
   browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--disable-gpu'] });
-  const queue = Object.values(pages).flat();
+  const queue = [...(part === 'admin' ? [] : Object.values(site).flat()), ...Object.values(admin).flat()];
   const order = [...queue];
   const signedOut = ['/login', '/signup', '/forgot-password', '/reset-password'];
   async function worker(n) {
-    const [member, visitor] = await Promise.all(
-      [true, false].map(async (isMember) => {
+    const [member, visitor, staff] = await Promise.all(
+      [memberCookie, null, staffCookie].map(async (session, i) => {
         const context = await browser.createBrowserContext();
         const page = await context.newPage();
-        await page.setExtraHTTPHeaders({ 'X-Forwarded-For': `10.0.1.${n * 2 + Number(isMember)}` });
+        await page.setExtraHTTPHeaders({ 'X-Forwarded-For': `10.0.1.${n * 3 + i}` });
         await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-        const [name, value] = cookie.split('=');
-        if (isMember) await page.setCookie({ name, value, url: SITE });
+        const [name, value] = session?.split('=') ?? [];
+        if (session) await page.setCookie({ name, value, url: SITE });
         return page;
       }),
     );
     for (let path = queue.shift(); path; path = queue.shift()) {
       const isMember = !signedOut.includes(path);
-      const page = isMember ? member : visitor;
+      const isAdmin = path.startsWith('/admin');
+      const page = isAdmin ? staff : isMember ? member : visitor;
       await page.goto(SITE + path, { waitUntil: 'networkidle0' });
       // Fields and buttons that only show once a panel is opened count too.
       await page.$$eval('main details', (all) => all.forEach((d) => (d.open = true)));
       const problems = new Map();
-      for (const width of WIDTHS) {
+      for (const width of isAdmin ? ADMIN_WIDTHS : WIDTHS) {
         await page.setViewport({ width, height: 844 });
-        for (const problem of await page.evaluate(measure, isMember))
+        for (const problem of await page.evaluate(measure, isMember, isAdmin))
           problems.set(problem, [...(problems.get(problem) ?? []), width]);
         if (SHOTS.includes(width)) {
           const name = path

@@ -5,6 +5,8 @@ export const WORD_FIELDS = {
   place: ['name', 'category', 'knownFor', 'description', 'locality', 'address'],
   event: ['name', 'description', 'venue', 'locality'],
   promotion: ['title', 'subtitle'],
+  comment: ['text'],
+  user: ['name', 'email'], // for staff only: members cannot search for people
 };
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

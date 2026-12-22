@@ -8,6 +8,7 @@ import { Place } from '../src/modules/places/place.model.js';
 import { Comment } from '../src/modules/posts/comment.model.js';
 import { Post } from '../src/modules/posts/post.model.js';
 import { Promotion } from '../src/modules/promotions/promotion.model.js';
+import { SUPER_ADMIN } from '../src/modules/access/permissions.js';
 import { hashPassword } from '../src/modules/auth/password.js';
 import { Report } from '../src/modules/reports/report.model.js';
 import { ROLES, User } from '../src/modules/users/user.model.js';
@@ -20,6 +21,7 @@ const INDIA_AHEAD = 5.5 * HOUR;
 export const tenaliHour = (now, days, hour) =>
   new Date(Math.floor((now + INDIA_AHEAD) / DAY) * DAY - INDIA_AHEAD + days * DAY + hour * HOUR);
 /** Signs in to the throwaway site to try the approval queue; see README. */
+export const SAMPLE_SUPER_ADMIN = { email: 'super@sample.invalid', password: 'sample-super' };
 export const SAMPLE_ADMIN = { email: 'admin@sample.invalid', password: 'sample-admin' };
 
 export async function seedSampleData(now = Date.now()) {
@@ -35,13 +37,12 @@ export async function seedSampleData(now = Date.now()) {
     { name: 'Lakshmi Prasanna', email: 'lakshmi@sample.invalid' },
     { name: 'Anil Kumar', email: 'anil@sample.invalid' },
   ]);
-  await User.create({
-    name: 'Sample Admin',
-    email: SAMPLE_ADMIN.email,
-    passwordHash: await hashPassword(SAMPLE_ADMIN.password),
-    role: ROLES.ADMIN,
-    isSample: true,
-  });
+  for (const [name, role, { email, password }] of [
+    ['Sample Admin', ROLES.ADMIN, SAMPLE_ADMIN],
+    ['Sample Super Admin', SUPER_ADMIN, SAMPLE_SUPER_ADMIN],
+  ]) {
+    await User.create({ name, email, passwordHash: await hashPassword(password), role, isSample: true });
+  }
   const ownerId = ramesh._id;
   const listed = { ownerId, phone: PHONE };
   const approved = { ownerId, status: 'approved' };

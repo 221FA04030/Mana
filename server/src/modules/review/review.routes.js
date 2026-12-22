@@ -4,11 +4,12 @@ import { REVIEW } from '../../db/fields.js';
 import { validBody, validIds, validQuery } from '../../middleware/validate.js';
 import { optionalText } from '../../utils/inputs.js';
 import { pageField } from '../../utils/pages.js';
-import { requireAdmin, requireUser } from '../auth/sessions.js';
+import { requireStaff } from '../access/access.js';
+import { requireUser } from '../auth/sessions.js';
 import { ownPhotos } from '../uploads/ownPhotos.js';
 
 /** `version` is the updatedAt the admin saw, so nobody approves words that changed meanwhile. */
-const reviewBody = z
+export const reviewBody = z
   .strictObject({
     decision: z.enum([REVIEW.APPROVED, REVIEW.REJECTED, REVIEW.HIDDEN]),
     note: optionalText(300),
@@ -36,8 +37,8 @@ export function reviewedRoutes({ config, limits }, { content, listQuery, body, p
   router.get('/mine', requireUser, page, async (req, res) => {
     res.json(await content.listMine(req.user, req.valid.query, config));
   });
-  router.get('/waiting', requireAdmin, page, async (req, res) => {
-    res.json(await content.listWaiting(req.valid.query, config));
+  router.get('/waiting', requireStaff, page, async (req, res) => {
+    res.json(await content.listWaiting(req.user, req.valid.query, config));
   });
   router.post('/', withBody, async (req, res) => {
     res.status(201).json({ data: await content.create(req.valid.body, req.user, config) });
@@ -48,7 +49,7 @@ export function reviewedRoutes({ config, limits }, { content, listQuery, body, p
   router.put('/:id', withId, withBody, async (req, res) => {
     res.json({ data: await content.update(id(req), req.valid.body, req.user, config) });
   });
-  router.patch('/:id/review', requireAdmin, withId, validBody(reviewBody), async (req, res) => {
+  router.patch('/:id/review', requireStaff, withId, validBody(reviewBody), async (req, res) => {
     res.json({ data: await content.review(id(req), req.valid.body, req.user, config) });
   });
   router.delete('/:id', requireUser, withId, async (req, res) => {

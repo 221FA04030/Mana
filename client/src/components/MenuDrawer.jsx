@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { MODULES } from '../config/modules.js';
+import { useModules } from '../features/auth/useModules.js';
 import { SectionHeading } from './Heading.jsx';
 import { Icon } from './Icon.jsx';
 import { ACTIVITY } from './navItems.js';
 
-const GROUPS = [
-  { title: 'All categories', items: MODULES.map(({ path, label, icon }) => ({ to: path, label, icon })) },
+const groupsFor = (modules) => [
+  { title: 'All categories', items: modules.map(({ path, label, icon }) => ({ to: path, label, icon })) },
   {
     title: 'You and Mana Tenali',
     items: [ACTIVITY, { to: '/photo-credits', label: 'Photo credits', icon: 'photo_camera' }],
@@ -16,6 +16,7 @@ const GROUPS = [
 /** The header's menu: every category, and the pages the floating bar has no room for. */
 export function MenuDrawer() {
   const drawer = useRef(null);
+  const groups = groupsFor(useModules());
   const { key } = useLocation();
   useEffect(() => {
     if (drawer.current.open) drawer.current.close(); // a page was chosen, or Back was pressed
@@ -39,7 +40,7 @@ export function MenuDrawer() {
         className="m-0 h-dvh max-h-none w-[min(19rem,85vw)] overscroll-contain bg-surface p-0 text-ink backdrop:bg-ink/40 motion-safe:transition-transform motion-safe:duration-200 motion-safe:starting:open:-translate-x-full"
       >
         <div className="mt-[env(safe-area-inset-top)] mb-[env(safe-area-inset-bottom)] flex flex-col gap-4 p-3">
-          {GROUPS.map(({ title, items }, i) => (
+          {groups.map(({ title, items }, i) => (
             <nav key={title} aria-label={title}>
               <div className="flex min-h-control items-center justify-between pl-3">
                 <SectionHeading>{title}</SectionHeading>

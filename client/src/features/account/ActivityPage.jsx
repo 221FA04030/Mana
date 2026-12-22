@@ -14,6 +14,13 @@ import { PlaceCard } from '../places/PlaceCard.jsx';
 import { KINDS, STATUS } from '../review/kinds.js';
 import { SignedIn } from './SignedIn.jsx';
 
+/** Why others do not see a listing; one that is closed says so in its type's own word. */
+const NOT_LIVE = {
+  pending: 'Waiting for approval',
+  rejected: 'Needs changes',
+  hidden: 'Hidden by a moderator',
+};
+
 /** An empty tab with the one thing to do about it. */
 const Nothing = ({ icon, title, to, label }) => (
   <StateCard icon={icon} title={title} action={<Button to={to}>{label}</Button>} />
@@ -40,7 +47,7 @@ function MyListings() {
           <ListingCard item={item} />
           {item.status !== 'active' && (
             <p className="px-1 text-small font-bold text-ink-muted">
-              {item.status === 'closed' ? LISTING_TYPES[item.type].closed : 'Hidden by a moderator'}
+              {NOT_LIVE[item.status] ?? LISTING_TYPES[item.type].closed}
             </p>
           )}
         </div>

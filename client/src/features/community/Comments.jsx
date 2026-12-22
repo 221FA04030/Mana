@@ -6,16 +6,18 @@ import { EmptyNote } from '../../components/EmptyNote.jsx';
 import { FormError, inputClass } from '../../components/Field.jsx';
 import { SectionHeading } from '../../components/Heading.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
+import { ReportButton } from '../../components/ReportButton.jsx';
 import { apiSend } from '../../lib/api.js';
 import { timeAgo } from '../../lib/format.js';
 import { usePages } from '../../lib/usePages.js';
-import { useAction, useGuard } from '../auth/useAuth.js';
+import { useAction, useGuard, useMe } from '../auth/useAuth.js';
 
 export function Comments({ postId }) {
   const path = `/posts/${postId}/comments`;
   const comments = usePages(['comments', postId], path);
   const form = useRef(null);
   const guard = useGuard();
+  const { user } = useMe();
   const refresh = [['comments', postId], ['post', postId], ['posts'], ['home']];
   const add = useAction((text) => apiSend('POST', path, { text }), { refresh });
   const remove = useAction((id) => apiSend('DELETE', `${path}/${id}`), { refresh });
@@ -65,6 +67,11 @@ export function Comments({ postId }) {
               )}
             </div>
             <p className="pl-11.5 text-body leading-snug break-words">{comment.text}</p>
+            {comment.author.id !== user?.id && (
+              <div className="pl-8.5">
+                <ReportButton kind="comment" targetId={comment.id} look={{ variant: 'text', size: 'sm' }} />
+              </div>
+            )}
           </div>
         )}
       </PagedList>

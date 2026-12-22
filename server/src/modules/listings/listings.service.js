@@ -1,5 +1,7 @@
 import { AppError } from '../../utils/AppError.js';
-import { assertMayRemove, isAdmin, isOwner } from '../../utils/owner.js';
+import { canContent } from '../access/access.js';
+import { recordAudit } from '../audit/audit.js';
+import { assertMayRemove, isOwner } from '../../utils/owner.js';
 import { getPage } from '../../utils/pages.js';
 import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
 import { forgetContent } from '../content/forget.js';
@@ -42,13 +44,15 @@ export async function getListing(id, viewer, config) {
   const listing = await Listing.findById(id).select('+phone').populate(OWNER).lean();
   if (!listing?.ownerId) throw gone();
   const isMine = isOwner(viewer, listing.ownerId._id);
-  if (listing.status !== 'active' && !isMine && !isAdmin(viewer)) throw gone();
+  if (listing.status !== 'active' && !isMine && !canContent(viewer, 'view', 'listing', listing)) throw gone();
   const isSaved = await isSavedBy(viewer, id);
   return toListing(listing, config, { isMine, isSaved });
 }
 
-export async function createListing(input, owner, config) {
-  const listing = await Listing.create({ ...input, ownerId: owner._id });
+/** `reviewListings` is a platform setting: when it is on, listings wait for approval like places do. */
+export async function createListing(input, owner, config, { reviewListings }) {
+  const status = reviewListings ? 'pending' : 'active';
+  const listing = await Listing.create({ ...input, status, ownerId: owner._id });
   return getListing(listing._id, owner, config);
 }
 
@@ -60,7 +64,7 @@ async function findMine(id, user) {
 }
 
 /** Replaces every editable field, so clearing an optional one really clears it. */
-export async function updateListing(id, input, user, config) {
+export async function updateListing(id, input, user, config, { reviewListings }) {
   const listing = await findMine(id, user);
   if (input.type !== listing.type) throw AppError.invalid('A listing cannot change its type.');
   const dropped = listing.photoIds.filter((photo) => !input.photoIds.includes(photo));
@@ -71,6 +75,10 @@ export async function updateListing(id, input, user, config) {
     ...(type === 'house' && { bedrooms: undefined }),
   };
   listing.set({ ...cleared, ...fields });
+  // Sent back earlier, or checked before it goes live: the new words are checked too. Hidden stays hidden.
+  if (listing.status !== 'hidden' && (reviewListings || ['pending', 'rejected'].includes(listing.status))) {
+    listing.set({ status: 'pending', reviewNote: undefined });
+  }
   await listing.save();
   await deletePhotos(config, dropped);
   return getListing(id, user, config);
@@ -79,6 +87,8 @@ export async function updateListing(id, input, user, config) {
 export async function setStatus(id, status, user, config) {
   const listing = await findMine(id, user);
   if (listing.status === 'hidden') throw AppError.forbidden('This listing was hidden by a moderator.');
+  if (!['active', 'closed'].includes(listing.status))
+    throw AppError.forbidden('This listing is not live yet.');
   listing.status = status;
   await listing.save();
   return getListing(id, user, config);
@@ -87,10 +97,14 @@ export async function setStatus(id, status, user, config) {
 export async function deleteListing(id, user, config) {
   const listing = await Listing.findById(id).lean();
   if (!listing) throw gone();
-  assertMayRemove(user, listing.ownerId);
+  assertMayRemove(user, listing.ownerId, 'listing', listing);
   await Listing.deleteOne({ _id: id });
   await forgetContent(id);
   await deletePhotos(config, listing.photoIds);
+  if (!isOwner(user, listing.ownerId)) {
+    const target = { targetKind: 'listing', targetId: listing._id, targetName: listing.title };
+    await recordAudit(user, { action: 'content.delete', ...target, targetUserId: listing.ownerId });
+  }
 }
 
 export async function getContact(id) {

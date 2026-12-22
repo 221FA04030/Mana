@@ -16,9 +16,15 @@ const OUTCOMES = {
   hidden: 'was hidden by an admin',
   restored: 'is visible again',
 };
-const ICONS = { like: 'favorite_fill', comment: 'chat_bubble', decision: 'check' };
+const ICONS = {
+  like: 'favorite_fill',
+  comment: 'chat_bubble',
+  decision: 'check',
+  announcement: 'campaign',
+};
 
-function sentence({ type, kind, actor, others, outcome }) {
+function sentence({ type, targetName, kind, actor, others, outcome }) {
+  if (type === 'announcement') return targetName;
   const { noun } = CONTENT[kind];
   if (type === 'decision') return `Your ${noun} ${OUTCOMES[outcome]}`;
   const more = others && ` and ${others} ${others === 1 ? 'other' : 'others'}`;
@@ -37,8 +43,13 @@ function News({ item }) {
           {isNew && <span className="sr-only">New: </span>}
           {sentence(item)}
         </span>
-        <span className="truncate text-body">{targetName}</span>
-        {note && <span className="text-body break-words">Reason: {note}</span>}
+        {type !== 'announcement' && <span className="truncate text-body">{targetName}</span>}
+        {note && (
+          <span className="text-body break-words">
+            {type !== 'announcement' && 'Reason: '}
+            {note}
+          </span>
+        )}
         <span className="text-small text-ink-muted">{timeAgo(at)}</span>
       </span>
     </>
@@ -52,7 +63,8 @@ function News({ item }) {
   );
 }
 
-function List() {
+/** The person's own notifications, marked read once they are seen. */
+export function NotificationList() {
   const news = usePages(['notifications', 'list'], '/notifications', {}, { staleTime: 0 });
   const { mutate: markRead } = useAction((until) => apiSend('POST', '/notifications/read', { until }), {
     refresh: [['notifications', 'unread']], // not the list: what is new stays marked while it is read
@@ -84,6 +96,6 @@ export const NotificationsPage = () => (
     icon="notifications"
     reason="Sign in to see likes, comments and decisions about what you publish."
   >
-    {() => <List />}
+    {() => <NotificationList />}
   </SignedIn>
 );

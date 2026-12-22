@@ -1,3 +1,6 @@
+import { lazy, Suspense } from 'react';
+import { Navigate } from 'react-router-dom';
+import { Skeleton } from '../components/Skeleton.jsx';
 import { LISTING_TYPES } from '../config/listingTypes.js';
 import { PLACE_TYPES } from '../config/placeTypes.js';
 import { CommunityPage } from '../features/community/CommunityPage.jsx';
@@ -18,7 +21,6 @@ import { HomePage } from '../features/home/HomePage.jsx';
 import { BrowsePage } from '../features/listings/BrowsePage.jsx';
 import { EditListingPage, NewListingPage } from '../features/listings/ListingFormPage.jsx';
 import { ListingPage } from '../features/listings/ListingPage.jsx';
-import { ReportsPage } from '../features/moderation/ReportsPage.jsx';
 import { NotificationsPage } from '../features/notifications/NotificationsPage.jsx';
 import { EditOfferPage, NewOfferPage } from '../features/offers/OfferFormPage.jsx';
 import { OfferPage } from '../features/offers/OfferPage.jsx';
@@ -27,10 +29,16 @@ import { PersonPage } from '../features/people/PersonPage.jsx';
 import { EditPlacePage, NewPlacePage } from '../features/places/PlaceFormPage.jsx';
 import { PlacePage } from '../features/places/PlacePage.jsx';
 import { PlacesPage } from '../features/places/PlacesPage.jsx';
-import { WaitingPage } from '../features/review/WaitingPage.jsx';
 import { SearchPage } from '../features/search/SearchPage.jsx';
 import { CrashPage, NotFoundPage } from './ErrorPages.jsx';
 import { Layout } from './Layout.jsx';
+
+const AdminApp = lazy(() => import('../features/admin/AdminApp.jsx'));
+const admin = (
+  <Suspense fallback={<Skeleton className="h-dvh" />}>
+    <AdminApp />
+  </Suspense>
+);
 
 /** Signing in, up and getting back in: the only pages anyone not signed in can open. */
 const authPages = [
@@ -69,8 +77,9 @@ const memberPages = [
   { path: 'offers/new', element: <NewOfferPage /> },
   { path: 'offers/:id', element: <OfferPage /> },
   { path: 'offers/:id/edit', element: <EditOfferPage /> },
-  { path: 'review', element: <WaitingPage /> },
-  { path: 'reports', element: <ReportsPage /> },
+  // Where these pages were before the admin area.
+  { path: 'review', element: <Navigate to="/admin/approvals" replace /> },
+  { path: 'reports', element: <Navigate to="/admin/reports" replace /> },
   { path: 'notifications', element: <NotificationsPage /> },
   { path: 'explore', element: <ExplorePage /> },
   { path: 'search', element: <SearchPage /> },
@@ -85,6 +94,9 @@ export const routes = [
   {
     element: <RequireAuth />,
     errorElement: <CrashPage />,
-    children: [{ element: <Layout />, children: memberPages }],
+    children: [
+      { path: 'admin/*', element: admin },
+      { element: <Layout />, children: memberPages },
+    ],
   },
 ];

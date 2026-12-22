@@ -5,7 +5,7 @@ import { ConfirmButton } from '../../components/ConfirmButton.jsx';
 import { FormError } from '../../components/Field.jsx';
 import { toolsClass } from '../../components/surfaces.js';
 import { apiSend } from '../../lib/api.js';
-import { useAction, useMe } from '../auth/useAuth.js';
+import { useAction } from '../auth/useAuth.js';
 import { ReasonForm } from '../moderation/ReasonForm.jsx';
 import { STATUS } from './kinds.js';
 
@@ -91,12 +91,11 @@ function AdminTools({ item, kind }) {
 
 /** What the owner and admins see on an item's page; nothing for everyone else. */
 export function ReviewTools({ item, kind, warning }) {
-  const { user } = useMe();
-  if (!item.review) return null;
+  if (!item.review) return null; // the API says who may decide about this one
   return (
     <>
       {item.isMine && <OwnerTools item={item} kind={kind} warning={warning} />}
-      {user?.role === 'admin' && <AdminTools key={item.review.version} item={item} kind={kind} />}
+      {item.review.canReview && <AdminTools key={item.review.version} item={item} kind={kind} />}
     </>
   );
 }

@@ -18,4 +18,10 @@ export const REVIEW = Object.freeze({
   REJECTED: 'rejected',
   HIDDEN: 'hidden',
 });
+/** Kept when an admin decides, to show who did and how long people wait. */
+export const reviewRecord = {
+  reviewedAt: Date,
+  reviewedBy: { type: ObjectId, ref: 'User' },
+  reviewMs: { type: Number, min: 0 }, // from being sent in to being decided
+};
 export const reviewStatus = { type: String, enum: Object.values(REVIEW), default: REVIEW.PENDING };

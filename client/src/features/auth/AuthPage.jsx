@@ -5,6 +5,7 @@ import { Field, Form, FormError } from '../../components/Field.jsx';
 import { PageHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { IconTile } from '../../components/IconTile.jsx';
+import { StateCard } from '../../components/StateCard.jsx';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { GoogleButton } from './GoogleButton.jsx';
 import { PasswordField } from './PasswordField.jsx';
@@ -49,6 +50,18 @@ export function AuthPage({ mode }) {
   if (user) return <Navigate to={next} replace />;
 
   const isSignup = mode === 'signup';
+  const isClosed = options?.registration === false;
+  if (isSignup && isClosed)
+    return (
+      <StateCard
+        isPage
+        icon="lock"
+        title="New accounts are closed for now"
+        action={<Button to="/login">Sign in</Button>}
+      >
+        If you already have an account, you can still sign in.
+      </StateCard>
+    );
   const isBusy = withEmail.isPending || withGoogle.isPending;
   const keepNext = next === '/' ? '' : `?next=${encodeURIComponent(next)}`;
 
@@ -165,12 +178,14 @@ export function AuthPage({ mode }) {
         </>
       )}
 
-      <p className="border-t border-border pt-6 text-center max-lg:flex max-lg:items-center max-lg:justify-center max-lg:gap-1 max-lg:pt-2 max-md:mt-auto text-reading text-ink-muted">
-        {other.ask}{' '}
-        <TextLink isTall to={`${other.to}${keepNext}`}>
-          {other.label}
-        </TextLink>
-      </p>
+      {!isClosed && (
+        <p className="border-t border-border pt-6 text-center max-lg:flex max-lg:items-center max-lg:justify-center max-lg:gap-1 max-lg:pt-2 max-md:mt-auto text-reading text-ink-muted">
+          {other.ask}{' '}
+          <TextLink isTall to={`${other.to}${keepNext}`}>
+            {other.label}
+          </TextLink>
+        </p>
+      )}
     </div>
   );
 }

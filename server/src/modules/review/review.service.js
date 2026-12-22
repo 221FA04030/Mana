@@ -1,11 +1,14 @@
 import { REVIEW } from '../../db/fields.js';
 import { AppError } from '../../utils/AppError.js';
-import { assertMayRemove, isAdmin, isOwner } from '../../utils/owner.js';
+import { can, canContent } from '../access/access.js';
+import { contentPermission, MODULE_NAMES, MODULES } from '../access/permissions.js';
+import { recordAudit } from '../audit/audit.js';
+import { assertMayRemove, isOwner } from '../../utils/owner.js';
 import { getPage } from '../../utils/pages.js';
 import { forgetContent } from '../content/forget.js';
 import { isSavedBy } from '../favourites/favourite.model.js';
-import { notifyDecision } from '../notifications/notify.js';
-import { closeReports } from '../reports/report.model.js';
+import { KINDS } from '../content/kinds.js';
+import { decide } from '../moderation/decide.js';
 import { deletePhotos } from '../uploads/cloudinary.js';
 
 const NEWEST = { createdAt: -1, _id: -1 };
@@ -27,9 +30,14 @@ export function reviewedContent({ Model, noun, toCard, toView, optional, prepare
 
   async function get(id, viewer, config) {
     const doc = await Model.findById(id).lean();
-    const access = { isMine: isOwner(viewer, doc?.ownerId), isAdmin: isAdmin(viewer) };
+    const access = { isMine: isOwner(viewer, doc?.ownerId), isAdmin: canContent(viewer, 'view', noun, doc) };
     if (!doc || (doc.status !== REVIEW.APPROVED && !access.isMine && !access.isAdmin)) throw gone();
-    const review = { status: doc.status, note: doc.reviewNote ?? null, version: doc.updatedAt };
+    const review = {
+      status: doc.status,
+      note: doc.reviewNote ?? null,
+      version: doc.updatedAt,
+      canReview: canContent(viewer, 'approve', noun, doc),
+    };
     return {
       ...(await toView(doc, config, access)),
       isMine: access.isMine,
@@ -44,8 +52,16 @@ export function reviewedContent({ Model, noun, toCard, toView, optional, prepare
 
     listMine: (user, { page }, config) => cards(Model.find({ ownerId: user._id }).sort(NEWEST), page, config),
 
-    listWaiting: ({ page }, config) =>
-      cards(Model.find({ status: REVIEW.PENDING }).sort(LONGEST_WAITING), page, config),
+    /** Only what this person may decide about. */
+    listWaiting(admin, { page }, config) {
+      const mine = MODULE_NAMES.filter(
+        (name) => MODULES[name].kind === noun && can(admin, contentPermission(name, 'approve')),
+      );
+      if (!mine.length) throw AppError.forbidden();
+      const types = mine.map((name) => MODULES[name].type).filter(Boolean);
+      const filter = { status: REVIEW.PENDING, ...(types.length && { type: { $in: types } }) };
+      return cards(Model.find(filter).sort(LONGEST_WAITING), page, config);
+    },
 
     async create(input, owner, config) {
       const doc = await Model.create({ ...(await prepare(input, owner)), ownerId: owner._id });
@@ -67,28 +83,22 @@ export function reviewedContent({ Model, noun, toCard, toView, optional, prepare
       return get(id, user, config);
     },
 
-    async review(id, { decision, note, version }, admin, config) {
-      const change = note
-        ? { $set: { status: decision, reviewNote: note } }
-        : { $set: { status: decision }, $unset: { reviewNote: 1 } };
-      const doc = await Model.findOneAndUpdate({ _id: id, updatedAt: new Date(version) }, change).lean();
-      if (!doc) {
-        if (!(await Model.exists({ _id: id }))) throw gone();
-        throw AppError.conflict(`This ${noun} changed while you were reading it. Reload and check it again.`);
-      }
-      if (decision === REVIEW.HIDDEN) await closeReports(id);
-      const news = { kind: noun, targetId: id, ownerId: doc.ownerId, actorId: admin._id };
-      await notifyDecision({ ...news, outcome: decision, note });
+    async review(id, decision, admin, config) {
+      await decide(noun, id, decision, admin);
       return get(id, admin, config);
     },
 
     async remove(id, user, config) {
       const doc = await Model.findById(id).lean();
       if (!doc) throw gone();
-      assertMayRemove(user, doc.ownerId);
+      assertMayRemove(user, doc.ownerId, noun, doc);
       await Model.deleteOne({ _id: id });
       await forgetContent(id);
       await deletePhotos(config, doc.photoIds);
+      if (!isOwner(user, doc.ownerId)) {
+        const target = { targetKind: noun, targetId: doc._id, targetName: KINDS[noun].name(doc) };
+        await recordAudit(user, { action: 'content.delete', ...target, targetUserId: doc.ownerId });
+      }
     },
   };
 }

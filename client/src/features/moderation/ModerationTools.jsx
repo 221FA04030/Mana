@@ -2,16 +2,19 @@ import { useState } from 'react';
 import { Button } from '../../components/Button.jsx';
 import { FormError } from '../../components/Field.jsx';
 import { toolsClass } from '../../components/surfaces.js';
+import { canContent, moduleOf } from '../../lib/access.js';
 import { useMe } from '../auth/useAuth.js';
 import { ReasonForm } from './ReasonForm.jsx';
 import { useModeration } from './useModeration.js';
 
-/** For admins, on posts and listings: those go live unchecked, so they can be hidden and brought back. */
+const WAITS = { pending: 'Waiting for approval', rejected: 'Needs changes', closed: 'Closed' };
+
+/** For staff, on posts and listings: those go live unchecked, so they can be hidden and brought back. */
 export function ModerationTools({ kind, item, isHidden }) {
   const { user } = useMe();
   const [isHiding, setHiding] = useState(false);
   const action = useModeration(kind, item.id);
-  if (user?.role !== 'admin') return null;
+  if (!canContent(user, moduleOf(kind, item.type), 'approve')) return null;
   let tools;
   if (isHidden) {
     tools = (
@@ -42,8 +45,11 @@ export function ModerationTools({ kind, item, isHidden }) {
   }
   return (
     <section aria-label="Moderation" className={toolsClass}>
-      <p className="text-body font-bold">Admin: {isHidden ? 'Hidden' : 'Live'}</p>
+      <p className="text-body font-bold">Admin: {isHidden ? 'Hidden' : (WAITS[item.status] ?? 'Live')}</p>
       {tools}
+      <Button to={`/admin/${moduleOf(kind, item.type)}/${item.id}`} variant="quiet" className="self-start">
+        Open in the dashboard
+      </Button>
       <FormError error={action.error} />
     </section>
   );

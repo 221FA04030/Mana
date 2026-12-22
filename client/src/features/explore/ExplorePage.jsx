@@ -2,16 +2,17 @@ import { IconLinkCard } from '../../components/CardLink.jsx';
 import { PageHeading } from '../../components/Heading.jsx';
 import { Page } from '../../components/Page.jsx';
 import { CARD_GRID } from '../../components/surfaces.js';
-import { MODULES } from '../../config/modules.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
+import { useModules } from '../auth/useModules.js';
 
 export function ExplorePage() {
   usePageTitle('Discover');
+  const modules = useModules();
   return (
     <Page>
       <PageHeading>Discover Tenali</PageHeading>
       <ul className={CARD_GRID}>
-        {MODULES.map((module) => {
+        {modules.map((module) => {
           const { key, label, icon, tile, about } = module;
           return (
             <li key={key}>

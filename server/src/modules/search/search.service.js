@@ -54,11 +54,13 @@ async function searchCategory({ key, kind, filter }, words, config, now) {
 }
 
 /** Results by category: the ones the words name come first. */
-export async function search(q, config, now = new Date()) {
+export async function search(q, config, { isShown = () => true, now = new Date() } = {}) {
   const words = toWords(q);
   if (!words.length) return [];
   const groups = await Promise.all(
-    CATEGORIES.map((category) => searchCategory(category, words, config, now)),
+    CATEGORIES.filter(({ key }) => isShown(key)).map((category) =>
+      searchCategory(category, words, config, now),
+    ),
   );
   return groups.filter(({ items, isNamed }) => items.length || isNamed).sort((a, b) => b.isNamed - a.isNamed);
 }

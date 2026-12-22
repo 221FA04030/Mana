@@ -5,6 +5,8 @@ const TONES = {
   green: 'bg-tile-green text-brand-green-dark',
   blue: 'bg-tile-blue text-ink',
   amber: 'bg-tile-amber text-gold-ink',
+  red: 'bg-coral-flash text-coral-deep',
+  gray: 'bg-tile-gray text-ink',
   dark: 'bg-ink/75 text-surface',
 };
 

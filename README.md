@@ -18,12 +18,29 @@ a MongoDB binary.
 To use a real database, copy `server/.env.example` to `server/.env`, fill in `MONGODB_URI`, and run
 `npm run dev`. Google sign-in and photo uploads switch on when their settings are filled in.
 
-New businesses, events and promotions wait for an admin's approval. To make an existing account an admin on a real database, run
-`npm run make-admin -w server -- someone@example.com`. The sample site has one ready: `admin@sample.invalid`,
-password `sample-admin`; approvals and reports are linked from its Profile page. It also has an ordinary account with
+New businesses, events and promotions wait for approval in the admin dashboard at `/admin`. The sample site has a Super
+Admin (`super@sample.invalid`, password `sample-super`) and a restricted Admin (`admin@sample.invalid`, password
+`sample-admin`). It also has an ordinary account with
 listings, saved items and notifications: `user@sample.invalid`, password `sample-user`.
 
 Sample data lives in `server/dev/`. Only `dev:sample` and the tests load it, never `npm start`.
+
+### Administrators
+
+Nobody becomes an administrator by signing up. On a real database, create the first Super Admin from the server:
+
+1. Sign up on the site as usual, with a strong password of your own.
+2. With that database in `server/.env`, run `npm run make-super-admin -w server -- someone@example.com`.
+3. Sign in again (the command signs the account out everywhere) and open `/admin`.
+
+After that, give roles in the dashboard: Users, open the person, Change role. Roles & Permissions has the built-in
+roles and makes new ones. Nobody can give more than they may do themselves, change their own role, or remove the last
+Super Admin. `npm run make-admin` still gives the restricted Admin role. Accounts that were `admin` before the dashboard
+have that role now.
+
+Permissions are listed in `server/src/modules/access/permissions.js` and checked by the API on every request; the pages only hide what would
+be refused. Active users, sign-ins, searches and views are counted from the day this version first runs, for 400
+days, without the words people searched for.
 
 ### Demo database
 
@@ -58,6 +75,8 @@ npm run lint
 npm test
 npm run build
 npm run test:browser   # needs Chrome; set CHROME_PATH if it is not in the default Windows location
+npm run test:design    # every page at several widths; add `-- site` or `-- admin` for one half
+npm run test:admin     # roles, direct addresses and the main admin tasks, in a real browser
 npm run test:site      # the built site as production serves it; run the build first
 ```
 

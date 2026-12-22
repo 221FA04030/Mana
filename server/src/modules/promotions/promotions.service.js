@@ -52,7 +52,7 @@ export async function runningPromotions(placement, limit, config, now = new Date
 }
 
 /** Checks the target is this person's own, and fills in what they may not choose. */
-async function prepare(input, user) {
+export async function preparePromotion(input, user) {
   const target = await findTarget(input.targetType, { _id: input.targetId, ownerId: user._id });
   if (!target) {
     const message = 'Choose one of your own approved places or events';
@@ -73,7 +73,7 @@ const content = reviewedContent({
     return toPromotion(doc, config, target);
   },
   optional: ['code', 'tone'],
-  prepare,
+  prepare: preparePromotion,
 });
 
 export const promotions = {

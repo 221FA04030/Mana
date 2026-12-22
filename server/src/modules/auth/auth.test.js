@@ -138,6 +138,13 @@ describe('Google sign-in', () => {
   it('says so when it is not set up', async () => {
     await google(browser()).expect(503);
     const { body } = await browser().get('/api/v1/auth/options');
-    expect(body.data).toEqual({ googleClientId: null, uploads: true, sample: false });
+    expect(body.data).toEqual({
+      googleClientId: null,
+      uploads: true,
+      sample: false,
+      registration: true,
+      maintenance: false,
+      switchedOff: [],
+    });
   });
 });

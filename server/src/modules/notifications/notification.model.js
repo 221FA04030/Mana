@@ -9,7 +9,7 @@ export const OUTCOMES = Object.freeze(['approved', 'rejected', 'hidden', 'restor
 /** News for one person about one thing they published. Repeats update it instead of piling up. */
 const notificationSchema = new mongoose.Schema({
   userId: person,
-  type: { type: String, enum: ['like', 'comment', 'decision'], required: true },
+  type: { type: String, enum: ['like', 'comment', 'decision', 'announcement'], required: true },
   kind: { type: String, required: true },
   targetId: { type: ObjectId, required: true },
   /** Who liked or commented since it was last read, latest last. A decision names nobody. */

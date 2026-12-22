@@ -275,7 +275,7 @@ const fill = async (page, label, value) =>
   page.locator(`::-p-aria([name="${label}"][role="textbox"])`).fill(value);
 const press = (page, name) => page.locator(`::-p-aria([name="${name}"][role="button"])`).click();
 const see = (page, text) =>
-  page.waitForFunction((t) => document.querySelector('main').innerText.includes(t), { timeout: 8000 }, text);
+  page.waitForFunction((t) => document.querySelector('main')?.innerText.includes(t), { timeout: 8000 }, text);
 
 /** A new person: sign up, change details, reload, sign out, sign back in. */
 async function checkAccount(browser) {
@@ -438,8 +438,9 @@ async function checkApproval(browser) {
   await admin.evaluate(() =>
     [...document.querySelectorAll('main a')].find((a) => a.textContent.includes('Meena Tailors')).click(),
   );
+  await see(admin, 'Internal notes');
   await press(admin, 'Approve');
-  await see(admin, 'Admin: Live');
+  await see(admin, 'Hide');
   await visitor.goto(search, { waitUntil: 'networkidle0' });
   await see(visitor, 'Meena Tailors');
   check('an approved business can be found', true);
@@ -466,12 +467,14 @@ async function checkApproval(browser) {
   check('the banner is labelled', banner?.text.includes('Sponsored'));
 
   await admin.goto(`${URL_}/reports`, { waitUntil: 'networkidle0' });
-  await see(admin, 'The game was last week.');
+  await see(admin, 'weekend badminton');
   await admin.screenshot({ path: `${OUT}reports.png`, fullPage: true });
+  await admin.evaluate(() => document.querySelector('main a[href^="/admin/reports/post/"]').click());
+  await see(admin, 'The game was last week.');
   await press(admin, 'Hide it');
-  await admin.type('input[name="note"]', 'The game is over');
-  await press(admin, 'Hide it');
-  await see(admin, 'Nothing has been reported');
+  await admin.type('textarea[name="reason"]', 'The game is over');
+  await admin.click('dialog[open] button[type="submit"]');
+  await see(admin, 'Resolved');
   await visitor.goto(`${URL_}/search?q=weekend%20badminton%20players`, { waitUntil: 'networkidle0' });
   await see(visitor, 'Nothing found');
   check('a reported post can be hidden', true);

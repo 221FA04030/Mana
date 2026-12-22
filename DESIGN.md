@@ -56,6 +56,17 @@ The sign-in, sign-up and password pages stand outside the main layout (`AuthLayo
 
 One primary button per view. A submit button is `lg`. A new variant goes into the component, never onto a page.
 
+## Admin pages
+
+`/admin` uses the same tokens and components in a frame of its own (`features/admin/AdminLayout.jsx`): a forest menu,
+a top bar with search, and pages up to `max-w-admin` wide. Its building blocks are in `features/admin/ui`:
+
+- `AdminHead` for the title and main action, `Panel` for every block, `MetricCard` for one number (`text-figure`).
+- `DataTable` for lists: a table from `lg`, one card per row below it. Never a table that scrolls sideways on a phone.
+- `FilterBar` and `Pager`, whose state is in the address; `ConfirmDialog` before anything with consequences.
+- `TimeChart` and `BarList`. One series is brand green; the second and third are `chart-2` and `chart-3`, always in that
+  order, with a legend. Unknown days are a gap, never zero, and every chart has its numbers as a table.
+
 ## Checks
 
 - `npm test -w client` includes `src/app/design.test.js`: no one-off sizes, raw colours or redrawn components.

@@ -21,13 +21,15 @@ export function listingsRoutes({ config, limits }) {
     res.json(await listings.listMine(req.user, req.valid.query, config));
   });
   router.post('/', withListing, async (req, res) => {
-    res.status(201).json({ data: await listings.createListing(req.valid.body, req.user, config) });
+    res
+      .status(201)
+      .json({ data: await listings.createListing(req.valid.body, req.user, config, req.settings) });
   });
   router.get('/:id', withId, async (req, res) => {
     res.json({ data: await listings.getListing(id(req), req.user, config) });
   });
   router.put('/:id', withId, withListing, async (req, res) => {
-    res.json({ data: await listings.updateListing(id(req), req.valid.body, req.user, config) });
+    res.json({ data: await listings.updateListing(id(req), req.valid.body, req.user, config, req.settings) });
   });
   router.patch('/:id/status', requireUser, withId, validBody(statusBody), async (req, res) => {
     res.json({ data: await listings.setStatus(id(req), req.valid.body.status, req.user, config) });

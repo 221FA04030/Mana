@@ -48,6 +48,8 @@ export function Contact({ listing }) {
 const NOTES = {
   active: () => 'This is your listing. Everyone can see it.',
   closed: (type) => `Marked "${type.closed}". Only you can see it.`,
+  pending: () => 'Waiting for approval. We check it before others can see it.',
+  rejected: () => 'This needs changes. Edit it to send it for another check.',
   hidden: () => 'A moderator hid this listing. Only you can see it.',
 };
 
@@ -65,11 +67,12 @@ export function OwnerTools({ listing, type }) {
   return (
     <div className={toolsClass}>
       <p className="text-small font-bold text-ink-muted">{NOTES[listing.status](type)}</p>
+      {listing.reviewNote && <p className="text-body break-words">Reason: {listing.reviewNote}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <Button to={`/listings/${listing.id}/edit`} variant="quiet">
           Edit
         </Button>
-        {listing.status !== 'hidden' && (
+        {['active', 'closed'].includes(listing.status) && (
           <Button
             disabled={isBusy}
             onClick={() => setStatus.mutate(isActive ? 'closed' : 'active')}

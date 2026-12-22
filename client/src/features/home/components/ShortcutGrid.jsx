@@ -1,16 +1,17 @@
 import { Link } from 'react-router-dom';
 import { IconTile } from '../../../components/IconTile.jsx';
 import { cardClass } from '../../../components/surfaces.js';
-import { MODULES } from '../../../config/modules.js';
+import { useModules } from '../../auth/useModules.js';
 
 /** Two rows of four on phones. Every other category is under Discover and in the menu. */
-const SHORTCUTS = MODULES.slice(0, 8);
+const MOST = 8;
 
 export function ShortcutGrid() {
+  const shortcuts = useModules().slice(0, MOST);
   return (
     <nav aria-label="Categories" className={`mx-4 px-2 py-3 ${cardClass}`}>
       <ul className="grid grid-cols-4 gap-y-2 text-center sm:grid-cols-8">
-        {SHORTCUTS.map(({ key, label, icon, tile, path }) => (
+        {shortcuts.map(({ key, label, icon, tile, path }) => (
           <li key={key}>
             <Link
               to={path}

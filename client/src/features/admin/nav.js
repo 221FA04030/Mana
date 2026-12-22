@@ -1,0 +1,88 @@
+import { contentPermission } from '../../lib/access.js';
+
+const section = (key, label, icon, noun) => ({
+  key,
+  to: `/admin/${key}`,
+  label,
+  icon,
+  noun,
+  need: contentPermission(key, 'view'),
+});
+
+/** The modules with a list of their own. `key` is the API's module name. */
+export const SECTIONS = [
+  section('community', 'Community', 'forum', 'post'),
+  section('marketplace', 'Buy & Sell', 'sell', 'listing'),
+  section('bikes', 'Bike Rentals', 'two_wheeler', 'bike'),
+  section('cars', 'Car Rentals', 'directions_car', 'car'),
+  section('houses', 'House Rentals', 'home_work', 'home'),
+  section('restaurants', 'Restaurants', 'restaurant', 'restaurant'),
+  section('streetfood', 'Street Food', 'ramen_dining', 'food stall'),
+  section('hotels', 'Hotels', 'hotel', 'hotel'),
+  section('services', 'Services', 'handyman', 'service'),
+  section('businesses', 'Businesses', 'storefront', 'business'),
+  section('events', 'Events', 'celebration', 'event'),
+  section('offers', 'Offers', 'campaign', 'offer'),
+];
+export const SECTION = Object.fromEntries(SECTIONS.map((item) => [item.key, item]));
+/** Modules whose content an administrator approves. */
+const APPROVES = SECTIONS.filter(({ key }) => key !== 'community').map(({ key }) =>
+  contentPermission(key, 'approve'),
+);
+
+/** The menu. `need` is a permission, or several of which one is enough; without it every administrator has it. */
+export const NAV = [
+  {
+    title: 'Overview',
+    items: [
+      { to: '/admin', label: 'Dashboard', icon: 'dashboard', isExact: true },
+      { to: '/admin/analytics', label: 'Analytics', icon: 'monitoring', need: 'analytics.view' },
+    ],
+  },
+  {
+    title: 'Management',
+    items: [
+      { to: '/admin/users', label: 'Users', icon: 'group', need: 'users.view' },
+      { to: '/admin/roles', label: 'Roles & Permissions', icon: 'shield_person', need: 'roles.view' },
+      ...SECTIONS,
+    ],
+  },
+  {
+    title: 'Moderation',
+    items: [
+      {
+        to: '/admin/approvals',
+        label: 'Approval Center',
+        icon: 'fact_check',
+        need: APPROVES,
+        count: 'waiting',
+      },
+      { to: '/admin/reports', label: 'Reports', icon: 'flag', need: 'reports.view', count: 'reports' },
+      { to: '/admin/moderation', label: 'Content Moderation', icon: 'gavel', need: 'community.view' },
+    ],
+  },
+  {
+    title: 'Communication',
+    items: [
+      { to: '/admin/notifications', label: 'Notifications', icon: 'notifications' },
+      { to: '/admin/announcements', label: 'Announcements', icon: 'campaign', need: 'announcements.view' },
+    ],
+  },
+  {
+    title: 'System',
+    items: [
+      { to: '/admin/audit', label: 'Audit Logs', icon: 'history', need: 'audit.view' },
+      { to: '/admin/settings', label: 'Platform Settings', icon: 'settings', need: 'settings.view' },
+      { to: '/admin/profile', label: 'Admin Profile', icon: 'person' },
+    ],
+  },
+];
+
+const ITEMS = NAV.flatMap(({ title, items }) => items.map((item) => ({ ...item, group: title })));
+
+export const mayOpen = (user, { need }) =>
+  !need || [need].flat().some((permission) => user.permissions.includes(permission));
+
+/** The menu item an address belongs to: /admin/users/42 is under Users. */
+export const itemFor = (pathname) =>
+  ITEMS.filter(({ to, isExact }) => pathname === to || (!isExact && pathname.startsWith(`${to}/`))).at(-1);

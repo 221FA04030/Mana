@@ -12,6 +12,7 @@
     "seed:demo": "node --env-file-if-exists=.env dev/seedDemo.js",
     "start": "node --env-file-if-exists=.env src/server.js",
     "make-admin": "node --env-file-if-exists=.env scripts/makeAdmin.js",
+    "make-super-admin": "node --env-file-if-exists=.env scripts/makeAdmin.js --super",
     "test": "vitest run"
   },
   "dependencies": {

@@ -12,7 +12,8 @@ export const REASONS = {
   other: 'Something else',
 };
 
-export function ReportButton({ kind, targetId }) {
+/** `look` is for the closed button: a comment has room only for a small one. */
+export function ReportButton({ kind, targetId, look = { variant: 'quiet' } }) {
   const [open, setOpen] = useState(false);
   const guard = useGuard();
   const report = useAction((body) => apiSend('POST', '/reports', body));
@@ -26,7 +27,7 @@ export function ReportButton({ kind, targetId }) {
   }
   if (!open) {
     return (
-      <Button onClick={() => guard(() => setOpen(true))} variant="quiet">
+      <Button onClick={() => guard(() => setOpen(true))} {...look}>
         Report
       </Button>
     );

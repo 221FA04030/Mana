@@ -18,4 +18,6 @@ postSchema.index({ status: 1, locality: 1, createdAt: -1 });
 postSchema.index({ status: 1, createdAt: -1 });
 postSchema.index({ authorId: 1, createdAt: -1 });
 
+postSchema.index({ createdAt: -1 });
+
 export const Post = mongoose.model('Post', postSchema);

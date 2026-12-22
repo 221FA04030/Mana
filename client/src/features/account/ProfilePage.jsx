@@ -6,6 +6,7 @@ import { LocalitySelect } from '../../components/LocalitySelect.jsx';
 import { Photo } from '../../components/Photo.jsx';
 import { cardClass } from '../../components/surfaces.js';
 import { apiSend } from '../../lib/api.js';
+import { isStaff } from '../../lib/access.js';
 import { uploadPhoto } from '../../lib/uploadPhoto.js';
 import { useAccountChange, useAuthOptions, useSignOut } from '../auth/useAuth.js';
 import { SignedIn } from './SignedIn.jsx';
@@ -135,9 +136,9 @@ export function ProfilePage() {
           <Button to="/activity" variant="quiet" className="self-start">
             Your activity
           </Button>
-          {user.role === 'admin' && (
-            <Button to="/review" variant="quiet" className="self-start">
-              Admin: approvals and reports
+          {isStaff(user) && (
+            <Button to="/admin" variant="soft" className="self-start">
+              Open the admin dashboard
             </Button>
           )}
           <DetailsForm user={user} />

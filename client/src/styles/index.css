@@ -15,11 +15,14 @@
   --color-brand-green: #00880c;
   --color-brand-green-dark: #006208;
   --color-brand-green-deep: #0a4d0f;
-  /* The welcome panel beside sign-in: a street at dusk */
+  /* The welcome panel beside sign-in, and the admin's menu: a street at dusk */
   --color-forest: #06301a;
   --color-forest-mid: #0c4425;
   --color-forest-soft: #175c35;
   --color-forest-line: #2f8050;
+  /* Charts: the first series is brand-green, then these, in this order. Checked for colour blindness. */
+  --color-chart-2: #2a78d6;
+  --color-chart-3: #b45309;
   --color-gold-ink: #4a3800;
   --color-coral-flash: #ffe6e6;
   --color-coral-red: #d92d20;
@@ -46,6 +49,7 @@
   --text-title: 1.0625rem; /* 17: every section heading */
   --text-headline: 1.25rem; /* 20: every page heading, a listing's price */
 
+  --text-figure: 1.5rem; /* 24: a number on the admin's cards */
   --text-input: 1rem; /* 16: typed text and buttons on the sign-in pages; phones zoom in on anything smaller */
   --text-welcome: clamp(
     1.375rem,
@@ -65,6 +69,7 @@
 
   /* Layout widths: max-w-page, max-w-reading, ... */
   --container-page: 64rem;
+  --container-admin: 90rem; /* admin pages: tables and charts use the width */
   --container-reading: 36rem;
   --container-form: 32rem;
   --container-narrow: 28rem;
@@ -76,6 +81,9 @@
   /* Component sizes, on top of the 4px spacing scale. Card heights are what their skeletons reserve. */
   --spacing-control: 2.75rem;
   --spacing-control-lg: 3.5rem; /* sign-in pages: 56 for thumbs, 52 beside the welcome panel (below) */
+  --spacing-sidebar: 15.5rem;
+  --spacing-sidebar-slim: 4.25rem;
+  --spacing-chart: 13rem;
   --spacing-card-post: 10.75rem;
   --spacing-rail-post: 16.5rem; /* the next card always shows, on the smallest phone too */
   --spacing-rail-row: 17rem; /* cards with the photo at the side */

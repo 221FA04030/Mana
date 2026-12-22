@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { AppError } from '../../utils/AppError.js';
-import { isAdmin } from '../../utils/owner.js';
+import { loadAccess } from '../access/access.js';
+import { touch } from '../analytics/track.js';
 import { User } from '../users/user.model.js';
 import { Session } from './session.model.js';
 
@@ -28,10 +29,15 @@ export function createSessions({ isProduction }) {
   const options = cookieOptions(isProduction);
 
   return {
-    async start(res, userId, { remember = true } = {}) {
+    async start(res, userId, { remember = true, device } = {}) {
       const token = randomBytes(32).toString('base64url');
       const lifetime = remember ? LIFETIME_MS : SHORT_LIFETIME_MS;
-      await Session.create({ tokenHash: hash(token), userId, expiresAt: new Date(Date.now() + lifetime) });
+      await Session.create({
+        tokenHash: hash(token),
+        userId,
+        device: device?.slice(0, 200),
+        expiresAt: new Date(Date.now() + lifetime),
+      });
       res.cookie(name, token, remember ? { ...options, maxAge: lifetime } : options);
     },
 
@@ -50,7 +56,12 @@ export function createSessions({ isProduction }) {
           expiresAt: { $gt: new Date() },
         }).lean();
         const user = session && (await User.findById(session.userId));
-        if (user) Object.assign(req, { user, session });
+        // A suspended account is signed out everywhere, whatever cookie it still has.
+        if (user && user.status !== 'suspended') {
+          await loadAccess(user);
+          Object.assign(req, { user, session });
+          touch(user);
+        }
       }
       next();
     },
@@ -58,14 +69,20 @@ export function createSessions({ isProduction }) {
 }
 
 export const endAllSessions = (userId) => Session.deleteMany({ userId });
+export const endOtherSessions = (userId, sessionId) =>
+  Session.deleteMany({ userId, _id: { $ne: sessionId } });
 
 export function requireUser(req, _res, next) {
   if (!req.user) throw AppError.signedOut();
   next();
 }
 
-export function requireAdmin(req, _res, next) {
-  if (!req.user) throw AppError.signedOut();
-  if (!isAdmin(req.user)) throw AppError.forbidden();
+/** For sensitive admin actions: the person signed in, or gave their password again, a short while ago. */
+export function requireRecent(req, _res, next) {
+  const { confirmedAt, createdAt } = req.session;
+  const since = Date.now() - new Date(confirmedAt ?? createdAt).getTime();
+  if (since > req.settings.confirmMinutes * 60_000) {
+    throw new AppError(403, 'confirm_needed', 'Confirm your password to do this.');
+  }
   next();
 }

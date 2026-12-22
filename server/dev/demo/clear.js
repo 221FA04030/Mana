@@ -1,4 +1,6 @@
 import mongoose from 'mongoose';
+import { ActiveDay } from '../../src/modules/analytics/analytics.model.js';
+import { ModerationNote } from '../../src/modules/moderation/note.model.js';
 import { Session } from '../../src/modules/auth/session.model.js';
 import { Event } from '../../src/modules/events/event.model.js';
 import { Favourite } from '../../src/modules/favourites/favourite.model.js';
@@ -50,6 +52,8 @@ export async function clearDemo() {
   await remove(Favourite, { $or: [{ targetId: gone }, { userId: byThem }] });
   await remove(Notification, { $or: [{ targetId: gone }, { userId: byThem }, { actorIds: byThem }] });
   await remove(Report, { $or: [{ targetId: gone }, { reporterId: byThem }] });
+  await remove(ModerationNote, { $or: [{ targetId: gone }, { authorId: byThem }] });
+  await remove(ActiveDay, { userId: byThem });
   await remove(Session, { userId: byThem });
   // Last: if anything above stops half way, the demo accounts still mark this as the demo database.
   await remove(User, { _id: byThem });

@@ -52,7 +52,7 @@ describe('a place', () => {
   it('lets an admin approve exactly what they saw', async () => {
     const { user, sent } = openApp('/places/f1', {
       ...as('admin'),
-      ...place(pending),
+      ...place({ review: { ...pending.review, canReview: true } }),
       'PATCH /places/f1/review': [200, { data: PLACE }],
     });
     await user.click(await screen.findByRole('button', { name: 'Approve' }));
@@ -64,7 +64,7 @@ describe('a place', () => {
   it('asks an admin for a reason when sending back', async () => {
     const { user, sent } = openApp('/places/f1', {
       ...as('admin'),
-      ...place(pending),
+      ...place({ review: { ...pending.review, canReview: true } }),
       'PATCH /places/f1/review': [200, { data: PLACE }],
     });
     await user.click(await screen.findByRole('button', { name: 'Send back' }));
@@ -124,6 +124,6 @@ describe('finding and adding places', () => {
 
   it('keeps the approval queue to admins', async () => {
     openApp('/review', as('user'));
-    expect(await screen.findByText('This page is for admins')).toBeInTheDocument();
+    expect(await screen.findByText('This page is for administrators')).toBeInTheDocument();
   });
 });

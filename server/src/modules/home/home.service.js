@@ -1,4 +1,5 @@
 import { REVIEW } from '../../db/fields.js';
+import { moduleOf } from '../access/permissions.js';
 import { Event } from '../events/event.model.js';
 import { toEventCard } from '../events/event.view.js';
 import { Listing } from '../listings/listing.model.js';
@@ -28,9 +29,15 @@ async function nearFirst(Model, filter, limit, locality) {
 }
 
 /** Everything Home shows, in one answer. Only published, approved and current content. */
-export async function getHome({ locality }, viewer, config, now = new Date()) {
-  const listings = (type, limit) => nearFirst(Listing, { status: 'active', type }, limit, locality);
-  const places = (type, limit) => nearFirst(Place, { status: REVIEW.APPROVED, type }, limit, locality);
+export async function getHome({ locality }, viewer, config, { isShown = () => true, now = new Date() } = {}) {
+  /** Nothing of a feature that is switched off. */
+  const ifShown = (module, find) => (isShown(module) ? find() : []);
+  const listings = (type, limit) =>
+    ifShown(moduleOf('listing', type), () => nearFirst(Listing, { status: 'active', type }, limit, locality));
+  const places = (type, limit) =>
+    ifShown(moduleOf('place', type), () =>
+      nearFirst(Place, { status: REVIEW.APPROVED, type }, limit, locality),
+    );
 
   const [
     banners,
@@ -47,8 +54,8 @@ export async function getHome({ locality }, viewer, config, now = new Date()) {
     businesses,
     offers,
   ] = await Promise.all([
-    runningPromotions('banner', 8, config, now),
-    nearFirst(Post, { status: 'published' }, 10, locality),
+    ifShown('offers', () => runningPromotions('banner', 8, config, now)),
+    ifShown('community', () => nearFirst(Post, { status: 'published' }, 10, locality)),
     listings('product', 10),
     listings('bike', 5),
     listings('car', 5),
@@ -56,13 +63,15 @@ export async function getHome({ locality }, viewer, config, now = new Date()) {
     places('street-food', 5),
     places('restaurant', 5),
     places('hotel', 5),
-    Event.find({ status: REVIEW.APPROVED, endsAt: { $gt: now } })
-      .sort({ startsAt: 1 })
-      .limit(5)
-      .lean(),
+    ifShown('events', () =>
+      Event.find({ status: REVIEW.APPROVED, endsAt: { $gt: now } })
+        .sort({ startsAt: 1 })
+        .limit(5)
+        .lean(),
+    ),
     places('service', 4),
     places('business', 4),
-    runningPromotions('offer', 4, config, now),
+    ifShown('offers', () => runningPromotions('offer', 4, config, now)),
   ]);
   const [liked] = await Promise.all([
     likedIds(posts, viewer),

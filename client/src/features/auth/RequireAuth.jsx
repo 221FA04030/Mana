@@ -2,8 +2,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Logo } from '../../components/Logo.jsx';
 import { Spinner } from '../../components/Spinner.jsx';
-import { LoadError } from '../../components/StateCard.jsx';
-import { hasSignedOut, useMe, useRecheckOnRestore } from './useAuth.js';
+import { LoadError, StateCard } from '../../components/StateCard.jsx';
+import { isStaff } from '../../lib/access.js';
+import { hasSignedOut, useAuthOptions, useMe, useRecheckOnRestore } from './useAuth.js';
 
 /** Where sign-in should lead back to; nothing for Home, which is where it leads anyway. */
 export function loginPath({ pathname, search, hash }) {
@@ -35,6 +36,16 @@ export function RequireAuth() {
   const client = useQueryClient();
   useRecheckOnRestore();
 
+  const maintenance = useAuthOptions()?.maintenance;
+
+  if (user && maintenance && !isStaff(user))
+    return (
+      <div className="mx-auto max-w-narrow px-4 pt-16">
+        <StateCard isPage icon="handyman" title="Mana Tenali is being looked after">
+          {typeof maintenance === 'string' ? maintenance : 'Please come back soon.'}
+        </StateCard>
+      </div>
+    );
   if (user) return <Outlet />;
   if (user === null) return <Navigate to={hasSignedOut(client) ? '/login' : loginPath(location)} replace />;
   if (isError)

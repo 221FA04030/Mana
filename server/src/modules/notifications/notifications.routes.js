@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { Announcement } from '../announcements/announcement.model.js';
 import { validBody, validQuery } from '../../middleware/validate.js';
 import { getPage, pageField } from '../../utils/pages.js';
 import { requireUser } from '../auth/sessions.js';
@@ -7,6 +8,28 @@ import { KINDS, loadTargets } from '../content/kinds.js';
 import { User } from '../users/user.model.js';
 import { toAuthor } from '../users/user.view.js';
 import { Notification } from './notification.model.js';
+
+/** The messages from Mana Tenali among these notifications, by id. */
+async function announcementsOf(notifications) {
+  const ids = notifications.filter((n) => n.type === 'announcement').map((n) => n.targetId);
+  const found = ids.length ? await Announcement.find({ _id: { $in: ids } }).lean() : [];
+  return new Map(found.map((doc) => [String(doc._id), doc]));
+}
+
+const toAnnouncementNews = (n, { title, body }) => ({
+  id: String(n._id),
+  type: n.type,
+  kind: n.kind,
+  targetId: String(n.targetId),
+  targetName: title,
+  canOpen: false,
+  actor: null,
+  others: 0,
+  outcome: null,
+  note: body,
+  at: n.at,
+  isNew: !n.isRead,
+});
 
 const readBody = z.strictObject({ until: z.iso.datetime() });
 
@@ -26,8 +49,14 @@ export function notificationsRoutes({ config }) {
   router.get('/', validQuery(z.object(pageField)), async (req, res) => {
     const mine = Notification.find({ userId: req.user._id }).sort({ at: -1, _id: -1 });
     const { docs, meta } = await getPage(mine, req.valid.query.page);
-    const [targetOf, actorOf] = await Promise.all([loadTargets(docs), latestActors(docs)]);
+    const [targetOf, actorOf, announcements] = await Promise.all([
+      loadTargets(docs),
+      latestActors(docs),
+      announcementsOf(docs),
+    ]);
     const data = docs.flatMap((n) => {
+      const announcement = announcements.get(String(n.targetId));
+      if (announcement) return [toAnnouncementNews(n, announcement)];
       const target = targetOf(n.targetId);
       if (!target) return [];
       const actor = actorOf(n.actorIds.at(-1));

@@ -1,9 +1,11 @@
 const TIMEOUT_MS = 20_000;
 
 export class ApiError extends Error {
-  constructor(message, status, details = []) {
+  constructor(message, status, details = [], code) {
     super(message);
     this.status = status;
+    /** The API's own name for the problem, for the few that need more than their message. */
+    this.code = code;
     /** Messages by form field, for example { email: 'Enter a valid email' }. */
     this.fields = Object.fromEntries(details.map(({ field, message: text }) => [field, text]));
   }
@@ -22,15 +24,34 @@ async function request(url, { signal, ...init } = {}) {
   if (response.status === 204) return null;
   const body = await response.json().catch(() => null);
   if (!response.ok || !body) {
-    const { message = 'Something went wrong. Please try again.', details } = body?.error ?? {};
-    throw new ApiError(message, response.status, details);
+    const { message = 'Something went wrong. Please try again.', details, code } = body?.error ?? {};
+    throw new ApiError(message, response.status, details, code);
   }
   return body;
 }
 
-export function apiGet(path, { query = {}, signal } = {}) {
+function urlOf(path, query) {
   const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value));
-  return request(`/api/v1${path}${params.size ? `?${params}` : ''}`, { signal });
+  return `/api/v1${path}${params.size ? `?${params}` : ''}`;
+}
+
+export const apiGet = (path, { query = {}, signal } = {}) => request(urlOf(path, query), { signal });
+
+/** Saves a file the API makes, under the name the API gave it. */
+export async function apiDownload(path, query = {}) {
+  const response = await fetch(urlOf(path, query)).catch(() => null);
+  if (!response?.ok) {
+    const body = await response?.json().catch(() => null);
+    throw new ApiError(
+      body?.error?.message ?? 'The download did not work. Please try again.',
+      response?.status ?? 0,
+    );
+  }
+  const url = URL.createObjectURL(await response.blob());
+  const name = /filename="?([^";]+)/.exec(response.headers.get('Content-Disposition') ?? '')?.[1];
+  const link = Object.assign(document.createElement('a'), { href: url, download: name ?? 'mana-tenali.csv' });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 export function apiSend(method, path, body) {
