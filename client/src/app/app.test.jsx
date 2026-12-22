@@ -48,13 +48,13 @@ describe('Home', () => {
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(headings).toEqual([
       'Quick Services',
+      'Community',
       'Buy & Sell',
       'Bike Rentals',
       'Car Rentals',
       'House Rentals',
       'Food & Restaurants',
       'Events',
-      'Community',
       "What's Happening in Tenali",
       'Local Businesses',
       'Explore Local Businesses',

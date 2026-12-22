@@ -19,6 +19,17 @@ const placeLink = (Card) => (item) => (
  */
 const CATEGORIES = [
   {
+    id: 'sec-community',
+    modules: ['community'],
+    title: 'Community',
+    about: 'Posts and updates from people nearby',
+    seeAll: '/community',
+    items: (home) => home.community,
+    empty: 'No posts yet.',
+    width: WIDE,
+    card: (post) => <PostCard post={post} />,
+  },
+  {
     id: 'sec-marketplace',
     modules: ['marketplace'],
     title: 'Buy & Sell',
@@ -84,17 +95,6 @@ const CATEGORIES = [
     width: WIDE,
     card: (item) => <EventCard item={item} />,
   },
-  {
-    id: 'sec-community',
-    modules: ['community'],
-    title: 'Community',
-    about: 'Posts and updates from people nearby',
-    seeAll: '/community',
-    items: (home) => home.community,
-    empty: 'No posts yet.',
-    width: WIDE,
-    card: (post) => <PostCard post={post} />,
-  },
 ];
 
 const LOCAL_BUSINESSES = {
@@ -132,7 +132,7 @@ function CategorySection({ category, query: { data, isError } }) {
   );
 }
 
-/** From Buy & Sell to Community, each a sideways row of what is really there. `query` is Home's one request. */
+/** From Community to Events, each a sideways row of what is really there. `query` is Home's one request. */
 export const CategorySections = ({ query }) =>
   CATEGORIES.map((category) => <CategorySection key={category.id} category={category} query={query} />);
 
