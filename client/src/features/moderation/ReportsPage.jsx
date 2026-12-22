@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Button } from '../../components/Button.jsx';
 import { FormError } from '../../components/Field.jsx';
-import { PagedList, quietButton } from '../../components/PagedList.jsx';
+import { PagedList } from '../../components/PagedList.jsx';
 import { REASONS } from '../../components/ReportButton.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
+import { WIDE_GRID, cardClass } from '../../components/surfaces.js';
 import { CONTENT } from '../../config/content.js';
 import { timeAgo } from '../../lib/format.js';
 import { usePages } from '../../lib/usePages.js';
@@ -17,16 +19,16 @@ function Reported({ item }) {
   const action = useModeration(kind, id);
   const { page, noun } = CONTENT[kind];
   return (
-    <article className="flex h-full flex-col gap-3 rounded-2xl border border-border p-3">
+    <article className={`flex h-full flex-col gap-3 p-3 ${cardClass}`}>
       <div>
-        <p className="text-[12px] text-ink-muted">
+        <p className="text-small text-ink-muted">
           {count === 1 ? '1 report' : `${count} reports`} about a {noun} · {timeAgo(since)}
         </p>
-        <Link to={`${page}/${id}`} className="line-clamp-3 text-[14px] font-bold break-words underline">
+        <Link to={`${page}/${id}`} className="line-clamp-3 text-reading font-bold break-words underline">
           {card.title ?? card.name ?? card.text}
         </Link>
       </div>
-      <ul aria-label="What people said" className="flex flex-col gap-1 text-[13px]">
+      <ul aria-label="What people said" className="flex flex-col gap-1 text-body">
         {reports.map(({ reason, note }, i) => (
           <li key={i} className="break-words">
             <span className="font-bold">{REASONS[reason]}</span>
@@ -44,18 +46,13 @@ function Reported({ item }) {
       ) : (
         <div className="mt-auto flex flex-wrap gap-2">
           {!isHidden && (
-            <button type="button" onClick={() => setHiding(true)} className={quietButton}>
+            <Button onClick={() => setHiding(true)} variant="quiet">
               Hide it
-            </button>
+            </Button>
           )}
-          <button
-            type="button"
-            disabled={action.isPending}
-            onClick={() => action.mutate({ step: 'keep' })}
-            className={quietButton}
-          >
+          <Button disabled={action.isPending} onClick={() => action.mutate({ step: 'keep' })} variant="quiet">
             {isHidden ? 'Close, already hidden' : 'Nothing wrong'}
-          </button>
+          </Button>
         </div>
       )}
       <FormError error={action.error} />
@@ -68,7 +65,7 @@ function Reports() {
   return (
     <PagedList
       pages={reported}
-      className="grid gap-3 md:grid-cols-2"
+      className={WIDE_GRID}
       errorTitle="Reports didn't load"
       empty={<StateCard icon="check" title="Nothing has been reported" />}
     >

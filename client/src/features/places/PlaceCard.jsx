@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { CardLink } from '../../components/CardLink.jsx';
+import { cardClass } from '../../components/surfaces.js';
 import { BusinessCard, FoodCard, ServiceRow, StayCard } from '../home/components/cards.jsx';
 
 const CARDS = { 'street-food': FoodCard, restaurant: FoodCard, hotel: StayCard, business: BusinessCard };
@@ -7,15 +8,15 @@ const CARDS = { 'street-food': FoodCard, restaurant: FoodCard, hotel: StayCard, 
 export function PlaceCard({ item }) {
   if (item.type === 'service') {
     return (
-      <div className="h-full rounded-2xl border border-border bg-surface shadow-xs">
+      <div className={`h-full ${cardClass}`}>
         <ServiceRow item={item} />
       </div>
     );
   }
   const Card = CARDS[item.type];
   return (
-    <Link to={`/places/${item.id}`} className="block h-full rounded-2xl">
+    <CardLink to={`/places/${item.id}`}>
       <Card item={item} />
-    </Link>
+    </CardLink>
   );
 }

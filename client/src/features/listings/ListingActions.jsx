@@ -1,8 +1,8 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '../../components/Button.jsx';
 import { ConfirmButton } from '../../components/ConfirmButton.jsx';
 import { FormError } from '../../components/Field.jsx';
-import { quietButton } from '../../components/PagedList.jsx';
-import { pillButton } from '../../components/StateCard.jsx';
+import { toolsClass } from '../../components/surfaces.js';
 import { apiSend } from '../../lib/api.js';
 import { useAction, useGuard } from '../auth/useAuth.js';
 
@@ -14,14 +14,14 @@ export function Contact({ listing }) {
   if (!phone) {
     return (
       <>
-        <button
-          type="button"
+        <Button
           disabled={contact.isPending}
           onClick={() => guard(() => contact.mutate())}
-          className={`${pillButton} h-11 w-full disabled:opacity-60`}
+          size="lg"
+          className="w-full"
         >
           Show phone number
-        </button>
+        </Button>
         <FormError error={contact.error} />
       </>
     );
@@ -29,20 +29,18 @@ export function Contact({ listing }) {
   const text = encodeURIComponent(`Hi, I saw "${listing.title}" on Mana Tenali. Is it still available?`);
   return (
     <div className="flex flex-wrap gap-2">
-      <a
-        href={`tel:${phone}`}
-        className={`${pillButton} inline-flex h-11 flex-1 items-center justify-center whitespace-nowrap`}
-      >
+      <Button href={`tel:${phone}`} size="lg" className="flex-1 whitespace-nowrap">
         Call {phone}
-      </a>
-      <a
+      </Button>
+      <Button
         href={`https://wa.me/${phone.slice(1)}?text=${text}`}
         target="_blank"
         rel="noreferrer"
-        className={`${quietButton} inline-flex h-11 items-center`}
+        variant="quiet"
+        size="lg"
       >
         WhatsApp
-      </a>
+      </Button>
     </div>
   );
 }
@@ -65,21 +63,20 @@ export function OwnerTools({ listing, type }) {
   const isBusy = setStatus.isPending || remove.isPending;
   const leave = () => navigate('/activity', { replace: true });
   return (
-    <div className="flex flex-col gap-2 rounded-2xl bg-surface-soft p-3">
-      <p className="text-[12px] font-bold text-ink-muted">{NOTES[listing.status](type)}</p>
+    <div className={toolsClass}>
+      <p className="text-small font-bold text-ink-muted">{NOTES[listing.status](type)}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <Link to={`/listings/${listing.id}/edit`} className={quietButton}>
+        <Button to={`/listings/${listing.id}/edit`} variant="quiet">
           Edit
-        </Link>
+        </Button>
         {listing.status !== 'hidden' && (
-          <button
-            type="button"
+          <Button
             disabled={isBusy}
             onClick={() => setStatus.mutate(isActive ? 'closed' : 'active')}
-            className={quietButton}
+            variant="quiet"
           >
             {isActive ? `Mark as ${type.closed.toLowerCase()}` : 'Show it again'}
-          </button>
+          </Button>
         )}
         <ConfirmButton
           label="Delete"

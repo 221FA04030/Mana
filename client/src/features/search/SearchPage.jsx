@@ -1,8 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
+import { Button, TextLink } from '../../components/Button.jsx';
 import { ContentCard } from '../../components/ContentCard.jsx';
+import { PageHeading, SectionHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
-import { LoadError, pillButton, StateCard } from '../../components/StateCard.jsx';
+import { Page } from '../../components/Page.jsx';
+import { Skeleton } from '../../components/Skeleton.jsx';
+import { LoadError, StateCard } from '../../components/StateCard.jsx';
+import { CARD_GRID } from '../../components/surfaces.js';
 import { MODULES, TILE_CLASSES } from '../../config/modules.js';
 import { apiGet } from '../../lib/api.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
@@ -13,11 +18,7 @@ const NothingFound = ({ query }) => (
   <StateCard
     icon="search"
     title={`Nothing found for "${query}"`}
-    action={
-      <Link to="/explore" className={pillButton}>
-        Browse categories
-      </Link>
-    }
+    action={<Button to="/explore">Browse categories</Button>}
   >
     Try a simpler word, like &quot;bike&quot; or &quot;biryani&quot;.
   </StateCard>
@@ -26,10 +27,10 @@ const NothingFound = ({ query }) => (
 const CategoryChip = ({ module }) => (
   <Link
     to={module.path}
-    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[12px] font-bold ${TILE_CLASSES[module.tile]}`}
+    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-body font-bold ${TILE_CLASSES[module.tile]}`}
   >
     <Icon name={module.icon} size={16} />
-    {module.label}
+    <span className="text-ink">{module.label}</span>
   </Link>
 );
 
@@ -40,18 +41,16 @@ function Group({ group }) {
   return (
     <section aria-label={label} className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-extrabold">{label}</h2>
+        <SectionHeading>{label}</SectionHeading>
         {hasMore && (
-          <Link
-            to={all}
-            aria-label={`See all in ${label}`}
-            className="text-[13px] font-bold text-brand-green"
-          >
-            See All
-          </Link>
+          <span className="shrink-0 text-body">
+            <TextLink to={all} aria-label={`See all in ${label}`}>
+              See All
+            </TextLink>
+          </span>
         )}
       </div>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className={CARD_GRID}>
         {items.map((item) => (
           <li key={item.id} className="min-w-0">
             <ContentCard kind={kind} item={item} />
@@ -97,21 +96,12 @@ export function SearchPage() {
   let content;
   if (!query) content = <StateCard icon="search" title="Type what you're looking for above" />;
   else if (isError) content = <LoadError title="Search isn't available" error={error} onRetry={refetch} />;
-  else if (isPending)
-    content = (
-      <div
-        role="status"
-        aria-label="Loading"
-        className="h-40 rounded-2xl bg-tile-gray motion-safe:animate-pulse"
-      />
-    );
+  else if (isPending) content = <Skeleton className="h-40" />;
   else content = <Results groups={data} query={query} />;
   return (
-    <div className="flex flex-col gap-4 px-4">
-      <h1 className="text-[17px] font-extrabold break-words">
-        {query ? `Results for "${query}"` : 'Search Tenali'}
-      </h1>
+    <Page>
+      <PageHeading>{query ? `Results for "${query}"` : 'Search Tenali'}</PageHeading>
       {content}
-    </div>
+    </Page>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { quietButton } from './PagedList.jsx';
+import { Button } from './Button.jsx';
 
 /** The phone's own share sheet where there is one; otherwise copies the link. */
 export function ShareButton({ title, path }) {
@@ -21,11 +21,11 @@ export function ShareButton({ title, path }) {
   }
 
   return (
-    <span className="inline-flex flex-wrap items-center gap-2">
-      <button type="button" onClick={share} className={quietButton}>
+    <span className="inline-flex flex-wrap items-center">
+      <Button onClick={share} variant="quiet">
         Share
-      </button>
-      <span role="status" className="text-[12px] font-semibold break-all text-brand-green">
+      </Button>
+      <span role="status" className="text-small font-semibold break-all not-empty:ml-2 text-brand-green">
         {note}
       </span>
     </span>

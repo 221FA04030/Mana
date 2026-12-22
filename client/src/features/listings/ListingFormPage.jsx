@@ -1,19 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Button } from '../../components/Button.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
-import { Field, FormError, inputClass } from '../../components/Field.jsx';
+import { Field, Form, FormError, Select, TextArea } from '../../components/Field.jsx';
 import { LocalitySelect } from '../../components/LocalitySelect.jsx';
 import { PhotoPicker } from '../../components/PhotoPicker.jsx';
-import { pillButton, StateCard } from '../../components/StateCard.jsx';
-import { TextArea } from '../../components/TextArea.jsx';
+import { StateCard } from '../../components/StateCard.jsx';
 import { TypeChoice } from '../../components/TypeChoice.jsx';
 import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { apiGet, apiSend } from '../../lib/api.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useAction, useAuthOptions } from '../auth/useAuth.js';
-
-const labelClass = 'flex flex-col gap-1 text-[13px] font-bold';
 
 /** Form boxes hold text; an empty number box means "not given", never zero. */
 const READ = {
@@ -53,17 +51,13 @@ function ExtraField({ field, value, error }) {
     );
   }
   return (
-    <label className={labelClass}>
-      {label}
-      <select name={name} defaultValue={String(value ?? initial)} className={`${inputClass} font-normal`}>
-        {Object.entries(options).map(([key, text]) => (
-          <option key={key} value={key}>
-            {text}
-          </option>
-        ))}
-      </select>
-      {error && <span className="text-[12px] font-semibold text-coral-red">{error}</span>}
-    </label>
+    <Select
+      label={label}
+      name={name}
+      options={options}
+      defaultValue={String(value ?? initial)}
+      error={error}
+    />
   );
 }
 
@@ -90,7 +84,7 @@ function ListingForm({ typeKey, listing, user }) {
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex max-w-lg flex-col gap-3">
+    <Form onSubmit={onSubmit}>
       <Field label="Title" maxLength={100} hint={type.titleHint} {...text('title')} />
       <Field label={type.priceLabel} type="number" inputMode="numeric" min={1} {...text('price')} />
       {type.fields.map((field) => (
@@ -130,14 +124,10 @@ function ListingForm({ typeKey, listing, user }) {
         {...text('phone')}
       />
       <FormError error={save.error} />
-      <button
-        type="submit"
-        disabled={save.isPending || isUploading}
-        className={`${pillButton} h-11 disabled:opacity-60`}
-      >
+      <Button type="submit" disabled={save.isPending || isUploading} size="lg">
         {save.isPending ? 'Saving…' : listing ? 'Save changes' : 'Publish'}
-      </button>
-    </form>
+      </Button>
+    </Form>
   );
 }
 

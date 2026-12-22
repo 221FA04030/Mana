@@ -3,6 +3,9 @@ import { ContactLinks } from '../../components/ContactLinks.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { Facts } from '../../components/Facts.jsx';
 import { Gallery } from '../../components/Gallery.jsx';
+import { PageHeading } from '../../components/Heading.jsx';
+import { Description, DetailLayout, Page } from '../../components/Page.jsx';
+import { Rating } from '../../components/Rating.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
 import { SaveButton } from '../../components/SaveButton.jsx';
 import { ShareButton } from '../../components/ShareButton.jsx';
@@ -24,37 +27,30 @@ function Place({ place }) {
     ['Location', joinParts(place.address, place.locality)],
   ];
   return (
-    <article className="grid gap-5 md:grid-cols-2">
-      <Gallery photos={place.photos} name={place.name} type={type} />
-      <div className="flex min-w-0 flex-col gap-4">
-        <div>
-          <p className="text-[12px] font-bold text-brand-green">{place.category}</p>
-          <h1 className="text-[20px] leading-tight font-extrabold break-words">{place.name}</h1>
-          {place.rating && (
-            <p className="mt-1 text-[13px] font-bold">
-              <span aria-hidden="true">★ </span>
-              <span className="sr-only">Rated </span>
-              {place.rating.toFixed(1)}{' '}
-              <span className="font-normal text-ink-muted">({place.ratingCount} ratings)</span>
-            </p>
-          )}
-        </div>
-        <ReviewTools item={place} kind={KINDS.place} />
-        <ContactLinks
-          phone={place.phone}
-          where={place.address ? [place.name, place.address, place.locality] : []}
-        />
-        <Facts rows={rows} />
-        {place.description && (
-          <p className="text-[14px] leading-relaxed break-words whitespace-pre-line">{place.description}</p>
+    <DetailLayout media={<Gallery photos={place.photos} name={place.name} type={type} />}>
+      <div>
+        <p className="text-small font-bold text-brand-green">{place.category}</p>
+        <PageHeading>{place.name}</PageHeading>
+        {place.rating && (
+          <p className="mt-1 flex items-center gap-1 text-body">
+            <Rating value={place.rating} />
+            <span className="text-ink-muted">({place.ratingCount} ratings)</span>
+          </p>
         )}
-        <div className="flex flex-wrap items-center gap-2">
-          {!place.isMine && isLive(place) && <SaveButton kind="place" item={place} />}
-          <ShareButton title={place.name} path={`/places/${place.id}`} />
-          {!place.isMine && isLive(place) && <ReportButton kind="place" targetId={place.id} />}
-        </div>
       </div>
-    </article>
+      <ReviewTools item={place} kind={KINDS.place} />
+      <ContactLinks
+        phone={place.phone}
+        where={place.address ? [place.name, place.address, place.locality] : []}
+      />
+      <Facts rows={rows} />
+      <Description>{place.description}</Description>
+      <div className="flex flex-wrap items-center gap-2">
+        {!place.isMine && isLive(place) && <SaveButton kind="place" item={place} />}
+        <ShareButton title={place.name} path={`/places/${place.id}`} />
+        {!place.isMine && isLive(place) && <ReportButton kind="place" targetId={place.id} />}
+      </div>
+    </DetailLayout>
   );
 }
 
@@ -63,7 +59,7 @@ export function PlacePage() {
   const place = useReviewed(KINDS.place, id);
   usePageTitle(place.data?.name ?? 'Place');
   return (
-    <div className="px-4">
+    <Page>
       <DetailState
         query={place}
         icon="storefront"
@@ -72,6 +68,6 @@ export function PlacePage() {
       >
         {(data) => <Place key={data.id} place={data} />}
       </DetailState>
-    </div>
+    </Page>
   );
 }

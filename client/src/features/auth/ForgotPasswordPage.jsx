@@ -1,6 +1,7 @@
-import { Link } from 'react-router-dom';
+import { Button } from '../../components/Button.jsx';
+import { PageHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
-import { pillButton } from '../../components/StateCard.jsx';
+import { IconTile } from '../../components/IconTile.jsx';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { useAuthOptions } from './useAuth.js';
 
@@ -15,19 +16,17 @@ export function ForgotPasswordPage() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <span className="mb-1 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-tile-green text-brand-green">
-          <Icon name="lock_reset" size={24} />
+        <span className="mb-1">
+          <IconTile icon="lock_reset" tile="green" />
         </span>
-        <h1 className="font-display text-[26px] leading-tight font-bold text-brand-green-deep">
-          Forgot your password?
-        </h1>
-        <p className="text-[14px] text-ink-muted">
+        <PageHeading>Forgot your password?</PageHeading>
+        <p className="text-reading text-ink-muted">
           Mana Tenali can&apos;t send password reset emails yet. Here is how to get back in.
         </p>
       </div>
-      <ul className="flex flex-col gap-3 text-[14px]">
+      <ul className="flex flex-col gap-3 text-reading">
         {hasGoogle && (
-          <li className="flex gap-3 rounded-2xl bg-surface-soft p-3.5">
+          <li className="flex gap-3 rounded-card bg-surface-soft p-3.5">
             <Icon name="key" size={20} className="mt-0.5 text-brand-green" />
             <span>
               <strong className="block">Is your email a Google account?</strong>
@@ -36,7 +35,7 @@ export function ForgotPasswordPage() {
             </span>
           </li>
         )}
-        <li className="flex gap-3 rounded-2xl bg-surface-soft p-3.5">
+        <li className="flex gap-3 rounded-card bg-surface-soft p-3.5">
           <Icon name="mail" size={20} className="mt-0.5 text-brand-green" />
           <span>
             <strong className="block">Ask the Mana Tenali team</strong>
@@ -44,9 +43,9 @@ export function ForgotPasswordPage() {
           </span>
         </li>
       </ul>
-      <Link to="/login" className={`${pillButton} flex h-12 items-center justify-center text-[15px]`}>
+      <Button to="/login" size="lg" className="w-full">
         Back to sign in
-      </Link>
+      </Button>
     </div>
   );
 }

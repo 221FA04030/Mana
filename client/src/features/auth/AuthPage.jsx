@@ -1,6 +1,7 @@
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { Field, FormError } from '../../components/Field.jsx';
-import { pillButton } from '../../components/StateCard.jsx';
+import { Navigate, useSearchParams } from 'react-router-dom';
+import { Button, TextLink } from '../../components/Button.jsx';
+import { Field, Form, FormError } from '../../components/Field.jsx';
+import { PageHeading } from '../../components/Heading.jsx';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { GoogleButton } from './GoogleButton.jsx';
 import { PasswordField } from './PasswordField.jsx';
@@ -27,8 +28,6 @@ const MODES = {
     other: { to: '/login', ask: 'Already have an account?', label: 'Sign in' },
   },
 };
-
-const link = 'font-bold text-brand-green hover:underline';
 
 /** Signing in and creating an account: the first page anyone not signed in sees. */
 export function AuthPage({ mode }) {
@@ -61,12 +60,12 @@ export function AuthPage({ mode }) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <h1 className="font-display text-[26px] leading-tight font-bold text-brand-green-deep">{heading}</h1>
-        <p className="text-[14px] text-ink-muted">{TAGLINE}</p>
+        <PageHeading>{heading}</PageHeading>
+        <p className="text-reading text-ink-muted">{TAGLINE}</p>
       </div>
 
       <FormError error={withEmail.error ?? withGoogle.error} />
-      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3.5">
+      <Form onSubmit={onSubmit}>
         {isSignup && (
           <Field label="Your name" name="name" autoComplete="name" maxLength={60} error={fields.name} />
         )}
@@ -87,28 +86,22 @@ export function AuthPage({ mode }) {
           error={fields.password}
         />
         {!isSignup && (
-          <div className="flex items-center justify-between gap-3 text-[13px]">
+          <div className="flex items-center justify-between gap-3 text-body">
             <label className="flex items-center gap-2 font-semibold">
-              <input name="remember" type="checkbox" defaultChecked className="h-4 w-4 accent-brand-green" />
+              <input name="remember" type="checkbox" defaultChecked className="h-4 w-4" />
               Remember me
             </label>
-            <Link to="/forgot-password" className={link}>
-              Forgot password?
-            </Link>
+            <TextLink to="/forgot-password">Forgot password?</TextLink>
           </div>
         )}
-        <button
-          type="submit"
-          disabled={isBusy}
-          className={`${pillButton} mt-1 h-12 text-[15px] disabled:opacity-60`}
-        >
+        <Button type="submit" disabled={isBusy} size="lg" className="mt-1">
           {isBusy ? busy : submit}
-        </button>
-      </form>
+        </Button>
+      </Form>
 
       {options?.googleClientId && (
         <>
-          <p className="flex items-center gap-3 text-[12px] text-ink-muted before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+          <p className="flex items-center gap-3 text-small text-ink-muted before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
             or
           </p>
           <GoogleButton
@@ -121,11 +114,8 @@ export function AuthPage({ mode }) {
         </>
       )}
 
-      <p className="text-center text-[14px] text-ink-muted">
-        {other.ask}{' '}
-        <Link to={`${other.to}${keepNext}`} className={link}>
-          {other.label}
-        </Link>
+      <p className="text-center text-reading text-ink-muted">
+        {other.ask} <TextLink to={`${other.to}${keepNext}`}>{other.label}</TextLink>
       </p>
     </div>
   );

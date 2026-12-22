@@ -1,9 +1,12 @@
 import { Link, useSearchParams } from 'react-router-dom';
+import { Button } from '../../components/Button.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
-import { pillButton, StateCard } from '../../components/StateCard.jsx';
+import { StateCard } from '../../components/StateCard.jsx';
 import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { usePages } from '../../lib/usePages.js';
 import { ContentCard } from '../../components/ContentCard.jsx';
+import { tabClass } from '../../components/TypeTabs.jsx';
+import { CARD_GRID, WIDE_GRID } from '../../components/surfaces.js';
 import { FeedPost } from '../community/FeedPost.jsx';
 import { EventCard, ListingCard } from '../home/components/cards.jsx';
 import { PromotionCard } from '../offers/PromotionCard.jsx';
@@ -11,19 +14,9 @@ import { PlaceCard } from '../places/PlaceCard.jsx';
 import { KINDS, STATUS } from '../review/kinds.js';
 import { SignedIn } from './SignedIn.jsx';
 
-const grid = 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3';
-
 /** An empty tab with the one thing to do about it. */
 const Nothing = ({ icon, title, to, label }) => (
-  <StateCard
-    icon={icon}
-    title={title}
-    action={
-      <Link to={to} className={pillButton}>
-        {label}
-      </Link>
-    }
-  />
+  <StateCard icon={icon} title={title} action={<Button to={to}>{label}</Button>} />
 );
 
 function MyListings() {
@@ -31,7 +24,7 @@ function MyListings() {
   return (
     <PagedList
       pages={listings}
-      className={grid}
+      className={CARD_GRID}
       errorTitle="Your listings didn't load"
       empty={
         <Nothing
@@ -46,7 +39,7 @@ function MyListings() {
         <div className="flex h-full flex-col gap-1">
           <ListingCard item={item} />
           {item.status !== 'active' && (
-            <p className="px-1 text-[12px] font-bold text-ink-muted">
+            <p className="px-1 text-small font-bold text-ink-muted">
               {item.status === 'closed' ? LISTING_TYPES[item.type].closed : 'Hidden by a moderator'}
             </p>
           )}
@@ -61,7 +54,7 @@ function Saved() {
   return (
     <PagedList
       pages={saved}
-      className={grid}
+      className={CARD_GRID}
       errorTitle="Saved items didn't load"
       empty={<Nothing icon="favorite" title="Nothing saved yet" to="/explore" label="Explore Tenali" />}
     >
@@ -75,7 +68,7 @@ function MyPosts({ user }) {
   return (
     <PagedList
       pages={posts}
-      className="grid gap-3 md:grid-cols-2"
+      className={WIDE_GRID}
       errorTitle="Your posts didn't load"
       empty={<Nothing icon="forum" title="You haven't posted yet" to="/community/new" label="Create post" />}
     >
@@ -88,13 +81,18 @@ function MyPosts({ user }) {
 function Mine({ kind, Card, ...nothing }) {
   const mine = usePages([kind.list, 'mine'], `${kind.api}/mine`);
   return (
-    <PagedList pages={mine} className={grid} errorTitle="This didn't load" empty={<Nothing {...nothing} />}>
+    <PagedList
+      pages={mine}
+      className={CARD_GRID}
+      errorTitle="This didn't load"
+      empty={<Nothing {...nothing} />}
+    >
       {(item) => {
         const isOver = item.endsAt && new Date(item.endsAt) <= new Date();
         return (
           <div className="flex h-full flex-col gap-1">
             <Card item={item} />
-            <p className="px-1 text-[12px] font-bold text-ink-muted">
+            <p className="px-1 text-small font-bold text-ink-muted">
               {isOver ? 'Ended' : STATUS[item.status]}
             </p>
           </div>
@@ -164,7 +162,7 @@ export function ActivityPage() {
                 to={`/activity?tab=${key}`}
                 replace
                 aria-current={key === current ? 'page' : undefined}
-                className={`rounded-full px-4 py-2 text-[13px] font-bold ${key === current ? 'bg-tile-green text-brand-green-dark' : 'bg-tile-gray'}`}
+                className={tabClass(key === current)}
               >
                 {label}
               </Link>

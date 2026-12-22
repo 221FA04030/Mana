@@ -4,6 +4,7 @@ import { Author } from '../../components/Author.jsx';
 import { ConfirmButton } from '../../components/ConfirmButton.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { FormError } from '../../components/Field.jsx';
+import { Description, Page } from '../../components/Page.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
 import { ShareButton } from '../../components/ShareButton.jsx';
 import { apiGet, apiSend } from '../../lib/api.js';
@@ -21,17 +22,17 @@ function Post({ post }) {
     <>
       <article className="flex flex-col gap-3">
         <Author person={post.author} note={joinParts(post.locality, timeAgo(post.createdAt))} />
-        <p className="text-[15px] leading-relaxed break-words whitespace-pre-line">{post.text}</p>
+        <Description>{post.text}</Description>
         {post.photos.map(({ id, url }, i) => (
           <img
             key={id}
             src={url}
             alt={`Photo ${i + 1} from ${post.author.name}`}
             loading="lazy"
-            className="w-full rounded-2xl"
+            className="w-full rounded-card"
           />
         ))}
-        <div className="flex flex-wrap items-center gap-3 border-y border-border py-2 text-[13px] font-semibold text-ink-muted">
+        <div className="flex flex-wrap items-center gap-3 border-y border-border py-2 text-body font-semibold text-ink-muted">
           {!post.isHidden && <LikeButton post={post} />}
           <ShareButton title={`${post.author.name} on Mana Tenali`} path={`/posts/${post.id}`} />
           {post.canDelete ? (
@@ -64,7 +65,7 @@ export function PostPage() {
   });
   usePageTitle(post.data ? `Post by ${post.data.author.name}` : 'Post');
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-4 px-4">
+    <Page width="reading">
       <h1 className="sr-only">Post</h1>
       <DetailState
         query={post}
@@ -74,6 +75,6 @@ export function PostPage() {
       >
         {(data) => <Post post={data} />}
       </DetailState>
-    </div>
+    </Page>
   );
 }

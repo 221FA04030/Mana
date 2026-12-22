@@ -1,38 +1,38 @@
 import { useState } from 'react';
-import { quietButton } from './PagedList.jsx';
+import { Button } from './Button.jsx';
 
 /** A button for something that cannot be undone: the first press asks, the second does it. */
-export function ConfirmButton({ label, question, onConfirm, disabled, className = quietButton }) {
+export function ConfirmButton({ label, question, onConfirm, disabled, variant = 'quiet', size }) {
   const [asking, setAsking] = useState(false);
   if (!asking) {
     return (
-      <button type="button" disabled={disabled} onClick={() => setAsking(true)} className={className}>
+      <Button variant={variant} size={size} disabled={disabled} onClick={() => setAsking(true)}>
         {label}
-      </button>
+      </Button>
     );
   }
   return (
     <span
       role="group"
       aria-label={question}
-      className="inline-flex flex-wrap items-center gap-2 text-[13px] font-semibold"
+      className="inline-flex flex-wrap items-center gap-2 text-body font-semibold"
     >
       {question}
-      <button
-        type="button"
+      <Button
         autoFocus
         disabled={disabled}
         onClick={() => {
           setAsking(false);
           onConfirm();
         }}
-        className="rounded-full bg-coral-red px-3 py-1.5 text-[12px] font-bold text-surface disabled:opacity-60"
+        variant="danger"
+        size="sm"
       >
         Yes, {label.toLowerCase()}
-      </button>
-      <button type="button" onClick={() => setAsking(false)} className="px-2 py-1.5 text-[12px] font-bold">
+      </Button>
+      <Button variant="text" size="sm" onClick={() => setAsking(false)}>
         Cancel
-      </button>
+      </Button>
     </span>
   );
 }

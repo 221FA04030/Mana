@@ -1,7 +1,12 @@
 @import 'tailwindcss';
 
-/* Design tokens, taken one for one from Docs/mana_tenali_complete_homepage(1).html. */
+/*
+ * Mana's design tokens: the only place a colour, size, radius, shadow or timing is decided.
+ * Colours and proportions come from Docs/mana_tenali_complete_homepage(1).html. How to use them: DESIGN.md.
+ * client/src/app/design.test.js fails when a page goes around them.
+ */
 @theme {
+  /* Colour */
   --color-surface: #ffffff;
   --color-surface-soft: #f6f8f7;
   --color-mint-top: #dff7c8;
@@ -13,6 +18,7 @@
   --color-gold-ink: #4a3800;
   --color-coral-flash: #ffe6e6;
   --color-coral-red: #d92d20;
+  --color-coral-deep: #b42318; /* coral text on a coral surface */
   --color-tile-green: #e4f7df;
   --color-tile-red: #fce6e6;
   --color-tile-blue: #e1f2fe;
@@ -21,13 +27,62 @@
   --color-ink: #181d1a;
   --color-ink-muted: #59635d;
   --color-border: #e6eae7;
+  --color-border-strong: #b7c3bb; /* a card under the pointer */
+
+  /* Type: one size per role */
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   --font-mono: 'Space Mono', monospace;
+  --text-micro: 0.625rem; /* 10: badges, a card's kind */
+  --text-caption: 0.6875rem; /* 11: a card's small print, navigation labels */
+  --text-small: 0.75rem; /* 12: hints, errors, times */
+  --text-body: 0.8125rem; /* 13: buttons, labels, card titles, facts */
+  --text-reading: 0.875rem; /* 14: what people wrote, what is typed */
+  --text-lead: 0.9375rem; /* 15: the brand, a banner or offer title */
+  --text-title: 1.0625rem; /* 17: every section heading */
+  --text-headline: 1.25rem; /* 20: every page heading, a listing's price */
+
+  /* Shape and depth. Buttons, badges and avatars are rounded-full. */
+  --radius-control: 0.75rem; /* fields, notices, thumbnails */
+  --radius-card: 1rem; /* cards, panels, dialogs, icon tiles */
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+
+  /* Layout widths: max-w-page, max-w-reading, ... */
+  --container-page: 64rem;
+  --container-reading: 36rem;
+  --container-form: 32rem;
+  --container-narrow: 28rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+
+  /* Component sizes, on top of the 4px spacing scale. Card heights are what their skeletons reserve. */
+  --spacing-control: 2.75rem;
+  --spacing-card-post: 17.125rem;
+  --spacing-card-product: 13.625rem;
+  --spacing-card-photo: 12rem;
+  --spacing-card-row: 7.375rem;
+  --spacing-card-place: 5.375rem;
+  --spacing-card-offer: 6.625rem;
+  --spacing-banner: 18.75rem;
+  --spacing-banner-wide: 21.25rem;
+
+  /* Motion: state changes are quick; only the promotions band keeps moving. */
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  --animate-marquee: promo-marquee 32s linear infinite;
 }
 
 @layer base {
   body {
     @apply bg-surface text-ink font-sans antialiased;
+  }
+  html {
+    accent-color: var(--color-brand-green);
+    caret-color: var(--color-brand-green);
+  }
+  ::selection {
+    background: var(--color-mint-hero);
+    color: var(--color-ink);
   }
   button:not(:disabled) {
     cursor: pointer;
@@ -64,7 +119,7 @@
 .promo-track {
   display: flex;
   width: max-content;
-  animation: promo-marquee 32s linear infinite;
+  animation: var(--animate-marquee);
 }
 .promo-viewport:hover .promo-track,
 .promo-viewport:focus-within .promo-track,

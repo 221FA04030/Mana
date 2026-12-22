@@ -1,17 +1,16 @@
 import { useRef } from 'react';
-import { Link } from 'react-router-dom';
 import { useLocality } from '../../app/LocalityContext.jsx';
-import { Field, FormError } from '../../components/Field.jsx';
+import { Button } from '../../components/Button.jsx';
+import { Field, Form, FormError } from '../../components/Field.jsx';
 import { LocalitySelect } from '../../components/LocalitySelect.jsx';
-import { quietButton } from '../../components/PagedList.jsx';
 import { Photo } from '../../components/Photo.jsx';
-import { pillButton } from '../../components/StateCard.jsx';
+import { cardClass } from '../../components/surfaces.js';
 import { apiSend } from '../../lib/api.js';
 import { uploadPhoto } from '../../lib/uploadPhoto.js';
 import { useAccountChange, useAuthOptions, useSignOut } from '../auth/useAuth.js';
 import { SignedIn } from './SignedIn.jsx';
 
-const card = 'rounded-2xl border border-border bg-surface p-4 shadow-xs';
+const card = `p-4 ${cardClass}`;
 
 const saveProfile = (changes) => apiSend('PATCH', '/users/me', changes);
 
@@ -39,8 +38,8 @@ function Avatar({ user }) {
           className="h-16 w-16 rounded-full"
         />
         <div className="min-w-0">
-          <p className="truncate text-[15px] font-extrabold">{user.name}</p>
-          <p className="truncate text-[12px] text-ink-muted">{user.email}</p>
+          <p className="truncate text-lead font-extrabold">{user.name}</p>
+          <p className="truncate text-small text-ink-muted">{user.email}</p>
         </div>
       </div>
       {options?.uploads && (
@@ -53,23 +52,13 @@ function Avatar({ user }) {
             aria-label="Profile photo"
             onChange={onChoose}
           />
-          <button
-            type="button"
-            disabled={change.isPending}
-            onClick={() => input.current.click()}
-            className={quietButton}
-          >
+          <Button disabled={change.isPending} onClick={() => input.current.click()} variant="quiet">
             {change.isPending ? 'Saving…' : 'Change photo'}
-          </button>
+          </Button>
           {user.avatarUrl && (
-            <button
-              type="button"
-              disabled={change.isPending}
-              onClick={() => change.mutate(null)}
-              className={quietButton}
-            >
+            <Button disabled={change.isPending} onClick={() => change.mutate(null)} variant="quiet">
               Remove photo
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -93,26 +82,28 @@ function DetailsForm({ user }) {
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className={`${card} flex flex-col gap-3`}>
-      <Field
-        label="Your name"
-        name="name"
-        autoComplete="name"
-        maxLength={60}
-        defaultValue={user.name}
-        error={change.error?.fields?.name}
-      />
-      <LocalitySelect label="Your locality" defaultValue={user.locality} emptyLabel="Not set" />
-      <FormError error={change.error} />
-      <div className="flex items-center gap-3">
-        <button type="submit" disabled={change.isPending} className={`${pillButton} disabled:opacity-60`}>
-          {change.isPending ? 'Saving…' : 'Save'}
-        </button>
-        <span role="status" className="text-[12px] font-semibold text-brand-green">
-          {change.isSuccess && 'Saved'}
-        </span>
-      </div>
-    </form>
+    <div className={card}>
+      <Form onSubmit={onSubmit}>
+        <Field
+          label="Your name"
+          name="name"
+          autoComplete="name"
+          maxLength={60}
+          defaultValue={user.name}
+          error={change.error?.fields?.name}
+        />
+        <LocalitySelect label="Your locality" defaultValue={user.locality} emptyLabel="Not set" />
+        <FormError error={change.error} />
+        <div className="flex items-center gap-3">
+          <Button type="submit" disabled={change.isPending}>
+            {change.isPending ? 'Saving…' : 'Save'}
+          </Button>
+          <span role="status" className="text-small font-semibold text-brand-green-dark">
+            {change.isSuccess && 'Saved'}
+          </span>
+        </div>
+      </Form>
+    </div>
   );
 }
 
@@ -123,12 +114,12 @@ function SignOut() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={isBusy} onClick={() => here.mutate()} className={quietButton}>
+        <Button disabled={isBusy} onClick={() => here.mutate()} variant="quiet">
           Sign out
-        </button>
-        <button type="button" disabled={isBusy} onClick={() => everywhere.mutate()} className={quietButton}>
+        </Button>
+        <Button disabled={isBusy} onClick={() => everywhere.mutate()} variant="quiet">
           Sign out on all devices
-        </button>
+        </Button>
       </div>
       <FormError error={here.error ?? everywhere.error} />
     </div>
@@ -139,12 +130,12 @@ export function ProfilePage() {
   return (
     <SignedIn title="Profile" icon="person" reason="Sign in to see your profile.">
       {(user) => (
-        <div className="flex max-w-lg flex-col gap-3">
+        <div className="flex max-w-form flex-col gap-3">
           <Avatar user={user} />
           {user.role === 'admin' && (
-            <Link to="/review" className={`${quietButton} self-start`}>
+            <Button to="/review" variant="quiet" className="self-start">
               Admin: approvals and reports
-            </Link>
+            </Button>
           )}
           <DetailsForm user={user} />
           <SignOut />

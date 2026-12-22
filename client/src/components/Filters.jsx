@@ -1,47 +1,20 @@
-import { inputClass } from './Field.jsx';
-import { quietButton } from './PagedList.jsx';
-import { pillButton } from './StateCard.jsx';
 import { ALL_TENALI, LOCALITIES } from '../config/localities.js';
+import { Button } from './Button.jsx';
+import { Field, Select } from './Field.jsx';
 
 const SORTS = { '': 'Newest first', price_low: 'Price: low to high', price_high: 'Price: high to low' };
 const LOCALITY_OPTIONS = {
   '': ALL_TENALI,
   ...Object.fromEntries(LOCALITIES.filter((name) => name !== ALL_TENALI).map((name) => [name, name])),
 };
-const labelClass = 'flex min-w-0 flex-col gap-1 text-[12px] font-bold';
-const boxClass = `${inputClass} font-normal`;
 
-function Pick({ name, label, options, value }) {
-  return (
-    <label className={labelClass}>
-      {label}
-      <select name={name} defaultValue={value ?? ''} className={boxClass}>
-        {Object.entries(options).map(([key, text]) => (
-          <option key={key} value={key}>
-            {text}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
+function Pick({ value, ...pick }) {
+  return <Select defaultValue={value ?? ''} {...pick} />;
 }
 
-function Amount({ name, label, value }) {
-  return (
-    <label className={labelClass}>
-      {label}
-      <input
-        name={name}
-        type="number"
-        inputMode="numeric"
-        min={0}
-        step={1}
-        defaultValue={value}
-        className={boxClass}
-      />
-    </label>
-  );
-}
+const Amount = ({ value, ...amount }) => (
+  <Field type="number" inputMode="numeric" min={0} step={1} defaultValue={value} {...amount} />
+);
 
 /** `values` come from the address, so a filtered list can be shared and Back undoes a filter. */
 export function Filters({ type, values, onApply, hasPrices = true }) {
@@ -52,8 +25,8 @@ export function Filters({ type, values, onApply, hasPrices = true }) {
     onApply(Object.fromEntries(chosen.filter(([, value]) => value)));
   }
   return (
-    <details open={isActive || undefined} className="rounded-2xl border border-border">
-      <summary className="cursor-pointer rounded-2xl px-4 py-3 text-[13px] font-bold">
+    <details open={isActive || undefined} className="rounded-card border border-border">
+      <summary className="cursor-pointer rounded-card px-4 py-3 text-body font-bold">
         Search and filter{isActive && ' (on)'}
       </summary>
       <form
@@ -61,10 +34,9 @@ export function Filters({ type, values, onApply, hasPrices = true }) {
         onSubmit={onSubmit}
         className="grid grid-cols-2 gap-3 px-4 pb-4 md:grid-cols-3"
       >
-        <label className={`${labelClass} col-span-full`}>
-          Words
-          <input name="q" type="search" maxLength={80} defaultValue={values.q} className={boxClass} />
-        </label>
+        <div className="col-span-full">
+          <Field label="Words" name="q" type="search" maxLength={80} defaultValue={values.q} />
+        </div>
         <Pick name="locality" label="Locality" options={LOCALITY_OPTIONS} value={values.locality} />
         {(type.filters ?? []).map(({ name, label, options }) => (
           <Pick
@@ -83,13 +55,11 @@ export function Filters({ type, values, onApply, hasPrices = true }) {
           </>
         )}
         <div className="col-span-full flex gap-2">
-          <button type="submit" className={pillButton}>
-            Show results
-          </button>
+          <Button type="submit">Show results</Button>
           {isActive && (
-            <button type="button" onClick={() => onApply({})} className={quietButton}>
+            <Button onClick={() => onApply({})} variant="quiet">
               Clear
-            </button>
+            </Button>
           )}
         </div>
       </form>

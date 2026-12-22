@@ -11,11 +11,15 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 const homeIs = (data) => vi.fn(async () => json({ data }));
 const NONE = { data: [], meta: { page: 1, hasMore: false } };
 
-/** `fetchMock` answers GET /home; everyone here is signed out. */
+const MEMBER = { id: '1', name: 'Ravi Teja', role: 'user', locality: null, avatarUrl: null };
+
+/** `fetchMock` answers GET /home; everyone here is a signed-in member who has nothing to read. */
 function open(path, fetchMock, options = null) {
   vi.stubGlobal('fetch', async (url, init) => {
     if (url.startsWith('/api/v1/home')) return fetchMock(url, init);
     if (/v1\/(posts|events)/.test(url)) return json(NONE);
+    if (url.endsWith('/auth/me')) return json({ data: MEMBER });
+    if (url.endsWith('/notifications/unread')) return json({ data: { count: 0 } });
     return json({ data: url.endsWith('/auth/options') ? options : null });
   });
   const router = createMemoryRouter(routes, { initialEntries: [path] });
@@ -120,7 +124,7 @@ describe('Locality', () => {
 describe('Other pages', () => {
   it('searches from the header', async () => {
     const { user, router } = open('/', homeIs(sampleHome()));
-    await user.type(screen.getByRole('searchbox'), 'bike rental in Tenali{Enter}');
+    await user.type(await screen.findByRole('searchbox'), 'bike rental in Tenali{Enter}');
     expect(router.state.location.pathname).toBe('/search');
     expect(router.state.location.search).toBe('?q=bike%20rental%20in%20Tenali');
   });

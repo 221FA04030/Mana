@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useAction, useGuard } from '../features/auth/useAuth.js';
 import { apiSend } from '../lib/api.js';
-import { FormError, inputClass } from './Field.jsx';
-import { quietButton } from './PagedList.jsx';
-import { pillButton } from './StateCard.jsx';
+import { Button } from './Button.jsx';
+import { Field, FormError, Select } from './Field.jsx';
 
 export const REASONS = {
   spam: 'Spam or repeated',
@@ -20,16 +19,16 @@ export function ReportButton({ kind, targetId }) {
 
   if (report.isSuccess) {
     return (
-      <p role="status" className="text-[12px] font-semibold text-brand-green">
+      <p role="status" className="text-small font-semibold text-brand-green-dark">
         Thanks. We&apos;ll take a look.
       </p>
     );
   }
   if (!open) {
     return (
-      <button type="button" onClick={() => guard(() => setOpen(true))} className={quietButton}>
+      <Button onClick={() => guard(() => setOpen(true))} variant="quiet">
         Report
-      </button>
+      </Button>
     );
   }
   function onSubmit(event) {
@@ -38,29 +37,17 @@ export function ReportButton({ kind, targetId }) {
     report.mutate({ kind, targetId, reason, note: note.trim() || undefined });
   }
   return (
-    <form onSubmit={onSubmit} className="flex w-full flex-col gap-2 rounded-2xl border border-border p-3">
-      <label className="flex flex-col gap-1 text-[13px] font-bold">
-        What&apos;s wrong?
-        <select name="reason" className={`${inputClass} font-normal`}>
-          {Object.entries(REASONS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="flex flex-col gap-1 text-[13px] font-bold">
-        Details (optional)
-        <input name="note" maxLength={500} className={`${inputClass} font-normal`} />
-      </label>
+    <form onSubmit={onSubmit} className="flex w-full flex-col gap-2 rounded-card border border-border p-3">
+      <Select label="What's wrong?" name="reason" options={REASONS} />
+      <Field label="Details (optional)" name="note" maxLength={500} />
       <FormError error={report.error} />
       <span className="flex gap-2">
-        <button type="submit" disabled={report.isPending} className={`${pillButton} disabled:opacity-60`}>
+        <Button type="submit" disabled={report.isPending}>
           Send report
-        </button>
-        <button type="button" onClick={() => setOpen(false)} className={quietButton}>
+        </Button>
+        <Button onClick={() => setOpen(false)} variant="quiet">
           Cancel
-        </button>
+        </Button>
       </span>
     </form>
   );

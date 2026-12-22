@@ -9,7 +9,6 @@ import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage.jsx';
 import { RequireAuth } from '../features/auth/RequireAuth.jsx';
 import { NewPostPage } from '../features/community/NewPostPage.jsx';
 import { PostPage } from '../features/community/PostPage.jsx';
-import { PhotoCreditsPage } from '../features/credits/PhotoCreditsPage.jsx';
 import { EditEventPage, NewEventPage } from '../features/events/EventFormPage.jsx';
 import { EventPage } from '../features/events/EventPage.jsx';
 import { EventsPage } from '../features/events/EventsPage.jsx';
@@ -76,7 +75,6 @@ const memberPages = [
   { path: 'search', element: <SearchPage /> },
   { path: 'activity', element: <ActivityPage /> },
   { path: 'profile', element: <ProfilePage /> },
-  { path: 'photo-credits', element: <PhotoCreditsPage /> },
   { path: '*', element: <NotFoundPage /> },
 ];
 

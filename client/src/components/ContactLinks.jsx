@@ -1,7 +1,4 @@
-import { quietButton } from './PagedList.jsx';
-import { pillButton } from './StateCard.jsx';
-
-const wide = 'inline-flex h-11 flex-1 items-center justify-center';
+import { Button } from './Button.jsx';
 
 /** Call and Directions, each only when there is something to call or go to. */
 export function ContactLinks({ phone, where, isMain = true }) {
@@ -9,19 +6,21 @@ export function ContactLinks({ phone, where, isMain = true }) {
   return (
     <div className="flex gap-2">
       {phone && (
-        <a href={`tel:${phone}`} className={`${isMain ? pillButton : quietButton} ${wide}`}>
+        <Button href={`tel:${phone}`} variant={isMain ? 'primary' : 'quiet'} size="lg" className="flex-1">
           Call
-        </a>
+        </Button>
       )}
       {where[0] && (
-        <a
+        <Button
           href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`}
           target="_blank"
           rel="noreferrer"
-          className={`${quietButton} ${wide}`}
+          variant="quiet"
+          size="lg"
+          className="flex-1"
         >
           Directions
-        </a>
+        </Button>
       )}
     </div>
   );

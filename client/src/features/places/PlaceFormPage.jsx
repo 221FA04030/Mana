@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Field } from '../../components/Field.jsx';
+import { Field, TextArea } from '../../components/Field.jsx';
 import { LocalitySelect } from '../../components/LocalitySelect.jsx';
 import { PhotoPicker } from '../../components/PhotoPicker.jsx';
-import { TextArea } from '../../components/TextArea.jsx';
 import { TypeChoice } from '../../components/TypeChoice.jsx';
 import { PLACE_TYPES } from '../../config/placeTypes.js';
 import { SignedIn } from '../account/SignedIn.jsx';

@@ -1,7 +1,6 @@
+import { Button } from './Button.jsx';
+import { pulseClass } from './Skeleton.jsx';
 import { LoadError } from './StateCard.jsx';
-
-export const quietButton =
-  'rounded-full border border-border bg-surface px-4 py-2 text-[13px] font-bold hover:bg-surface-soft disabled:opacity-60';
 
 /** Shows a usePages result: loading, failed, empty, or the items with a "Show more" button. */
 export function PagedList({ pages, className, empty, errorTitle, children }) {
@@ -10,7 +9,7 @@ export function PagedList({ pages, className, empty, errorTitle, children }) {
     return (
       <div role="status" aria-label="Loading" className={className}>
         {[0, 1, 2, 3].map((n) => (
-          <div key={n} className="h-52 rounded-2xl bg-tile-gray motion-safe:animate-pulse" />
+          <div key={n} className={`h-52 ${pulseClass}`} />
         ))}
       </div>
     );
@@ -27,19 +26,19 @@ export function PagedList({ pages, className, empty, errorTitle, children }) {
         ))}
       </ul>
       {isError && (
-        <p role="alert" className="text-center text-[12px] font-semibold text-coral-red">
+        <p role="alert" className="text-center text-small font-semibold text-coral-red">
           {error.message}
         </p>
       )}
       {hasNextPage && (
-        <button
-          type="button"
+        <Button
           disabled={isFetchingNextPage}
           onClick={() => fetchNextPage()}
-          className={`${quietButton} self-center`}
+          variant="quiet"
+          className="self-center"
         >
           {isFetchingNextPage ? 'Loading…' : 'Show more'}
-        </button>
+        </Button>
       )}
     </>
   );

@@ -1,29 +1,26 @@
 import { useParams } from 'react-router-dom';
+import { Button } from '../../components/Button.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
-import { FormError } from '../../components/Field.jsx';
-import { pillButton, StateCard } from '../../components/StateCard.jsx';
+import { Form, FormError } from '../../components/Field.jsx';
+import { StateCard } from '../../components/StateCard.jsx';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useReviewed } from './useReviewed.js';
 
 /** The frame of every form whose content an admin checks: the notice, the fields and the send button. */
 export function ReviewedForm({ save, isEditing, isUploading, onSubmit, children }) {
   return (
-    <form noValidate onSubmit={onSubmit} className="flex max-w-lg flex-col gap-3">
-      <p className="text-[13px] text-ink-muted">
+    <Form onSubmit={onSubmit}>
+      <p className="text-body text-ink-muted">
         {isEditing
           ? 'Your changes are checked first. Until then this is not shown to others.'
           : 'We check everything before others can see it.'}
       </p>
       {children}
       <FormError error={save.error} />
-      <button
-        type="submit"
-        disabled={save.isPending || isUploading}
-        className={`${pillButton} h-11 disabled:opacity-60`}
-      >
+      <Button type="submit" disabled={save.isPending || isUploading} size="lg">
         {save.isPending ? 'Sending…' : 'Send for approval'}
-      </button>
-    </form>
+      </Button>
+    </Form>
   );
 }
 

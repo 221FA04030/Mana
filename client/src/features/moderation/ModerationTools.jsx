@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Button } from '../../components/Button.jsx';
 import { FormError } from '../../components/Field.jsx';
-import { quietButton } from '../../components/PagedList.jsx';
+import { toolsClass } from '../../components/surfaces.js';
 import { useMe } from '../auth/useAuth.js';
 import { ReasonForm } from './ReasonForm.jsx';
 import { useModeration } from './useModeration.js';
@@ -14,14 +15,14 @@ export function ModerationTools({ kind, item, isHidden }) {
   let tools;
   if (isHidden) {
     tools = (
-      <button
-        type="button"
+      <Button
         disabled={action.isPending}
         onClick={() => action.mutate({ step: 'restore' })}
-        className={`${quietButton} self-start`}
+        variant="quiet"
+        className="self-start"
       >
         Bring it back
-      </button>
+      </Button>
     );
   } else if (isHiding) {
     tools = (
@@ -34,14 +35,14 @@ export function ModerationTools({ kind, item, isHidden }) {
     );
   } else {
     tools = (
-      <button type="button" onClick={() => setHiding(true)} className={`${quietButton} self-start`}>
+      <Button onClick={() => setHiding(true)} variant="quiet" className="self-start">
         Hide it
-      </button>
+      </Button>
     );
   }
   return (
-    <section aria-label="Moderation" className="flex flex-col gap-2 rounded-2xl bg-surface-soft p-3">
-      <p className="text-[13px] font-bold">Admin: {isHidden ? 'Hidden' : 'Live'}</p>
+    <section aria-label="Moderation" className={toolsClass}>
+      <p className="text-body font-bold">Admin: {isHidden ? 'Hidden' : 'Live'}</p>
       {tools}
       <FormError error={action.error} />
     </section>

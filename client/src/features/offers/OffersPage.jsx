@@ -1,8 +1,10 @@
-import { Link } from 'react-router-dom';
+import { Button } from '../../components/Button.jsx';
+import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { PageTop } from '../../components/PageTop.jsx';
 import { SearchedFor } from '../../components/SearchedFor.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
+import { WIDE_GRID } from '../../components/surfaces.js';
 import { useFilters } from '../../lib/useFilters.js';
 import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
@@ -13,17 +15,17 @@ export function OffersPage() {
   const [words, setWords] = useFilters(['q']);
   const offers = usePages(['promotions'], '/promotions', words);
   const add = (
-    <Link to="/offers/new" className="text-[13px] font-bold text-brand-green">
+    <Button to="/offers/new" variant="quiet">
       Promote your business
-    </Link>
+    </Button>
   );
   return (
-    <div className="flex flex-col gap-3 px-4">
+    <Page>
       <PageTop title="Offers in Tenali" action={{ to: '/offers/new', label: 'Add an offer' }} />
       <SearchedFor words={words.q} onClear={() => setWords({})} />
       <PagedList
         pages={offers}
-        className="grid gap-3 md:grid-cols-2"
+        className={WIDE_GRID}
         errorTitle="Offers didn't load"
         empty={
           <StateCard
@@ -35,6 +37,6 @@ export function OffersPage() {
       >
         {(item) => <PromotionCard item={item} />}
       </PagedList>
-    </div>
+    </Page>
   );
 }

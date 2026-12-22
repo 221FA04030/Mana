@@ -1,15 +1,14 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '../../components/Button.jsx';
 import { ConfirmButton } from '../../components/ConfirmButton.jsx';
 import { FormError } from '../../components/Field.jsx';
-import { quietButton } from '../../components/PagedList.jsx';
-import { pillButton } from '../../components/StateCard.jsx';
+import { toolsClass } from '../../components/surfaces.js';
 import { apiSend } from '../../lib/api.js';
 import { useAction, useMe } from '../auth/useAuth.js';
 import { ReasonForm } from '../moderation/ReasonForm.jsx';
 import { STATUS } from './kinds.js';
 
-const box = 'flex flex-col gap-2 rounded-2xl bg-surface-soft p-3';
 const resubmit = 'Edit it to send it for another check.';
 const NOTES = {
   pending: 'We check everything new or changed before others can see it.',
@@ -28,14 +27,14 @@ function OwnerTools({ item, kind, warning }) {
   });
   const leave = () => navigate(`/activity?tab=${kind.list}`, { replace: true });
   return (
-    <section aria-label={`Your ${kind.noun}`} className={box}>
-      <p className="text-[13px] font-bold">{STATUS[status]}</p>
-      {note && <p className="text-[13px] break-words">Reason: {note}</p>}
-      <p className="text-[12px] text-ink-muted">{(status === 'approved' && warning) || NOTES[status]}</p>
+    <section aria-label={`Your ${kind.noun}`} className={toolsClass}>
+      <p className="text-body font-bold">{STATUS[status]}</p>
+      {note && <p className="text-body break-words">Reason: {note}</p>}
+      <p className="text-small text-ink-muted">{(status === 'approved' && warning) || NOTES[status]}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <Link to={`${kind.page}/${item.id}/edit`} className={quietButton}>
+        <Button to={`${kind.page}/${item.id}/edit`} variant="quiet">
           Edit
-        </Link>
+        </Button>
         <ConfirmButton
           label="Delete"
           question={`Delete this ${kind.noun}?`}
@@ -62,8 +61,8 @@ function AdminTools({ item, kind }) {
   );
 
   return (
-    <section aria-label="Review" className={box}>
-      <p className="text-[13px] font-bold">Admin: {STATUS[status]}</p>
+    <section aria-label="Review" className={toolsClass}>
+      <p className="text-body font-bold">Admin: {STATUS[status]}</p>
       {isRefusing ? (
         <ReasonForm
           label={refusal.label}
@@ -74,19 +73,14 @@ function AdminTools({ item, kind }) {
       ) : (
         <div className="flex flex-wrap gap-2">
           {status !== 'approved' && (
-            <button
-              type="button"
-              disabled={review.isPending}
-              onClick={() => review.mutate({ decision: 'approved' })}
-              className={`${pillButton} disabled:opacity-60`}
-            >
+            <Button disabled={review.isPending} onClick={() => review.mutate({ decision: 'approved' })}>
               Approve
-            </button>
+            </Button>
           )}
           {(status === 'approved' || status === 'pending') && (
-            <button type="button" onClick={() => setRefusing(true)} className={quietButton}>
+            <Button onClick={() => setRefusing(true)} variant="quiet">
               {refusal.label}
-            </button>
+            </Button>
           )}
         </div>
       )}

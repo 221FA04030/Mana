@@ -1,0 +1,59 @@
+# Mana's design system
+
+One product, one design. Every page uses the same tokens and the same components. Layouts may differ with what a
+page is for; the brand, type, colour, spacing, controls and behaviour may not.
+
+The look comes from `Docs/mana_tenali_complete_homepage(1).html`: a mint header, white pages, Plus Jakarta Sans,
+green actions, tinted icon tiles, softly rounded bordered cards.
+
+## Tokens
+
+All in `client/src/styles/index.css`. Nothing else decides a colour, size, corner, shadow or timing.
+
+| What                                | Use                                                                                                      |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Page heading                        | `text-headline` (20), through `PageHeading`                                                              |
+| Section heading, dialog title       | `text-title` (17), through `SectionHeading`                                                              |
+| Banner and offer titles, the brand  | `text-lead` (15)                                                                                         |
+| What people wrote or type           | `text-reading` (14)                                                                                      |
+| Buttons, labels, card titles, facts | `text-body` (13)                                                                                         |
+| Hints, errors, times                | `text-small` (12)                                                                                        |
+| Card small print, navigation labels | `text-caption` (11)                                                                                      |
+| Badges, a card's kind               | `text-micro` (10)                                                                                        |
+| Main action, links, prices          | `brand-green`; on a tint, `brand-green-dark` or `-deep`                                                  |
+| Errors, deleting, saved hearts      | `coral-red`; on a coral tint, `coral-deep`                                                               |
+| Text                                | `ink`, `ink-muted`                                                                                       |
+| Corners                             | `rounded-card` (16), `rounded-control` (12), `rounded-full` for buttons and badges                       |
+| Depth                               | `shadow-card`, on cards only                                                                             |
+| Widths                              | `max-w-page`, `max-w-reading`, `max-w-form`, `max-w-narrow`                                              |
+| Spacing                             | 16 page margin and between parts of a page, 12 between cards and fields, 8 between buttons               |
+| Breakpoints                         | `sm` 640, `md` 768, `lg` 1024 (navigation moves from the bottom to the header)                           |
+| Motion                              | 150ms on state changes. The promotions band is the only thing that keeps moving. Reduced motion stops it |
+
+## Components
+
+In `client/src/components`. Use these; do not redraw them on a page.
+
+| Need                                     | Component                                                                                            |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Page frame, item page, written text      | `Page`, `DetailLayout`, `Description`                                                                |
+| Headings; heading with an action         | `PageHeading`, `SectionHeading`; `PageTop`                                                           |
+| Any button or link that looks like one   | `Button` (`primary`, `quiet`, `chosen`, `soft`, `danger`, `text`; `sm`, `md`, `lg`)                  |
+| A link in text                           | `TextLink`                                                                                           |
+| Forms                                    | `Form`, `Field`, `Select`, `TextArea`, `LocalitySelect`, `PasswordField`, `PhotoPicker`, `FormError` |
+| Cards                                    | `ContentCard` or the kind's own card; `CardLink` and `cardClass` for a new kind                      |
+| Category links                           | `IconLinkCard`, `IconTile`                                                                           |
+| Badge, rating, one-line message          | `Badge`, `Rating`, `Notice`                                                                          |
+| Tabs, filters                            | `TypeTabs` (`tabClass`), `Filters`                                                                   |
+| Loading, empty page, empty part, failure | `Skeleton`, `StateCard`, `EmptyNote`, `LoadError`                                                    |
+| Card columns                             | `CARD_GRID`, `WIDE_GRID`, `COMPACT_GRID`                                                             |
+| Icons                                    | `Icon` only (Material Symbols). No emoji or typed symbols                                            |
+
+One primary button per view. A submit button is `lg`. A new variant goes into the component, never onto a page.
+
+## Checks
+
+- `npm test -w client` includes `src/app/design.test.js`: no one-off sizes, raw colours or redrawn components.
+- `npm run test:design` opens every route at 320, 390, 768 and 1280 and measures it: type, font, colour, contrast,
+  corners, field heights, headings, header and navigation, sideways scrolling. Look at `e2e/output/design/` too: it
+  cannot judge spacing or balance. A new route must be added there.

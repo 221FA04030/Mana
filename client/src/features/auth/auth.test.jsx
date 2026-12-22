@@ -161,7 +161,7 @@ describe('profile', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Saved')).toBeInTheDocument();
     expect(sent('PATCH', '/users/me')).toEqual([{ name: 'Ravi K', locality: 'Kothapet' }]);
-    expect(screen.getByRole('button', { name: /Kothapet.*Change locality/ })).toBeInTheDocument();
+    expect(screen.getByText('Kothapet · Tenali, AP')).toBeInTheDocument();
   });
 
   it('signs out to the sign-in page, and Back cannot show the profile again', async () => {

@@ -1,8 +1,10 @@
-import { Link } from 'react-router-dom';
+import { Button } from '../../components/Button.jsx';
 import { Filters } from '../../components/Filters.jsx';
+import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { PageTop } from '../../components/PageTop.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
+import { CARD_GRID } from '../../components/surfaces.js';
 import { EVENTS } from '../../config/events.js';
 import { useFilters } from '../../lib/useFilters.js';
 import { usePages } from '../../lib/usePages.js';
@@ -15,17 +17,17 @@ export function EventsPage() {
   const events = usePages(['events'], '/events', values);
   const isFiltered = Object.keys(values).length > 0;
   const add = (
-    <Link to="/events/new" className="text-[13px] font-bold text-brand-green">
+    <Button to="/events/new" variant="quiet">
       Add an event
-    </Link>
+    </Button>
   );
   return (
-    <div className="flex flex-col gap-3 px-4">
+    <Page>
       <PageTop title="Events in Tenali" action={{ to: '/events/new', label: 'Add an event' }} />
       <Filters type={EVENTS} values={values} onApply={apply} hasPrices={false} />
       <PagedList
         pages={events}
-        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        className={CARD_GRID}
         errorTitle="Events didn't load"
         empty={
           <StateCard
@@ -37,6 +39,6 @@ export function EventsPage() {
       >
         {(item) => <EventCard item={item} />}
       </PagedList>
-    </div>
+    </Page>
   );
 }

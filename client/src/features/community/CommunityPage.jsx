@@ -1,8 +1,11 @@
 import { useLocality } from '../../app/LocalityContext.jsx';
+import { Button } from '../../components/Button.jsx';
+import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { PageTop } from '../../components/PageTop.jsx';
 import { SearchedFor } from '../../components/SearchedFor.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
+import { WIDE_GRID } from '../../components/surfaces.js';
 import { ALL_TENALI } from '../../config/localities.js';
 import { useFilters } from '../../lib/useFilters.js';
 import { usePages } from '../../lib/usePages.js';
@@ -16,16 +19,12 @@ export function CommunityPage() {
   const isEverywhere = locality === ALL_TENALI;
   const posts = usePages(['posts'], '/posts', { ...words, ...(!isEverywhere && { locality }) });
   const seeAll = !isEverywhere && (
-    <button
-      type="button"
-      onClick={() => choose(ALL_TENALI)}
-      className="text-[13px] font-bold text-brand-green"
-    >
+    <Button onClick={() => choose(ALL_TENALI)} variant="quiet">
       See all of Tenali
-    </button>
+    </Button>
   );
   return (
-    <div className="flex flex-col gap-3 px-4">
+    <Page>
       <PageTop
         title={isEverywhere ? 'Community Around You' : `Community in ${locality}`}
         action={{ to: '/community/new', label: 'Create post' }}
@@ -33,7 +32,7 @@ export function CommunityPage() {
       <SearchedFor words={words.q} onClear={() => setWords({})} />
       <PagedList
         pages={posts}
-        className="grid gap-3 md:grid-cols-2"
+        className={WIDE_GRID}
         errorTitle="Posts didn't load"
         empty={
           <StateCard icon="forum" title={words.q ? 'No posts match' : 'No posts here yet'} action={seeAll}>
@@ -43,6 +42,6 @@ export function CommunityPage() {
       >
         {(post) => <FeedPost post={post} />}
       </PagedList>
-    </div>
+    </Page>
   );
 }

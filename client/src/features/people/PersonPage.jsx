@@ -1,8 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { DetailState } from '../../components/DetailState.jsx';
+import { EmptyNote } from '../../components/EmptyNote.jsx';
+import { PageHeading, SectionHeading } from '../../components/Heading.jsx';
+import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { Photo } from '../../components/Photo.jsx';
+import { CARD_GRID, WIDE_GRID } from '../../components/surfaces.js';
 import { apiGet } from '../../lib/api.js';
 import { joinParts } from '../../lib/format.js';
 import { usePages } from '../../lib/usePages.js';
@@ -11,7 +15,6 @@ import { FeedPost } from '../community/FeedPost.jsx';
 import { ListingCard } from '../home/components/cards.jsx';
 
 const monthAndYear = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric' });
-const none = (text) => <p className="text-[13px] text-ink-muted">{text}</p>;
 
 function Person({ person }) {
   const listings = usePages(['listings'], '/listings', { owner: person.id });
@@ -21,27 +24,27 @@ function Person({ person }) {
       <div className="flex items-center gap-3">
         <Photo src={person.avatarUrl} icon="person_fill" tile="green" className="h-16 w-16 rounded-full" />
         <div className="min-w-0">
-          <h1 className="truncate text-[17px] font-extrabold">{person.name}</h1>
-          <p className="text-[12px] text-ink-muted">
+          <PageHeading>{person.name}</PageHeading>
+          <p className="text-small text-ink-muted">
             {joinParts(person.locality, `Joined ${monthAndYear.format(new Date(person.joinedAt))}`)}
           </p>
         </div>
       </div>
-      <h2 className="text-[15px] font-extrabold">Listings</h2>
+      <SectionHeading>Listings</SectionHeading>
       <PagedList
         pages={listings}
-        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        className={CARD_GRID}
         errorTitle="Listings didn't load"
-        empty={none('No listings right now.')}
+        empty={<EmptyNote>No listings right now.</EmptyNote>}
       >
         {(item) => <ListingCard item={item} />}
       </PagedList>
-      <h2 className="text-[15px] font-extrabold">Posts</h2>
+      <SectionHeading>Posts</SectionHeading>
       <PagedList
         pages={posts}
-        className="grid gap-3 md:grid-cols-2"
+        className={WIDE_GRID}
         errorTitle="Posts didn't load"
-        empty={none('No posts yet.')}
+        empty={<EmptyNote>No posts yet.</EmptyNote>}
       >
         {(post) => <FeedPost post={post} />}
       </PagedList>
@@ -57,7 +60,7 @@ export function PersonPage() {
   });
   usePageTitle(person.data?.name ?? 'Profile');
   return (
-    <div className="px-4">
+    <Page>
       <DetailState
         query={person}
         icon="person"
@@ -66,6 +69,6 @@ export function PersonPage() {
       >
         {(data) => <Person key={data.id} person={data} />}
       </DetailState>
-    </div>
+    </Page>
   );
 }

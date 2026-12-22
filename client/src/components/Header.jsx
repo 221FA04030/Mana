@@ -21,7 +21,7 @@ function SearchForm() {
     <form
       role="search"
       onSubmit={submit}
-      className="flex h-10 items-center gap-2 rounded-full border border-border bg-surface px-3.5 shadow-xs focus-within:border-brand-green"
+      className="flex h-10 items-center gap-2 rounded-full border border-border bg-surface px-3.5 shadow-card focus-within:border-brand-green"
     >
       <Icon name="search" size={20} className="text-ink-muted" />
       {/* Keyed by the address, so Back and Forward refill the box. */}
@@ -34,7 +34,7 @@ function SearchForm() {
         defaultValue={current}
         placeholder="Search food, rentals, shops in Tenali..."
         aria-label="Search Tenali"
-        className="w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-muted"
+        className="w-full bg-transparent text-body text-ink outline-none placeholder:text-ink-muted"
       />
     </form>
   );
@@ -53,7 +53,7 @@ function Bell() {
       {count > 0 && (
         <span
           aria-hidden="true"
-          className="absolute -top-1 -right-1 min-w-4.5 rounded-full bg-coral-red px-1 text-center text-[11px] leading-4.5 font-bold text-surface tabular-nums"
+          className="absolute -top-1 -right-1 min-w-4.5 rounded-full bg-coral-red px-1 text-center text-caption leading-4.5 font-bold text-surface tabular-nums"
         >
           {count > 9 ? '9+' : count}
         </span>
@@ -66,7 +66,7 @@ export function Header() {
   const { user } = useMe();
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-mint-top pt-[env(safe-area-inset-top)]">
-      <div className="mx-auto flex max-w-5xl flex-col gap-2.5 px-4 pt-2.5 pb-3">
+      <div className="mx-auto flex max-w-page flex-col gap-2.5 px-4 pt-2.5 pb-3">
         <div className="flex items-center justify-between gap-2">
           <LocalityPicker />
           <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
@@ -76,7 +76,7 @@ export function Header() {
                 to={to}
                 end
                 className={({ isActive }) =>
-                  `rounded-full px-3.5 py-2 text-[13px] font-bold ${isActive ? 'bg-brand-green text-surface' : 'text-brand-green-deep hover:bg-mint-hero'}`
+                  `rounded-full px-3.5 py-2 text-body font-bold ${isActive ? 'bg-brand-green text-surface' : 'text-brand-green-deep hover:bg-mint-hero'}`
                 }
               >
                 {label}

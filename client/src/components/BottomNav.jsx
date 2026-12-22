@@ -8,7 +8,7 @@ export function BottomNav() {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <div className="mx-auto grid h-16 max-w-5xl grid-cols-5 items-center px-2">
+      <div className="mx-auto grid h-16 max-w-page grid-cols-5 items-center px-2">
         {NAV_ITEMS.map(({ to, label, icon }) => (
           <NavLink
             key={to}
@@ -27,7 +27,7 @@ export function BottomNav() {
                   />
                 )}
                 <Icon name={isActive ? `${icon}_fill` : icon} size={21} />
-                <span className={`text-[11px] ${isActive ? 'font-bold' : 'font-medium'}`}>{label}</span>
+                <span className={`text-caption ${isActive ? 'font-bold' : 'font-medium'}`}>{label}</span>
               </>
             )}
           </NavLink>

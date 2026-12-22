@@ -1,10 +1,13 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Badge } from '../../components/Badge.jsx';
+import { Button } from '../../components/Button.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { Facts } from '../../components/Facts.jsx';
+import { PageHeading } from '../../components/Heading.jsx';
+import { Page } from '../../components/Page.jsx';
 import { Photo } from '../../components/Photo.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
 import { ShareButton } from '../../components/ShareButton.jsx';
-import { pillButton } from '../../components/StateCard.jsx';
 import { MODULES } from '../../config/modules.js';
 import { formatDay } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
@@ -41,31 +44,29 @@ function Offer({ offer }) {
           alt=""
           icon="campaign"
           tile="amber"
-          className="aspect-2/1 w-full rounded-2xl"
+          className="aspect-2/1 w-full rounded-card"
         />
       )}
       <div>
-        {offer.sponsored && (
-          <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-extrabold uppercase">
-            Sponsored
-          </span>
-        )}
-        <h1 className="mt-1.5 text-[20px] leading-tight font-extrabold break-words">{offer.title}</h1>
-        <p className="mt-1 text-[14px] break-words">{offer.subtitle}</p>
+        {offer.sponsored && <Badge caps>Sponsored</Badge>}
+        <div className="mt-1.5">
+          <PageHeading>{offer.title}</PageHeading>
+        </div>
+        <p className="mt-1 text-reading break-words">{offer.subtitle}</p>
       </div>
       <ReviewTools item={offer} kind={KINDS.promotion} warning={whyNotShown(offer)} />
       {offer.placement === 'banner' && offer.review && (
         <div>
-          <p className="mb-1.5 text-[13px] font-bold">How the banner looks on Home</p>
+          <p className="mb-1.5 text-body font-bold">How the banner looks on Home</p>
           <div inert className="overflow-hidden">
             <BannerCard banner={offer} />
           </div>
         </div>
       )}
       {open && (
-        <Link to={open.to} className={`${pillButton} flex h-11 items-center justify-center`}>
+        <Button to={open.to} size="lg" className="w-full">
           <span className="truncate">{open.label}</span>
-        </Link>
+        </Button>
       )}
       <Facts rows={rows} />
       <div className="flex flex-wrap items-center gap-2">
@@ -81,7 +82,7 @@ export function OfferPage() {
   const offer = useReviewed(KINDS.promotion, id);
   usePageTitle(offer.data?.title ?? 'Offer');
   return (
-    <div className="mx-auto max-w-xl px-4">
+    <Page width="reading">
       <DetailState
         query={offer}
         icon="campaign"
@@ -90,6 +91,6 @@ export function OfferPage() {
       >
         {(data) => <Offer key={data.id} offer={data} />}
       </DetailState>
-    </div>
+    </Page>
   );
 }

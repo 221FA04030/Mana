@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { uploadPhoto } from '../lib/uploadPhoto.js';
+import { Button } from './Button.jsx';
 import { Icon } from './Icon.jsx';
-import { quietButton } from './PagedList.jsx';
 
 /**
  * Photos for a form: `photos` is [{ id, url }], uploaded as they are chosen. `onBusy` lets the
@@ -31,14 +31,14 @@ export function PhotoPicker({ purpose, max, photos, onChange, onBusy }) {
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-[13px] font-bold">
+      <legend className="mb-1 text-body font-bold">
         Photos <span className="font-normal text-ink-muted">(up to {max})</span>
       </legend>
       {photos.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {photos.map(({ id, url }, i) => (
             <li key={id} className="relative">
-              <img src={url} alt={`Photo ${i + 1}`} className="h-20 w-20 rounded-xl object-cover" />
+              <img src={url} alt={`Photo ${i + 1}`} className="h-20 w-20 rounded-control object-cover" />
               <button
                 type="button"
                 disabled={uploading > 0}
@@ -61,16 +61,16 @@ export function PhotoPicker({ purpose, max, photos, onChange, onBusy }) {
         aria-label="Choose photos"
         onChange={add}
       />
-      <button
-        type="button"
+      <Button
         disabled={uploading > 0 || photos.length >= max}
         onClick={() => input.current.click()}
-        className={`${quietButton} self-start`}
+        variant="quiet"
+        className="self-start"
       >
         {uploading ? `Uploading ${uploading}…` : 'Add photos'}
-      </button>
+      </Button>
       {error && (
-        <p role="alert" className="text-[12px] font-semibold text-coral-red">
+        <p role="alert" className="text-small font-semibold text-coral-red">
           {error.message}
         </p>
       )}

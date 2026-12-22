@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Icon } from '../../../components/Icon.jsx';
-import { MODULES, TILE_CLASSES } from '../../../config/modules.js';
+import { IconTile } from '../../../components/IconTile.jsx';
+import { MODULES } from '../../../config/modules.js';
 
 const SHORTCUTS = [
   ...MODULES.filter((m) => m.key !== 'offers').map((m) => ({ ...m, to: m.path })),
@@ -13,13 +13,9 @@ export function ShortcutGrid() {
       <ul className="grid grid-cols-4 gap-x-2 gap-y-4 text-center sm:grid-cols-6">
         {SHORTCUTS.map(({ key, label, icon, tile, to }) => (
           <li key={key}>
-            <Link to={to} className="flex flex-col items-center gap-1.5 rounded-2xl">
-              <span
-                className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl ${TILE_CLASSES[tile]}`}
-              >
-                <Icon name={icon} />
-              </span>
-              <span className="text-[11px] leading-tight font-semibold text-ink">{label}</span>
+            <Link to={to} className="flex flex-col items-center gap-1.5 rounded-card">
+              <IconTile icon={icon} tile={tile} />
+              <span className="text-caption leading-tight font-semibold text-ink">{label}</span>
             </Link>
           </li>
         ))}

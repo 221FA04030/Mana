@@ -28,18 +28,18 @@ function sentence({ type, kind, actor, others, outcome }) {
 
 function News({ item }) {
   const { type, kind, targetId, targetName, canOpen, note, at, isNew } = item;
-  const box = `flex items-start gap-3 rounded-2xl border border-border p-3 ${isNew ? 'bg-tile-green' : 'bg-surface'}`;
+  const box = `flex items-start gap-3 rounded-card border border-border p-3 shadow-card transition-colors ${canOpen ? 'hover:border-border-strong' : ''} ${isNew ? 'bg-tile-green' : 'bg-surface'}`;
   const content = (
     <>
       <Icon name={ICONS[type]} size={20} className="mt-0.5 shrink-0 text-brand-green" />
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-[14px] font-bold break-words">
+        <span className="text-reading font-bold break-words">
           {isNew && <span className="sr-only">New: </span>}
           {sentence(item)}
         </span>
-        <span className="truncate text-[13px]">{targetName}</span>
-        {note && <span className="text-[13px] break-words">Reason: {note}</span>}
-        <span className="text-[12px] text-ink-muted">{timeAgo(at)}</span>
+        <span className="truncate text-body">{targetName}</span>
+        {note && <span className="text-body break-words">Reason: {note}</span>}
+        <span className="text-small text-ink-muted">{timeAgo(at)}</span>
       </span>
     </>
   );

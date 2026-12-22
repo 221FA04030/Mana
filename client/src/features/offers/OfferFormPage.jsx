@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Field } from '../../components/Field.jsx';
-import { quietButton } from '../../components/PagedList.jsx';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '../../components/Button.jsx';
+import { Field, Select } from '../../components/Field.jsx';
 import { PhotoPicker } from '../../components/PhotoPicker.jsx';
-import { Select } from '../../components/Select.jsx';
-import { LoadError, pillButton, StateCard } from '../../components/StateCard.jsx';
+import { Skeleton } from '../../components/Skeleton.jsx';
+import { LoadError, StateCard } from '../../components/StateCard.jsx';
 import { todayInTenali, toDateBox } from '../../lib/tenaliTime.js';
 import { usePages } from '../../lib/usePages.js';
 import { SignedIn } from '../account/SignedIn.jsx';
@@ -74,14 +74,14 @@ function OfferForm({ offer, targets }) {
         error={errors.targetId}
       />
       {targets.more && (
-        <button
-          type="button"
+        <Button
           disabled={targets.more.isFetchingNextPage}
           onClick={() => targets.more.fetchNextPage()}
-          className={`${quietButton} self-start`}
+          variant="quiet"
+          className="self-start"
         >
           Load more of yours
-        </button>
+        </Button>
       )}
       <Field label="Title" maxLength={80} hint="For example: 20% off family meals" {...bound('title')} />
       <Field
@@ -119,13 +119,7 @@ function OfferForm({ offer, targets }) {
 function WithTargets({ offer }) {
   const targets = useTargets();
   if (targets.isPending) {
-    return (
-      <div
-        role="status"
-        aria-label="Loading"
-        className="h-40 rounded-2xl bg-tile-gray motion-safe:animate-pulse"
-      />
-    );
+    return <Skeleton className="h-40" />;
   }
   if (targets.failed) {
     const { error, refetch } = targets.failed;
@@ -138,12 +132,10 @@ function WithTargets({ offer }) {
         title="Add your business or event first"
         action={
           <span className="flex flex-wrap justify-center gap-2">
-            <Link to="/places/new" className={pillButton}>
-              Add your business
-            </Link>
-            <Link to="/events/new" className={quietButton}>
+            <Button to="/places/new">Add your business</Button>
+            <Button to="/events/new" variant="quiet">
               Add an event
-            </Link>
+            </Button>
           </span>
         }
       >

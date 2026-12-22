@@ -4,6 +4,8 @@ import { Author } from '../../components/Author.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { Facts } from '../../components/Facts.jsx';
 import { Gallery } from '../../components/Gallery.jsx';
+import { PageHeading } from '../../components/Heading.jsx';
+import { Description, DetailLayout, Page } from '../../components/Page.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
 import { SaveButton } from '../../components/SaveButton.jsx';
 import { ShareButton } from '../../components/ShareButton.jsx';
@@ -29,40 +31,35 @@ function Listing({ listing }) {
   const type = LISTING_TYPES[listing.type];
   const { isMine } = listing;
   return (
-    <article className="grid gap-5 md:grid-cols-2">
-      <Gallery photos={listing.photos} name={listing.title} type={type} />
-      <div className="flex min-w-0 flex-col gap-4">
-        <div>
-          <h1 className="text-[20px] leading-tight font-extrabold break-words">{listing.title}</h1>
-          <p className="mt-1 text-[20px] font-extrabold text-brand-green tabular-nums">
-            {formatPrice(listing.price)}
-            <span className="text-[14px]">{type.per}</span>
-          </p>
-          <p className="text-[12px] text-ink-muted">Listed: {timeAgo(listing.createdAt)}</p>
-        </div>
-        {isMine ? (
-          <OwnerTools listing={listing} type={type} />
-        ) : (
-          listing.status === 'active' && <Contact listing={listing} />
-        )}
-        <ModerationTools kind="listing" item={listing} isHidden={listing.status === 'hidden'} />
-        <Facts rows={factRows(listing, type)} />
-        {listing.description && (
-          <p className="text-[14px] leading-relaxed break-words whitespace-pre-line">{listing.description}</p>
-        )}
-        <Author person={listing.owner} note={listing.owner.locality} />
-        <div className="flex flex-wrap items-center gap-2">
-          {!isMine && listing.status === 'active' && <SaveButton kind="listing" item={listing} />}
-          <ShareButton title={listing.title} path={`/listings/${listing.id}`} />
-          {!isMine && listing.status === 'active' && <ReportButton kind="listing" targetId={listing.id} />}
-        </div>
-        {!isMine && (
-          <p className="text-[12px] text-ink-muted">
-            Meet in person and check before you pay. Never send money in advance.
-          </p>
-        )}
+    <DetailLayout media={<Gallery photos={listing.photos} name={listing.title} type={type} />}>
+      <div>
+        <PageHeading>{listing.title}</PageHeading>
+        <p className="mt-1 text-headline font-extrabold text-brand-green tabular-nums">
+          {formatPrice(listing.price)}
+          <span className="text-reading">{type.per}</span>
+        </p>
+        <p className="text-small text-ink-muted">Listed: {timeAgo(listing.createdAt)}</p>
       </div>
-    </article>
+      {isMine ? (
+        <OwnerTools listing={listing} type={type} />
+      ) : (
+        listing.status === 'active' && <Contact listing={listing} />
+      )}
+      <ModerationTools kind="listing" item={listing} isHidden={listing.status === 'hidden'} />
+      <Facts rows={factRows(listing, type)} />
+      <Description>{listing.description}</Description>
+      <Author person={listing.owner} note={listing.owner.locality} />
+      <div className="flex flex-wrap items-center gap-2">
+        {!isMine && listing.status === 'active' && <SaveButton kind="listing" item={listing} />}
+        <ShareButton title={listing.title} path={`/listings/${listing.id}`} />
+        {!isMine && listing.status === 'active' && <ReportButton kind="listing" targetId={listing.id} />}
+      </div>
+      {!isMine && (
+        <p className="text-small text-ink-muted">
+          Meet in person and check before you pay. Never send money in advance.
+        </p>
+      )}
+    </DetailLayout>
   );
 }
 
@@ -74,7 +71,7 @@ export function ListingPage() {
   });
   usePageTitle(listing.data?.title ?? 'Listing');
   return (
-    <div className="px-4">
+    <Page>
       <DetailState
         query={listing}
         icon="sell"
@@ -83,6 +80,6 @@ export function ListingPage() {
       >
         {(data) => <Listing key={data.id} listing={data} />}
       </DetailState>
-    </div>
+    </Page>
   );
 }

@@ -1,8 +1,8 @@
 import { useAction, useGuard } from '../features/auth/useAuth.js';
 import { apiSend } from '../lib/api.js';
+import { Button } from './Button.jsx';
 import { FormError } from './Field.jsx';
 import { Icon } from './Icon.jsx';
-import { quietButton } from './PagedList.jsx';
 
 /** Keeps a listing, place or event under Activity > Saved. */
 export function SaveButton({ kind, item }) {
@@ -13,16 +13,15 @@ export function SaveButton({ kind, item }) {
   const isSaved = save.isPending ? save.variables : item.isSaved;
   return (
     <>
-      <button
-        type="button"
+      <Button
         aria-pressed={isSaved}
         disabled={save.isPending}
         onClick={() => guard(() => save.mutate(!isSaved))}
-        className={`${quietButton} inline-flex items-center gap-1.5 ${isSaved ? 'text-coral-red' : ''}`}
+        variant={isSaved ? 'chosen' : 'quiet'}
       >
         <Icon name={isSaved ? 'favorite_fill' : 'favorite'} size={16} />
         {isSaved ? 'Saved' : 'Save'}
-      </button>
+      </Button>
       <FormError error={save.error} />
     </>
   );

@@ -1,32 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Badge } from '../../../components/Badge.jsx';
 import { Photo } from '../../../components/Photo.jsx';
 import { MODULES } from '../../../config/modules.js';
 import { targetPath } from '../../offers/targets.js';
 
-const PLAIN_TAG = 'border border-border bg-surface';
 const TONES = {
   mint: {
     card: 'from-mint-hero to-mint-top',
-    tag: 'bg-brand-green text-surface',
+    tag: 'solid',
     title: 'text-brand-green-deep',
     text: 'text-brand-green-dark',
   },
   blue: {
     card: 'from-tile-blue to-surface',
-    tag: `${PLAIN_TAG} text-ink`,
+    tag: 'plain',
     title: 'text-ink',
     text: 'text-ink-muted',
   },
   coral: {
     card: 'from-coral-flash to-surface',
-    tag: `${PLAIN_TAG} text-ink`,
+    tag: 'plain',
     title: 'text-ink',
     text: 'text-ink-muted',
   },
   amber: {
     card: 'from-tile-amber to-surface',
-    tag: `${PLAIN_TAG} text-gold-ink`,
+    tag: 'gold',
     title: 'text-ink',
     text: 'text-ink-muted',
   },
@@ -77,20 +77,25 @@ export function BannerCard({ banner }) {
   return (
     <Link
       to={targetPath(banner) ?? module.path}
-      className={`flex h-[118px] w-[300px] shrink-0 items-center justify-between gap-2.5 overflow-hidden rounded-2xl border border-border bg-linear-to-r p-3.5 -outline-offset-2 sm:w-[340px] ${tone.card}`}
+      className={`flex h-card-row w-banner shrink-0 items-center justify-between gap-2.5 overflow-hidden rounded-card border border-border bg-linear-to-r p-3.5 -outline-offset-2 sm:w-banner-wide ${tone.card}`}
     >
       <span className="min-w-0 flex-1">
-        <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${tone.tag}`}>
+        <Badge tone={tone.tag} caps>
           {banner.tag}
-        </span>
-        <span className={`mt-1.5 line-clamp-2 text-[15px] leading-tight font-extrabold ${tone.title}`}>
+        </Badge>
+        <span className={`mt-1.5 line-clamp-2 text-lead leading-tight font-extrabold ${tone.title}`}>
           {banner.title}
         </span>
-        <span className={`mt-1 block truncate text-[11px] font-semibold ${tone.text}`}>
+        <span className={`mt-1 block truncate text-caption font-semibold ${tone.text}`}>
           {banner.subtitle}
         </span>
       </span>
-      <Photo src={banner.imageUrl} icon={module.icon} tile={module.tile} className="h-20 w-24 rounded-xl" />
+      <Photo
+        src={banner.imageUrl}
+        icon={module.icon}
+        tile={module.tile}
+        className="h-20 w-24 rounded-control"
+      />
     </Link>
   );
 }

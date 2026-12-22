@@ -1,19 +1,24 @@
 import { Link } from 'react-router-dom';
+import { Badge } from '../../../components/Badge.jsx';
+import { Button } from '../../../components/Button.jsx';
+import { CardLink } from '../../../components/CardLink.jsx';
 import { Icon } from '../../../components/Icon.jsx';
 import { Photo } from '../../../components/Photo.jsx';
+import { Rating } from '../../../components/Rating.jsx';
+import { cardClass } from '../../../components/surfaces.js';
 import { formatEventTime, formatPrice, joinParts, timeAgo } from '../../../lib/format.js';
 
-const card = 'overflow-hidden rounded-2xl border border-border bg-surface shadow-xs';
+const card = `overflow-hidden ${cardClass}`;
 const topPhoto = 'h-28 w-full';
-const eyebrow = 'text-[10px] font-bold uppercase';
-const heading = 'text-[13px] font-bold text-ink';
-const small = 'text-[11px] text-ink-muted';
+const eyebrow = 'block text-micro font-bold uppercase';
+const heading = 'text-body font-bold text-ink';
+const small = 'text-caption text-ink-muted';
 
 const CONDITIONS = {
-  new: { label: 'New', className: 'bg-tile-green text-brand-green-dark' },
-  like_new: { label: 'Like New', className: 'bg-tile-green text-brand-green-dark' },
-  good: { label: 'Good', className: 'bg-tile-blue text-ink' },
-  fair: { label: 'Fair', className: 'bg-tile-amber text-gold-ink' },
+  new: { label: 'New', tone: 'green' },
+  like_new: { label: 'Like New', tone: 'green' },
+  good: { label: 'Good', tone: 'blue' },
+  fair: { label: 'Fair', tone: 'amber' },
 };
 
 function Count({ icon, value, label }) {
@@ -29,7 +34,7 @@ function Count({ icon, value, label }) {
 /** The compact post in Home's carousel; the whole card opens the post. */
 export function PostCard({ post }) {
   return (
-    <Link to={`/posts/${post.id}`} className="block h-full rounded-2xl">
+    <CardLink to={`/posts/${post.id}`}>
       <article className={`${card} flex h-full flex-col`}>
         <div className="flex items-center gap-2.5 p-3">
           <Photo
@@ -40,20 +45,20 @@ export function PostCard({ post }) {
             className="h-8 w-8 rounded-full"
           />
           <div className="min-w-0">
-            <h3 className="truncate text-[13px] leading-tight font-bold text-ink">{post.author.name}</h3>
+            <h3 className="truncate text-body leading-tight font-bold text-ink">{post.author.name}</h3>
             <p className={small}>{joinParts(post.locality, timeAgo(post.createdAt))}</p>
           </div>
         </div>
         <Photo src={post.imageUrl} icon="forum_fill" tile="blue" className={topPhoto} />
         <div className="flex flex-1 flex-col justify-between gap-2 p-3">
-          <p className="line-clamp-3 text-[12px] leading-snug break-words text-ink">{post.text}</p>
-          <p className="flex items-center gap-4 border-t border-border pt-1 text-[11px] font-semibold text-ink-muted tabular-nums">
+          <p className="line-clamp-3 text-small leading-snug break-words text-ink">{post.text}</p>
+          <p className="flex items-center gap-4 border-t border-border pt-1 text-caption font-semibold text-ink-muted tabular-nums">
             <Count icon="favorite" value={post.likeCount} label="likes" />
             <Count icon="chat_bubble" value={post.commentCount} label="comments" />
           </p>
         </div>
       </article>
-    </Link>
+    </CardLink>
   );
 }
 
@@ -63,9 +68,9 @@ const LISTING_CARDS = { product: ProductCard, bike: RideCard, car: RideCard, hou
 export function ListingCard({ item }) {
   const Card = LISTING_CARDS[item.type];
   return (
-    <Link to={`/listings/${item.id}`} className="block h-full rounded-2xl">
+    <CardLink to={`/listings/${item.id}`}>
       <Card item={item} />
-    </Link>
+    </CardLink>
   );
 }
 
@@ -75,13 +80,9 @@ function ProductCard({ item }) {
     <article className={`${card} h-full`}>
       <Photo src={item.imageUrl} alt={item.title} icon="sell" tile="green" className={topPhoto} />
       <div className="p-2.5">
-        {condition && (
-          <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${condition.className}`}>
-            {condition.label}
-          </span>
-        )}
+        {condition && <Badge tone={condition.tone}>{condition.label}</Badge>}
         <h3 className={`${heading} mt-1 line-clamp-2 leading-tight`}>{item.title}</h3>
-        <p className="mt-0.5 text-[13px] font-extrabold text-brand-green tabular-nums">
+        <p className="mt-0.5 text-body font-extrabold text-brand-green tabular-nums">
           {formatPrice(item.price)}
         </p>
         <p className={`${small} mt-0.5`}>{item.locality}</p>
@@ -98,7 +99,7 @@ function RideCard({ item }) {
       <div className="p-2.5">
         <div className="flex items-center justify-between gap-2">
           <span className={`${eyebrow} truncate text-brand-green`}>{item.label}</span>
-          <span className="shrink-0 text-[12px] font-extrabold text-ink tabular-nums">
+          <span className="shrink-0 text-small font-extrabold text-ink tabular-nums">
             {formatPrice(item.pricePerDay)}/day
           </span>
         </div>
@@ -117,17 +118,13 @@ function HomeRentalCard({ item }) {
         alt={item.title}
         icon="home_work"
         tile="red"
-        className="h-24 w-24 rounded-xl"
+        className="h-24 w-24 rounded-control"
       />
       <div className="min-w-0 flex-1">
-        {item.tag && (
-          <span className="rounded bg-tile-green px-2 py-0.5 text-[10px] font-bold text-brand-green-dark">
-            {item.tag}
-          </span>
-        )}
-        <h3 className="mt-1 truncate text-[14px] font-bold text-ink">{item.title}</h3>
-        <p className="truncate text-[12px] text-ink-muted">{item.address}</p>
-        <p className="mt-1 text-[14px] font-extrabold text-brand-green tabular-nums">
+        {item.tag && <Badge tone="green">{item.tag}</Badge>}
+        <h3 className="mt-1 truncate text-reading font-bold text-ink">{item.title}</h3>
+        <p className="truncate text-small text-ink-muted">{item.address}</p>
+        <p className="mt-1 text-reading font-extrabold text-brand-green tabular-nums">
           {formatPrice(item.rentPerMonth)} / month
         </p>
       </div>
@@ -152,10 +149,8 @@ export function FoodCard({ item }) {
             {item.label}
           </span>
           {item.rating && (
-            <span className="shrink-0 text-[11px] font-bold text-ink">
-              <span aria-hidden="true">★ </span>
-              <span className="sr-only">Rated </span>
-              {item.rating.toFixed(1)}
+            <span className="text-caption leading-none">
+              <Rating value={item.rating} />
             </span>
           )}
         </div>
@@ -195,7 +190,7 @@ export function StayCard({ item }) {
 export function EventCard({ item }) {
   const price = item.price === 0 ? 'Free' : item.price && formatPrice(item.price);
   return (
-    <Link to={`/events/${item.id}`} className="block h-full rounded-2xl">
+    <CardLink to={`/events/${item.id}`}>
       <PhotoCard
         item={item}
         icon="celebration"
@@ -207,7 +202,7 @@ export function EventCard({ item }) {
         }
         detail={joinParts(item.venue, price)}
       />
-    </Link>
+    </CardLink>
   );
 }
 
@@ -222,16 +217,21 @@ export function ServiceRow({ item }) {
             {item.name}
           </Link>
         </h3>
-        <p className={small}>{joinParts(item.locality, item.rating && `★ ${item.rating.toFixed(1)}`)}</p>
+        <p className={`${small} flex items-center gap-1.5`}>
+          {item.locality}
+          {item.rating && <Rating value={item.rating} />}
+        </p>
       </div>
       {item.phone && (
-        <a
+        <Button
           href={`tel:${item.phone}`}
           aria-label={`Call ${item.name}`}
-          className="relative z-1 rounded-full bg-tile-green px-3 py-1.5 text-[11px] font-bold text-brand-green-dark hover:bg-mint-hero"
+          variant="soft"
+          size="sm"
+          className="relative z-1"
         >
           Call
-        </a>
+        </Button>
       )}
     </div>
   );
@@ -245,7 +245,7 @@ export function BusinessCard({ item }) {
         alt={item.name}
         icon="storefront"
         tile="green"
-        className="h-16 w-16 rounded-xl"
+        className="h-16 w-16 rounded-control"
       />
       <div className="min-w-0 flex-1">
         <span className={`${eyebrow} text-ink-muted`}>{item.category}</span>
@@ -258,21 +258,17 @@ export function BusinessCard({ item }) {
 
 export function OfferCard({ item }) {
   return (
-    <article className="h-full rounded-2xl border border-border bg-linear-to-r from-lime-banner via-mint-top to-lime-banner p-4">
+    <article className="h-full rounded-card border border-border shadow-card transition-colors group-hover:border-border-strong bg-linear-to-r from-lime-banner via-mint-top to-lime-banner p-4">
       <div className="flex min-h-5 items-center justify-between gap-2">
-        {item.sponsored && (
-          <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-extrabold text-ink uppercase">
-            Sponsored
-          </span>
-        )}
+        {item.sponsored && <Badge caps>Sponsored</Badge>}
         {item.code && (
-          <span className="ml-auto font-mono text-[11px] font-bold text-brand-green-deep">
+          <span className="ml-auto font-mono text-caption font-bold text-brand-green-deep">
             Code: {item.code}
           </span>
         )}
       </div>
-      <h3 className="mt-2 text-[15px] font-extrabold text-brand-green-deep">{item.title}</h3>
-      <p className="mt-0.5 text-[12px] text-brand-green-dark">{item.subtitle}</p>
+      <h3 className="mt-2 text-lead font-extrabold text-brand-green-deep">{item.title}</h3>
+      <p className="mt-0.5 text-small text-brand-green-dark">{item.subtitle}</p>
     </article>
   );
 }

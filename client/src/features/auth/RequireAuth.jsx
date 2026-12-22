@@ -17,7 +17,7 @@ function Checking() {
       className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-mint-top text-brand-green-deep"
     >
       <Logo />
-      <span className="h-6 w-6 rounded-full border-[3px] border-brand-green/25 border-t-brand-green motion-safe:animate-spin" />
+      <span className="h-6 w-6 rounded-full border-3 border-brand-green/25 border-t-brand-green motion-safe:animate-spin" />
       <span className="sr-only">Checking your account…</span>
     </div>
   );
@@ -38,7 +38,7 @@ export function RequireAuth() {
   if (user === null) return <Navigate to={hasSignedOut(client) ? '/login' : loginPath(location)} replace />;
   if (isError)
     return (
-      <div className="mx-auto max-w-md px-4 pt-16">
+      <div className="mx-auto max-w-narrow px-4 pt-16">
         <LoadError title="Mana Tenali didn't load" error={error} onRetry={refetch} />
       </div>
     );

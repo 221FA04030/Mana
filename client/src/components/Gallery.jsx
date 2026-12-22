@@ -11,14 +11,14 @@ export function Gallery({ photos, name, type }) {
         icon={type.icon}
         iconSize={56}
         tile={type.tile}
-        className="aspect-4/3 w-full rounded-2xl"
+        className="aspect-4/3 w-full rounded-card"
       />
       {rest.length > 0 && (
         <ul className="no-scrollbar relative flex gap-2 overflow-x-auto">
           {rest.map(({ id, url }, i) => (
             <li key={id} className="shrink-0">
               <a href={url} target="_blank" rel="noreferrer" aria-label={`Open photo ${i + 2}`}>
-                <Photo src={url} icon={type.icon} tile={type.tile} className="h-20 w-20 rounded-xl" />
+                <Photo src={url} icon={type.icon} tile={type.tile} className="h-20 w-20 rounded-control" />
               </a>
             </li>
           ))}

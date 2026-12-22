@@ -1,4 +1,7 @@
+import { EmptyNote } from '../../components/EmptyNote.jsx';
+import { SectionHeading } from '../../components/Heading.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
+import { CARD_GRID } from '../../components/surfaces.js';
 import { usePages } from '../../lib/usePages.js';
 import { EventCard } from '../home/components/cards.jsx';
 import { AdminPage } from '../moderation/AdminPage.jsx';
@@ -16,12 +19,12 @@ function Queue({ kind, title, Card }) {
   const waiting = usePages([kind.list, 'waiting'], `${kind.api}/waiting`);
   return (
     <section aria-label={title} className="flex flex-col gap-3">
-      <h2 className="text-[15px] font-extrabold">{title}</h2>
+      <SectionHeading>{title}</SectionHeading>
       <PagedList
         pages={waiting}
-        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        className={CARD_GRID}
         errorTitle={`${title} didn't load`}
-        empty={<p className="text-[13px] text-ink-muted">Nothing is waiting.</p>}
+        empty={<EmptyNote>Nothing is waiting.</EmptyNote>}
       >
         {(item) => <Card item={item} />}
       </PagedList>

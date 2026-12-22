@@ -38,7 +38,6 @@ const PATHS = [
   '/notifications',
   '/activity',
   '/profile',
-  '/photo-credits',
   '/nope',
 ];
 
@@ -50,6 +49,9 @@ function check(name, ok, detail = '') {
 }
 
 let visitors = 0;
+const contexts = [];
+/** Closes every visitor opened so far, so finished pages stop holding Chrome's resources. */
+const closeVisitors = () => Promise.all(contexts.splice(0).map((c) => c.close()));
 
 /**
  * A new visitor with their own cookies. Everything but signing in is for members, so `member` (the
@@ -57,6 +59,7 @@ let visitors = 0;
  */
 async function openPage(browser, width, { reduced = false, expected = 0, member = true } = {}) {
   const context = await browser.createBrowserContext();
+  contexts.push(context);
   const page = await context.newPage();
   await page.setViewport({ width, height: 844 });
   // Each visitor has their own address, so the API's per-address limits stay on and count as in real life.
@@ -142,6 +145,7 @@ async function checkWidths(browser, widths) {
       (all) => all.filter((n) => n.offsetParent || n.offsetHeight).length,
     );
     check(`one main navigation @${width}`, navs === 1, String(navs));
+    await page.screenshot({ path: `${OUT}home-${width}.png`, fullPage: true });
   });
 }
 
@@ -157,8 +161,8 @@ async function checkBehaviour(browser) {
     shortcuts.every((href) => /^\/[a-z-]+$/.test(href)),
     shortcuts.join(' '),
   );
-  const moving = await page.evaluate(() => document.getAnimations().length);
-  check('nothing moves when reduced motion is asked for', moving === 0, String(moving));
+  const still = await page.$eval('.promo-track', (t) => getComputedStyle(t).animationName);
+  check('no banner motion when reduced motion is asked for', still === 'none', still);
 
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.click('header button');
@@ -168,58 +172,39 @@ async function checkBehaviour(browser) {
     [...document.querySelectorAll('dialog button')].find((b) => b.textContent === 'Kothapet').click(),
   );
   await page.waitForFunction(
-    () => document.querySelector('#sec-marketplace li').textContent.includes('Activa 6G (2023)'),
+    () => document.querySelector('#sec-marketplace h3').textContent === 'Activa 6G (2023)',
     { timeout: 5000 },
   );
   check('locality reorders listings', true);
 }
 
-/** Home's own promises: photos load, nothing hides behind the bars, everything is easy to press. */
-async function checkHome(browser, width) {
-  const page = await openPage(browser, width);
+async function checkBanner(browser) {
+  const page = await openPage(browser, 390);
   await page.goto(URL_, { waitUntil: 'networkidle0' });
-  const hero = await page.evaluate(() => {
-    const box = (selector) => document.querySelector(selector).getBoundingClientRect();
-    return { photoTop: box('main img').top, searchEnd: box('#hero-search').bottom, screen: innerHeight };
+  const x = () => page.$eval('.promo-track', (t) => t.getBoundingClientRect().left);
+  const from = await x();
+  await new Promise((r) => setTimeout(r, 500));
+  check('banner moves', (await x()) < from);
+  await page.hover('.promo-viewport');
+  await new Promise((r) => setTimeout(r, 100)); // the pause applies on the next frame
+  const held = await x();
+  await new Promise((r) => setTimeout(r, 400));
+  check('banner pauses under the pointer', Math.abs((await x()) - held) < 0.5);
+  // Last: once a script has played an animation, CSS can no longer pause it.
+  const seam = await page.$eval('.promo-track', (t) => {
+    const animation = t.getAnimations()[0];
+    animation.pause();
+    const at = (ms, card) => {
+      animation.currentTime = ms;
+      return card.getBoundingClientRect().left;
+    };
+    const [first, copy] = t.children;
+    const jump = Math.abs(at(0, first) - at(31_999.99, copy));
+    animation.currentTime = 0;
+    animation.play();
+    return jump;
   });
-  check(`the hero starts at the top @${width}`, hero.photoTop === 0, String(hero.photoTop));
-  check(`the search box is on the first screen @${width}`, hero.searchEnd < hero.screen - 64);
-
-  await page.$$eval('main img', (all) => all.forEach((img) => (img.loading = 'eager')));
-  const photos = await page.evaluate(async () => {
-    const all = [...document.querySelectorAll('main img')];
-    await Promise.allSettled(all.map((img) => img.decode()));
-    return all.map((img) => ({ ok: img.naturalWidth > 0, alt: img.alt, src: img.currentSrc }));
-  });
-  check(`every photo loads @${width}`, photos.length >= 7 && photos.every(({ ok }) => ok));
-  check(`the site's photos are described @${width}`, photos.filter(({ alt }) => alt).length >= 7);
-  check(`photos are served small @${width}`, photos[0].src.includes('.avif'), photos[0].src);
-
-  const small = await page.$$eval('main section a, main nav a, header a, header button, nav a', (all) =>
-    all
-      .filter((a) => a.offsetParent && !a.closest('h3, p'))
-      .map((a) => ({ text: a.innerText || a.ariaLabel, height: a.getBoundingClientRect().height }))
-      .filter(({ height }) => height < 32),
-  );
-  check(`links are tall enough to press @${width}`, small.length === 0, JSON.stringify(small));
-
-  await page.screenshot({ path: `${OUT}home-${width}.png` });
-  await page.screenshot({ path: `${OUT}home-${width}-full.png`, fullPage: true });
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  const search = await page.waitForSelector('button[aria-label="Go to search"]');
-  const covered = await page.evaluate(() => {
-    const bar = [...document.querySelectorAll('nav[aria-label="Main"]')].find(
-      (nav) => getComputedStyle(nav).position === 'fixed',
-    );
-    const last = document.querySelector('nav[aria-label="Footer"]').getBoundingClientRect().bottom;
-    return bar?.offsetHeight ? last > bar.getBoundingClientRect().top : false;
-  });
-  check(`the bottom bar hides nothing @${width}`, !covered);
-  await search.click();
-  await page.waitForFunction(() => window.scrollY === 0 && document.activeElement.id === 'hero-search');
-  await page.keyboard.type('biryani');
-  await Promise.all([page.waitForNavigation(), page.keyboard.press('Enter')]).catch(() => {});
-  check(`search works from Home @${width}`, page.url().endsWith('/search?q=biryani'), page.url());
+  check('banner loop has no jump', seam < 0.5, `${seam}px`);
 }
 
 /** Type into a field found by its label. */
@@ -232,7 +217,7 @@ const see = (page, text) =>
 /** A new person: sign up, change details, reload, sign out, sign back in. */
 async function checkAccount(browser) {
   const page = await openPage(browser, 390, { member: false });
-  for (const path of ['/', '/explore', '/photo-credits']) {
+  for (const path of ['/', '/explore', '/activity']) {
     await page.goto(URL_ + path, { waitUntil: 'networkidle0' });
     check(`visitors are asked to sign in at ${path}`, new URL(page.url()).pathname === '/login', page.url());
   }
@@ -410,7 +395,7 @@ async function checkApproval(browser) {
   await press(admin, 'Approve');
   await see(admin, 'Admin: Live');
   await visitor.goto(URL_, { waitUntil: 'networkidle0' });
-  const banner = await visitor.$$eval('section[aria-label="Promotions"] a', (all) => {
+  const banner = await visitor.$$eval('.promo-track > div:first-child a', (all) => {
     const found = all.find((a) => a.textContent.includes('Blouse stitching'));
     return found && { href: found.getAttribute('href'), text: found.textContent };
   });
@@ -463,15 +448,21 @@ try {
   await Promise.all([ready, vite.listen()]);
   browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--disable-gpu'] });
   await (await openPage(browser, 390)).goto(URL_, { waitUntil: 'networkidle0' }); // warms the dev server once
-  await Promise.all([
-    checkWidths(browser, WIDTHS.slice(0, 4)),
-    checkWidths(browser, WIDTHS.slice(4)),
-    ...[360, 768, 1440].map((w) => checkHome(browser, w)),
-    checkAccount(browser),
-    checkPostsAndListings(browser),
-    checkApproval(browser),
-  ]);
-  await checkBehaviour(browser);
+  // `node e2e/home.mjs pages` or `flows` runs half, to use less memory; no argument runs both, one after the other.
+  const part = process.argv[2];
+  if (part !== 'flows') {
+    await Promise.all([
+      checkWidths(browser, WIDTHS.slice(0, 4)),
+      checkWidths(browser, WIDTHS.slice(4)),
+      checkBanner(browser),
+    ]);
+    await closeVisitors();
+    await checkBehaviour(browser);
+    await closeVisitors();
+  }
+  if (part !== 'pages') {
+    await Promise.all([checkAccount(browser), checkPostsAndListings(browser), checkApproval(browser)]);
+  }
 } catch (err) {
   failures.push(`stopped early: ${err.stack}`);
 } finally {

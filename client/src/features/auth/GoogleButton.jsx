@@ -53,7 +53,7 @@ export function GoogleButton({ clientId, onCredential }) {
 
   if (failed)
     return (
-      <p className="text-center text-[12px] text-ink-muted">
+      <p className="text-center text-small text-ink-muted">
         Google sign-in didn&apos;t load. Use your email instead.
       </p>
     );

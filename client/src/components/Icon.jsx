@@ -1,5 +1,4 @@
 import apps from '@material-symbols/svg-400/outlined/apps.svg?raw';
-import arrowForward from '@material-symbols/svg-400/outlined/arrow_forward.svg?raw';
 import call from '@material-symbols/svg-400/outlined/call-fill.svg?raw';
 import campaign from '@material-symbols/svg-400/outlined/campaign-fill.svg?raw';
 import celebration from '@material-symbols/svg-400/outlined/celebration-fill.svg?raw';
@@ -33,6 +32,7 @@ import receiptLongFill from '@material-symbols/svg-400/outlined/receipt_long-fil
 import restaurant from '@material-symbols/svg-400/outlined/restaurant-fill.svg?raw';
 import search from '@material-symbols/svg-400/outlined/search.svg?raw';
 import sell from '@material-symbols/svg-400/outlined/sell-fill.svg?raw';
+import starFill from '@material-symbols/svg-400/outlined/star-fill.svg?raw';
 import storefront from '@material-symbols/svg-400/outlined/storefront-fill.svg?raw';
 import twoWheeler from '@material-symbols/svg-400/outlined/two_wheeler-fill.svg?raw';
 import visibility from '@material-symbols/svg-400/outlined/visibility.svg?raw';
@@ -41,7 +41,6 @@ import visibilityOff from '@material-symbols/svg-400/outlined/visibility_off.svg
 /** Only the reference design's icons, bundled as paths: no icon font to download. */
 const SOURCES = {
   apps,
-  arrow_forward: arrowForward,
   call,
   campaign,
   celebration,
@@ -75,6 +74,7 @@ const SOURCES = {
   restaurant,
   search,
   sell,
+  star_fill: starFill,
   storefront,
   two_wheeler: twoWheeler,
   visibility,

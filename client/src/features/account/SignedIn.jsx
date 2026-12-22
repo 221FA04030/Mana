@@ -1,5 +1,9 @@
-import { Link, useLocation } from 'react-router-dom';
-import { LoadError, pillButton, StateCard } from '../../components/StateCard.jsx';
+import { useLocation } from 'react-router-dom';
+import { Button } from '../../components/Button.jsx';
+import { PageHeading } from '../../components/Heading.jsx';
+import { Page } from '../../components/Page.jsx';
+import { Skeleton } from '../../components/Skeleton.jsx';
+import { LoadError, StateCard } from '../../components/StateCard.jsx';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { useMe } from '../auth/useAuth.js';
 
@@ -8,12 +12,10 @@ function SignInCard({ icon, reason }) {
   const next = `?next=${encodeURIComponent(pathname + search)}`;
   const actions = (
     <div className="mt-1 flex flex-wrap items-center justify-center gap-3">
-      <Link to={`/login${next}`} className={pillButton}>
-        Sign in
-      </Link>
-      <Link to={`/signup${next}`} className="px-2 py-2 text-[13px] font-bold text-brand-green">
+      <Button to={`/login${next}`}>Sign in</Button>
+      <Button variant="quiet" to={`/signup${next}`}>
         Create an account
-      </Link>
+      </Button>
     </div>
   );
   return (
@@ -31,18 +33,11 @@ export function SignedIn({ title, icon, reason, children }) {
   if (user) content = children(user);
   else if (user === null) content = <SignInCard icon={icon} reason={reason} />;
   else if (isError) content = <LoadError title={`${title} didn't load`} error={error} onRetry={refetch} />;
-  else
-    content = (
-      <div
-        role="status"
-        aria-label="Loading"
-        className="h-40 rounded-2xl bg-tile-gray motion-safe:animate-pulse"
-      />
-    );
+  else content = <Skeleton className="h-40" />;
   return (
-    <div className="flex flex-col gap-3 px-4">
-      <h1 className="text-[17px] font-extrabold">{title}</h1>
+    <Page>
+      <PageHeading>{title}</PageHeading>
       {content}
-    </div>
+    </Page>
   );
 }

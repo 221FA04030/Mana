@@ -1,12 +1,15 @@
 import { useParams } from 'react-router-dom';
+import { Button } from '../../components/Button.jsx';
 import { ContactLinks } from '../../components/ContactLinks.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { Facts } from '../../components/Facts.jsx';
 import { Gallery } from '../../components/Gallery.jsx';
+import { PageHeading } from '../../components/Heading.jsx';
+import { Notice } from '../../components/Notice.jsx';
+import { Description, DetailLayout, Page } from '../../components/Page.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
 import { SaveButton } from '../../components/SaveButton.jsx';
 import { ShareButton } from '../../components/ShareButton.jsx';
-import { pillButton } from '../../components/StateCard.jsx';
 import { EVENTS } from '../../config/events.js';
 import { formatEventSpan, formatPrice, joinParts } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
@@ -25,51 +28,43 @@ function Event({ event }) {
     ['Venue', joinParts(event.venue, event.locality)],
   ];
   return (
-    <article className="grid gap-5 md:grid-cols-2">
-      <Gallery photos={event.photos} name={event.name} type={EVENTS} />
-      <div className="flex min-w-0 flex-col gap-4">
-        <h1 className="text-[20px] leading-tight font-extrabold break-words">{event.name}</h1>
-        {hasEnded && (
-          <p role="note" className="rounded-xl bg-tile-gray px-3 py-2 text-[13px] font-bold">
-            This event has ended.
+    <DetailLayout media={<Gallery photos={event.photos} name={event.name} type={EVENTS} />}>
+      <PageHeading>{event.name}</PageHeading>
+      {hasEnded && <Notice>This event has ended.</Notice>}
+      <ReviewTools
+        item={event}
+        kind={KINDS.event}
+        warning={hasEnded && 'It has ended, so it is no longer listed.'}
+      />
+      {event.registrationUrl && !hasEnded && (
+        <div>
+          <Button
+            href={event.registrationUrl}
+            target="_blank"
+            rel="noreferrer nofollow"
+            size="lg"
+            className="w-full"
+          >
+            Register
+          </Button>
+          <p className="mt-1 text-center text-small text-ink-muted">
+            Opens {new URL(event.registrationUrl).hostname}
           </p>
-        )}
-        <ReviewTools
-          item={event}
-          kind={KINDS.event}
-          warning={hasEnded && 'It has ended, so it is no longer listed.'}
-        />
-        {event.registrationUrl && !hasEnded && (
-          <div>
-            <a
-              href={event.registrationUrl}
-              target="_blank"
-              rel="noreferrer nofollow"
-              className={`${pillButton} flex h-11 items-center justify-center`}
-            >
-              Register
-            </a>
-            <p className="mt-1 text-center text-[12px] text-ink-muted">
-              Opens {new URL(event.registrationUrl).hostname}
-            </p>
-          </div>
-        )}
-        <ContactLinks
-          phone={!hasEnded && event.phone}
-          where={[event.venue, event.locality]}
-          isMain={!event.registrationUrl}
-        />
-        <Facts rows={rows} />
-        {event.description && (
-          <p className="text-[14px] leading-relaxed break-words whitespace-pre-line">{event.description}</p>
-        )}
-        <div className="flex flex-wrap items-center gap-2">
-          {!event.isMine && isLive(event) && <SaveButton kind="event" item={event} />}
-          <ShareButton title={event.name} path={`/events/${event.id}`} />
-          {!event.isMine && isLive(event) && <ReportButton kind="event" targetId={event.id} />}
         </div>
+      )}
+      <ContactLinks
+        phone={!hasEnded && event.phone}
+        where={[event.venue, event.locality]}
+        isMain={!event.registrationUrl}
+      />
+      <Facts rows={rows} />
+      <Description>{event.description}</Description>
+      <div className="flex flex-wrap items-center gap-2">
+        {!event.isMine && isLive(event) && <SaveButton kind="event" item={event} />}
+        <ShareButton title={event.name} path={`/events/${event.id}`} />
+        {!event.isMine && isLive(event) && <ReportButton kind="event" targetId={event.id} />}
       </div>
-    </article>
+    </DetailLayout>
   );
 }
 
@@ -78,7 +73,7 @@ export function EventPage() {
   const event = useReviewed(KINDS.event, id);
   usePageTitle(event.data?.name ?? 'Event');
   return (
-    <div className="px-4">
+    <Page>
       <DetailState
         query={event}
         icon="celebration"
@@ -87,6 +82,6 @@ export function EventPage() {
       >
         {(data) => <Event key={data.id} event={data} />}
       </DetailState>
-    </div>
+    </Page>
   );
 }
