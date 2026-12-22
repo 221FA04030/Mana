@@ -14,9 +14,10 @@ const NONE = { data: [], meta: { page: 1, hasMore: false } };
 const MEMBER = { id: '1', name: 'Ravi Teja', role: 'user', locality: null, avatarUrl: null };
 
 /** `fetchMock` answers GET /home; everyone here is a signed-in member who has nothing to read. */
-function open(path, fetchMock, options = null) {
+function open(path, fetchMock, options = null, hero = []) {
   vi.stubGlobal('fetch', async (url, init) => {
     if (url.startsWith('/api/v1/home')) return fetchMock(url, init);
+    if (url.endsWith('/v1/hero')) return typeof hero === 'function' ? hero() : json({ data: hero });
     if (/v1\/(posts|events)/.test(url)) return json(NONE);
     if (url.endsWith('/auth/me')) return json({ data: MEMBER });
     if (url.endsWith('/notifications/unread')) return json({ data: { count: 0 } });
@@ -59,8 +60,8 @@ describe('Home', () => {
   it('says so when a section is empty, and still opens its page', async () => {
     const { user, router } = open('/', homeIs({}));
     expect(await screen.findByText('Nothing for sale yet.')).toBeInTheDocument();
-    await user.click(screen.getByRole('link', { name: 'Hotels' }));
-    expect(router.state.location.pathname).toBe('/hotels');
+    await user.click(screen.getByRole('link', { name: 'Restaurants' }));
+    expect(router.state.location.pathname).toBe('/restaurants');
   });
 
   it('has a page for every category', async () => {
@@ -78,7 +79,7 @@ describe('Home', () => {
     const fetchMock = vi.fn(async () => json({ error: { message: 'Not found' } }, 404));
     const { user } = open('/', fetchMock);
     expect(await screen.findByRole('alert')).toHaveTextContent("Local listings didn't load");
-    expect(screen.getByRole('link', { name: 'Hotels' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Restaurants' })).toBeInTheDocument();
     fetchMock.mockImplementation(homeIs(sampleHome()));
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Royal Enfield 350')).toBeInTheDocument();
@@ -151,13 +152,79 @@ describe('Home', () => {
   });
 });
 
+const SLIDES = [
+  {
+    id: 'e1',
+    type: 'event',
+    title: 'Sankranti Sambaralu',
+    text: 'Kaviraja Park',
+    startsAt: '2099-01-14T12:30:00.000Z',
+    cta: 'See event',
+    imageUrl: 'https://res.cloudinary.com/demo/e1',
+  },
+  {
+    id: 'o1',
+    type: 'offer',
+    title: 'Biryani for two',
+    text: 'Weekday lunch',
+    cta: 'View offer',
+    imageUrl: 'https://res.cloudinary.com/demo/o1',
+  },
+  {
+    id: 'a1',
+    type: 'ad',
+    title: 'New silks',
+    text: 'On Main Road',
+    cta: 'Shop now',
+    imageUrl: 'https://res.cloudinary.com/demo/a1',
+  },
+];
+
 describe('Home hero', () => {
   afterEach(() => vi.useRealTimers());
 
-  it('moves on by itself until paused', async () => {
+  it('shows each promotion with its kind, words and button, in the order the API gives', async () => {
+    open('/', homeIs({}), null, SLIDES);
+    const hero = await screen.findByRole('region', { name: 'Events and promotions' });
+    const slides = within(hero).getAllByRole('group', { name: /of 3/ });
+    expect(slides.map((slide) => within(slide).getByRole('link').getAttribute('href'))).toEqual([
+      '/events/e1',
+      '/offers/o1',
+      '/offers/a1',
+    ]);
+    expect(slides[0]).toHaveTextContent('EventSankranti SambaraluJan 14 · 6:00 PM · Kaviraja ParkSee event');
+    expect(slides[1]).toHaveTextContent('OfferBiryani for twoWeekday lunchView offer');
+    expect(slides[2]).toHaveTextContent('AdNew silksOn Main RoadShop now');
+    expect(hero.querySelectorAll('[data-current]')).toHaveLength(3);
+    expect(screen.queryByRole('region', { name: 'Around Tenali' })).not.toBeInTheDocument();
+  });
+
+  it('shows Gandhi Chowk only when there is nothing to promote, or it cannot be loaded', async () => {
     open('/', homeIs({}));
+    expect(await screen.findByRole('region', { name: 'Around Tenali' })).toHaveTextContent('Gandhi Chowk');
+    expect(screen.queryByRole('button', { name: /slides/ })).not.toBeInTheDocument();
+    cleanup();
+    open('/', homeIs({}), null, () => json({ error: { message: 'Not found' } }, 404));
+    expect(await screen.findByRole('region', { name: 'Around Tenali' })).toHaveTextContent('Gandhi Chowk');
+  });
+
+  it('has nothing to move or pause with one slide', async () => {
+    open('/', homeIs({}), null, SLIDES.slice(0, 1));
+    expect(await screen.findByText('Sankranti Sambaralu')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /slides/ })).not.toBeInTheDocument();
+  });
+
+  it('does not show an advertisement a second time below', async () => {
+    const [banner] = sampleHome().banners;
+    open('/', homeIs(sampleHome()), null, [{ ...SLIDES[2], id: banner.id }]);
+    const below = await screen.findByRole('region', { name: 'Featured in Tenali' });
+    expect(within(below).getAllByRole('link')).toHaveLength(3);
+  });
+
+  it('moves on by itself until paused', async () => {
+    open('/', homeIs({}), null, SLIDES);
     const pause = await screen.findByRole('button', { name: 'Pause slides' });
-    const strip = screen.getByRole('group', { name: 'Photos' });
+    const strip = screen.getByRole('group', { name: 'Slides' });
     Object.defineProperty(strip, 'clientWidth', { value: 300 });
     strip.getBoundingClientRect = () => ({ bottom: 200 });
     strip.scrollTo = vi.fn();
@@ -173,7 +240,7 @@ describe('Home hero', () => {
 
   it('starts paused for people who ask for less motion', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
-    open('/', homeIs({}));
+    open('/', homeIs({}), null, SLIDES);
     expect(await screen.findByRole('button', { name: 'Play slides' })).toBeInTheDocument();
   });
 });

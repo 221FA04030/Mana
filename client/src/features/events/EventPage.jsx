@@ -24,6 +24,7 @@ function Event({ event }) {
   const rows = [
     ['When', formatEventSpan(event.startsAt, event.endsAt)],
     ['Entry', entry(event.price)],
+    ['Organizer', event.organizer],
     ['Phone', event.phone],
     ['Venue', joinParts(event.venue, event.locality)],
   ];

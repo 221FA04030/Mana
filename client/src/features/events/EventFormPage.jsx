@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Field, TextArea } from '../../components/Field.jsx';
 import { LocalitySelect } from '../../components/LocalitySelect.jsx';
-import { PhotoPicker } from '../../components/PhotoPicker.jsx';
+import { PhotoPicker, POSTER_HINT } from '../../components/PhotoPicker.jsx';
 import { fromTimeBox, toTimeBox } from '../../lib/tenaliTime.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useAuthOptions } from '../auth/useAuth.js';
@@ -50,6 +50,12 @@ function EventForm({ event }) {
       <Field label="Venue" maxLength={120} hint="For example: Kaviraja Park" {...bound('venue')} />
       <LocalitySelect defaultValue={event?.locality} emptyLabel="Choose a locality" error={errors.locality} />
       <Field
+        label="Organizer (optional)"
+        maxLength={80}
+        hint="For example: Town youth club"
+        {...bound('organizer')}
+      />
+      <Field
         label="Entry fee (₹, optional)"
         type="number"
         inputMode="numeric"
@@ -79,7 +85,14 @@ function EventForm({ event }) {
         defaultValue={event?.description ?? undefined}
       />
       {options?.uploads && (
-        <PhotoPicker purpose="event" max={8} photos={photos} onChange={setPhotos} onBusy={setUploading} />
+        <PhotoPicker
+          hint={POSTER_HINT}
+          purpose="event"
+          max={8}
+          photos={photos}
+          onChange={setPhotos}
+          onBusy={setUploading}
+        />
       )}
     </ReviewedForm>
   );

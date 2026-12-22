@@ -6,6 +6,7 @@ import { contentPermission, MODULES, moduleOf } from '../access/permissions.js';
 import { DayCount } from '../analytics/analytics.model.js';
 import { recordAudit } from '../audit/audit.js';
 import { KINDS } from '../content/kinds.js';
+import { Event } from '../events/event.model.js';
 import { eventBody } from '../events/event.schema.js';
 import { events } from '../events/events.service.js';
 import { listingBody } from '../listings/listing.schema.js';
@@ -18,12 +19,14 @@ import { placeBody } from '../places/place.schema.js';
 import { places } from '../places/places.service.js';
 import { postBody } from '../posts/post.schema.js';
 import { deletePost } from '../posts/posts.service.js';
+import { Promotion } from '../promotions/promotion.model.js';
 import { promotionBody } from '../promotions/promotion.schema.js';
-import { preparePromotion, promotions } from '../promotions/promotions.service.js';
+import { preparePromotion, PROMOTION_OPTIONAL, promotions } from '../promotions/promotions.service.js';
 import { Report, UNSETTLED } from '../reports/report.model.js';
 import { getHistory } from '../reports/cases.service.js';
 import { deletePhotos, largePhotos, ownsPhoto, photoUrl } from '../uploads/cloudinary.js';
 import { User } from '../users/user.model.js';
+import { toPage } from '../../utils/pages.js';
 import { getTablePage } from './adminPages.js';
 
 const SORTS = {
@@ -47,10 +50,10 @@ const RULES = {
   },
   event: {
     body: eventBody,
-    optional: ['description', 'price', 'registrationUrl', 'phone'],
+    optional: ['description', 'organizer', 'price', 'registrationUrl', 'phone'],
     remove: events.remove,
   },
-  promotion: { body: promotionBody, optional: ['code', 'tone'], remove: promotions.remove },
+  promotion: { body: promotionBody, optional: PROMOTION_OPTIONAL, remove: promotions.remove },
 };
 /** Fields a form may fill in, for the page that shows and edits one item. */
 const EDITABLE = {
@@ -60,8 +63,8 @@ const EDITABLE = {
       ' ',
     ),
   place: 'name category knownFor description locality address hours phone priceFrom priceTo'.split(' '),
-  event: 'name description startsAt endsAt venue locality price registrationUrl phone'.split(' '),
-  promotion: 'placement title subtitle code tone targetType targetId startsAt endsAt'.split(' '),
+  event: 'name description startsAt endsAt venue locality organizer price registrationUrl phone'.split(' '),
+  promotion: ['placement', 'title', 'subtitle', 'startsAt', 'endsAt', ...PROMOTION_OPTIONAL],
 };
 const gone = () => AppError.notFound('This is no longer here.');
 const hasDates = (kind) => ['event', 'promotion'].includes(kind);
@@ -84,6 +87,13 @@ const toRow = (doc, module, config) => {
     endsAt: doc.endsAt ?? null,
     likeCount: doc.likeCount ?? null,
     commentCount: doc.commentCount ?? null,
+    ...(hasDates(kind) && {
+      placement: doc.placement ?? null,
+      isFeatured: doc.isFeatured ?? false,
+      carouselPriority: doc.carouselPriority ?? 0,
+      carouselFrom: doc.carouselFrom ?? null,
+      carouselUntil: doc.carouselUntil ?? null,
+    }),
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
   };
@@ -97,12 +107,12 @@ async function namesOf(ids) {
   return (id) => ({ id: String(id), name: byId.get(String(id)) ?? 'Deleted account' });
 }
 
-/** One module's list, or that of several modules of the same kind together. */
-export async function listContent(modules, { page, q, status, locality, owner, sort }, config) {
+/** What to look for in one module, or in several of the same kind together. */
+async function filterFor(modules, { q, status, locality, owner }) {
   const chosen = [modules].flat();
   const { kind } = MODULES[chosen[0]];
   const types = chosen.flatMap((name) => MODULES[name].type ?? []);
-  const { Model, owner: ownerField, live } = KINDS[kind];
+  const { owner: ownerField, live } = KINDS[kind];
   const filter = { ...(types.length && { type: { $in: types } }), ...wordFilter(q, WORD_FIELDS[kind]) };
   if (locality) filter.locality = locality;
   if (owner) filter[ownerField] = owner;
@@ -117,22 +127,113 @@ export async function listContent(modules, { page, q, status, locality, owner, s
   } else if (status === 'reported') {
     filter._id = { $in: await Report.distinct('targetId', { kind, status: { $in: UNSETTLED } }) };
   } else if (status) filter.status = status;
+  return filter;
+}
 
-  const { docs, meta } = await getTablePage(Model, filter, { page, sort: SORTS[sort] });
+/** Table rows for things of any module: [{ doc, module }]. */
+async function toRows(found, config) {
+  const docs = found.map(({ doc }) => doc);
+  const ownerOf = ({ doc, module }) => doc[KINDS[MODULES[module].kind].owner];
   const [personOf, reports] = await Promise.all([
-    namesOf(docs.map((doc) => doc[ownerField])),
+    namesOf(found.map(ownerOf)),
     Report.aggregate([
       { $match: { targetId: { $in: docs.map(({ _id }) => _id) }, status: { $in: UNSETTLED } } },
       { $group: { _id: '$targetId', count: { $sum: 1 } } },
     ]),
   ]);
   const reportsOf = new Map(reports.map(({ _id, count }) => [String(_id), count]));
-  const data = docs.map((doc) => ({
-    ...toRow(doc, moduleOf(kind, doc.type), config),
-    owner: personOf(doc[ownerField]),
-    reportCount: reportsOf.get(String(doc._id)) ?? 0,
+  return found.map((one) => ({
+    ...toRow(one.doc, one.module, config),
+    owner: personOf(ownerOf(one)),
+    reportCount: reportsOf.get(String(one.doc._id)) ?? 0,
   }));
-  return { data, meta };
+}
+
+/** One module's list, or that of several modules of the same kind together. */
+export async function listContent(modules, { page, sort, ...query }, config) {
+  const { kind } = MODULES[[modules].flat()[0]];
+  const { docs, meta } = await getTablePage(KINDS[kind].Model, await filterFor(modules, query), {
+    page,
+    sort: SORTS[sort],
+  });
+  const found = docs.map((doc) => ({ doc, module: moduleOf(kind, doc.type) }));
+  return { data: await toRows(found, config), meta };
+}
+
+/** The tabs of Events & Promotions: which modules each looks in, and what it leaves. */
+const PROMOTION_TABS = {
+  all: {},
+  events: { modules: ['events'] },
+  offers: { modules: ['offers'], only: { placement: 'offer' } },
+  ads: { modules: ['offers'], only: { placement: 'banner' } },
+  pending: { status: 'pending' },
+  featured: { only: { isFeatured: true } },
+  expired: { status: 'ended' },
+};
+export const PROMOTION_TAB_NAMES = Object.keys(PROMOTION_TABS);
+/** Events and offers are stored apart; both count as one list here. */
+const PROMOTION_MODELS = { events: Event, offers: Promotion };
+
+/** Events, offers and advertisements in one list, as far as this administrator may see them. */
+export async function listPromotions({ tab, page, sort, ...query }, viewer, config) {
+  const { modules = ['events', 'offers'], status, only } = PROMOTION_TABS[tab];
+  const seen = modules.filter((module) => can(viewer, contentPermission(module, 'view')));
+  if (!seen.length) return { data: [], meta: { page: 1, hasMore: false, total: 0 } };
+
+  const filters = await Promise.all(
+    seen.map(async (module) => ({
+      ...(await filterFor(module, { ...query, status: status ?? query.status })),
+      ...only,
+    })),
+  );
+  const pick = (module, i) => [
+    { $match: PROMOTION_MODELS[module].find().cast(PROMOTION_MODELS[module], filters[i]) },
+    { $project: { module: { $literal: module }, createdAt: 1, updatedAt: 1, carouselPriority: 1 } },
+  ];
+  const [first, second] = seen;
+  const { skip, limit, slice } = toPage(page);
+  const [ids, totals] = await Promise.all([
+    PROMOTION_MODELS[first].aggregate([
+      ...pick(first, 0),
+      ...(second
+        ? [{ $unionWith: { coll: PROMOTION_MODELS[second].collection.name, pipeline: pick(second, 1) } }]
+        : []),
+      { $sort: { ...(tab === 'featured' && { carouselPriority: -1 }), ...SORTS[sort] } },
+      { $skip: skip },
+      { $limit: limit },
+    ]),
+    Promise.all(seen.map((module, i) => PROMOTION_MODELS[module].countDocuments(filters[i]))),
+  ]);
+  const { docs: order, meta } = slice(ids);
+  const stored = await Promise.all(
+    seen.map((module) => PROMOTION_MODELS[module].find({ _id: { $in: order.map(({ _id }) => _id) } }).lean()),
+  );
+  const byId = new Map(stored.flat().map((doc) => [String(doc._id), doc]));
+  const found = order.flatMap(({ _id, module }) => {
+    const doc = byId.get(String(_id));
+    return doc ? [{ doc, module }] : [];
+  });
+  return { data: await toRows(found, config), meta: { ...meta, total: totals.reduce((a, b) => a + b, 0) } };
+}
+
+/**
+ * Whether Home's hero puts it first, how high, and on which days. It changes nothing people wrote, so what is
+ * live stays live, and what waits for approval still waits.
+ */
+export async function setCarousel(module, id, settings, admin) {
+  const { doc, kind } = await find(module, id);
+  if (!hasDates(kind)) throw AppError.invalid('Only events, offers and advertisements can be featured.');
+  const { isFeatured: before } = doc;
+  doc.set(settings);
+  const changed = doc.modifiedPaths();
+  if (!changed.length) return;
+  await doc.save({ timestamps: false });
+  const step = before === doc.isFeatured ? 'carousel' : doc.isFeatured ? 'feature' : 'unfeature';
+  await recordAudit(admin, {
+    ...audited(kind, doc),
+    action: `content.${step}`,
+    detail: { changed, isFeatured: doc.isFeatured, priority: doc.carouselPriority },
+  });
 }
 
 async function find(module, id) {

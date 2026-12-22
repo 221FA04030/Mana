@@ -405,3 +405,94 @@ describe('members and the settings', () => {
     expect(screen.getByText('On Sunday')).toBeInTheDocument();
   });
 });
+
+describe('events and promotions', () => {
+  const ROW = {
+    id: 'e1',
+    module: 'events',
+    kind: 'event',
+    name: 'Village fair',
+    imageUrl: null,
+    status: 'approved',
+    isEnded: false,
+    placement: null,
+    isFeatured: false,
+    carouselPriority: 0,
+    carouselFrom: null,
+    carouselUntil: null,
+    startsAt: '2026-10-01T06:00:00.000Z',
+    endsAt: '2099-10-03T06:00:00.000Z',
+    createdAt: '2026-10-01T06:00:00.000Z',
+    updatedAt: '2026-10-01T06:00:00.000Z',
+    owner: { id: 'u2', name: 'Kiran' },
+    reportCount: 0,
+  };
+  const ALL = ['events.view', 'offers.view', 'events.create', 'events.approve'];
+
+  it('has the seven tabs, and leads the old event list there with its filters', async () => {
+    const { router } = openApp('/admin/events?status=live', {
+      ...staff(ALL),
+      'GET /admin/promotions?status=live&tab=events': [200, { data: [ROW], meta }],
+    });
+    const [open] = await screen.findAllByRole('link', { name: 'Open Village fair' });
+    expect(open).toHaveAttribute('href', '/admin/events/e1');
+    expect(router.state.location.pathname).toBe('/admin/promotions');
+    const tabs = within(screen.getByRole('navigation', { name: 'Events & Promotions' }));
+    expect(tabs.getAllByRole('link').map((a) => a.textContent)).toEqual([
+      'All',
+      'Events',
+      'Offers',
+      'Advertisements',
+      'Pending Approval',
+      'Featured',
+      'Expired',
+    ]);
+    expect(tabs.getByRole('link', { name: 'Events' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('offers to create only what the role allows', async () => {
+    openApp('/admin/promotions/new', staff(ALL));
+    expect(await screen.findByRole('link', { name: /Post an Event/ })).toHaveAttribute(
+      'href',
+      '/admin/events/new',
+    );
+    expect(screen.queryByRole('link', { name: /Publish an Offer/ })).not.toBeInTheDocument();
+  });
+
+  it('features an item and sets its priority and days', async () => {
+    const { user, sent } = openApp('/admin/events/e1', {
+      ...staff(ALL),
+      'GET /admin/content/events/e1': [
+        200,
+        {
+          data: {
+            ...ROW,
+            fields: { name: 'Village fair' },
+            photos: [],
+            version: ROW.updatedAt,
+            reviewNote: null,
+            viewCount: 0,
+            likeCount: null,
+            commentCount: null,
+            copies: [],
+            notes: [],
+            history: [],
+            may: { update: false, delete: false, approve: true },
+          },
+        },
+      ],
+      'PUT /admin/content/events/e1/carousel': [204],
+    });
+    const panel = within(await screen.findByRole('region', { name: 'Homepage carousel' }));
+    expect(panel.getByText('Not shown now. It has no photo.')).toBeInTheDocument();
+    await user.selectOptions(panel.getByLabelText('Featured'), 'true');
+    await user.clear(panel.getByLabelText('Priority'));
+    await user.type(panel.getByLabelText('Priority'), '80');
+    await user.click(panel.getByRole('button', { name: 'Save carousel settings' }));
+    await waitFor(() =>
+      expect(sent('PUT', '/admin/content/events/e1/carousel')).toEqual([
+        { isFeatured: true, carouselPriority: 80, carouselFrom: null, carouselUntil: null },
+      ]),
+    );
+  });
+});

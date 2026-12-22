@@ -11,6 +11,7 @@ import { createGoogleVerifier } from './modules/auth/google.js';
 import { createSessions, requireUser } from './modules/auth/sessions.js';
 import { favouritesRoutes } from './modules/favourites/favourites.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
+import { heroRoutes } from './modules/hero/hero.routes.js';
 import { homeRoutes } from './modules/home/home.routes.js';
 import { eventsRoutes } from './modules/events/events.routes.js';
 import { listingsRoutes } from './modules/listings/listings.routes.js';
@@ -73,6 +74,7 @@ export function createApp(config, { verifyGoogle = createGoogleVerifier(config.g
   }
   app.use('/api/v1/admin', adminRoutes(deps));
   app.use('/api/v1/home', homeRoutes(deps));
+  app.use('/api/v1/hero', heroRoutes(deps));
   app.use('/api/v1/search', searchRoutes(deps));
   app.use('/api/v1/users', usersRoutes(deps));
   app.use('/api/v1/posts', postsRoutes(deps));

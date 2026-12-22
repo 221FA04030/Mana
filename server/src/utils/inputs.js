@@ -24,11 +24,7 @@ const toIndian = (pattern, message) =>
 export const mobile = toIndian(/^[6-9]\d{9}$/, 'Enter a 10-digit mobile number');
 /** A shop may give a landline: area code and number are ten digits too. */
 export const anyPhone = toIndian(/^[1-9]\d{9}$/, 'Enter a 10-digit phone number');
-export const optionalPhone = z
-  .literal('')
-  .transform(() => undefined)
-  .or(anyPhone)
-  .optional();
+export const optionalPhone = z.preprocess((value) => (value === '' ? undefined : value), anyPhone.optional());
 
 export const MAX_PRICE = 1_000_000_000;
 export const photoList = (max) =>
@@ -36,3 +32,18 @@ export const photoList = (max) =>
 export const locality = requiredText(60, 'Choose a locality');
 export const localityFilter = z.string().trim().min(1).max(60).optional();
 export const searchFilter = z.string().trim().max(80).optional();
+
+/** People paste "forms.gle/abc"; only a real https page is stored, because the site links to it. */
+export const webAddress = z
+  .string()
+  .trim()
+  .max(500, 'That address is too long')
+  .optional()
+  .transform((value) =>
+    value && !/^[a-z][a-z\d+.-]*:/i.test(value) ? `https://${value}` : value || undefined,
+  )
+  .refine((value) => {
+    if (!value) return true;
+    const url = URL.parse(value);
+    return url?.protocol === 'https:' && url.hostname.includes('.') && !url.username;
+  }, 'Enter a web address that starts with https://');

@@ -49,20 +49,20 @@ export const MODULES = [
     about: 'Restaurants, tiffin centres and bakeries',
   },
   {
+    key: 'promotions',
+    path: '/promotions',
+    label: 'Events & Promotions',
+    icon: 'celebration',
+    tile: 'amber',
+    about: 'Events, offers and advertisements',
+  },
+  {
     key: 'hotels',
     path: '/hotels',
     label: 'Hotels',
     icon: 'hotel',
     tile: 'blue',
     about: 'Hotels, lodges and guest houses',
-  },
-  {
-    key: 'events',
-    path: '/events',
-    label: 'Events',
-    icon: 'celebration',
-    tile: 'amber',
-    about: 'Festivals, college and cultural events',
   },
   {
     key: 'services',
@@ -80,13 +80,36 @@ export const MODULES = [
     tile: 'green',
     about: 'Shops and businesses around town',
   },
+];
+
+/** What Events & Promotions holds. The keys are also the API's, in search results and on promotions. */
+export const PROMOTION_KINDS = [
+  {
+    key: 'events',
+    path: '/events',
+    label: 'Events',
+    icon: 'celebration',
+    tile: 'amber',
+    about: 'Festivals, college and cultural events',
+    create: 'Post an Event',
+  },
   {
     key: 'offers',
     path: '/offers',
     label: 'Offers',
+    icon: 'sell',
+    tile: 'green',
+    about: 'Deals and discounts from shops in town',
+    create: 'Publish an Offer',
+  },
+  {
+    key: 'ads',
+    path: '/ads',
+    label: 'Advertisements',
     icon: 'campaign',
-    tile: 'amber',
-    about: 'Deals and sponsored promotions',
+    tile: 'blue',
+    about: 'What local businesses are promoting',
+    create: 'Create an Advertisement',
   },
 ];
 
@@ -96,7 +119,8 @@ const WITHIN_RENTALS = {
   cars: { path: '/rentals?type=car', label: 'Cars for Rent', icon: 'directions_car', tile: 'green' },
 };
 /** What the API calls a module, as the site shows it. */
-export const moduleOf = (key) => MODULES.find((module) => module.key === key) ?? WITHIN_RENTALS[key];
+export const moduleOf = (key) =>
+  [...MODULES, ...PROMOTION_KINDS].find((module) => module.key === key) ?? WITHIN_RENTALS[key];
 
 export const TILE_CLASSES = {
   green: 'bg-tile-green text-brand-green',

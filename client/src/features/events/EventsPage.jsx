@@ -10,6 +10,7 @@ import { useFilters } from '../../lib/useFilters.js';
 import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { EventCard } from '../home/components/cards.jsx';
+import { PromotionTabs } from '../promotions/PromotionTabs.jsx';
 
 export function EventsPage() {
   usePageTitle('Events in Tenali');
@@ -24,6 +25,7 @@ export function EventsPage() {
   return (
     <Page>
       <PageTop title="Events in Tenali" action={{ to: '/events/new', label: 'Add an event' }} />
+      <PromotionTabs />
       <Filters type={EVENTS} values={values} onApply={apply} hasPrices={false} />
       <PagedList
         pages={events}

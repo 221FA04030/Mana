@@ -5,6 +5,7 @@ import { AppError } from '../../utils/AppError.js';
 import { locality, localityFilter, optionalText, requiredText, searchFilter } from '../../utils/inputs.js';
 import { getPage, pageField } from '../../utils/pages.js';
 import { wordFilter } from '../../utils/search.js';
+import { MAX_PRIORITY } from '../hero/hero.fields.js';
 import { dayEnds, dayStarts } from '../../utils/tenaliTime.js';
 import { can, deny, isPermission, isSuperAdmin, requirePermission, requireStaff } from '../access/access.js';
 import { contentPermission, MODULE_NAMES, MODULES, PERMISSION_GROUPS } from '../access/permissions.js';
@@ -94,6 +95,23 @@ const contentQuery = z.object({
 /** Bikes and cars are two modules with permissions of their own, and one page. */
 const RENTALS = ['bikes', 'cars'];
 const rentalsQuery = contentQuery.extend({ module: z.enum(RENTALS).optional() });
+const promotionsQuery = contentQuery.extend({ tab: z.enum(content.PROMOTION_TAB_NAMES).default('all') });
+const carouselDay = (read) => z.iso.date('Choose a day').transform(read).nullable();
+const carouselBody = z
+  .strictObject({
+    isFeatured: z.boolean(),
+    carouselPriority: z
+      .number('Enter a number')
+      .int('Use a whole number')
+      .min(0, 'At least 0')
+      .max(MAX_PRIORITY, `At most ${MAX_PRIORITY}`),
+    carouselFrom: carouselDay(dayStarts),
+    carouselUntil: carouselDay(dayEnds),
+  })
+  .refine(({ carouselFrom: from, carouselUntil: until }) => !from || !until || until > from, {
+    path: ['carouselUntil'],
+    message: 'The last day must not be before the first',
+  });
 const item = z.record(z.string(), z.unknown());
 const stepBody = z
   .strictObject({
@@ -430,6 +448,27 @@ export function adminRoutes({ config, limits, settings }) {
     await content.changeStatus(...at(req), req.valid.body, req.user);
     done(res);
   });
+  router.put(
+    '/content/:module/:id/carousel',
+    withItem,
+    needContent('approve'),
+    validBody(carouselBody),
+    async (req, res) => {
+      await content.setCarousel(...at(req), req.valid.body, req.user);
+      done(res);
+    },
+  );
+  router.get(
+    '/promotions',
+    async (req, _res, next) => {
+      if (!can(req.user, 'events.view') && !can(req.user, 'offers.view')) await deny(req, 'events.view');
+      next();
+    },
+    validQuery(promotionsQuery),
+    async (req, res) => {
+      res.json(await content.listPromotions(req.valid.query, req.user, config));
+    },
+  );
   router.delete('/content/:module/:id', withItem, needContent('delete'), async (req, res) => {
     await content.deleteContent(...at(req), req.user, config);
     done(res);

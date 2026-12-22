@@ -9,6 +9,7 @@ import { Notification } from '../notifications/notification.model.js';
 import { Place } from '../places/place.model.js';
 import { Comment } from '../posts/comment.model.js';
 import { Post } from '../posts/post.model.js';
+import { Promotion } from '../promotions/promotion.model.js';
 import { Report } from '../reports/report.model.js';
 import { User } from '../users/user.model.js';
 
@@ -508,5 +509,100 @@ describe('one’s own account', () => {
     expect(JSON.stringify(data)).not.toMatch(/token/i);
     await kiran.client.post(`${V1}/auth/sessions/end-others`).expect(204);
     expect((await kiran.client.get(`${V1}/auth/sessions`)).body.data).toHaveLength(1);
+  });
+});
+
+describe('events and promotions', () => {
+  const day = (n) => dayInTenali(new Date(Date.now() + n * DAY));
+  const base = () => ({
+    ownerId: ravi.id,
+    status: 'approved',
+    startsAt: ago(2),
+    endsAt: new Date(Date.now() + 5 * DAY),
+    photoIds: ['p'],
+  });
+  const event = (name, extra) =>
+    Event.create({ ...base(), name, venue: 'Park', locality: 'Kothapet', ...extra });
+  const promotion = (title, extra) =>
+    Promotion.create({ ...base(), title, subtitle: 'Text', placement: 'offer', sponsored: true, ...extra });
+  const names = async (query, who) => (await get(`/promotions?${query}`, who)).data.map(({ name }) => name);
+  const CAROUSEL = { isFeatured: true, carouselPriority: 50, carouselFrom: null, carouselUntil: null };
+  const carousel = (who, module, id, body) =>
+    who.client.put(`${API}/content/${module}/${id}/carousel`).send({ ...CAROUSEL, ...body });
+
+  it('shows all three in one list, and each tab only what belongs there', async () => {
+    await event('Fair');
+    await promotion('Combo');
+    await promotion('Silks', { placement: 'banner', isFeatured: true });
+    await event('Waiting fair', { status: 'pending' });
+    await event('Old fair', { endsAt: ago(1) });
+    expect((await names('tab=all')).sort()).toEqual(['Combo', 'Fair', 'Old fair', 'Silks', 'Waiting fair']);
+    expect((await names('tab=events')).sort()).toEqual(['Fair', 'Old fair', 'Waiting fair']);
+    expect(await names('tab=offers')).toEqual(['Combo']);
+    expect(await names('tab=ads')).toEqual(['Silks']);
+    expect(await names('tab=pending')).toEqual(['Waiting fair']);
+    expect(await names('tab=featured')).toEqual(['Silks']);
+    expect(await names('tab=expired')).toEqual(['Old fair']);
+    expect((await names(`q=fair&owner=${ravi.id}&sort=oldest`))[0]).toBe('Fair');
+    await boss.client.get(`${API}/promotions?tab=nope`).expect(400);
+  });
+
+  it('goes through both kinds page by page, without gaps or repeats', async () => {
+    for (let i = 0; i < 13; i += 1) await Promise.all([event(`Event ${i}`), promotion(`Offer ${i}`)]);
+    const [one, two] = [await get('/promotions?page=1'), await get('/promotions?page=2')];
+    expect([one.data.length, two.data.length]).toEqual([20, 6]);
+    expect([one.meta, two.meta]).toMatchObject([
+      { hasMore: true, total: 26 },
+      { hasMore: false, total: 26 },
+    ]);
+    expect(new Set([...one.data, ...two.data].map(({ id }) => id)).size).toBe(26);
+  });
+
+  it('features, ranks and dates what Home shows, and writes it down', async () => {
+    const [fair, combo] = [await event('Fair'), await promotion('Combo')];
+    const { updatedAt } = fair;
+    await carousel(boss, 'events', fair.id, { carouselFrom: day(0), carouselUntil: day(3) }).expect(204);
+    await carousel(boss, 'offers', combo.id, { isFeatured: false, carouselPriority: 9 }).expect(204);
+    await carousel(boss, 'events', fair.id, { isFeatured: false }).expect(204);
+    const kept = await Event.findById(fair.id);
+    expect(kept).toMatchObject({ status: 'approved', isFeatured: false, carouselPriority: 50, updatedAt });
+    const log = await AuditLog.find({ targetKind: { $in: ['event', 'promotion'] } })
+      .sort({ _id: 1 })
+      .lean();
+    expect(log.map(({ action, targetName }) => [action, targetName])).toEqual([
+      ['content.feature', 'Fair'],
+      ['content.carousel', 'Combo'],
+      ['content.unfeature', 'Fair'],
+    ]);
+  });
+
+  it('refuses what makes no sense, and anyone who may not approve', async () => {
+    const fair = await event('Fair');
+    await carousel(boss, 'events', fair.id, { carouselPriority: 101 }).expect(400);
+    await carousel(boss, 'events', fair.id, { carouselFrom: day(3), carouselUntil: day(1) }).expect(400);
+    const place = await Place.create({ ...FORMS.businesses, ownerId: ravi.id, type: 'business' });
+    await carousel(boss, 'businesses', place.id, {}).expect(400);
+    const support = await memberAs({ role: 'support' });
+    await carousel(support, 'events', fair.id, {}).expect(403);
+    await carousel(ravi, 'events', fair.id, {}).expect(403);
+    await support.client.get(`${API}/promotions`).expect(403);
+    expect((await Event.findById(fair.id)).isFeatured).toBe(false);
+  });
+
+  it('adds an advertisement for someone without a business, which waits for approval', async () => {
+    const item = {
+      placement: 'banner',
+      title: 'New silks',
+      subtitle: 'On Main Road',
+      businessName: 'Silk House',
+      link: 'https://example.com',
+      startsAt: day(0),
+      endsAt: day(5),
+      photoIds: [],
+    };
+    const made = await boss.client.post(`${API}/content/offers`).send({ ownerId: ravi.id, item }).expect(201);
+    const { data } = await get(`/content/offers/${made.body.data.id}`);
+    expect(data).toMatchObject({ status: 'pending', placement: 'banner' });
+    expect(data.fields).toMatchObject({ businessName: 'Silk House', link: 'https://example.com' });
   });
 });

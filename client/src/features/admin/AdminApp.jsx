@@ -1,7 +1,7 @@
 import { Navigate, useRoutes, useSearchParams } from 'react-router-dom';
 import { NotFoundPage } from '../../app/ErrorPages.jsx';
 import { AdminLayout } from './AdminLayout.jsx';
-import { RENTALS, SECTIONS } from './nav.js';
+import { PROMOTIONS, RENTALS, SECTIONS } from './nav.js';
 import { AnalyticsPage } from './pages/AnalyticsPage.jsx';
 import { AnnouncementsPage } from './pages/AnnouncementsPage.jsx';
 import { ApprovalsPage } from './pages/ApprovalsPage.jsx';
@@ -9,6 +9,7 @@ import { AuditPage } from './pages/AuditPage.jsx';
 import { EditContentPage, NewContentPage } from './pages/ContentFormPage.jsx';
 import { ContentItemPage } from './pages/ContentItemPage.jsx';
 import { ContentPage } from './pages/ContentPage.jsx';
+import { CreatePromotionPage, PromotionsPage } from './pages/PromotionsPage.jsx';
 import { ModerationPage } from './pages/ModerationPage.jsx';
 import { AdminNotificationsPage } from './pages/NotificationsPage.jsx';
 import { OverviewPage } from './pages/OverviewPage.jsx';
@@ -27,6 +28,14 @@ function ToRentals({ module }) {
   return <Navigate to={`/admin/rentals?${query}`} replace />;
 }
 
+/** Events and offers likewise, in the list they share with advertisements. */
+function ToPromotions({ module }) {
+  const [params] = useSearchParams();
+  const query = new URLSearchParams(params);
+  if (module === 'events') query.set('tab', 'events');
+  return <Navigate to={`/admin/promotions?${query}`} replace />;
+}
+
 const pages = [
   { index: true, element: <OverviewPage /> },
   { path: 'analytics', element: <AnalyticsPage /> },
@@ -41,6 +50,8 @@ const pages = [
       path: key,
       element: RENTALS.includes(key) ? (
         <ToRentals key={key} module={key} />
+      ) : PROMOTIONS.includes(key) ? (
+        <ToPromotions key={key} module={key} />
       ) : (
         <ContentPage key={key} module={key} />
       ),
@@ -50,6 +61,8 @@ const pages = [
     { path: `${key}/:id/edit`, element: <EditContentPage key={key} module={key} /> },
   ]),
   { path: 'rentals', element: <ContentPage key="rentals" module="rentals" /> },
+  { path: 'promotions', element: <PromotionsPage /> },
+  { path: 'promotions/new', element: <CreatePromotionPage /> },
   { path: 'approvals', element: <ApprovalsPage /> },
   { path: 'reports', element: <ReportsPage /> },
   { path: 'reports/:kind/:id', element: <CasePage /> },

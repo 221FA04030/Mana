@@ -9,6 +9,7 @@ import {
   rupees,
   text,
 } from '../../db/fields.js';
+import { heroFields } from '../hero/hero.fields.js';
 
 const eventSchema = new mongoose.Schema(
   {
@@ -19,10 +20,12 @@ const eventSchema = new mongoose.Schema(
     endsAt: { type: Date, required: true },
     venue: required(120),
     locality: required(60),
+    organizer: text(80),
     price: rupees, // 0 is free; missing means not stated
     registrationUrl: { type: String, match: /^https:\/\//, maxlength: 500 },
     phone: { type: String, match: /^\+\d{8,15}$/ },
     photoIds,
+    ...heroFields,
     status: reviewStatus,
     ...reviewRecord,
     reviewNote: text(300), // why an admin sent it back or hid it; for the owner

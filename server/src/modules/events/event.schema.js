@@ -8,25 +8,11 @@ import {
   photoList,
   requiredText,
   searchFilter,
+  webAddress,
 } from '../../utils/inputs.js';
 import { pageField } from '../../utils/pages.js';
 
 const DAY = 24 * 60 * 60 * 1000;
-
-/** People paste "forms.gle/abc"; only a real https page is stored, because the site links to it. */
-const webAddress = z
-  .string()
-  .trim()
-  .max(500, 'That address is too long')
-  .optional()
-  .transform((value) =>
-    value && !/^[a-z][a-z\d+.-]*:/i.test(value) ? `https://${value}` : value || undefined,
-  )
-  .refine((value) => {
-    if (!value) return true;
-    const url = URL.parse(value);
-    return url?.protocol === 'https:' && url.hostname.includes('.') && !url.username;
-  }, 'Enter a web address that starts with https://');
 
 const moment = (message) =>
   z.iso.datetime({ offset: true, error: message }).transform((value) => new Date(value));
@@ -39,6 +25,7 @@ export const eventBody = z
     endsAt: moment('Choose when it ends'),
     venue: requiredText(120, 'Enter the venue', 2),
     locality,
+    organizer: optionalText(80),
     price: z.number().int('Use whole rupees').min(0).max(MAX_PRICE, 'That price is too high').optional(),
     registrationUrl: webAddress,
     phone: optionalPhone,

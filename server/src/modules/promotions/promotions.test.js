@@ -100,4 +100,58 @@ describe('promotions', () => {
   ])('refuses %j', async (extra) => {
     await owner.client.post(PROMOTIONS).send(body(extra)).expect(400);
   });
+
+  const alone = (extra) =>
+    body({
+      targetType: undefined,
+      targetId: undefined,
+      businessName: 'Ravi Snacks',
+      locality: 'Bose Road',
+      phone: '98765 43210',
+      ...extra,
+    });
+
+  it('needs no place of your own, and works out the discount', async () => {
+    const offer = await create(alone({ originalPrice: 400, offerPrice: 300, discountPercent: 90 }));
+    expect(offer).toMatchObject({
+      businessName: 'Ravi Snacks',
+      phone: '+919876543210',
+      discountPercent: 25,
+      module: 'offers',
+      target: null,
+    });
+    await approve(offer);
+    expect(await offers()).toMatchObject([{ originalPrice: 400, offerPrice: 300, discountPercent: 25 }]);
+  });
+
+  it('says what is wrong with a phone number', async () => {
+    const { body: answer } = await owner.client
+      .post(PROMOTIONS)
+      .send(alone({ phone: '12' }))
+      .expect(400);
+    expect(answer.error.details).toEqual([{ field: 'phone', message: 'Enter a 10-digit phone number' }]);
+  });
+
+  it('clears what an edit leaves out', async () => {
+    const { id } = await create(alone({ originalPrice: 400, offerPrice: 300 }));
+    const { body: saved } = await owner.client.put(`${PROMOTIONS}/${id}`).send(body()).expect(200);
+    expect(saved.data).toMatchObject({ businessName: null, offerPrice: null, targetName: 'Sai Spice' });
+  });
+
+  it.each([
+    [{ businessName: '' }, 'businessName'],
+    [{ locality: undefined }, 'locality'],
+    [{ phone: '' }, 'phone'],
+    [{ originalPrice: 300, offerPrice: 300 }, 'offerPrice'],
+    [{ discountPercent: 101 }, 'discountPercent'],
+    [{ targetType: 'place' }, 'targetId'],
+  ])('points at what is wrong in %j', async (extra, field) => {
+    const { body: answer } = await owner.client.post(PROMOTIONS).send(alone(extra)).expect(400);
+    expect(answer.error.details.map((d) => d.field)).toContain(field);
+  });
+
+  it.each(['javascript:alert(1)', 'http://example.com', 'nonsense'])('refuses the link %s', async (link) => {
+    const ad = { ...alone({ placement: 'banner', link }), code: undefined, locality: undefined };
+    await owner.client.post(PROMOTIONS).send(ad).expect(400);
+  });
 });

@@ -11,7 +11,8 @@ import { apiSend } from '../../../lib/api.js';
 import { formatDay, formatPrice } from '../../../lib/format.js';
 import { useMe } from '../../auth/useAuth.js';
 import { FORMS } from '../contentFields.js';
-import { SECTION } from '../nav.js';
+import { PROMOTIONS, SECTION } from '../nav.js';
+import { CarouselPanel } from '../ui/CarouselPanel.jsx';
 import { AdminHead, ConfirmDialog, Loaded, Panel, StatusBadge } from '../ui/parts.jsx';
 import { History, Notes } from '../ui/Notes.jsx';
 import { useAdmin, useAdminAction } from '../useAdmin.jsx';
@@ -201,6 +202,9 @@ function Item({ item, module }) {
           />
         </Panel>
         <div className="flex min-w-0 flex-col gap-4">
+          {PROMOTIONS.includes(module) && (
+            <CarouselPanel item={item} path={`/admin/content/${module}/${item.id}`} />
+          )}
           <Notes notes={item.notes} path={`/content/${module}/${item.id}`} mayAdd={item.may.approve} />
           <History history={item.history} />
         </div>

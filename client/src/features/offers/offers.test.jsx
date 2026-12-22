@@ -47,41 +47,91 @@ describe('offers', () => {
     expect(await screen.findByText(/It is not shown now/)).toBeInTheDocument();
   });
 
-  it('needs an approved business or event first', async () => {
-    openApp('/offers/new', {
-      ...signedIn,
-      'GET /places/mine?page=1': page([]),
-      'GET /events/mine?page=1': page([]),
-    });
-    expect(await screen.findByText('Add your business or event first')).toBeInTheDocument();
+  it('shows the price, the discount and who it is from', async () => {
+    openApp(
+      '/offers/o1',
+      offer({
+        target: null,
+        targetName: null,
+        businessName: 'Ravi Snacks',
+        phone: '+919876543210',
+        originalPrice: 400,
+        offerPrice: 300,
+        discountPercent: 25,
+      }),
+    );
+    expect(await screen.findByText('₹300')).toBeInTheDocument();
+    expect(screen.getByText('25% off')).toBeInTheDocument();
+    expect(screen.getByText('Ravi Snacks')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Call' })).toHaveAttribute('href', 'tel:+919876543210');
   });
 
-  it('sends a banner for one of your live places', async () => {
-    const { user, router, sent } = openApp('/offers/new', {
-      ...signedIn,
-      ...offer(),
-      'GET /places/mine?page=1': places,
-      'GET /events/mine?page=1': page([]),
-      'POST /promotions': [201, { data: OFFER }],
-    });
-    const target = await screen.findByLabelText('What it is for');
-    expect([...target.options].map((o) => o.text)).toEqual(['Sai Spice']);
-    await user.selectOptions(screen.getByLabelText(/Where it shows/), 'banner');
-    expect(screen.queryByLabelText('Code (optional)')).not.toBeInTheDocument();
-    await user.selectOptions(screen.getByLabelText('Colour'), 'Blue');
-    await user.type(screen.getByLabelText('Title'), 'Grand opening');
-    await user.type(screen.getByLabelText('Details'), 'Free sweets');
-    fireEvent.change(screen.getByLabelText('First day'), { target: { value: '2099-12-01' } });
-    fireEvent.change(screen.getByLabelText('Last day'), { target: { value: '2099-12-26' } });
+  it('leads from an advertisement to its own page, with its own words', async () => {
+    const ad = { placement: 'banner', link: 'https://example.com/silks', ctaText: 'Shop now' };
+    openApp('/offers/o1', offer({ ...ad, target: null, targetName: null }));
+    const link = await screen.findByRole('link', { name: 'Shop now' });
+    expect(link).toHaveAttribute('href', 'https://example.com/silks');
+    expect(screen.getByText('Opens example.com')).toBeInTheDocument();
+  });
+
+  const mine = (list) => ({
+    ...signedIn,
+    ...offer(),
+    'GET /places/mine?page=1': list,
+    'GET /events/mine?page=1': page([]),
+    'POST /promotions': [201, { data: OFFER }],
+  });
+  const days = () => {
+    fireEvent.change(screen.getByLabelText(/^(First day|Valid from)/), { target: { value: '2099-12-01' } });
+    fireEvent.change(screen.getByLabelText(/^Last day/), { target: { value: '2099-12-26' } });
+  };
+
+  it('sends an offer from someone without a business page', async () => {
+    const { user, router, sent } = openApp('/offers/new', mine(page([])));
+    await user.type(await screen.findByLabelText('Title'), 'Snack combo');
+    await user.type(screen.getByLabelText('Short description'), 'Evenings only');
+    await user.type(screen.getByLabelText('Business name'), 'Ravi Snacks');
+    await user.type(screen.getByLabelText('Original price (₹, optional)'), '100');
+    await user.type(screen.getByLabelText('Price now (₹, optional)'), '80');
+    await user.selectOptions(screen.getByLabelText('Locality'), 'Kothapet');
+    await user.type(screen.getByLabelText('Phone number'), '9876543210');
+    days();
     await user.click(screen.getByRole('button', { name: 'Send for approval' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/offers/o1'));
-    expect(sent('POST', '/promotions')).toEqual([
+    const [body] = sent('POST', '/promotions');
+    expect(body).toMatchObject({
+      placement: 'offer',
+      title: 'Snack combo',
+      businessName: 'Ravi Snacks',
+      originalPrice: 100,
+      offerPrice: 80,
+      locality: 'Kothapet',
+      phone: '9876543210',
+    });
+    for (const name of ['targetId', 'targetType', 'discountPercent']) expect(body).not.toHaveProperty(name);
+  });
+
+  it('sends an advertisement for one of your live places', async () => {
+    const { user, router, sent } = openApp('/ads/new', mine(places));
+    const target = await screen.findByLabelText(/Your business or event/);
+    expect([...target.options].map((o) => o.text)).toEqual(['Nothing in particular', 'Sai Spice']);
+    expect(screen.queryByLabelText('Code (optional)')).not.toBeInTheDocument();
+    await user.selectOptions(target, 'Sai Spice');
+    await user.selectOptions(screen.getByLabelText('Card colour'), 'Blue');
+    await user.type(screen.getByLabelText('Title'), 'Grand opening');
+    await user.type(screen.getByLabelText('Short description'), 'Free sweets');
+    await user.type(screen.getByLabelText('Button text (optional)'), 'Visit us');
+    days();
+    await user.click(screen.getByRole('button', { name: 'Send for approval' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/offers/o1'));
+    expect(sent('POST', '/promotions')).toMatchObject([
       {
         placement: 'banner',
         targetType: 'place',
         targetId: 'f1',
         title: 'Grand opening',
         subtitle: 'Free sweets',
+        ctaText: 'Visit us',
         tone: 'blue',
         startsAt: '2099-12-01',
         endsAt: '2099-12-26',

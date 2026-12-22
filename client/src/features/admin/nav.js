@@ -22,18 +22,26 @@ export const SECTIONS = [
   section('services', 'Services', 'handyman', 'service'),
   section('businesses', 'Businesses', 'storefront', 'business'),
   section('events', 'Events', 'celebration', 'event'),
-  section('offers', 'Offers', 'campaign', 'offer'),
+  section('offers', 'Offers & Ads', 'sell', 'promotion'),
 ];
-/** Bikes and cars have permissions of their own but share one list, as they share a page on the site. */
+/** Some modules have permissions of their own but share one list, as they share a page on the site. */
 export const RENTALS = ['bikes', 'cars'];
-const rentals = {
-  ...section('rentals', 'Rentals', 'car_rental', 'rental'),
-  need: RENTALS.map((key) => contentPermission(key, 'view')),
-};
-export const SECTION = Object.fromEntries([...SECTIONS, rentals].map((item) => [item.key, item]));
-const MENU = SECTIONS.flatMap((item) =>
-  item.key === RENTALS[0] ? [rentals] : RENTALS.includes(item.key) ? [] : [item],
-);
+export const PROMOTIONS = ['events', 'offers']; // advertisements are offers to the API
+const shared = (parts, ...item) => ({
+  ...section(...item),
+  parts,
+  need: parts.map((key) => contentPermission(key, 'view')),
+});
+const SHARED = [
+  shared(RENTALS, 'rentals', 'Rentals', 'car_rental', 'rental'),
+  shared(PROMOTIONS, 'promotions', 'Events & Promotions', 'celebration', 'promotion'),
+];
+export const SECTION = Object.fromEntries([...SECTIONS, ...SHARED].map((item) => [item.key, item]));
+const MENU = SECTIONS.flatMap((item) => {
+  const list = SHARED.find(({ parts }) => parts.includes(item.key));
+  if (!list) return [item];
+  return item.key === list.parts[0] ? [list] : [];
+});
 /** Modules whose content an administrator approves. */
 const APPROVES = SECTIONS.filter(({ key }) => key !== 'community').map(({ key }) =>
   contentPermission(key, 'approve'),
@@ -94,9 +102,11 @@ export const mayOpen = (user, { need }) =>
 
 /** The menu item an address belongs to: /admin/users/42 is under Users. */
 export function itemFor(pathname) {
-  // One bike or car is under Rentals, but needs the permission of its own module.
-  const part = RENTALS.find((key) => pathname.startsWith(`${SECTION[key].to}/`));
-  if (part) return { ...ITEMS.find(({ key }) => key === 'rentals'), need: SECTION[part].need };
+  // One bike or event is under the list it shares, but needs the permission of its own module.
+  for (const { key: list, parts } of SHARED) {
+    const part = parts.find((key) => pathname.startsWith(`${SECTION[key].to}/`));
+    if (part) return { ...ITEMS.find(({ key }) => key === list), need: SECTION[part].need };
+  }
   return ITEMS.filter(({ to, isExact }) => pathname === to || (!isExact && pathname.startsWith(`${to}/`))).at(
     -1,
   );

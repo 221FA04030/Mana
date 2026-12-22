@@ -135,8 +135,8 @@ const MyPromotions = () => (
     Card={PromotionCard}
     icon="campaign"
     title="You haven't promoted anything yet"
-    to="/offers/new"
-    label="Promote your business"
+    to="/promotions/new"
+    label="Create Promotion"
   />
 );
 
@@ -144,7 +144,7 @@ const TABS = {
   listings: { label: 'Your listings', Tab: MyListings },
   places: { label: 'Your businesses', Tab: MyPlaces },
   events: { label: 'Your events', Tab: MyEvents },
-  promotions: { label: 'Your offers', Tab: MyPromotions },
+  promotions: { label: 'Your offers and ads', Tab: MyPromotions },
   saved: { label: 'Saved', Tab: Saved },
   posts: { label: 'Your posts', Tab: MyPosts },
 };

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { seedSampleData } from '../../../dev/sampleData.js';
 import { useDatabase, member } from '../../../test/helpers.js';
 import { Event } from '../events/event.model.js';
+import { Promotion } from '../promotions/promotion.model.js';
 import { Listing, Product } from '../listings/listing.model.js';
 import { User } from '../users/user.model.js';
 import { toWords } from './search.service.js';
@@ -49,6 +50,7 @@ describe('search', () => {
     await seedSampleData();
     await Listing.updateMany({}, { status: 'closed' });
     await Event.updateMany({}, { endsAt: new Date(0) });
+    await Promotion.updateMany({}, { endsAt: new Date(0) });
     expect(await found('activa')).toEqual({});
     expect(await found('kuchipudi')).toEqual({});
     expect(await found('Book House')).toEqual({});

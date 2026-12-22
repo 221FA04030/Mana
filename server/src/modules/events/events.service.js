@@ -14,7 +14,7 @@ const content = reviewedContent({
   noun: 'event',
   toCard: toEventCard,
   toView: toEvent,
-  optional: ['description', 'price', 'registrationUrl', 'phone'],
+  optional: ['description', 'organizer', 'price', 'registrationUrl', 'phone'],
 });
 
 export const events = {

@@ -51,8 +51,11 @@ export async function runningPromotions(placement, limit, config, now = new Date
   return found.map((doc) => toPromotionCard(doc, config));
 }
 
-/** Checks the target is this person's own, and fills in what they may not choose. */
+/** Fills in what people may not choose, and checks that what it is for, if anything, is their own. */
 export async function preparePromotion(input, user) {
+  if (!input.targetId) {
+    return { ...input, module: input.placement === 'offer' ? 'offers' : 'ads', sponsored: true };
+  }
   const target = await findTarget(input.targetType, { _id: input.targetId, ownerId: user._id });
   if (!target) {
     const message = 'Choose one of your own approved places or events';
@@ -61,6 +64,12 @@ export async function preparePromotion(input, user) {
   const module = input.targetType === 'event' ? 'events' : MODULE_OF_PLACE[target.type];
   return { ...input, module, sponsored: true };
 }
+
+/** What an edit clears when the form leaves it empty. */
+export const PROMOTION_OPTIONAL = (
+  'code tone targetType targetId description businessName locality address phone originalPrice offerPrice ' +
+  'discountPercent link ctaText'
+).split(' ');
 
 const content = reviewedContent({
   Model: Promotion,
@@ -72,7 +81,7 @@ const content = reviewedContent({
     if (!isShown && !isMine && !isAdmin) throw AppError.notFound('This promotion is no longer here.');
     return toPromotion(doc, config, target);
   },
-  optional: ['code', 'tone'],
+  optional: PROMOTION_OPTIONAL,
   prepare: preparePromotion,
 });
 

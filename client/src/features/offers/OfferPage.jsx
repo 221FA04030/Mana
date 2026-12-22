@@ -1,16 +1,18 @@
 import { useParams } from 'react-router-dom';
 import { Badge } from '../../components/Badge.jsx';
 import { Button } from '../../components/Button.jsx';
+import { ContactLinks } from '../../components/ContactLinks.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { Facts } from '../../components/Facts.jsx';
 import { PageHeading } from '../../components/Heading.jsx';
-import { Page } from '../../components/Page.jsx';
+import { Description, Page } from '../../components/Page.jsx';
 import { Photo } from '../../components/Photo.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
 import { ShareButton } from '../../components/ShareButton.jsx';
 import { moduleOf } from '../../config/modules.js';
-import { formatDay } from '../../lib/format.js';
+import { formatDay, joinParts } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
+import { OfferPrice } from '../home/components/cards.jsx';
 import { BannerCard } from '../home/components/PromoBanners.jsx';
 import { KINDS } from '../review/kinds.js';
 import { ReviewTools } from '../review/ReviewTools.jsx';
@@ -27,13 +29,19 @@ function whyNotShown({ target, targetName, startsAt, endsAt }) {
 
 function Offer({ offer }) {
   const [photo] = offer.photos;
+  const isAd = offer.placement === 'banner';
+  const hasEnded = new Date(offer.endsAt) <= new Date();
   const module = moduleOf(offer.module);
+  const lines = offer.link || offer.phone || offer.address || offer.locality;
   const open = offer.targetName
     ? { to: targetPath(offer), label: `See ${offer.targetName}` }
-    : !offer.target && module && { to: module.path, label: `See ${module.label}` };
+    : !offer.target && !lines && module && { to: module.path, label: `See ${module.label}` };
   const rows = [
+    ['From', offer.businessName ?? offer.targetName],
     ['Code', offer.code],
-    ['First day', formatDay(offer.startsAt)],
+    ['Address', joinParts(offer.address, offer.locality)],
+    ['Phone', offer.phone],
+    [isAd ? 'First day' : 'Valid from', formatDay(offer.startsAt)],
     ['Last day', formatDay(offer.endsAt)],
   ];
   return (
@@ -48,27 +56,56 @@ function Offer({ offer }) {
         />
       )}
       <div>
-        {offer.sponsored && <Badge caps>Sponsored</Badge>}
+        <span className="flex flex-wrap gap-1.5">
+          <Badge tone={isAd ? 'blue' : 'green'} caps>
+            {isAd ? 'Ad' : 'Offer'}
+          </Badge>
+          {offer.sponsored && <Badge caps>Sponsored</Badge>}
+        </span>
         <div className="mt-1.5">
           <PageHeading>{offer.title}</PageHeading>
         </div>
         <p className="mt-1 text-reading break-words">{offer.subtitle}</p>
+        <OfferPrice item={offer} />
       </div>
       <ReviewTools item={offer} kind={KINDS.promotion} warning={whyNotShown(offer)} />
       {offer.placement === 'banner' && offer.review && (
         <div>
-          <p className="mb-1.5 text-body font-bold">How the banner looks on Home</p>
+          <p className="mb-1.5 text-body font-bold">How its card looks</p>
           <div inert className="overflow-hidden">
             <BannerCard banner={offer} />
           </div>
         </div>
       )}
+      {offer.link && !hasEnded && (
+        <div>
+          <Button
+            href={offer.link}
+            target="_blank"
+            rel="noreferrer nofollow sponsored"
+            size="lg"
+            className="w-full"
+          >
+            {offer.ctaText ?? 'Learn more'}
+          </Button>
+          <p className="mt-1 text-center text-small text-ink-muted">Opens {new URL(offer.link).hostname}</p>
+        </div>
+      )}
+      {!hasEnded && (offer.phone || offer.address) && (
+        <ContactLinks phone={offer.phone} where={[offer.address, offer.locality]} isMain={!offer.link} />
+      )}
       {open && (
-        <Button to={open.to} size="lg" className="w-full">
+        <Button
+          to={open.to}
+          variant={!hasEnded && (offer.link || offer.phone) ? 'quiet' : 'primary'}
+          size="lg"
+          className="w-full"
+        >
           <span className="truncate">{open.label}</span>
         </Button>
       )}
       <Facts rows={rows} />
+      <Description>{offer.description}</Description>
       <div className="flex flex-wrap items-center gap-2">
         <ShareButton title={offer.title} path={`/offers/${offer.id}`} />
         {!offer.isMine && <ReportButton kind="promotion" targetId={offer.id} />}
@@ -87,7 +124,7 @@ export function OfferPage() {
         query={offer}
         icon="campaign"
         missing="This offer is no longer here"
-        back={{ to: '/offers', label: 'See all offers' }}
+        back={{ to: '/promotions', label: 'See Events & Promotions' }}
       >
         {(data) => <Offer key={data.id} offer={data} />}
       </DetailState>

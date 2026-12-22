@@ -20,6 +20,7 @@ export const toEvent = (d, config) => ({
   endsAt: d.endsAt,
   venue: d.venue,
   locality: d.locality,
+  organizer: d.organizer ?? null,
   price: d.price ?? null,
   registrationUrl: d.registrationUrl ?? null,
   phone: d.phone ?? null,

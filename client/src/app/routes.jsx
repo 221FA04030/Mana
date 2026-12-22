@@ -24,13 +24,15 @@ import { EditListingPage, NewListingPage } from '../features/listings/ListingFor
 import { ListingPage } from '../features/listings/ListingPage.jsx';
 import { NewRentalPage, OldRentalPath, RentalsPage } from '../features/listings/RentalsPage.jsx';
 import { NotificationsPage } from '../features/notifications/NotificationsPage.jsx';
-import { EditOfferPage, NewOfferPage } from '../features/offers/OfferFormPage.jsx';
+import { EditOfferPage, NewAdPage, NewOfferPage } from '../features/offers/OfferFormPage.jsx';
 import { OfferPage } from '../features/offers/OfferPage.jsx';
-import { OffersPage } from '../features/offers/OffersPage.jsx';
+import { AdsPage, OffersPage } from '../features/offers/OffersPage.jsx';
 import { PersonPage } from '../features/people/PersonPage.jsx';
 import { EditPlacePage, NewPlacePage } from '../features/places/PlaceFormPage.jsx';
 import { PlacePage } from '../features/places/PlacePage.jsx';
 import { PlacesPage } from '../features/places/PlacesPage.jsx';
+import { CreatePromotionPage } from '../features/promotions/CreatePromotionPage.jsx';
+import { PromotionsPage } from '../features/promotions/PromotionsPage.jsx';
 import { SearchPage } from '../features/search/SearchPage.jsx';
 import { CrashPage, NotFoundPage } from './ErrorPages.jsx';
 import { Layout } from './Layout.jsx';
@@ -77,6 +79,10 @@ const memberPages = [
   { path: 'places/new', element: <NewPlacePage /> },
   { path: 'places/:id', element: <PlacePage /> },
   { path: 'places/:id/edit', element: <EditPlacePage /> },
+  { path: 'promotions', element: <PromotionsPage /> },
+  { path: 'promotions/new', element: <CreatePromotionPage /> },
+  { path: 'ads', element: <AdsPage /> },
+  { path: 'ads/new', element: <NewAdPage /> },
   { path: 'events', element: <EventsPage /> },
   { path: 'events/new', element: <NewEventPage /> },
   { path: 'events/:id', element: <EventPage /> },

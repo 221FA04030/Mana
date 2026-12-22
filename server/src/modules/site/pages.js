@@ -20,11 +20,13 @@ const SECTIONS = new Set([
   '/businesses',
   '/events',
   '/offers',
+  '/ads',
+  '/promotions',
   '/explore',
 ]);
 
 const ONE_TASK =
-  /^\/(search|activity|profile|notifications|review|reports|login|signup|forgot-password|reset-password|community\/new|rentals\/(new|manage)|(listings|places|events|offers)\/(new|[0-9a-f]{24}\/edit))$/;
+  /^\/(search|activity|profile|notifications|review|reports|login|signup|forgot-password|reset-password|community\/new|promotions\/new|ads\/new|rentals\/(new|manage)|(listings|places|events|offers)\/(new|[0-9a-f]{24}\/edit))$/;
 
 const ITEM = /^\/(posts|listings|places|events|offers|people)\/[0-9a-f]{24}$/;
 

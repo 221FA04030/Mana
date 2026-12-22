@@ -276,6 +276,25 @@ export function BusinessCard({ item }) {
   );
 }
 
+/** "₹300 ₹400 25% off": whichever of them the offer gives. */
+export function OfferPrice({ item }) {
+  const { originalPrice, offerPrice, discountPercent } = item;
+  const now = offerPrice ?? originalPrice;
+  if (!now && now !== 0 && !discountPercent) return null;
+  return (
+    <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-body font-bold text-brand-green-deep">
+      {(now || now === 0) && <span>{now === 0 ? 'Free' : formatPrice(now)}</span>}
+      {offerPrice != null && originalPrice != null && (
+        <s className="text-small font-medium text-ink-muted">
+          <span className="sr-only">Was </span>
+          {formatPrice(originalPrice)}
+        </s>
+      )}
+      {discountPercent && <span>{discountPercent}% off</span>}
+    </p>
+  );
+}
+
 export function OfferCard({ item }) {
   return (
     <article className="h-full rounded-card border border-border shadow-card transition-colors group-hover:border-border-strong bg-linear-to-r from-lime-banner via-mint-top to-lime-banner p-4">
@@ -289,6 +308,7 @@ export function OfferCard({ item }) {
       </div>
       <h3 className="mt-2 text-lead font-extrabold text-brand-green-deep">{item.title}</h3>
       <p className="mt-0.5 text-small text-brand-green-dark">{item.subtitle}</p>
+      <OfferPrice item={item} />
     </article>
   );
 }

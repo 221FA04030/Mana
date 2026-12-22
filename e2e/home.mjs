@@ -38,6 +38,10 @@ const PATHS = [
   '/events/new',
   '/offers',
   '/offers/new',
+  '/ads',
+  '/ads/new',
+  '/promotions',
+  '/promotions/new',
   '/explore',
   '/search?q=rent',
   '/notifications',
@@ -47,8 +51,6 @@ const PATHS = [
   '/nope',
 ];
 
-/** The strip of Home's hero that scrolls. */
-const STRIP = 'main [aria-label="Photos"]';
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const failures = [];
@@ -171,9 +173,10 @@ async function checkBehaviour(browser) {
     shortcuts.every((href) => /^\/[a-z-]+$/.test(href)),
     shortcuts.join(' '),
   );
-  await pause(5500);
-  const still = await page.$eval(STRIP, (s) => s.scrollLeft);
-  check('the hero stays still when reduced motion is asked for', still === 0, String(still));
+  check(
+    'the hero falls back to Gandhi Chowk',
+    Boolean(await page.$('main section[aria-label="Around Tenali"]')),
+  );
 
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.click('header button:has(+ dialog[aria-labelledby="locality-title"])');
@@ -209,46 +212,11 @@ async function swipe(page, selector, by) {
   await session.detach();
 }
 
-/** The hero: moves by itself, pauses, plays, follows a finger, goes round. Then the posts and the bar. */
+/** The posts and the bar. The hero has its own checks in promotions.mjs. */
 async function checkPhone(browser) {
   const page = await openPage(browser, 390);
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   await page.goto(URL_, { waitUntil: 'networkidle0' });
-  const slide = () => page.$eval(STRIP, (s) => Math.round((s.scrollLeft / s.clientWidth) * 100) / 100);
-  const reaches = (n, timeout) =>
-    page
-      .waitForFunction(
-        (strip, at) => {
-          const el = document.querySelector(strip);
-          return Math.abs(el.scrollLeft / el.clientWidth - at) < 0.01;
-        },
-        { timeout },
-        STRIP,
-        n,
-      )
-      .then(
-        () => true,
-        () => false,
-      );
-  check('the hero moves by itself', await reaches(1, 9000), String(await slide()));
-  await pause(200);
-  const dot = await page.$$eval('main [data-current]', (all) =>
-    all.findIndex((d) => d.dataset.current === 'true'),
-  );
-  check('its indicator follows', dot === 1, String(dot));
-  await page.tap('button[aria-label="Pause slides"]');
-  await pause(5800);
-  check('the hero pauses', (await slide()) === 1, String(await slide()));
-  await swipe(page, STRIP, -220);
-  check('the hero follows a swipe', await reaches(2, 3000), String(await slide()));
-  await swipe(page, STRIP, 220);
-  check('and a swipe back', await reaches(1, 3000), String(await slide()));
-  await page.$eval(STRIP, (s) => s.scrollTo({ left: 4 * s.clientWidth, behavior: 'instant' }));
-  await swipe(page, STRIP, -220);
-  check('after the last slide comes the first', await reaches(0, 3000), String(await slide()));
-  await page.tap('button[aria-label="Play slides"]');
-  check('the hero plays again', await reaches(1, 14_000), String(await slide()));
-
   const rail = '#sec-community ul';
   await page.$eval(rail, (el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await pause(300);
@@ -448,8 +416,12 @@ async function checkApproval(browser) {
   check('an approved business can be found', true);
 
   // With a live business, its owner can promote it.
-  await owner.goto(`${URL_}/offers/new`, { waitUntil: 'networkidle0' });
-  await owner.select('select[name="placement"]', 'banner');
+  await owner.goto(`${URL_}/ads/new`, { waitUntil: 'networkidle0' });
+  await owner.waitForSelector('select[name="target"]');
+  await owner.select(
+    'select[name="target"]',
+    await owner.$eval('select[name="target"]', (s) => s.options[1].value),
+  );
   await owner.type('input[name="title"]', 'Blouse stitching from 250');
   await owner.type('input[name="subtitle"]', 'This week at Meena Tailors');
   await setDate(owner, 'endsAt', 7);

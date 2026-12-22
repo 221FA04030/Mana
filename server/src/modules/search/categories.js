@@ -17,4 +17,5 @@ export const CATEGORIES = [
   of('services', 'place', { type: 'service' }, 'services repair'),
   of('businesses', 'place', { type: 'business' }, 'businesses shop store'),
   of('offers', 'promotion', { placement: 'offer' }, 'offers deal discount coupon sale'),
+  of('ads', 'promotion', { placement: 'banner' }, 'advertisements ads promotions'),
 ];

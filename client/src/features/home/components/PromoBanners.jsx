@@ -37,7 +37,7 @@ export function BannerCard({ banner }) {
   const module = moduleOf(banner.module) ?? MODULES[0];
   return (
     <Link
-      to={targetPath(banner) ?? module.path}
+      to={targetPath(banner) ?? `/offers/${banner.id}`}
       className={`flex h-card-row w-banner shrink-0 items-center justify-between gap-2.5 overflow-hidden rounded-card border border-border bg-linear-to-r p-3.5 -outline-offset-2 sm:w-banner-wide ${tone.card}`}
     >
       <span className="min-w-0 flex-1">
@@ -61,7 +61,7 @@ export function BannerCard({ banner }) {
   );
 }
 
-/** Promotions businesses have running now. Nothing shows when there are none. */
+/** Advertisements running now that the hero does not already show. Nothing shows when there are none. */
 export const PromoBanners = ({ banners }) =>
   banners.length > 0 && (
     <Section id="sec-promotions" title="Featured in Tenali">

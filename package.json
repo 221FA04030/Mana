@@ -25,6 +25,7 @@
     "test:design": "node e2e/design.mjs",
     "test:admin": "node e2e/admin.mjs",
     "test:site": "node e2e/site.mjs",
+    "test:promotions": "node e2e/promotions.mjs",
     "start": "npm start -w server",
     "format": "prettier --write ."
   },

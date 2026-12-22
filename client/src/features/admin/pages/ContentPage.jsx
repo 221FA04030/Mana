@@ -13,7 +13,7 @@ import { useAdmin, useListQuery } from '../useAdmin.jsx';
 import { formatNumber } from '../words.js';
 
 const FILTERS = ['module', 'q', 'status', 'locality', 'owner', 'sort'];
-const STATUSES = {
+export const STATUSES = {
   '': 'Any status',
   live: 'Live',
   pending: 'Waiting',
@@ -22,6 +22,7 @@ const STATUSES = {
   ended: 'Ended or closed',
   reported: 'Reported',
 };
+export const ORDERS = { '': 'Newest', oldest: 'Oldest', updated: 'Last changed' };
 /** Rentals are all checked first, so there the words are about approval. */
 const RENTAL_STATUSES = {
   '': 'Any status',
@@ -77,13 +78,17 @@ function detailsFor(module) {
       { label: 'Available', cell: (row) => (row.available ? 'Yes' : 'No') },
     ];
   }
-  if (module === 'events') return [locality, { label: 'Starts', cell: (row) => formatDay(row.startsAt) }];
-  if (module === 'offers') {
-    return [{ label: 'Runs', cell: (row) => `${formatDay(row.startsAt)} to ${formatDay(row.endsAt)}` }];
-  }
   const kind = { label: 'Kind', cell: (row) => row.category ?? '-' };
   return module === 'hotels' ? [kind, locality, { ...price, label: 'From, per night' }] : [kind, locality];
 }
+
+/** The status of a row, and how often it was reported. */
+export const StatusCell = ({ row }) => (
+  <span className="inline-flex flex-wrap justify-end gap-1 lg:justify-start">
+    <StatusBadge status={row.status} isEnded={row.isEnded && row.status === 'approved'} />
+    {row.reportCount > 0 && <Badge tone="red">{row.reportCount} reported</Badge>}
+  </span>
+);
 
 /** Everything in one module: found, filtered, opened and added from here. */
 export function ContentPage({ module }) {
@@ -111,12 +116,7 @@ export function ContentPage({ module }) {
     ...detailsFor(module),
     {
       label: 'Status',
-      cell: (row) => (
-        <span className="inline-flex flex-wrap justify-end gap-1 lg:justify-start">
-          <StatusBadge status={row.status} isEnded={row.isEnded && row.status === 'approved'} />
-          {row.reportCount > 0 && <Badge tone="red">{row.reportCount} reported</Badge>}
-        </span>
-      ),
+      cell: (row) => <StatusCell row={row} />,
     },
     { label: 'Added', cell: (row) => formatDay(row.createdAt) },
   ];
@@ -156,11 +156,11 @@ export function ContentPage({ module }) {
               ]
             : []),
           { name: 'status', label: 'Status', options: isRentals ? RENTAL_STATUSES : STATUSES },
-          ...(module === 'offers' ? [] : [{ name: 'locality', label: 'Locality', options: localities }]),
+          { name: 'locality', label: 'Locality', options: localities },
           {
             name: 'sort',
             label: 'Order',
-            options: { '': 'Newest', oldest: 'Oldest', updated: 'Last changed' },
+            options: ORDERS,
           },
         ]}
       />

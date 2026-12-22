@@ -1,6 +1,6 @@
 import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '../../../components/Button.jsx';
 import { Field, Form, FormError, Select, TextArea } from '../../../components/Field.jsx';
 import { LocalitySelect } from '../../../components/LocalitySelect.jsx';
@@ -46,22 +46,14 @@ function TargetSelect({ ownerId, fields, error }) {
   const current = fields?.targetId ? `${fields.targetType}:${fields.targetId}` : null;
   const options = Object.fromEntries(found.map(({ kind, id, name }) => [`${kind}:${id}`, name]));
   if (current && !options[current]) options[current] = 'As it is now';
-  if (!Object.keys(options).length) {
-    return (
-      <Notice tone={error ? 'error' : 'neutral'}>
-        {lists.some(({ isPending }) => isPending)
-          ? 'Looking for what this can be for…'
-          : 'This person has no live place or event, so there is nothing to make an offer for.'}
-      </Notice>
-    );
-  }
+  if (!Object.keys(options).length) return error ? <Notice tone="error">{error}</Notice> : null;
   return (
     <Select
       key={found.length}
-      label="What it is for"
+      label="The owner's business or event it is for (optional)"
       name="target"
-      options={options}
-      defaultValue={current ?? undefined}
+      options={{ '': 'Nothing in particular', ...options }}
+      defaultValue={current ?? ''}
       error={error}
     />
   );
@@ -73,10 +65,11 @@ function ContentForm({ module, item }) {
   const uploads = useAuthOptions()?.uploads;
   const { noun, to } = SECTION[module];
   const { fields, purpose, max } = FORMS[module];
+  const asked = useSearchParams()[0].get('placement') === 'banner' ? 'banner' : 'offer';
   const [owner, setOwner] = useState(null);
   const [photos, setPhotos] = useState(item?.photos ?? []);
   const [isUploading, setUploading] = useState(false);
-  const [placement, setPlacement] = useState(item?.fields.placement ?? 'offer');
+  const [placement, setPlacement] = useState(item?.fields.placement ?? asked);
   const save = useAdminAction((body) =>
     item
       ? apiSend('PUT', `/admin/content/${module}/${item.id}`, { version: item.version, item: body })
@@ -135,7 +128,12 @@ function ContentForm({ module, item }) {
         {fields
           .filter(({ onlyFor }) => !onlyFor || onlyFor === placement)
           .map((field) => (
-            <Box key={field.name} field={field} value={item?.fields[field.name]} error={errors[field.name]} />
+            <Box
+              key={field.name}
+              field={field}
+              value={item?.fields[field.name] ?? (field.name === 'placement' ? asked : undefined)}
+              error={errors[field.name]}
+            />
           ))}
         {uploads && (
           <PhotoPicker

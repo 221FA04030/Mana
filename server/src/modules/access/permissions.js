@@ -17,7 +17,7 @@ export const PERMISSION_GROUPS = Object.freeze({
   services: { label: 'Services', actions: CONTENT },
   businesses: { label: 'Businesses', actions: ['view', 'create', 'update', 'delete', 'verify'] },
   events: { label: 'Events', actions: CONTENT },
-  offers: { label: 'Offers', actions: CONTENT },
+  offers: { label: 'Offers & Ads', actions: CONTENT },
   reports: { label: 'Reports', actions: ['view', 'investigate', 'resolve'] },
   announcements: { label: 'Announcements', actions: ['view', 'send'] },
   analytics: { label: 'Analytics', actions: ['view', 'export'] },

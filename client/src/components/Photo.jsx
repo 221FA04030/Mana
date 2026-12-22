@@ -3,7 +3,7 @@ import { TILE_CLASSES } from '../config/modules.js';
 import { Icon } from './Icon.jsx';
 
 /** A photo in a fixed frame. With no photo, or one that fails to load, the frame shows an icon. */
-export function Photo({ src, alt = '', icon, iconSize = 32, tile = 'gray', className = '' }) {
+export function Photo({ src, alt = '', icon, iconSize = 32, tile = 'gray', className = '', isMain = false }) {
   const [failedSrc, setFailedSrc] = useState(null);
   if (!src || failedSrc === src) {
     return (
@@ -19,7 +19,8 @@ export function Photo({ src, alt = '', icon, iconSize = 32, tile = 'gray', class
     <img
       src={src}
       alt={alt}
-      loading="lazy"
+      loading={isMain ? 'eager' : 'lazy'}
+      fetchPriority={isMain ? 'high' : undefined}
       decoding="async"
       onError={() => setFailedSrc(src)}
       className={`shrink-0 object-cover ${className}`}
