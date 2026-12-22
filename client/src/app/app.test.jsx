@@ -69,25 +69,25 @@ describe('Home', () => {
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Community', '/community'],
       ['Buy & Sell', '/marketplace'],
-      ['Bike Rentals', '/rentals?type=bike'],
-      ['Car Rentals', '/rentals?type=car'],
+      ['Rentals', '/rentals'],
       ['House Rentals', '/houses'],
       ['Food & Restaurants', '/restaurants'],
       ['Events', '/events'],
+      ['Services', '/services'],
       ['More', '/explore'],
     ]);
     for (const link of links) {
       const [path] = link.getAttribute('href').split('?');
       expect(matchRoutes(routes, path).at(-1).route.path, path).toBe(path.slice(1));
     }
-    await user.click(links[5]);
+    await user.click(links[4]);
     expect(router.state.location.pathname).toBe('/restaurants');
   });
 
   it('leaves out what an administrator has switched off', async () => {
-    open('/', homeIs({}), { switchedOff: ['bikes', 'offers', 'businesses'] });
+    open('/', homeIs({}), { switchedOff: ['bikes', 'cars', 'offers', 'businesses'] });
     await waitFor(async () => expect(await services()).toHaveLength(8)); // seven and View All
-    expect(screen.queryByRole('link', { name: 'Bike Rentals' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Rentals' })).not.toBeInTheDocument();
     expect((await cards()).map((card) => card.querySelector('h3').textContent)).toEqual([
       'Events in Tenali',
       'Updates from your town',
