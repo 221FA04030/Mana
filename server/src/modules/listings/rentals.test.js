@@ -99,7 +99,7 @@ describe('checking rentals', () => {
     const photoIds = [`mana/listing/${userId}/a`];
     const bike = await send(owner, { ...BIKE, photoIds });
     await approve(admin, bike);
-    const { type: _type, ...fields } = BIKE;
+    const fields = { ...BIKE, type: undefined };
     const correct = async (client, changes) => {
       const { version } = await read(client, bike);
       return client.put(pageOf(bike)).send({ version, item: { ...fields, photoIds, ...changes } });
@@ -126,7 +126,7 @@ describe('checking rentals', () => {
     const admin = await signUpAdmin();
     const table = await send(owner, { ...common, type: 'product', title: 'Table', condition: 'good' });
     expect(table.status).toBe('active');
-    const { type: _type, ...item } = CAR;
+    const item = { ...CAR, type: undefined };
     const { body } = await admin.post(`${ADMIN}/content/cars`).send({ item }).expect(201);
     expect((await Listing.findById(body.data.id)).status).toBe('pending');
   });
