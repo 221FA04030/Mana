@@ -46,7 +46,19 @@ describe('Home', () => {
     open('/', homeIs(sampleHome()));
     await cards();
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-    expect(headings).toEqual(['Quick Services', "What's Happening in Tenali", 'Explore Local Businesses']);
+    expect(headings).toEqual([
+      'Quick Services',
+      'Buy & Sell',
+      'Bike Rentals',
+      'Car Rentals',
+      'House Rentals',
+      'Food & Restaurants',
+      'Events',
+      'Community',
+      "What's Happening in Tenali",
+      'Local Businesses',
+      'Explore Local Businesses',
+    ]);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ManaTenali home');
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });

@@ -1,11 +1,12 @@
 import { usePageTitle } from '../../lib/usePageTitle.js';
+import { CategorySections, LocalBusinesses } from './components/CategorySections.jsx';
 import { HeroCarousel } from './components/HeroCarousel.jsx';
 import { LocalBusinessBanner } from './components/LocalBusinessBanner.jsx';
 import { QuickServices } from './components/QuickServices.jsx';
 import { WhatsHappening } from './components/WhatsHappening.jsx';
 import { useHome } from './useHome.js';
 
-/** Home, as Docs/home_page_refrence.png draws it. Only What's Happening waits for data. */
+/** Home: the hero, the shortcuts, a row of cards for each category, what is happening, and local businesses last. */
 export function HomePage() {
   usePageTitle(null);
   const query = useHome();
@@ -14,7 +15,9 @@ export function HomePage() {
       <h1 className="sr-only">ManaTenali home</h1>
       <HeroCarousel />
       <QuickServices />
+      <CategorySections query={query} />
       <WhatsHappening query={query} />
+      <LocalBusinesses query={query} />
       <LocalBusinessBanner />
     </div>
   );
