@@ -66,7 +66,7 @@ describe('Home', () => {
   it('has eight services, each opening a page of its own', async () => {
     const { user, router } = open('/', homeIs({}));
     const links = (await services()).filter((link) => link.closest('li'));
-    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+    expect(links.map((link) => [link.textContent.trim(), link.getAttribute('href')])).toEqual([
       ['Community', '/community'],
       ['Buy & Sell', '/marketplace'],
       ['Rentals', '/rentals'],
