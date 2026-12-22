@@ -12,24 +12,33 @@ import {
 } from '../../utils/inputs.js';
 import { pageField } from '../../utils/pages.js';
 import { LISTING_TYPES } from './listing.model.js';
+import { BIKE_BRANDS, BIKE_KINDS, CAR_BRANDS, CAR_KINDS, PRICE_FOR } from './rentals.js';
 
 const CONDITIONS = ['new', 'like_new', 'good', 'fair'];
 const HOUSE_KINDS = ['house', 'flat', 'room', 'hostel'];
 
+const price = z
+  .number('Enter a price')
+  .int('Use whole rupees')
+  .min(1, 'Enter a price')
+  .max(MAX_PRICE, 'That price is too high');
+
 const common = {
   title: requiredText(100, 'Give it a title', 3),
   description: optionalText(2000),
-  price: z
-    .number('Enter a price')
-    .int('Use whole rupees')
-    .min(1, 'Enter a price')
-    .max(MAX_PRICE, 'That price is too high'),
+  price,
   locality,
   address: optionalText(160),
   phone: mobile,
   photoIds: photoList(8),
 };
-const available = z.boolean().default(true);
+const rental = (brands, kinds) => ({
+  available: z.boolean().default(true),
+  brand: z.enum(brands, 'Choose the brand').optional(),
+  kind: z.enum(kinds, 'Choose the type').optional(),
+  pricePerWeek: price.optional(),
+  pricePerMonth: price.optional(),
+});
 
 /** Strict, so a field that belongs to another type (or to nobody) is refused. */
 export const listingBody = z.discriminatedUnion(
@@ -40,11 +49,11 @@ export const listingBody = z.discriminatedUnion(
       ...common,
       condition: z.enum(CONDITIONS, 'Choose the condition'),
     }),
-    z.strictObject({ type: z.literal('bike'), ...common, available }),
+    z.strictObject({ type: z.literal('bike'), ...common, ...rental(BIKE_BRANDS, BIKE_KINDS) }),
     z.strictObject({
       type: z.literal('car'),
       ...common,
-      available,
+      ...rental(CAR_BRANDS, CAR_KINDS),
       seats: z
         .number('Enter the number of seats')
         .int()
@@ -68,13 +77,20 @@ const amount = z.coerce.number().int().min(0).max(MAX_PRICE).optional();
 export const listQuery = z.object({
   ...pageField,
   type: z.enum(LISTING_TYPES).optional(),
+  /** Bikes and cars together. */
+  group: z.literal('rental').optional(),
   owner: objectId.optional(),
   q: searchFilter,
   locality: localityFilter,
   minPrice: amount,
   maxPrice: amount,
   condition: z.enum(CONDITIONS).optional(),
-  kind: z.enum(HOUSE_KINDS).optional(),
+  kind: z.enum([...HOUSE_KINDS, ...BIKE_KINDS, ...CAR_KINDS]).optional(),
+  brand: z.enum([...new Set([...BIKE_BRANDS, ...CAR_BRANDS])]).optional(),
+  available: z.literal('true').optional(),
+  minSeats: z.coerce.number().int().min(2).max(20).optional(),
+  /** Prices and their order then mean this length of rental, and rentals without such a price are left out. */
+  duration: z.enum(Object.keys(PRICE_FOR)).default('day'),
   sort: z.enum(['newest', 'price_low', 'price_high']).default('newest'),
 });
 

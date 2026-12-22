@@ -1,7 +1,7 @@
-import { Navigate, useRoutes } from 'react-router-dom';
+import { Navigate, useRoutes, useSearchParams } from 'react-router-dom';
 import { NotFoundPage } from '../../app/ErrorPages.jsx';
 import { AdminLayout } from './AdminLayout.jsx';
-import { SECTIONS } from './nav.js';
+import { RENTALS, SECTIONS } from './nav.js';
 import { AnalyticsPage } from './pages/AnalyticsPage.jsx';
 import { AnnouncementsPage } from './pages/AnnouncementsPage.jsx';
 import { ApprovalsPage } from './pages/ApprovalsPage.jsx';
@@ -20,6 +20,13 @@ import { SettingsPage } from './pages/SettingsPage.jsx';
 import { UserPage } from './pages/UserPage.jsx';
 import { NewUserPage, UsersPage } from './pages/UsersPage.jsx';
 
+/** Bikes and cars are one list: their own addresses open it with that category chosen, filters included. */
+function ToRentals({ module }) {
+  const [params] = useSearchParams();
+  const query = new URLSearchParams({ ...Object.fromEntries(params), module });
+  return <Navigate to={`/admin/rentals?${query}`} replace />;
+}
+
 const pages = [
   { index: true, element: <OverviewPage /> },
   { path: 'analytics', element: <AnalyticsPage /> },
@@ -30,11 +37,19 @@ const pages = [
   { path: 'roles/new', element: <RolePage /> },
   { path: 'roles/:key', element: <RolePage /> },
   ...SECTIONS.flatMap(({ key }) => [
-    { path: key, element: <ContentPage key={key} module={key} /> },
+    {
+      path: key,
+      element: RENTALS.includes(key) ? (
+        <ToRentals key={key} module={key} />
+      ) : (
+        <ContentPage key={key} module={key} />
+      ),
+    },
     { path: `${key}/new`, element: <NewContentPage key={key} module={key} /> },
     { path: `${key}/:id`, element: <ContentItemPage key={key} module={key} /> },
     { path: `${key}/:id/edit`, element: <EditContentPage key={key} module={key} /> },
   ]),
+  { path: 'rentals', element: <ContentPage key="rentals" module="rentals" /> },
   { path: 'approvals', element: <ApprovalsPage /> },
   { path: 'reports', element: <ReportsPage /> },
   { path: 'reports/:kind/:id', element: <CasePage /> },

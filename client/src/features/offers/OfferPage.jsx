@@ -8,7 +8,7 @@ import { Page } from '../../components/Page.jsx';
 import { Photo } from '../../components/Photo.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
 import { ShareButton } from '../../components/ShareButton.jsx';
-import { MODULES } from '../../config/modules.js';
+import { moduleOf } from '../../config/modules.js';
 import { formatDay } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { BannerCard } from '../home/components/PromoBanners.jsx';
@@ -27,7 +27,7 @@ function whyNotShown({ target, targetName, startsAt, endsAt }) {
 
 function Offer({ offer }) {
   const [photo] = offer.photos;
-  const module = MODULES.find(({ key }) => key === offer.module);
+  const module = moduleOf(offer.module);
   const open = offer.targetName
     ? { to: targetPath(offer), label: `See ${offer.targetName}` }
     : !offer.target && module && { to: module.path, label: `See ${module.label}` };

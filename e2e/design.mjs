@@ -94,10 +94,12 @@ async function routes() {
     'posts/:id': [`/posts/${post.id}`],
     'people/:id': [`/people/${post.author.id}`],
     marketplace: ['/marketplace', '/marketplace?q=zzz'],
+    rentals: ['/rentals', '/rentals?type=bike', '/rentals?type=car', '/rentals?type=car&q=zzz'],
+    'rentals/new': ['/rentals/new'],
     bikes: ['/bikes'],
     cars: ['/cars'],
     houses: ['/houses'],
-    'listings/new': ['/listings/new', '/listings/new?type=house'],
+    'listings/new': ['/listings/new', '/listings/new?type=house', '/listings/new?type=car'],
     'listings/:id': [`/listings/${home.marketplace[0].id}`, `/listings/${listing.id}`],
     'listings/:id/edit': [`/listings/${listing.id}/edit`],
     'street-food': ['/street-food'],
@@ -174,6 +176,7 @@ async function adminRoutes(made) {
         return [key, [`/admin/${key}`, `/admin/${key}/new`, ...(id ? [item, `${item}/edit`] : [])]];
       }),
     ),
+    rentals: ['/admin/rentals', '/admin/rentals?module=cars&status=rejected'],
     approvals: ['/admin/approvals', '/admin/approvals?status=rejected'],
     reports: ['/admin/reports'],
     'reports/:kind/:id': [`/admin/reports/${reported.kind}/${reported.id}`],
@@ -315,7 +318,7 @@ try {
   const memberCookie = cookie;
   const admin = part === 'site' ? {} : await adminRoutes(made);
 
-  const MOVED = ['admin/*', 'review', 'reports']; // the admin's own list, and two addresses that lead there
+  const MOVED = ['admin/*', 'review', 'reports', 'rentals/manage']; // the admin's own list, and three addresses that lead there
   for (const [file, pages] of [
     ['app/routes.jsx', site],
     ['features/admin/AdminApp.jsx', part === 'site' ? null : admin],

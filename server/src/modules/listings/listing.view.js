@@ -9,6 +9,8 @@ const SUITS = { family: 'Family', bachelors: 'Bachelors' };
 const ride = (d, features, note) => ({
   name: d.title,
   pricePerDay: d.price,
+  pricePerWeek: d.pricePerWeek ?? null,
+  pricePerMonth: d.pricePerMonth ?? null,
   label: d.available ? features || 'Available Now' : 'Booked',
   note,
 });
@@ -34,9 +36,12 @@ export const toListingCard = (d, config) => ({
   ...cardFields[d.type](d),
 });
 
-const DETAILS = ['condition', 'available', 'seats', 'ac', 'driver', 'kind', 'bedrooms', 'suits'];
+const DETAILS = [
+  ...['condition', 'available', 'brand', 'kind', 'seats', 'ac', 'driver', 'bedrooms', 'suits'],
+  ...['pricePerWeek', 'pricePerMonth'],
+];
 
-/** `ownerId` must be populated. The phone goes only to its owner, to edit; everyone else asks for it. */
+/** `ownerId` must be populated. The phone goes only to the owner; everyone else asks for it. */
 export const toListing = (d, config, { isMine, isSaved }) => ({
   id: String(d._id),
   type: d.type,

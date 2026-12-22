@@ -580,6 +580,66 @@ const HOUSES = [
   ],
 ];
 
+/** By key: brand, type, and what a week and a month cost where the owner says so. */
+const VEHICLES = {
+  activa: ['Honda', 'scooter', 2100, 6500],
+  himalayan: ['Royal Enfield', 'motorcycle', 5600],
+  pulsar: ['Bajaj', 'motorcycle', 3000, 9500],
+  fz: ['Yamaha', 'motorcycle', 3700],
+  jupiter: ['TVS', 'scooter', 2000, 6000],
+  splendor: ['Hero', 'motorcycle', 1700, 5000],
+  'city-cycle': ['Other', 'bicycle', 450, 1500],
+  classic350: ['Royal Enfield', 'motorcycle', 5200, 17000],
+  shine: ['Honda', 'motorcycle', 2400],
+  'ola-s1': ['Ola', 'electric', 2700],
+  swift: ['Maruti Suzuki', 'hatchback', 9500, 32000],
+  innova: ['Toyota', 'muv'],
+  i20: ['Hyundai', 'hatchback', 10800],
+  xuv500: ['Mahindra', 'suv'],
+  ertiga: ['Maruti Suzuki', 'muv', 14500],
+  alto: ['Maruti Suzuki', 'hatchback', 6300, 21000],
+  nexon: ['Tata', 'suv', 13200, 45000],
+  baleno: ['Maruti Suzuki', 'hatchback', 11400],
+  verna: ['Hyundai', 'sedan'],
+};
+const vehicle = (item) => {
+  const [brand, kind, pricePerWeek, pricePerMonth] = VEHICLES[item.key];
+  return { ...item, brand, kind, pricePerWeek, pricePerMonth };
+};
+
+/** Only the admin and their owners see these, so the review pages have something in them. */
+const RENTALS_IN_REVIEW = [
+  {
+    key: 'ola-s1',
+    owner: 'teja',
+    type: 'bike',
+    title: 'Ola S1 electric scooter',
+    price: 450,
+    locality: M,
+    address: 'Near the clock tower',
+    photos: [],
+    description: 'Charged and ready every morning. About 90 km on a full battery.',
+    available: true,
+    status: 'pending',
+  },
+  {
+    key: 'verna',
+    owner: 'user',
+    type: 'car',
+    title: 'Hyundai Verna',
+    price: 2200,
+    seats: 5,
+    ac: true,
+    driver: 'self',
+    locality: K,
+    photos: [],
+    description: 'Good car.',
+    available: true,
+    status: 'rejected',
+    reviewNote: 'Please say where to pick it up and what the deposit is.',
+  },
+];
+
 export const LISTINGS = [
   ...PRODUCTS.map(([key, owner, title, price, condition, locality, photos, description, status]) => ({
     key,
@@ -635,4 +695,5 @@ export const LISTINGS = [
       description,
     }),
   ),
-];
+  ...RENTALS_IN_REVIEW,
+].map((item) => (VEHICLES[item.key] ? vehicle(item) : item));

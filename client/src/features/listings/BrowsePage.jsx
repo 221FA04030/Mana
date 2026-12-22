@@ -4,7 +4,6 @@ import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { PageTop } from '../../components/PageTop.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
-import { TypeTabs } from '../../components/TypeTabs.jsx';
 import { COMPACT_GRID, WIDE_GRID } from '../../components/surfaces.js';
 import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { useFilters } from '../../lib/useFilters.js';
@@ -13,7 +12,6 @@ import { usePageTitle } from '../../lib/usePageTitle.js';
 import { ListingCard } from '../home/components/cards.jsx';
 
 const FILTERS = ['q', 'locality', 'condition', 'kind', 'minPrice', 'maxPrice', 'sort'];
-const RIDE_TABS = { '/bikes': 'Bikes', '/cars': 'Cars' };
 
 /** Everything of one type, with its filters kept in the address. */
 export function BrowsePage({ typeKey }) {
@@ -32,7 +30,6 @@ export function BrowsePage({ typeKey }) {
   return (
     <Page>
       <PageTop title={type.title} action={{ to: addPath, label: type.action }} />
-      {RIDE_TABS[type.path] && <TypeTabs label="Rides" tabs={RIDE_TABS} />}
       <Filters type={type} values={values} onApply={apply} />
       <PagedList
         pages={listings}

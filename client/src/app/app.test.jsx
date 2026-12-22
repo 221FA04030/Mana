@@ -92,7 +92,7 @@ describe('Home', () => {
     const seeAll = [
       '/community',
       '/marketplace',
-      '/bikes',
+      '/rentals',
       '/houses',
       '/street-food',
       '/hotels',
@@ -118,6 +118,13 @@ describe('Home', () => {
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
       /^Good (morning|afternoon|evening), Ravi Teja$/,
     );
+  });
+
+  it('has one Rentals shortcut instead of bikes and cars', async () => {
+    open('/', homeIs({}));
+    const shortcuts = await screen.findByRole('navigation', { name: 'Categories' });
+    expect(within(shortcuts).getByRole('link', { name: 'Rentals' })).toHaveAttribute('href', '/rentals');
+    expect(within(shortcuts).queryByRole('link', { name: /bike|car/i })).not.toBeInTheDocument();
   });
 
   it('has eight shortcuts, and every category in the menu', async () => {

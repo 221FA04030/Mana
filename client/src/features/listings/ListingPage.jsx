@@ -20,9 +20,10 @@ const plainLabel = (label) => label.replace(/\?| \(optional\)/g, '');
 
 /** The type's own details in words, then where it is. */
 const factRows = (listing, type) => [
-  ...type.fields.map(({ name, label, options }) => {
+  ...type.fields.map(({ name, label, fact, options, isPrice }) => {
     const value = listing.details[name];
-    return [plainLabel(label), options ? options[value] : value];
+    const words = isPrice && value ? formatPrice(value) : value;
+    return [fact ?? plainLabel(label), options ? options[value] : words];
   }),
   ['Location', joinParts(listing.address, listing.locality)],
 ];

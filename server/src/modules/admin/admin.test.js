@@ -65,7 +65,7 @@ const FORMS = {
     endsAt: new Date(Date.now() + 2 * DAY).toISOString(),
   },
 };
-const WAITS = ['restaurants', 'streetfood', 'hotels', 'services', 'businesses', 'events'];
+const WAITS = ['bikes', 'cars', 'restaurants', 'streetfood', 'hotels', 'services', 'businesses', 'events'];
 
 describe('managing content', () => {
   it.each(Object.keys(FORMS))('creates, edits, hides, restores and deletes in %s', async (module) => {
@@ -222,17 +222,17 @@ describe('approvals', () => {
   });
 
   it('holds new listings back when the setting says so', async () => {
-    const add = (title) => ravi.client.post(`${V1}/listings`).send({ ...FORMS.bikes, type: 'bike', title });
-    expect((await add('Open bike').expect(201)).body.data.status).toBe('active');
+    const add = (title) => ravi.client.post(`${V1}/listings`).send({ ...FORMS.houses, type: 'house', title });
+    expect((await add('Open home').expect(201)).body.data.status).toBe('active');
     await boss.client.patch(`${API}/settings`).send({ reviewListings: true }).expect(200);
-    const waiting = (await add('Checked bike').expect(201)).body.data;
+    const waiting = (await add('Checked home').expect(201)).body.data;
     expect(waiting.status).toBe('pending');
     await ravi.client.patch(`${V1}/listings/${waiting.id}/status`).send({ status: 'active' }).expect(403);
     const other = await memberAs({});
     await other.client.get(`${V1}/listings/${waiting.id}`).expect(404);
-    const [row] = (await get('/approvals?module=bikes')).data;
+    const [row] = (await get('/approvals?module=houses')).data;
     await boss.client
-      .post(`${API}/content/bikes/${row.id}/status`)
+      .post(`${API}/content/houses/${row.id}/status`)
       .send({ step: 'approve', version: row.version })
       .expect(204);
     await other.client.get(`${V1}/listings/${waiting.id}`).expect(200);

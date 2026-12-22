@@ -10,7 +10,7 @@ import { can, canContent } from '../../../lib/access.js';
 import { apiGet, apiSend } from '../../../lib/api.js';
 import { useAuthOptions, useMe } from '../../auth/useAuth.js';
 import { boxFor, FORMS, readForm } from '../contentFields.js';
-import { SECTION, SECTIONS } from '../nav.js';
+import { RENTALS, SECTION, SECTIONS } from '../nav.js';
 import { AdminHead, Loaded, Panel } from '../ui/parts.jsx';
 import { PersonPicker } from '../ui/PersonPicker.jsx';
 import { useAdmin, useAdminAction } from '../useAdmin.jsx';
@@ -83,6 +83,8 @@ function ContentForm({ module, item }) {
       : apiSend('POST', `/admin/content/${module}`, { ownerId: owner?.id, item: body }),
   );
   const errors = save.error?.fields ?? {};
+  const isApproved =
+    item?.status === 'approved' || (RENTALS.includes(module) && ['active', 'closed'].includes(item?.status));
   const needsCheck = !['community'].includes(module);
 
   function onSubmit(event) {
@@ -149,7 +151,7 @@ function ContentForm({ module, item }) {
             It follows the usual approval rules: what waits for members waits here too.
           </p>
         )}
-        {item && needsCheck && !canContent(user, module, 'approve') && item.status === 'approved' && (
+        {item && needsCheck && !canContent(user, module, 'approve') && isApproved && (
           <Notice tone="warning">Your change is checked again before others can see it.</Notice>
         )}
         <FormError error={save.error} />

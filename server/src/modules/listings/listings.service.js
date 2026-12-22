@@ -6,38 +6,51 @@ import { getPage } from '../../utils/pages.js';
 import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
 import { forgetContent } from '../content/forget.js';
 import { isSavedBy } from '../favourites/favourite.model.js';
-import { deletePhotos } from '../uploads/cloudinary.js';
+import { deletePhotos, ownsPhoto } from '../uploads/cloudinary.js';
 import { Listing } from './listing.model.js';
 import { toListing, toListingCard } from './listing.view.js';
+import { rentalTypesOn } from './rentals.service.js';
+import { isRental, PRICE_FOR } from './rentals.js';
 
 const OWNER = { path: 'ownerId', select: 'name avatarId locality createdAt' };
+const NEWEST = { createdAt: -1, _id: -1 };
 const SORTS = {
-  newest: { createdAt: -1, _id: -1 },
-  price_low: { price: 1, _id: -1 },
-  price_high: { price: -1, _id: -1 },
+  newest: () => NEWEST,
+  price_low: (price) => ({ [price]: 1, _id: -1 }),
+  price_high: (price) => ({ [price]: -1, _id: -1 }),
 };
 const gone = () => AppError.notFound('This listing is no longer here.');
 
-function toFilter({ owner, q, minPrice, maxPrice, ...query }) {
+function toFilter({ types, owner, q, group, minPrice, maxPrice, minSeats, available, duration, ...query }) {
   const filter = { status: 'active', ...wordFilter(q, WORD_FIELDS.listing) };
-  for (const field of ['type', 'locality', 'condition', 'kind'])
+  for (const field of ['type', 'locality', 'condition', 'kind', 'brand'])
     if (query[field]) filter[field] = query[field];
   if (owner) filter.ownerId = owner;
-  if (minPrice !== undefined) filter.price = { $gte: minPrice };
-  if (maxPrice !== undefined) filter.price = { ...filter.price, $lte: maxPrice };
+  if (group && !query.type) filter.type = { $in: types };
+  if (available) filter.available = true;
+  if (minSeats) filter.seats = { $gte: minSeats };
+  const price = {
+    ...(duration !== 'day' && { $gt: 0 }), // only rentals that have such a price
+    ...(minPrice !== undefined && { $gte: minPrice }),
+    ...(maxPrice !== undefined && { $lte: maxPrice }),
+  };
+  if (Object.keys(price).length) filter[PRICE_FOR[duration]] = price;
   return filter;
 }
 
 const cards = ({ docs, meta }, config) => ({ data: docs.map((doc) => toListingCard(doc, config)), meta });
 
-export async function listListings(query, config) {
-  // `condition` and `kind` belong to one type each, not the shared schema; validation has made them safe.
-  const found = Listing.find(toFilter(query), null, { strictQuery: false }).sort(SORTS[query.sort]);
+export async function listListings(query, config, settings) {
+  const types = rentalTypesOn(settings);
+  // Some fields belong to one type each, not the shared schema; validation has made them safe.
+  const found = Listing.find(toFilter({ ...query, types }), null, { strictQuery: false }).sort(
+    SORTS[query.sort](PRICE_FOR[query.duration]),
+  );
   return cards(await getPage(found, query.page), config);
 }
 
 export async function listMine(user, { page }, config) {
-  return cards(await getPage(Listing.find({ ownerId: user._id }).sort(SORTS.newest), page), config);
+  return cards(await getPage(Listing.find({ ownerId: user._id }).sort(NEWEST), page), config);
 }
 
 export async function getListing(id, viewer, config) {
@@ -49,9 +62,9 @@ export async function getListing(id, viewer, config) {
   return toListing(listing, config, { isMine, isSaved });
 }
 
-/** `reviewListings` is a platform setting: when it is on, listings wait for approval like places do. */
+/** Rentals always wait for approval. With the platform setting `reviewListings`, every listing does. */
 export async function createListing(input, owner, config, { reviewListings }) {
-  const status = reviewListings ? 'pending' : 'active';
+  const status = reviewListings || isRental(input.type) ? 'pending' : 'active';
   const listing = await Listing.create({ ...input, status, ownerId: owner._id });
   return getListing(listing._id, owner, config);
 }
@@ -63,22 +76,42 @@ async function findMine(id, user) {
   return listing;
 }
 
+/**
+ * An owner's edit sends a rental back to be checked, so an approved page cannot turn into something nobody
+ * saw. Saying whether it is free today is not such an edit. Other listings are checked again when they were sent
+ * back, or while the platform setting says so; one that a moderator hid stays hidden.
+ */
+function sendToReview(listing, { reviewListings }) {
+  if (!isRental(listing.type)) {
+    if (listing.status === 'hidden') return;
+    if (!reviewListings && !['pending', 'rejected'].includes(listing.status)) return;
+  }
+  const isLive = ['active', 'closed'].includes(listing.status);
+  if (isLive && listing.directModifiedPaths().every((path) => path === 'available')) return;
+  listing.set({ status: 'pending', reviewNote: undefined });
+}
+
 /** Replaces every editable field, so clearing an optional one really clears it. */
-export async function updateListing(id, input, user, config, { reviewListings }) {
+export async function updateListing(id, input, user, config, settings) {
   const listing = await findMine(id, user);
   if (input.type !== listing.type) throw AppError.invalid('A listing cannot change its type.');
+  const mayUse = (photo) => listing.photoIds.includes(photo) || ownsPhoto(photo, 'listing', user._id);
+  if (!input.photoIds.every(mayUse)) throw AppError.invalid('Choose photos you uploaded.');
   const dropped = listing.photoIds.filter((photo) => !input.photoIds.includes(photo));
   const { type, ...fields } = input;
   const cleared = {
     description: undefined,
     address: undefined,
     ...(type === 'house' && { bedrooms: undefined }),
+    ...(isRental(type) && {
+      brand: undefined,
+      kind: undefined,
+      pricePerWeek: undefined,
+      pricePerMonth: undefined,
+    }),
   };
   listing.set({ ...cleared, ...fields });
-  // Sent back earlier, or checked before it goes live: the new words are checked too. Hidden stays hidden.
-  if (listing.status !== 'hidden' && (reviewListings || ['pending', 'rejected'].includes(listing.status))) {
-    listing.set({ status: 'pending', reviewNote: undefined });
-  }
+  sendToReview(listing, settings);
   await listing.save();
   await deletePhotos(config, dropped);
   return getListing(id, user, config);

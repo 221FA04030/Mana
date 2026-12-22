@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { isSample, person, photoIds, required, reviewRecord, rupees, text } from '../../db/fields.js';
+import { BIKE_BRANDS, BIKE_KINDS, CAR_BRANDS, CAR_KINDS } from './rentals.js';
 
 /** Things people sell or rent out. One collection; each type adds its own fields below. */
 const listingSchema = new mongoose.Schema(
@@ -14,6 +15,7 @@ const listingSchema = new mongoose.Schema(
     /** Given only to signed-in people who ask (POST /listings/:id/contact). */
     phone: { type: String, required: true, match: /^\+\d{8,15}$/, select: false },
     photoIds,
+    /** Bikes and cars always wait for approval; the rest only while the platform setting says so. */
     status: { type: String, enum: ['active', 'closed', 'hidden', 'pending', 'rejected'], default: 'active' },
     reviewNote: text(300), // why a moderator sent it back or hid it; for the owner
     ...reviewRecord,
@@ -36,9 +38,17 @@ const type = (name, fields) => Listing.discriminator(name, new mongoose.Schema(f
 export const Product = type('Product', {
   condition: { type: String, enum: ['new', 'like_new', 'good', 'fair'], required: true },
 });
-export const Bike = type('Bike', { available: { type: Boolean, default: true } });
-export const Car = type('Car', {
+/** What bikes and cars share. Older ones have no brand, kind, or weekly and monthly price. */
+const rental = (brands, kinds) => ({
   available: { type: Boolean, default: true },
+  brand: { type: String, enum: brands },
+  kind: { type: String, enum: kinds },
+  pricePerWeek: rupees,
+  pricePerMonth: rupees,
+});
+export const Bike = type('Bike', rental(BIKE_BRANDS, BIKE_KINDS));
+export const Car = type('Car', {
+  ...rental(CAR_BRANDS, CAR_KINDS),
   seats: { type: Number, min: 2, max: 20, required: true },
   ac: { type: Boolean, default: false },
   driver: { type: String, enum: ['self', 'with_driver', 'both'], required: true },

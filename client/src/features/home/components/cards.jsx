@@ -83,11 +83,11 @@ export function PostCard({ post }) {
 const LISTING_CARDS = { product: ProductCard, bike: RideCard, car: RideCard, house: HomeRentalCard };
 
 /** Any marketplace or rental listing, opening its page. */
-export function ListingCard({ item }) {
+export function ListingCard({ item, rentedBy }) {
   const Card = LISTING_CARDS[item.type];
   return (
     <CardLink to={`/listings/${item.id}`}>
-      <Card item={item} />
+      <Card item={item} rentedBy={rentedBy} />
     </CardLink>
   );
 }
@@ -109,7 +109,9 @@ function ProductCard({ item }) {
   );
 }
 
-function RideCard({ item }) {
+/** `rentedBy` shows the price for a "week" or "month" instead of a day. */
+function RideCard({ item, rentedBy }) {
+  const longer = { week: item.pricePerWeek, month: item.pricePerMonth }[rentedBy];
   const icon = item.type === 'car' ? 'directions_car' : 'two_wheeler';
   return (
     <article className={`${card} h-full`}>
@@ -118,7 +120,7 @@ function RideCard({ item }) {
         <div className="flex items-center justify-between gap-2">
           <span className={`${eyebrow} truncate text-brand-green`}>{item.label}</span>
           <span className="shrink-0 text-small font-extrabold text-ink tabular-nums">
-            {formatPrice(item.pricePerDay)}/day
+            {longer ? `${formatPrice(longer)}/${rentedBy}` : `${formatPrice(item.pricePerDay)}/day`}
           </span>
         </div>
         <h3 className={`${heading} mt-1`}>{item.name}</h3>

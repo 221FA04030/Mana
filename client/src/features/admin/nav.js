@@ -24,7 +24,16 @@ export const SECTIONS = [
   section('events', 'Events', 'celebration', 'event'),
   section('offers', 'Offers', 'campaign', 'offer'),
 ];
-export const SECTION = Object.fromEntries(SECTIONS.map((item) => [item.key, item]));
+/** Bikes and cars have permissions of their own but share one list, as they share a page on the site. */
+export const RENTALS = ['bikes', 'cars'];
+const rentals = {
+  ...section('rentals', 'Rentals', 'car_rental', 'rental'),
+  need: RENTALS.map((key) => contentPermission(key, 'view')),
+};
+export const SECTION = Object.fromEntries([...SECTIONS, rentals].map((item) => [item.key, item]));
+const MENU = SECTIONS.flatMap((item) =>
+  item.key === RENTALS[0] ? [rentals] : RENTALS.includes(item.key) ? [] : [item],
+);
 /** Modules whose content an administrator approves. */
 const APPROVES = SECTIONS.filter(({ key }) => key !== 'community').map(({ key }) =>
   contentPermission(key, 'approve'),
@@ -44,7 +53,7 @@ export const NAV = [
     items: [
       { to: '/admin/users', label: 'Users', icon: 'group', need: 'users.view' },
       { to: '/admin/roles', label: 'Roles & Permissions', icon: 'shield_person', need: 'roles.view' },
-      ...SECTIONS,
+      ...MENU,
     ],
   },
   {
@@ -84,5 +93,11 @@ export const mayOpen = (user, { need }) =>
   !need || [need].flat().some((permission) => user.permissions.includes(permission));
 
 /** The menu item an address belongs to: /admin/users/42 is under Users. */
-export const itemFor = (pathname) =>
-  ITEMS.filter(({ to, isExact }) => pathname === to || (!isExact && pathname.startsWith(`${to}/`))).at(-1);
+export function itemFor(pathname) {
+  // One bike or car is under Rentals, but needs the permission of its own module.
+  const part = RENTALS.find((key) => pathname.startsWith(`${SECTION[key].to}/`));
+  if (part) return { ...ITEMS.find(({ key }) => key === 'rentals'), need: SECTION[part].need };
+  return ITEMS.filter(({ to, isExact }) => pathname === to || (!isExact && pathname.startsWith(`${to}/`))).at(
+    -1,
+  );
+}

@@ -80,16 +80,20 @@ describe('the listing form', () => {
     });
     await user.type(await screen.findByLabelText('Title'), 'Swift');
     await user.type(screen.getByLabelText('Rent per day (₹)'), '1400');
+    await user.selectOptions(screen.getByLabelText('Brand'), 'Maruti Suzuki');
+    await user.type(screen.getByLabelText('Rent per week, ₹ (optional)'), '9000');
     await user.selectOptions(screen.getByLabelText('AC?'), 'No');
     await user.selectOptions(screen.getByLabelText('Locality'), 'Kothapet');
     await user.type(screen.getByLabelText('Your phone number'), '9876543210');
-    await user.click(screen.getByRole('button', { name: 'Publish' }));
+    await user.click(screen.getByRole('button', { name: 'Send for approval' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/listings/m1'));
     expect(sent('POST', '/listings')).toEqual([
       {
         type: 'car',
         title: 'Swift',
         price: 1400,
+        brand: 'Maruti Suzuki',
+        pricePerWeek: 9000,
         available: true,
         seats: 5,
         ac: false,

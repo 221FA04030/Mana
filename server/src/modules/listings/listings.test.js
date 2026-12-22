@@ -29,6 +29,7 @@ describe('listings', () => {
     const { client, id } = await signUp();
     const mine = await create(client, BODIES[type]);
     expect(mine).toMatchObject({ type, isMine: true, phone: '+919876543210' });
+    await Listing.updateOne({ _id: mine.id }, { status: 'active' }); // bikes and cars wait: see rentals.test.js
     const { body } = await (await member()).get(`${LISTINGS}/${mine.id}`).expect(200);
     expect(body.data).toMatchObject({
       title: BODIES[type].title,

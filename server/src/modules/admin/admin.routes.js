@@ -7,7 +7,7 @@ import { getPage, pageField } from '../../utils/pages.js';
 import { wordFilter } from '../../utils/search.js';
 import { dayEnds, dayStarts } from '../../utils/tenaliTime.js';
 import { can, deny, isPermission, isSuperAdmin, requirePermission, requireStaff } from '../access/access.js';
-import { contentPermission, MODULE_NAMES, PERMISSION_GROUPS } from '../access/permissions.js';
+import { contentPermission, MODULE_NAMES, MODULES, PERMISSION_GROUPS } from '../access/permissions.js';
 import {
   countAudience,
   createAnnouncement,
@@ -21,6 +21,7 @@ import {
 import { recordAudit } from '../audit/audit.js';
 import { AuditLog } from '../audit/audit.model.js';
 import { requireRecent } from '../auth/sessions.js';
+import { getRentalStats } from '../listings/rentals.service.js';
 import {
   addNote,
   CASE_STATUS,
@@ -85,11 +86,14 @@ const roleKey = validParams(z.object({ key: z.string().max(60) }));
 const contentQuery = z.object({
   ...pageField,
   q: searchFilter,
-  status: z.enum(['live', 'pending', 'rejected', 'hidden', 'ended', 'reported']).optional(),
+  status: z.enum(['live', 'approved', 'pending', 'rejected', 'hidden', 'ended', 'reported']).optional(),
   locality: localityFilter,
   owner: objectId.optional(),
   sort: z.enum(['newest', 'oldest', 'updated']).default('newest'),
 });
+/** Bikes and cars are two modules with permissions of their own, and one page. */
+const RENTALS = ['bikes', 'cars'];
+const rentalsQuery = contentQuery.extend({ module: z.enum(RENTALS).optional() });
 const item = z.record(z.string(), z.unknown());
 const stepBody = z
   .strictObject({
@@ -370,6 +374,17 @@ export function adminRoutes({ config, limits, settings }) {
   };
   const at = (req) => [req.valid.params.module, req.valid.params.id];
 
+  router.get('/rentals', validQuery(rentalsQuery), async (req, res) => {
+    const { module, ...query } = req.valid.query;
+    const mine = RENTALS.filter((name) => can(req.user, contentPermission(name, 'view')));
+    if (!mine.length || (module && !mine.includes(module)))
+      await deny(req, contentPermission(module ?? RENTALS[0], 'view'));
+    const [{ data, meta }, stats] = await Promise.all([
+      content.listContent(module ?? mine, query, config),
+      getRentalStats(mine.map((name) => MODULES[name].type)),
+    ]);
+    res.json({ data, meta: { ...meta, stats } });
+  });
   router.get(
     '/content/:module',
     withModule,

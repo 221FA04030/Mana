@@ -6,24 +6,27 @@ import { requireUser } from '../auth/sessions.js';
 import { ownPhotos } from '../uploads/ownPhotos.js';
 import { listingBody, listQuery, statusBody } from './listing.schema.js';
 import * as listings from './listings.service.js';
+import * as rentals from './rentals.service.js';
 
 export function listingsRoutes({ config, limits }) {
   const router = Router();
   const page = validQuery(z.object(pageField));
   const withId = validIds('id');
   const id = (req) => req.valid.params.id;
-  const withListing = [requireUser, limits.write, validBody(listingBody), ownPhotos('listing')];
+  const withListing = [requireUser, limits.write, validBody(listingBody)];
 
   router.get('/', validQuery(listQuery), async (req, res) => {
-    res.json(await listings.listListings(req.valid.query, config));
+    res.json(await listings.listListings(req.valid.query, config, req.settings));
   });
   router.get('/mine', requireUser, page, async (req, res) => {
     res.json(await listings.listMine(req.user, req.valid.query, config));
   });
-  router.post('/', withListing, async (req, res) => {
-    res
-      .status(201)
-      .json({ data: await listings.createListing(req.valid.body, req.user, config, req.settings) });
+  router.get('/rentals/counts', async (req, res) => {
+    res.json({ data: await rentals.countAvailable(req.settings) });
+  });
+  router.post('/', withListing, ownPhotos('listing'), async (req, res) => {
+    const data = await listings.createListing(req.valid.body, req.user, config, req.settings);
+    res.status(201).json({ data });
   });
   router.get('/:id', withId, async (req, res) => {
     res.json({ data: await listings.getListing(id(req), req.user, config) });

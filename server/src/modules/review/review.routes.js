@@ -9,7 +9,7 @@ import { requireUser } from '../auth/sessions.js';
 import { ownPhotos } from '../uploads/ownPhotos.js';
 
 /** `version` is the updatedAt the admin saw, so nobody approves words that changed meanwhile. */
-export const reviewBody = z
+const reviewBody = z
   .strictObject({
     decision: z.enum([REVIEW.APPROVED, REVIEW.REJECTED, REVIEW.HIDDEN]),
     note: optionalText(300),

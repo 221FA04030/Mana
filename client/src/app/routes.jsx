@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate } from 'react-router-dom';
 import { Skeleton } from '../components/Skeleton.jsx';
 import { LISTING_TYPES } from '../config/listingTypes.js';
+import { isRental } from '../config/rentals.js';
 import { PLACE_TYPES } from '../config/placeTypes.js';
 import { CommunityPage } from '../features/community/CommunityPage.jsx';
 import { ActivityPage } from '../features/account/ActivityPage.jsx';
@@ -21,6 +22,7 @@ import { HomePage } from '../features/home/HomePage.jsx';
 import { BrowsePage } from '../features/listings/BrowsePage.jsx';
 import { EditListingPage, NewListingPage } from '../features/listings/ListingFormPage.jsx';
 import { ListingPage } from '../features/listings/ListingPage.jsx';
+import { NewRentalPage, OldRentalPath, RentalsPage } from '../features/listings/RentalsPage.jsx';
 import { NotificationsPage } from '../features/notifications/NotificationsPage.jsx';
 import { EditOfferPage, NewOfferPage } from '../features/offers/OfferFormPage.jsx';
 import { OfferPage } from '../features/offers/OfferPage.jsx';
@@ -55,10 +57,16 @@ const memberPages = [
   { path: 'community/new', element: <NewPostPage /> },
   { path: 'posts/:id', element: <PostPage /> },
   { path: 'people/:id', element: <PersonPage /> },
-  ...Object.entries(LISTING_TYPES).map(([key, { path }]) => ({
-    path: path.slice(1),
-    element: <BrowsePage key={key} typeKey={key} />,
-  })),
+  ...Object.entries(LISTING_TYPES)
+    .filter(([key]) => !isRental(key))
+    .map(([key, { path }]) => ({
+      path: path.slice(1),
+      element: <BrowsePage key={key} typeKey={key} />,
+    })),
+  { path: 'rentals', element: <RentalsPage /> },
+  { path: 'rentals/new', element: <NewRentalPage /> },
+  { path: 'bikes', element: <OldRentalPath type="bike" /> },
+  { path: 'cars', element: <OldRentalPath type="car" /> },
   { path: 'listings/new', element: <NewListingPage /> },
   { path: 'listings/:id', element: <ListingPage /> },
   { path: 'listings/:id/edit', element: <EditListingPage /> },
@@ -78,6 +86,7 @@ const memberPages = [
   { path: 'offers/:id', element: <OfferPage /> },
   { path: 'offers/:id/edit', element: <EditOfferPage /> },
   // Where these pages were before the admin area.
+  { path: 'rentals/manage', element: <Navigate to="/admin/rentals" replace /> },
   { path: 'review', element: <Navigate to="/admin/approvals" replace /> },
   { path: 'reports', element: <Navigate to="/admin/reports" replace /> },
   { path: 'notifications', element: <NotificationsPage /> },

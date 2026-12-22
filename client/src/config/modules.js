@@ -17,20 +17,12 @@ export const MODULES = [
     about: 'Second-hand things from people in town',
   },
   {
-    key: 'bikes',
-    path: '/bikes',
-    label: 'Bike Rentals',
-    icon: 'two_wheeler',
+    key: 'rentals',
+    path: '/rentals',
+    label: 'Rentals',
+    icon: 'car_rental',
     tile: 'green',
-    about: 'Scooters and motorcycles by the day',
-  },
-  {
-    key: 'cars',
-    path: '/cars',
-    label: 'Car Rentals',
-    icon: 'directions_car',
-    tile: 'green',
-    about: 'Self-drive or with a driver',
+    about: 'Bikes and cars by the day, week or month',
   },
   {
     key: 'houses',
@@ -97,6 +89,14 @@ export const MODULES = [
     about: 'Deals and sponsored promotions',
   },
 ];
+
+/** The categories inside Rentals, which search and promotions name one by one. */
+const WITHIN_RENTALS = {
+  bikes: { path: '/rentals?type=bike', label: 'Bikes for Rent', icon: 'two_wheeler', tile: 'green' },
+  cars: { path: '/rentals?type=car', label: 'Cars for Rent', icon: 'directions_car', tile: 'green' },
+};
+/** What the API calls a module, as the site shows it. */
+export const moduleOf = (key) => MODULES.find((module) => module.key === key) ?? WITHIN_RENTALS[key];
 
 export const TILE_CLASSES = {
   green: 'bg-tile-green text-brand-green',

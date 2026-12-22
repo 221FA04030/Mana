@@ -2,13 +2,14 @@ import { AppError } from '../../utils/AppError.js';
 import { check } from '../../middleware/validate.js';
 import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
 import { can } from '../access/access.js';
-import { contentPermission, MODULES } from '../access/permissions.js';
+import { contentPermission, MODULES, moduleOf } from '../access/permissions.js';
 import { DayCount } from '../analytics/analytics.model.js';
 import { recordAudit } from '../audit/audit.js';
 import { KINDS } from '../content/kinds.js';
 import { eventBody } from '../events/event.schema.js';
 import { events } from '../events/events.service.js';
 import { listingBody } from '../listings/listing.schema.js';
+import { isRental } from '../listings/rentals.js';
 import { deleteListing } from '../listings/listings.service.js';
 import { decide } from '../moderation/decide.js';
 import { hide, restore } from '../moderation/moderation.service.js';
@@ -34,7 +35,11 @@ const SORTS = {
 /** The members' own forms check what staff enter too, and the members' own services delete. */
 const RULES = {
   post: { body: postBody, optional: ['locality'], remove: deletePost },
-  listing: { body: listingBody, optional: ['description', 'address', 'bedrooms'], remove: deleteListing },
+  listing: {
+    body: listingBody,
+    optional: ['description', 'address', 'bedrooms', 'brand', 'kind', 'pricePerWeek', 'pricePerMonth'],
+    remove: deleteListing,
+  },
   place: {
     body: placeBody,
     optional: ['description', 'address', 'hours', 'phone', 'knownFor', 'priceFrom', 'priceTo'],
@@ -51,7 +56,7 @@ const RULES = {
 const EDITABLE = {
   post: ['text', 'locality'],
   listing:
-    'title description price locality address phone condition available seats ac driver kind bedrooms suits'.split(
+    'title description price locality address phone condition available brand kind pricePerWeek pricePerMonth seats ac driver bedrooms suits'.split(
       ' ',
     ),
   place: 'name category knownFor description locality address hours phone priceFrom priceTo'.split(' '),
@@ -92,15 +97,20 @@ async function namesOf(ids) {
   return (id) => ({ id: String(id), name: byId.get(String(id)) ?? 'Deleted account' });
 }
 
-export async function listContent(module, { page, q, status, locality, owner, sort }, config) {
-  const { kind, type } = MODULES[module];
+/** One module's list, or that of several modules of the same kind together. */
+export async function listContent(modules, { page, q, status, locality, owner, sort }, config) {
+  const chosen = [modules].flat();
+  const { kind } = MODULES[chosen[0]];
+  const types = chosen.flatMap((name) => MODULES[name].type ?? []);
   const { Model, owner: ownerField, live } = KINDS[kind];
-  const filter = { ...(type && { type }), ...wordFilter(q, WORD_FIELDS[kind]) };
+  const filter = { ...(types.length && { type: { $in: types } }), ...wordFilter(q, WORD_FIELDS[kind]) };
   if (locality) filter.locality = locality;
   if (owner) filter[ownerField] = owner;
   if (status === 'live') {
     filter.status = live;
     if (hasDates(kind)) filter.endsAt = { $gt: new Date() };
+  } else if (status === 'approved') {
+    filter.status = kind === 'listing' ? { $in: [live, 'closed'] } : live;
   } else if (status === 'ended') {
     if (hasDates(kind)) filter.endsAt = { $lte: new Date() };
     else filter.status = 'closed';
@@ -118,7 +128,7 @@ export async function listContent(module, { page, q, status, locality, owner, so
   ]);
   const reportsOf = new Map(reports.map(({ _id, count }) => [String(_id), count]));
   const data = docs.map((doc) => ({
-    ...toRow(doc, module, config),
+    ...toRow(doc, moduleOf(kind, doc.type), config),
     owner: personOf(doc[ownerField]),
     reportCount: reportsOf.get(String(doc._id)) ?? 0,
   }));
@@ -208,7 +218,10 @@ export async function createContent(module, { ownerId, item }, admin, settings) 
       { field: 'ownerId', message: 'Choose an existing member' },
     ]);
   const fields = await prepared(module, item, { admin, owner });
-  const status = kind === 'listing' && settings.reviewListings ? { status: 'pending' } : {};
+  const status =
+    kind === 'listing' && (settings.reviewListings || isRental(MODULES[module].type))
+      ? { status: 'pending' }
+      : {};
   const doc = await KINDS[kind].Model.create({ ...fields, ...status, [KINDS[kind].owner]: owner._id });
   await recordAudit(admin, { ...audited(kind, doc), action: 'content.create' });
   return { id: String(doc._id) };
@@ -227,8 +240,9 @@ export async function updateContent(module, id, { version, item }, admin, config
   doc.set({ ...Object.fromEntries(RULES[kind].optional.map((name) => [name, undefined])), ...changes });
   const changed = doc.modifiedPaths({ includeChildren: false });
   // Someone who may not approve cannot put unchecked words on a page that was approved.
-  const isChecked = ['place', 'event', 'promotion'].includes(kind);
-  if (isChecked && !can(admin, contentPermission(module, 'approve')) && doc.status === KINDS[kind].live) {
+  const isChecked = ['place', 'event', 'promotion'].includes(kind) || isRental(doc.type);
+  const isApproved = [KINDS[kind].live, 'closed'].includes(doc.status);
+  if (isChecked && isApproved && !can(admin, contentPermission(module, 'approve'))) {
     doc.status = 'pending';
   }
   await doc.save();

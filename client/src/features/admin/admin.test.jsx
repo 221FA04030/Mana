@@ -379,9 +379,14 @@ describe('members and the settings', () => {
     expect(await screen.findByText('Back at 6 PM')).toBeInTheDocument();
   });
   it('do not see a switched-off section', async () => {
-    openApp('/explore', options({ switchedOff: ['bikes'] }));
-    expect(await screen.findByRole('link', { name: /Car Rentals|Cars/ })).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole('link', { name: /^Bike/ })).not.toBeInTheDocument());
+    openApp('/explore', options({ switchedOff: ['hotels', 'bikes'] }));
+    expect((await screen.findAllByRole('link', { name: /^Rentals/ })).length).toBeGreaterThan(0); // cars are on
+    await waitFor(() => expect(screen.queryByRole('link', { name: /^Hotels/ })).not.toBeInTheDocument());
+  });
+  it('do not see Rentals once both bikes and cars are off', async () => {
+    openApp('/explore', options({ switchedOff: ['bikes', 'cars'] }));
+    expect((await screen.findAllByRole('link', { name: /^Hotels/ })).length).toBeGreaterThan(0);
+    await waitFor(() => expect(screen.queryByRole('link', { name: /^Rentals/ })).not.toBeInTheDocument());
   });
   it('read announcements in their notifications', async () => {
     const news = {

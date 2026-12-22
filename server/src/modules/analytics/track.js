@@ -45,6 +45,7 @@ function meaning({ path, query }) {
   if (!id) {
     if (first === 'home') return ['feature', 'home'];
     if (first === 'search') return query.q ? ['search'] : null;
+    if (first === 'listings' && query.group) return ['feature', 'rentals']; // bikes and cars together
     const module = LISTS[first] && moduleOf(LISTS[first], query.type);
     return module ? ['feature', module] : null;
   }
