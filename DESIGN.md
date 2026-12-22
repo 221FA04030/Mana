@@ -10,26 +10,26 @@ green actions, tinted icon tiles, softly rounded bordered cards.
 
 All in `client/src/styles/index.css`. Nothing else decides a colour, size, corner, shadow or timing.
 
-| What                                | Use                                                                                                                                                      |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sign-in pages only                  | `text-welcome` (28) heading, `text-input` (16) fields and buttons, `h-control-lg` (52); `text-display` (48) and the `forest` greens on the welcome panel |
-| Page heading                        | `text-headline` (20), through `PageHeading`                                                                                                              |
-| Section heading, dialog title       | `text-title` (17), through `SectionHeading`                                                                                                              |
-| Banner and offer titles, the brand  | `text-lead` (15)                                                                                                                                         |
-| What people wrote or type           | `text-reading` (14)                                                                                                                                      |
-| Buttons, labels, card titles, facts | `text-body` (13)                                                                                                                                         |
-| Hints, errors, times                | `text-small` (12)                                                                                                                                        |
-| Card small print, navigation labels | `text-caption` (11)                                                                                                                                      |
-| Badges, a card's kind               | `text-micro` (10)                                                                                                                                        |
-| Main action, links, prices          | `brand-green`; on a tint, `brand-green-dark` or `-deep`                                                                                                  |
-| Errors, deleting, saved hearts      | `coral-red`; on a coral tint, `coral-deep`                                                                                                               |
-| Text                                | `ink`, `ink-muted`                                                                                                                                       |
-| Corners                             | `rounded-card` (16), `rounded-control` (12), `rounded-full` for buttons and badges                                                                       |
-| Depth                               | `shadow-card`, on cards only                                                                                                                             |
-| Widths                              | `max-w-page`, `max-w-reading`, `max-w-form`, `max-w-narrow`                                                                                              |
-| Spacing                             | 16 page margin and between parts of a page, 12 between cards and fields, 8 between buttons                                                               |
-| Breakpoints                         | `sm` 640, `md` 768, `lg` 1024 (navigation moves from the bottom to the header)                                                                           |
-| Motion                              | 150ms on state changes. The promotions band is the only thing that keeps moving. Reduced motion stops it                                                 |
+| What                                | Use                                                                                                                                                                                              |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Sign-in pages only                  | `text-welcome` (22 to 28 with the screen) heading, `text-input` (16) fields and buttons, `h-control-lg` (56, and 52 from `lg`); `text-display` (48) and the `forest` greens on the welcome panel |
+| Page heading                        | `text-headline` (20), through `PageHeading`                                                                                                                                                      |
+| Section heading, dialog title       | `text-title` (17), through `SectionHeading`                                                                                                                                                      |
+| Banner and offer titles, the brand  | `text-lead` (15)                                                                                                                                                                                 |
+| What people wrote or type           | `text-reading` (14)                                                                                                                                                                              |
+| Buttons, labels, card titles, facts | `text-body` (13)                                                                                                                                                                                 |
+| Hints, errors, times                | `text-small` (12)                                                                                                                                                                                |
+| Card small print, navigation labels | `text-caption` (11)                                                                                                                                                                              |
+| Badges, a card's kind               | `text-micro` (10)                                                                                                                                                                                |
+| Main action, links, prices          | `brand-green`; on a tint, `brand-green-dark` or `-deep`                                                                                                                                          |
+| Errors, deleting, saved hearts      | `coral-red`; on a coral tint, `coral-deep`                                                                                                                                                       |
+| Text                                | `ink`, `ink-muted`                                                                                                                                                                               |
+| Corners                             | `rounded-card` (16), `rounded-control` (12), `rounded-full` for buttons and badges                                                                                                               |
+| Depth                               | `shadow-card`, on cards only                                                                                                                                                                     |
+| Widths                              | `max-w-page`, `max-w-reading`, `max-w-form`, `max-w-narrow`                                                                                                                                      |
+| Spacing                             | 16 page margin and between parts of a page, 12 between cards and fields, 8 between buttons                                                                                                       |
+| Breakpoints                         | `xs` 375, `sm` 640, `md` 768, `lg` 1024 (navigation moves from the bottom to the header)                                                                                                         |
+| Motion                              | 150ms on state changes. The promotions band is the only thing that keeps moving. Reduced motion stops it                                                                                         |
 
 ## Components
 

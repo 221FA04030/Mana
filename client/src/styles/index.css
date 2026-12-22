@@ -47,7 +47,11 @@
   --text-headline: 1.25rem; /* 20: every page heading, a listing's price */
 
   --text-input: 1rem; /* 16: typed text and buttons on the sign-in pages; phones zoom in on anything smaller */
-  --text-welcome: 1.75rem; /* 28: the heading of the sign-in pages */
+  --text-welcome: clamp(
+    1.375rem,
+    6.9vw,
+    1.75rem
+  ); /* 22 to 28: the heading of the sign-in pages, on one line on any phone */
   --text-display: 3rem; /* 48: the welcome panel's line */
 
   /* Shape and depth. Buttons, badges and avatars are rounded-full. */
@@ -60,13 +64,14 @@
   --container-reading: 36rem;
   --container-form: 32rem;
   --container-narrow: 28rem;
+  --breakpoint-xs: 23.4375rem; /* 375: all but the smallest phones */
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
 
   /* Component sizes, on top of the 4px spacing scale. Card heights are what their skeletons reserve. */
   --spacing-control: 2.75rem;
-  --spacing-control-lg: 3.25rem; /* sign-in pages */
+  --spacing-control-lg: 3.5rem; /* sign-in pages: 56 for thumbs, 52 beside the welcome panel (below) */
   --spacing-card-post: 17.125rem;
   --spacing-card-product: 13.625rem;
   --spacing-card-photo: 12rem;
@@ -85,6 +90,11 @@
 @layer base {
   body {
     @apply bg-surface text-ink font-sans antialiased;
+  }
+  @media (width >= 64rem) {
+    :root {
+      --spacing-control-lg: 3.25rem;
+    }
   }
   html {
     accent-color: var(--color-brand-green);

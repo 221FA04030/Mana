@@ -14,7 +14,11 @@ const TONES = {
 
 /** The brand block as the header draws it, for pages without the header. `light` is for a dark ground. */
 export const Logo = ({ tone = 'green' }) => (
-  <Link to="/" aria-label="Mana Tenali, home" className="flex shrink-0 items-center gap-2">
+  <Link
+    to="/"
+    aria-label="Mana Tenali, home"
+    className="flex shrink-0 items-center gap-2 max-lg:min-h-control"
+  >
     <BrandMark />
     <span className="min-w-0">
       <span className={`block text-lead leading-none font-extrabold ${TONES[tone][0]}`}>Mana Tenali</span>

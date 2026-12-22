@@ -14,7 +14,7 @@ export function LabelledControl({ label, error, hint, size = 'md', children }) {
   const note = error ?? hint;
   return (
     <div className={`flex min-w-0 flex-col ${size === 'lg' ? 'gap-1.5' : 'gap-1'}`}>
-      <label htmlFor={id} className="text-body font-bold">
+      <label htmlFor={id} className={`text-body font-bold ${size === 'lg' ? 'max-lg:text-reading' : ''}`}>
         {label}
       </label>
       {children({

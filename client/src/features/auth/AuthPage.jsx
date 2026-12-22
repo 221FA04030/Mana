@@ -4,6 +4,7 @@ import { Button, TextLink } from '../../components/Button.jsx';
 import { Field, Form, FormError } from '../../components/Field.jsx';
 import { PageHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
+import { IconTile } from '../../components/IconTile.jsx';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { GoogleButton } from './GoogleButton.jsx';
 import { PasswordField } from './PasswordField.jsx';
@@ -74,10 +75,15 @@ export function AuthPage({ mode }) {
     problems[target.name] && setProblems({ ...problems, [target.name]: undefined });
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 max-md:flex-1">
       <div className="flex flex-col gap-2">
+        <span className="mb-2 lg:hidden">
+          <IconTile icon="location_on" tile="green" />
+        </span>
         <PageHeading size="lg">{heading}</PageHeading>
-        <p className="text-reading leading-relaxed text-ink-muted">{about}</p>
+        <p className="text-reading leading-relaxed text-balance text-ink-muted max-lg:text-lead lg:text-wrap">
+          {about}
+        </p>
       </div>
 
       <FormError error={withEmail.error ?? withGoogle.error} />
@@ -102,12 +108,14 @@ export function AuthPage({ mode }) {
           autoComplete="email"
           autoCapitalize="none"
           spellCheck={false}
+          enterKeyHint="next"
           maxLength={254}
           error={problems.email}
         />
         <PasswordField
           size="lg"
           name="password"
+          enterKeyHint="go"
           maxLength={128}
           autoComplete={isSignup ? 'new-password' : 'current-password'}
           isNew={isSignup}
@@ -119,7 +127,9 @@ export function AuthPage({ mode }) {
               <input name="remember" type="checkbox" defaultChecked className="h-5 w-5" />
               Remember me
             </label>
-            <TextLink to="/forgot-password">Forgot password?</TextLink>
+            <TextLink isTall to="/forgot-password">
+              Forgot password?
+            </TextLink>
           </div>
         )}
         <Button
@@ -155,8 +165,11 @@ export function AuthPage({ mode }) {
         </>
       )}
 
-      <p className="border-t border-border pt-6 text-center text-reading text-ink-muted">
-        {other.ask} <TextLink to={`${other.to}${keepNext}`}>{other.label}</TextLink>
+      <p className="border-t border-border pt-6 text-center max-lg:flex max-lg:items-center max-lg:justify-center max-lg:gap-1 max-lg:pt-2 max-md:mt-auto text-reading text-ink-muted">
+        {other.ask}{' '}
+        <TextLink isTall to={`${other.to}${keepNext}`}>
+          {other.label}
+        </TextLink>
       </p>
     </div>
   );

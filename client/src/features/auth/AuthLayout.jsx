@@ -28,25 +28,26 @@ const WelcomePanel = () => (
 );
 
 /**
- * The first screen for anyone not signed in, around the sign-in, sign-up and password pages. Phones: the
- * header's mint band, then the form. Tablets: the form on a card. Wide screens: the form beside the panel.
+ * The first screen for anyone not signed in, around the sign-in, sign-up and password pages.
+ * Phones (to 767): the header's mint band, then the page fills the screen, clear of notches and the home bar.
+ * Tablets (768 to 1023): the form on a card. Wide screens (1024 up): the form beside the welcome panel.
  */
 export function AuthLayout() {
   return (
-    <div className="grid min-h-dvh bg-surface sm:max-lg:bg-mint-top lg:grid-cols-2">
+    <div className="grid min-h-dvh bg-surface md:max-lg:bg-mint-top lg:grid-cols-2">
       <WelcomePanel />
-      <div className="flex min-w-0 flex-col">
-        <header className="bg-mint-top py-3 sm:pt-10 lg:hidden">
-          <div className="mx-auto max-w-form px-5">
+      <div className="flex min-w-0 flex-col md:max-lg:justify-center pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
+        <header className="bg-mint-top pt-[env(safe-area-inset-top)] lg:hidden">
+          <div className="mx-auto max-w-form px-5 py-1.5 xs:px-6 md:pt-8">
             <Logo />
           </div>
         </header>
-        <div className="mx-auto flex w-full max-w-form flex-1 flex-col gap-6 px-5 pt-8 pb-10 sm:max-lg:pt-4 lg:max-w-narrow lg:justify-center lg:px-0 lg:py-12">
-          <div className="sm:max-lg:rounded-card sm:max-lg:border sm:max-lg:border-border sm:max-lg:bg-surface sm:max-lg:p-10 sm:max-lg:shadow-card">
+        <div className="mx-auto flex w-full max-w-form flex-1 flex-col gap-6 px-5 pt-6 pb-4 xs:px-6 xs:pt-8 md:max-lg:flex-none md:max-lg:pt-4 md:max-lg:pb-16 lg:max-w-narrow lg:justify-center lg:px-0 lg:py-12">
+          <div className="max-md:flex max-md:flex-1 max-md:flex-col md:max-lg:rounded-card md:max-lg:border md:max-lg:border-border md:max-lg:bg-surface md:max-lg:p-10 md:max-lg:shadow-card">
             <div className="mb-6 hidden lg:block">
               <BrandMark />
             </div>
-            <main id="main">
+            <main id="main" className="max-md:flex max-md:flex-1 max-md:flex-col">
               <Outlet />
             </main>
           </div>

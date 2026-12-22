@@ -35,5 +35,13 @@ export function Button({ variant = 'primary', size = 'md', className = '', isBus
   );
 }
 
-/** A link in running text or beside a heading. Its size comes from the text around it. */
-export const TextLink = (props) => <Link className="font-bold text-brand-green hover:underline" {...props} />;
+/**
+ * A link in running text or beside a heading. Its size comes from the text around it. `isTall` gives a link that
+ * stands on its own the height of a button to tap, on touch-sized screens.
+ */
+export const TextLink = ({ isTall = false, ...props }) => (
+  <Link
+    className={`font-bold text-brand-green hover:underline ${isTall ? 'max-lg:inline-flex max-lg:min-h-control max-lg:items-center' : ''}`}
+    {...props}
+  />
+);

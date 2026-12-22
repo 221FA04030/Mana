@@ -130,7 +130,12 @@ async function routes() {
 function measure(isMember) {
   const root = getComputedStyle(document.documentElement);
   const token = (name) => root.getPropertyValue(name).trim();
-  const px = (name) => String(Math.round(parseFloat(token(name)) * 160) / 10);
+  // Asked of a real element, so a size that follows the screen's width counts as what it is at this one.
+  const probe = document.body.appendChild(document.createElement('i'));
+  const px = (name) => {
+    probe.style.fontSize = `var(${name})`;
+    return String(Math.round(parseFloat(getComputedStyle(probe).fontSize) * 10) / 10);
+  };
   const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   const rgba = (colour) => {
     canvas.clearRect(0, 0, 1, 1);
@@ -158,6 +163,8 @@ function measure(isMember) {
     'display',
   ].map((n) => px(`--text-${n}`));
   const radii = [px('--radius-control'), px('--radius-card')];
+  const fieldHeight = Number(px(isMember ? '--spacing-control' : '--spacing-control-lg'));
+  probe.remove();
   const known = (c) => colours.some((k) => [0, 1, 2].every((i) => Math.abs(k[i] - c[i]) <= 1));
   const light = ([r, g, b]) => {
     const [x, y, z] = [r, g, b].map((v) =>
@@ -205,13 +212,11 @@ function measure(isMember) {
     if (corner && corner < Math.min(box.width, box.height) / 2 && !radii.includes(String(corner)))
       wrong(`corner ${corner}px`, el);
     if (el.matches('input:not([type=checkbox], [type=file], [aria-label="Search Tenali"]), select'))
-      if (Math.round(box.height) !== (isMember ? 44 : 52)) wrong(`field height ${box.height}`, el);
+      if (Math.round(box.height) !== fieldHeight) wrong(`field height ${box.height}`, el);
     if (el.matches('textarea') && box.height < 80) wrong(`text box only ${box.height} high`, el);
     if (el.matches('h1, h2')) {
-      const size = el.matches('h1')
-        ? px(isMember ? '--text-headline' : '--text-welcome')
-        : px('--text-title');
-      if (parseFloat(style.fontSize) !== Number(size) || style.fontWeight !== '800')
+      const size = !el.matches('h1') ? sizes[6] : isMember ? sizes[7] : sizes[9];
+      if (Math.abs(parseFloat(style.fontSize) - Number(size)) > 0.1 || style.fontWeight !== '800')
         wrong(`heading ${style.fontSize}/${style.fontWeight}`, el);
     }
   }
