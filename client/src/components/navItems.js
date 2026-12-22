@@ -8,7 +8,7 @@ export const ACTIVITY = { to: '/activity', label: 'Activity', icon: 'receipt_lon
 export const CREATE = { to: '/community/new', label: 'Create post', icon: 'add' };
 
 /** Either side of Create in the floating bar on phones and tablets. */
-export const BAR_BEFORE = [HOME, EXPLORE];
+export const BAR_BEFORE = [HOME, { ...ACTIVITY, label: 'My Activity' }];
 export const BAR_AFTER = [COMMUNITY, PROFILE];
 
 /** The header on wide screens, which has room for Activity; elsewhere it is in the menu and on Profile. */

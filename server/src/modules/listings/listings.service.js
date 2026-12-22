@@ -53,8 +53,13 @@ export async function listListings(query, config, settings) {
   return cards(await getPage(found.populate(SELLER), query.page), config);
 }
 
-export async function listMine(user, { page }, config) {
-  return cards(await getPage(Listing.find({ ownerId: user._id }).sort(NEWEST), page), config);
+/** `group` keeps only what they sell, or only what they rent out: bikes, cars and homes. */
+export async function listMine(user, { page, group }, config) {
+  const type = { sale: 'product', rental: { $ne: 'product' } }[group];
+  return cards(
+    await getPage(Listing.find({ ownerId: user._id, ...(type && { type }) }).sort(NEWEST), page),
+    config,
+  );
 }
 
 export async function getListing(id, viewer, config) {

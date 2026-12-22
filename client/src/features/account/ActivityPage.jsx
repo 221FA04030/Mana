@@ -26,21 +26,15 @@ const Nothing = ({ icon, title, to, label }) => (
   <StateCard icon={icon} title={title} action={<Button to={to}>{label}</Button>} />
 );
 
-function MyListings() {
-  const listings = usePages(['listings', 'mine'], '/listings/mine');
+/** The person's things for sale (`sale`), or their bikes, cars and homes for rent (`rental`). */
+function MyListings({ group, ...nothing }) {
+  const listings = usePages(['listings', 'mine'], '/listings/mine', { group });
   return (
     <PagedList
       pages={listings}
       className={CARD_GRID}
       errorTitle="Your listings didn't load"
-      empty={
-        <Nothing
-          icon="sell"
-          title="You haven't listed anything yet"
-          to="/listings/new"
-          label="List something"
-        />
-      }
+      empty={<Nothing {...nothing} />}
     >
       {(item) => (
         <div className="flex h-full flex-col gap-1">
@@ -55,6 +49,32 @@ function MyListings() {
     </PagedList>
   );
 }
+
+const MySales = () => (
+  <MyListings
+    group="sale"
+    icon="sell"
+    title="You aren't selling anything yet"
+    to="/listings/new?type=product"
+    label="Sell an item"
+  />
+);
+const MyRentals = () => (
+  <MyListings
+    group="rental"
+    icon="car_rental"
+    title="You haven't listed a rental yet"
+    to="/listings/new"
+    label="List a rental"
+  />
+);
+
+/** ManaTenali takes no bookings: they are agreed by phone, so there are none to list. */
+const Bookings = () => (
+  <StateCard icon="event" title="No bookings here" action={<Button to="/rentals">Browse rentals</Button>}>
+    Bikes, cars, homes and hotels are booked by calling the owner, so ManaTenali has no record of them.
+  </StateCard>
+);
 
 function Saved() {
   const saved = usePages(['saved'], '/saved');
@@ -141,12 +161,14 @@ const MyPromotions = () => (
 );
 
 const TABS = {
-  listings: { label: 'Your listings', Tab: MyListings },
+  posts: { label: 'Your posts', Tab: MyPosts },
+  listings: { label: 'Items for sale', Tab: MySales },
+  rentals: { label: 'Rentals', Tab: MyRentals },
+  bookings: { label: 'Bookings', Tab: Bookings },
   places: { label: 'Your businesses', Tab: MyPlaces },
   events: { label: 'Your events', Tab: MyEvents },
   promotions: { label: 'Your offers and ads', Tab: MyPromotions },
   saved: { label: 'Saved', Tab: Saved },
-  posts: { label: 'Your posts', Tab: MyPosts },
 };
 
 export function ActivityPage() {
@@ -156,9 +178,9 @@ export function ActivityPage() {
   const { Tab } = TABS[current];
   return (
     <SignedIn
-      title="Activity"
+      title="My Activity"
       icon="receipt_long"
-      reason="Sign in to see your listings, saved items and posts."
+      reason="Sign in to see your posts, listings, rentals and saved items."
     >
       {(user) => (
         <>

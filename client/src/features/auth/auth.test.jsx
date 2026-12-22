@@ -67,11 +67,11 @@ describe('mandatory sign-in', () => {
     const { user, router, sent } = open('/activity', {
       ...SIGNED_OUT,
       'POST /auth/login': [200, { data: RAVI }],
-      'GET /listings/mine?page=1': [200, NONE],
+      'GET /listings/mine?group=sale&page=1': [200, NONE],
     });
     await user.click(await screen.findByRole('checkbox', { name: 'Remember me' }));
     await signIn(user);
-    expect(await screen.findByText("You haven't listed anything yet")).toBeInTheDocument();
+    expect(await screen.findByText("You aren't selling anything yet")).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/activity');
     expect(sent('POST', '/auth/login')[0].remember).toBe(false);
   });

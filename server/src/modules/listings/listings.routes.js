@@ -10,7 +10,7 @@ import * as rentals from './rentals.service.js';
 
 export function listingsRoutes({ config, limits }) {
   const router = Router();
-  const page = validQuery(z.object(pageField));
+  const mine = validQuery(z.object({ ...pageField, group: z.enum(['sale', 'rental']).optional() }));
   const withId = validIds('id');
   const id = (req) => req.valid.params.id;
   const withListing = [requireUser, limits.write, validBody(listingBody)];
@@ -18,7 +18,7 @@ export function listingsRoutes({ config, limits }) {
   router.get('/', validQuery(listQuery), async (req, res) => {
     res.json(await listings.listListings(req.valid.query, config, req.settings));
   });
-  router.get('/mine', requireUser, page, async (req, res) => {
+  router.get('/mine', requireUser, mine, async (req, res) => {
     res.json(await listings.listMine(req.user, req.valid.query, config));
   });
   router.get('/rentals/counts', async (req, res) => {

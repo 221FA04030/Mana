@@ -56,6 +56,18 @@ describe('the optional details people can filter by', () => {
         .expect(400);
   });
 
+  it('splits a person’s own listings into things for sale and rentals', async () => {
+    const { client } = await signUp();
+    for (const body of [product, house, bike]) await add(client, '/listings', { ...body, phone: PHONE });
+    const own = async (query) => {
+      const { body } = await client.get(`${API}/listings/mine${query}`).expect(200);
+      return body.data.map(({ type }) => type).sort();
+    };
+    expect(await own('?group=sale')).toEqual(['product']);
+    expect(await own('?group=rental')).toEqual(['bike', 'house']);
+    expect(await own('')).toEqual(['bike', 'house', 'product']);
+  });
+
   it('finds homes by furnishing and bedrooms', async () => {
     const { client } = await signUp();
     await add(client, '/listings', { ...house, phone: PHONE, title: 'Big', bedrooms: 3, furnishing: 'semi' });

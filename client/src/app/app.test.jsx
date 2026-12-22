@@ -271,7 +271,7 @@ describe('The floating navigation', () => {
     const names = within(bar)
       .getAllByRole('link')
       .map((a) => a.getAttribute('aria-label') ?? a.textContent);
-    expect(names).toEqual(['Home', 'Explore', 'Create post', 'Community', 'Profile']);
+    expect(names).toEqual(['Home', 'My Activity', 'Create post', 'Community', 'Profile']);
     expect(within(bar).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     await user.click(within(bar).getByRole('link', { name: 'Create post' }));
     expect(router.state.location.pathname).toBe('/community/new');
@@ -347,7 +347,7 @@ describe('Other pages', () => {
     ['/community', 'Community Around You'],
     ['/explore', 'Discover Tenali'],
     ['/photo-credits', 'Photo credits'],
-    ['/activity', 'Activity'],
+    ['/activity', 'My Activity'],
     ['/profile', 'My Profile'],
     ['/profile/edit', 'Personal Information'],
     ['/profile/security', 'Account & Security'],
