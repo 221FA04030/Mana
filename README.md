@@ -25,6 +25,32 @@ listings, saved items and notifications: `user@sample.invalid`, password `sample
 
 Sample data lives in `server/dev/`. Only `dev:sample` and the tests load it, never `npm start`.
 
+### Demo database
+
+For the whole site with a made-up town in it, set `MONGODB_URI` and `DEMO_PASSWORD` in `server/.env`, then:
+
+```
+npm run manatenali  # fills the demo database, starts the API and the website, and opens the browser
+```
+
+It uses the separate database "mana_demo" on the cluster in `MONGODB_URI`, and the next free ports if 4100 or 5180
+are taken. `NO_OPEN=1` leaves the browser alone. Its parts also run alone:
+
+```
+npm run seed:demo   # only fill or refresh the demo database
+npm run dev:demo    # only run the site on it (stop `npm run dev` first: same ports)
+npm run clear:demo  # remove the demo records; accounts people made themselves stay
+```
+
+Demo records are written already approved, so everything shows at once; a few wait in the admin's review queue on
+purpose. Approval works as usual for anything added on the site. The site has no news section, so demo news appears
+as community posts labelled DEMO CONTENT.
+
+Demo accounts are `admin@sample.invalid`, `owner@sample.invalid` and `user@sample.invalid`, all with
+`DEMO_PASSWORD`. Seeding again refreshes the dates and restores the demo records; it deletes nothing and leaves
+everyone else's records alone. It never opens the database that `MONGODB_URI` names. With Cloudinary set, it also
+copies the demo photos there. Their sources are in `server/dev/demo/photoSources.js`; all are free to use without credit.
+
 ## Check it
 
 ```

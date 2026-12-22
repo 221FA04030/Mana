@@ -6,8 +6,7 @@ export function SampleNotice() {
   if (!useAuthOptions()?.sample) return null;
   return (
     <Notice tone="warning">
-      Local test site with sample data. These people, places and prices are not real, and nothing here is
-      kept.
+      Test site with sample data. These people, places, prices and news are not real.
     </Notice>
   );
 }

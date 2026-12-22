@@ -7,6 +7,9 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/server.js",
     "dev:sample": "node --env-file-if-exists=.env dev/sampleServer.js",
+    "dev:demo": "node --env-file-if-exists=.env dev/demoServer.js",
+    "clear:demo": "node --env-file-if-exists=.env dev/clearDemo.js",
+    "seed:demo": "node --env-file-if-exists=.env dev/seedDemo.js",
     "start": "node --env-file-if-exists=.env src/server.js",
     "make-admin": "node --env-file-if-exists=.env scripts/makeAdmin.js",
     "test": "vitest run"

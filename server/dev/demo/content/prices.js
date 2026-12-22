@@ -1,0 +1,52 @@
+/**
+ * What places cost, by key. Only hotels have price fields on the site; everyone else would write it in their
+ * description, so that is where the demo puts it.
+ */
+export const PRICES = {
+  // Street food
+  'nalla-punugulu': '₹30 a plate.',
+  'godavari-chaat': 'Pani puri ₹20 for six, chaat from ₹40.',
+  'mirchi-point': '₹15 a piece, ₹40 for three.',
+  'ganga-dosa': 'Dosas from ₹35 to ₹80.',
+  'irani-chai': 'Chai ₹15, biscuits ₹5 each.',
+  'cheruku-rasam': '₹20 a glass, ₹35 for a large one.',
+  'idli-amma': 'Four idlis for ₹30, ghee podi idli ₹50.',
+  'night-noodles': 'Plates from ₹60 to ₹120.',
+  'kulfi-cart': '₹25 a stick.',
+  'garelu-shop': '₹40 for four.',
+  // Restaurants
+  'spice-courtyard': 'About ₹600 for two.',
+  'amaravathi-biryani': 'Biryani from ₹180 to ₹320.',
+  'annapurna-bhojanam': 'Full meals ₹130.',
+  'butter-and-crumb': 'Pastries from ₹50, cakes from ₹450.',
+  'morning-oven': 'Puffs from ₹20 to ₹35.',
+  'rusk-house': 'Rusk from ₹60 a packet.',
+  'sugar-petals': 'Cakes from ₹500 to ₹2,500.',
+  'cookie-tin': 'Boxes from ₹120.',
+  'tenali-tiffins': 'Tiffins from ₹30 to ₹90.',
+  'kaveri-tiffins': 'Tiffins from ₹35 to ₹100.',
+  'tandoor-nights': 'About ₹700 for two.',
+  'coastal-pot': 'About ₹800 for two.',
+  'dragon-bowl': 'About ₹450 for two.',
+  'filter-kaapi': 'Coffee from ₹25, snacks from ₹40.',
+  scoops: 'Scoops from ₹50 to ₹120.',
+  'mithai-mandir': 'Sweets from ₹400 a kilo.',
+  'pulla-reddy-mess': 'A meal is ₹80, a month ₹3,600.',
+  'al-madina': 'About ₹550 for two.',
+  'green-bowl': 'Bowls from ₹120 to ₹220.',
+  'pizza-lane': 'Pizzas from ₹130 to ₹390.',
+  ruchulu: 'About ₹500 for two.',
+  'curry-point': 'Curries from ₹40 a cup.',
+  // Services
+  'neeru-plumbing': 'Visits ₹150, most repairs ₹300 to ₹1,200.',
+  'cool-care': 'Service ₹499, gas refill from ₹1,800.',
+  'raju-bikes': 'General service ₹350 to ₹700.',
+  'ganitham-tuitions': '₹800 to ₹1,500 a month.',
+  'frame-light': 'Functions from ₹8,000 a day.',
+  'kuttu-tailors': 'Blouses from ₹300, dresses from ₹450.',
+  'clean-home': 'From ₹1,200 for a 2BHK.',
+  'teak-touch': 'Repairs from ₹300; furniture quoted after a visit.',
+  'rangula-illu': '₹12 to ₹22 a square foot.',
+  'bloom-decor': 'Stages from ₹6,000 to ₹40,000.',
+  'shakti-yoga': '₹700 a month.',
+};

@@ -13,7 +13,11 @@
   },
   "scripts": {
     "dev": "concurrently -n server,client -c green,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "manatenali": "node server/dev/manatenali.js",
     "dev:sample": "concurrently -k -n server,client -c green,cyan \"npm run dev:sample -w server\" \"npm run dev -w client\"",
+    "dev:demo": "concurrently -k -n server,client -c green,cyan \"npm run dev:demo -w server\" \"npm run dev -w client\"",
+    "seed:demo": "npm run seed:demo -w server",
+    "clear:demo": "npm run clear:demo -w server",
     "build": "npm run build -w client",
     "lint": "eslint .",
     "test": "npm test -w client && npm test -w server",
