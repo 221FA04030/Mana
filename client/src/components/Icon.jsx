@@ -21,6 +21,7 @@ import hotel from '@material-symbols/svg-400/outlined/hotel-fill.svg?raw';
 import key from '@material-symbols/svg-400/outlined/key.svg?raw';
 import keyboardArrowDown from '@material-symbols/svg-400/outlined/keyboard_arrow_down.svg?raw';
 import locationOn from '@material-symbols/svg-400/outlined/location_on-fill.svg?raw';
+import lock from '@material-symbols/svg-400/outlined/lock.svg?raw';
 import lockReset from '@material-symbols/svg-400/outlined/lock_reset.svg?raw';
 import mail from '@material-symbols/svg-400/outlined/mail.svg?raw';
 import notifications from '@material-symbols/svg-400/outlined/notifications.svg?raw';
@@ -63,6 +64,7 @@ const SOURCES = {
   key,
   keyboard_arrow_down: keyboardArrowDown,
   location_on: locationOn,
+  lock,
   lock_reset: lockReset,
   mail,
   notifications,

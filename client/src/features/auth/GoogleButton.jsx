@@ -42,7 +42,7 @@ export function GoogleButton({ clientId, onCredential }) {
           size: 'large',
           shape: 'pill',
           text: 'continue_with',
-          width: 280,
+          width: Math.min(400, holder.current.clientWidth || 280), // Google allows 400 at most
         });
       })
       .catch(() => !gone && setFailed(true));

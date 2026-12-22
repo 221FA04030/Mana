@@ -144,9 +144,19 @@ function measure(isMember) {
       return rule.style ? [...rule.style] : [...(rule.cssRules ?? [])].flatMap(flat);
     });
   const colours = [...new Set(names)].filter((n) => /^--color-/.test(n)).map((n) => rgba(token(n)));
-  const sizes = ['micro', 'caption', 'small', 'body', 'reading', 'lead', 'title', 'headline'].map((n) =>
-    px(`--text-${n}`),
-  );
+  const sizes = [
+    'micro',
+    'caption',
+    'small',
+    'body',
+    'reading',
+    'lead',
+    'title',
+    'headline',
+    'input',
+    'welcome',
+    'display',
+  ].map((n) => px(`--text-${n}`));
   const radii = [px('--radius-control'), px('--radius-card')];
   const known = (c) => colours.some((k) => [0, 1, 2].every((i) => Math.abs(k[i] - c[i]) <= 1));
   const light = ([r, g, b]) => {
@@ -195,10 +205,12 @@ function measure(isMember) {
     if (corner && corner < Math.min(box.width, box.height) / 2 && !radii.includes(String(corner)))
       wrong(`corner ${corner}px`, el);
     if (el.matches('input:not([type=checkbox], [type=file], [aria-label="Search Tenali"]), select'))
-      if (Math.round(box.height) !== 44) wrong(`field height ${box.height}`, el);
+      if (Math.round(box.height) !== (isMember ? 44 : 52)) wrong(`field height ${box.height}`, el);
     if (el.matches('textarea') && box.height < 80) wrong(`text box only ${box.height} high`, el);
     if (el.matches('h1, h2')) {
-      const size = el.matches('h1') ? px('--text-headline') : px('--text-title');
+      const size = el.matches('h1')
+        ? px(isMember ? '--text-headline' : '--text-welcome')
+        : px('--text-title');
       if (parseFloat(style.fontSize) !== Number(size) || style.fontWeight !== '800')
         wrong(`heading ${style.fontSize}/${style.fontWeight}`, el);
     }

@@ -14,12 +14,12 @@ export function ForgotPasswordPage() {
   usePageTitle('Forgot password');
   const hasGoogle = Boolean(useAuthOptions()?.googleClientId);
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1.5">
-        <span className="mb-1">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <span className="mb-1 lg:hidden">
           <IconTile icon="lock_reset" tile="green" />
         </span>
-        <PageHeading>Forgot your password?</PageHeading>
+        <PageHeading size="lg">Forgot your password?</PageHeading>
         <p className="text-reading text-ink-muted">
           Mana Tenali can&apos;t send password reset emails yet. Here is how to get back in.
         </p>
@@ -43,7 +43,7 @@ export function ForgotPasswordPage() {
           </span>
         </li>
       </ul>
-      <Button to="/login" size="lg" className="w-full">
+      <Button to="/login" size="xl" className="w-full">
         Back to sign in
       </Button>
     </div>

@@ -4,13 +4,16 @@ import { Notice } from './Notice.jsx';
 const boxClass =
   'w-full rounded-control border border-border bg-surface px-3 text-reading text-ink aria-invalid:border-coral-red';
 export const inputClass = `h-control ${boxClass}`;
+/** Sign-in pages: taller, with a stronger edge, because the form is all there is. */
+const largeClass =
+  'h-control-lg w-full rounded-control border border-border-strong bg-surface px-4 text-input text-ink transition-colors hover:border-ink-muted focus-visible:border-brand-green aria-invalid:border-coral-red';
 
 /** A label, its control, and the hint or error under it. `children(props)` draws the control with `props`. */
-export function LabelledControl({ label, error, hint, children }) {
+export function LabelledControl({ label, error, hint, size = 'md', children }) {
   const id = useId();
   const note = error ?? hint;
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className={`flex min-w-0 flex-col ${size === 'lg' ? 'gap-1.5' : 'gap-1'}`}>
       <label htmlFor={id} className="text-body font-bold">
         {label}
       </label>
@@ -18,7 +21,7 @@ export function LabelledControl({ label, error, hint, children }) {
         id,
         'aria-invalid': Boolean(error),
         'aria-describedby': note ? `${id}-note` : undefined,
-        className: inputClass,
+        className: size === 'lg' ? largeClass : inputClass,
       })}
       {note && (
         <p
@@ -32,8 +35,8 @@ export function LabelledControl({ label, error, hint, children }) {
   );
 }
 
-export const Field = ({ label, error, hint, ...input }) => (
-  <LabelledControl label={label} error={error} hint={hint}>
+export const Field = ({ label, error, hint, size, ...input }) => (
+  <LabelledControl label={label} error={error} hint={hint} size={size}>
     {(props) => <input {...props} {...input} />}
   </LabelledControl>
 );

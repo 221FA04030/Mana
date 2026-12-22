@@ -15,6 +15,11 @@
   --color-brand-green: #00880c;
   --color-brand-green-dark: #006208;
   --color-brand-green-deep: #0a4d0f;
+  /* The welcome panel beside sign-in: a street at dusk */
+  --color-forest: #06301a;
+  --color-forest-mid: #0c4425;
+  --color-forest-soft: #175c35;
+  --color-forest-line: #2f8050;
   --color-gold-ink: #4a3800;
   --color-coral-flash: #ffe6e6;
   --color-coral-red: #d92d20;
@@ -41,6 +46,10 @@
   --text-title: 1.0625rem; /* 17: every section heading */
   --text-headline: 1.25rem; /* 20: every page heading, a listing's price */
 
+  --text-input: 1rem; /* 16: typed text and buttons on the sign-in pages; phones zoom in on anything smaller */
+  --text-welcome: 1.75rem; /* 28: the heading of the sign-in pages */
+  --text-display: 3rem; /* 48: the welcome panel's line */
+
   /* Shape and depth. Buttons, badges and avatars are rounded-full. */
   --radius-control: 0.75rem; /* fields, notices, thumbnails */
   --radius-card: 1rem; /* cards, panels, dialogs, icon tiles */
@@ -57,6 +66,7 @@
 
   /* Component sizes, on top of the 4px spacing scale. Card heights are what their skeletons reserve. */
   --spacing-control: 2.75rem;
+  --spacing-control-lg: 3.25rem; /* sign-in pages */
   --spacing-card-post: 17.125rem;
   --spacing-card-product: 13.625rem;
   --spacing-card-photo: 12rem;

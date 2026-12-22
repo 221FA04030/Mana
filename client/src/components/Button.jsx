@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Spinner } from './Spinner.jsx';
 
 const VARIANTS = {
   primary: 'bg-brand-green text-surface hover:bg-brand-green-dark',
@@ -13,14 +14,25 @@ const SIZES = {
   sm: 'px-3 py-1.5 text-small',
   md: 'px-4 py-2 text-body',
   lg: 'h-control px-4 text-body',
+  /** Sign-in pages, beside `lg` fields. */
+  xl: 'h-control-lg px-5 text-input',
 };
 
-/** Every button, and every link that looks like one: `to` for a page here, `href` for anywhere else. */
-export function Button({ variant = 'primary', size = 'md', className = '', ...rest }) {
-  const look = `inline-flex items-center justify-center gap-1.5 rounded-full text-center font-bold transition-colors disabled:opacity-60 ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
+/**
+ * Every button, and every link that looks like one: `to` for a page here, `href` for anywhere else.
+ * `isBusy` shows that its work is under way and stops a second press.
+ */
+export function Button({ variant = 'primary', size = 'md', className = '', isBusy = false, ...rest }) {
+  const look = `inline-flex items-center justify-center gap-1.5 rounded-full text-center font-bold transition-colors ${isBusy ? '' : 'disabled:opacity-60'} ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
   if (rest.to) return <Link className={look} {...rest} />;
   if (rest.href) return <a className={look} {...rest} />;
-  return <button type="button" className={look} {...rest} />;
+  if (!isBusy) return <button type="button" className={look} {...rest} />;
+  return (
+    <button type="button" className={look} {...rest} disabled aria-busy="true">
+      <Spinner size="sm" />
+      {rest.children}
+    </button>
+  );
 }
 
 /** A link in running text or beside a heading. Its size comes from the text around it. */

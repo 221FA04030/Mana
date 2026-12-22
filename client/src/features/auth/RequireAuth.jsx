@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Logo } from '../../components/Logo.jsx';
+import { Spinner } from '../../components/Spinner.jsx';
 import { LoadError } from '../../components/StateCard.jsx';
 import { hasSignedOut, useMe, useRecheckOnRestore } from './useAuth.js';
 
@@ -17,7 +18,7 @@ function Checking() {
       className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-mint-top text-brand-green-deep"
     >
       <Logo />
-      <span className="h-6 w-6 rounded-full border-3 border-brand-green/25 border-t-brand-green motion-safe:animate-spin" />
+      <Spinner />
       <span className="sr-only">Checking your account…</span>
     </div>
   );

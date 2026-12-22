@@ -18,7 +18,7 @@ describe('mandatory sign-in', () => {
   it('shows the sign-in page first, never Home, to someone not signed in', async () => {
     const { router, sent } = open('/', SIGNED_OUT);
     expect(await screen.findByRole('heading', { name: 'Welcome to Mana Tenali' })).toBeInTheDocument();
-    expect(screen.getByText('Your city, your community, everything local in one place.')).toBeInTheDocument();
+    expect(screen.getByText("Sign in to see what's happening around town.")).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/login');
     expect(router.state.location.search).toBe('');
     expect(sent('GET', '/home')).toEqual([]); // Home's data was never even asked for
@@ -105,15 +105,49 @@ describe('mandatory sign-in', () => {
   });
 
   it('ties a sign-up problem to its field', async () => {
-    const details = [{ field: 'password', message: 'Use at least 8 characters' }];
+    const details = [{ field: 'email', message: 'This email already has an account.' }];
     const { user } = open('/signup', {
       ...SIGNED_OUT,
-      'POST /auth/register': [400, { error: { message: 'x', details } }],
+      'POST /auth/register': [409, { error: { message: 'x', details } }],
     });
-    await user.click(await screen.findByRole('button', { name: 'Create account' }));
-    await waitFor(() => expect(screen.getByLabelText('Password')).toBeInvalid());
-    expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Use at least 8 characters');
+    await user.type(await screen.findByLabelText('Your name'), 'Ravi Teja');
+    await user.type(screen.getByLabelText('Email'), 'ravi@example.com');
+    await user.type(screen.getByLabelText('Password'), 'correct horse');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    const email = screen.getByLabelText('Email');
+    await waitFor(() => expect(email).toBeInvalid());
+    expect(email).toHaveAccessibleDescription('This email already has an account.');
+    expect(email).toHaveFocus();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('points out what is missing before asking the server, until it is corrected', async () => {
+    const { user, sent } = open('/signup', SIGNED_OUT);
+    await user.click(await screen.findByRole('button', { name: 'Create account' }));
+    const [name, email, password] = ['Your name', 'Email', 'Password'].map((l) => screen.getByLabelText(l));
+    expect(name).toHaveFocus();
+    expect(name).toHaveAccessibleDescription('Enter your name');
+    expect(email).toHaveAccessibleDescription('Enter your email');
+    expect(password).toHaveAccessibleDescription('Use at least 8 characters');
+    expect(sent('POST', '/auth/register')).toEqual([]);
+    await user.type(password, 'correct horse');
+    expect(password).toBeValid();
+    expect(password).toHaveAccessibleDescription('At least 8 characters: done');
+    expect(email).toBeInvalid();
+  });
+
+  it('shows that signing in is under way, and cannot be pressed twice', async () => {
+    const { user } = open('/login', { ...SIGNED_OUT, 'POST /auth/login': WRONG });
+    const answer = fetch.getMockImplementation();
+    let release;
+    fetch.mockImplementation(async (url, init) => {
+      if (url.endsWith('/auth/login')) await new Promise((resolve) => (release = resolve));
+      return answer(url, init);
+    });
+    await signIn(user);
+    expect(await screen.findByRole('button', { name: 'Signing in…' })).toBeDisabled();
+    release();
+    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeEnabled();
   });
 
   it('creates an account and opens Home', async () => {
