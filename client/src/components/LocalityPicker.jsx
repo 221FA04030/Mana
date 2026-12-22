@@ -3,11 +3,11 @@ import { useLocality } from '../app/LocalityContext.jsx';
 import { ALL_TENALI, LOCALITIES } from '../config/localities.js';
 import { Icon } from './Icon.jsx';
 
-/** The header's "where": pressing it opens the list of localities. */
+/** The brand block of the header; pressing it opens the list of localities. */
 export function LocalityPicker() {
   const { locality, choose } = useLocality();
   const dialog = useRef(null);
-  const place = locality === ALL_TENALI ? 'Tenali' : locality;
+  const place = locality === ALL_TENALI ? 'Tenali, AP' : `${locality} · Tenali, AP`;
 
   function pick(next) {
     choose(next);
@@ -19,11 +19,20 @@ export function LocalityPicker() {
       <button
         type="button"
         onClick={() => dialog.current.showModal()}
-        className="flex h-11 min-w-0 items-center gap-1 text-[14px] font-semibold"
+        className="flex min-w-0 items-center gap-2 text-left"
       >
-        <Icon name="location_on" size={18} className="opacity-80" />
-        <span className="truncate">{place}</span>
-        <Icon name="keyboard_arrow_down" size={18} />
+        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-green text-surface">
+          <Icon name="location_on" size={18} />
+        </span>
+        <span className="min-w-0">
+          <span className="flex items-center gap-1 text-brand-green-deep">
+            <span className="text-[15px] leading-none font-extrabold">Mana Tenali</span>
+            <Icon name="keyboard_arrow_down" size={16} />
+          </span>
+          <span className="mt-0.5 block truncate text-[11px] font-semibold text-brand-green-dark">
+            {place}
+          </span>
+        </span>
         <span className="sr-only">Change locality</span>
       </button>
 

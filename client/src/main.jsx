@@ -1,7 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import '@fontsource-variable/anek-telugu/wght.css';
 import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import '@fontsource/space-mono/latin-700.css';
 import './styles/index.css';
