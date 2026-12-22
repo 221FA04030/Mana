@@ -1,4 +1,5 @@
 import add from '@material-symbols/svg-400/outlined/add.svg?raw';
+import arrowForward from '@material-symbols/svg-400/outlined/arrow_forward.svg?raw';
 import apps from '@material-symbols/svg-400/outlined/apps.svg?raw';
 import block from '@material-symbols/svg-400/outlined/block.svg?raw';
 import call from '@material-symbols/svg-400/outlined/call-fill.svg?raw';
@@ -43,6 +44,7 @@ import lock from '@material-symbols/svg-400/outlined/lock.svg?raw';
 import lockReset from '@material-symbols/svg-400/outlined/lock_reset.svg?raw';
 import logout from '@material-symbols/svg-400/outlined/logout.svg?raw';
 import mail from '@material-symbols/svg-400/outlined/mail.svg?raw';
+import man from '@material-symbols/svg-400/outlined/man.svg?raw';
 import menu from '@material-symbols/svg-400/outlined/menu.svg?raw';
 import mic from '@material-symbols/svg-400/outlined/mic-fill.svg?raw';
 import moreHoriz from '@material-symbols/svg-400/outlined/more_horiz.svg?raw';
@@ -71,6 +73,7 @@ import trendingFlat from '@material-symbols/svg-400/outlined/trending_flat.svg?r
 import trendingUp from '@material-symbols/svg-400/outlined/trending_up.svg?raw';
 import twoWheeler from '@material-symbols/svg-400/outlined/two_wheeler-fill.svg?raw';
 import verified from '@material-symbols/svg-400/outlined/verified.svg?raw';
+import woman from '@material-symbols/svg-400/outlined/woman.svg?raw';
 import visibility from '@material-symbols/svg-400/outlined/visibility.svg?raw';
 import visibilityOff from '@material-symbols/svg-400/outlined/visibility_off.svg?raw';
 
@@ -78,6 +81,7 @@ import visibilityOff from '@material-symbols/svg-400/outlined/visibility_off.svg
 const SOURCES = {
   add,
   apps,
+  arrow_forward: arrowForward,
   block,
   call,
   campaign,
@@ -121,6 +125,7 @@ const SOURCES = {
   lock_reset: lockReset,
   logout,
   mail,
+  man,
   menu,
   mic,
   monitoring,
@@ -151,6 +156,7 @@ const SOURCES = {
   verified,
   visibility,
   visibility_off: visibilityOff,
+  woman,
 };
 const PATHS = Object.fromEntries(
   Object.entries(SOURCES).map(([name, svg]) => [name, svg.match(/ d="([^"]+)"/)[1]]),

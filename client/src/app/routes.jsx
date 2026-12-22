@@ -8,8 +8,9 @@ import { CommunityPage } from '../features/community/CommunityPage.jsx';
 import { ActivityPage } from '../features/account/ActivityPage.jsx';
 import { ProfilePage } from '../features/account/ProfilePage.jsx';
 import { AuthLayout } from '../features/auth/AuthLayout.jsx';
-import { AuthPage } from '../features/auth/AuthPage.jsx';
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage.jsx';
+import { LoginPage } from '../features/auth/LoginPage.jsx';
+import { RegisterPage } from '../features/auth/RegisterPage.jsx';
 import { RequireAuth } from '../features/auth/RequireAuth.jsx';
 import { NewPostPage } from '../features/community/NewPostPage.jsx';
 import { PostPage } from '../features/community/PostPage.jsx';
@@ -46,8 +47,8 @@ const admin = (
 
 /** Signing in, up and getting back in: the only pages anyone not signed in can open. */
 const authPages = [
-  { path: 'login', element: <AuthPage key="login" mode="login" /> },
-  { path: 'signup', element: <AuthPage key="signup" mode="signup" /> },
+  { path: 'login', element: <LoginPage /> },
+  { path: 'signup', element: <RegisterPage /> },
   { path: 'forgot-password', element: <ForgotPasswordPage /> },
   { path: 'reset-password', element: <ForgotPasswordPage /> },
 ];

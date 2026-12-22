@@ -34,6 +34,45 @@ describe('email sign-in', () => {
     );
   });
 
+  it('signs in with the mobile number, however it is written', async () => {
+    await register(browser(), { phone: '98765 43210', gender: 'female' }).expect(201);
+    const saved = await User.findOne().lean();
+    expect(saved).toMatchObject({ phone: '+919876543210', gender: 'female' });
+    const byPhone = (phone, password = RAVI.password) =>
+      browser().post('/api/v1/auth/login').send({ phone, password });
+    for (const phone of ['9876543210', '+91 98765-43210', '09876543210']) await byPhone(phone).expect(200);
+    await login(browser()).expect(200);
+    const wrong = await byPhone('9876543210', 'nope nope').expect(401);
+    const unknown = await byPhone('9876500000').expect(401);
+    expect(wrong.body).toEqual(unknown.body);
+    await byPhone({ $gt: '' }).expect(400);
+    await byPhone('12345').expect(400);
+  });
+
+  it('allows one account per mobile number, and many without one', async () => {
+    const phone = '9876543210';
+    await register(browser(), { phone }).expect(201);
+    const again = await register(browser(), { phone, email: 'b@example.com' }).expect(409);
+    expect(again.body.error.details[0].field).toBe('phone');
+    await register(browser(), { email: 'c@example.com' }).expect(201);
+    await register(browser(), { email: 'd@example.com' }).expect(201);
+  });
+
+  it('never shows a mobile number or gender to other people', async () => {
+    const client = browser();
+    const { id } = (await register(client, { phone: '9876543210', gender: 'male' })).body.data;
+    const profile = await client.get(`/api/v1/users/${id}`).expect(200);
+    expect(JSON.stringify(profile.body)).not.toMatch(/9876543210|gender/);
+  });
+
+  it('stops guessing one mobile number after ten wrong passwords', async () => {
+    const client = browser();
+    await register(client, { phone: '9876543210' });
+    const guess = (phone) => client.post('/api/v1/auth/login').send({ phone, password: 'wrong wrong' });
+    for (let i = 0; i < 10; i += 1) await guess(i % 2 ? '9876543210' : '+919876543210').expect(401);
+    await guess('9876543210').expect(429);
+  }, 20_000);
+
   it('remembers the device for 30 days, or only until the browser closes', async () => {
     await register(browser());
     const remembered = await login(browser()).expect(200);
@@ -71,6 +110,8 @@ describe('email sign-in', () => {
     ['name', { name: ' ' }],
     ['email', { email: 'nope' }],
     ['email', { email: { $gt: '' } }],
+    ['phone', { phone: '12345' }],
+    ['gender', { gender: 'x' }],
     ['password', { password: 'short' }],
   ])('points at a bad %s', async (field, extra) => {
     const res = await register(browser(), extra).expect(400);

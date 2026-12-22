@@ -2,10 +2,15 @@ import mongoose from 'mongoose';
 
 export const ROLES = Object.freeze({ USER: 'user', OWNER: 'owner', ADMIN: 'admin' });
 
+export const GENDERS = Object.freeze(['male', 'female']);
+
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 60 },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    /** Another way to sign in: +919876543210. Not proved to be theirs, so never shown to anyone. */
+    phone: { type: String, match: /^\+91[6-9]\d{9}$/ },
+    gender: { type: String, enum: GENDERS },
     emailVerified: { type: Boolean, default: false },
     passwordHash: { type: String, select: false },
     googleId: { type: String, select: false },
@@ -28,6 +33,7 @@ userSchema.index(
   { unique: true, partialFilterExpression: { googleId: { $type: 'string' } } },
 );
 
+userSchema.index({ phone: 1 }, { unique: true, partialFilterExpression: { phone: { $type: 'string' } } });
 userSchema.index({ createdAt: -1 });
 userSchema.index({ role: 1, createdAt: -1 });
 userSchema.index({ status: 1, createdAt: -1 });

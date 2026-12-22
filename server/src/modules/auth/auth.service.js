@@ -20,22 +20,24 @@ const assertOpen = ({ registration }) => {
   if (!registration) throw AppError.forbidden('New accounts are not being accepted right now.');
 };
 
-export async function register({ name, email, password }, settings) {
+export async function register({ name, email, phone, gender, password }, settings) {
   assertOpen(settings);
   const passwordHash = await hashPassword(password);
   try {
-    return await User.create({ name, email, passwordHash });
+    return await User.create({ name, email, phone, gender, passwordHash });
   } catch (err) {
     if (err.code !== DUPLICATE_KEY) throw err;
-    const message = 'An account with this email already exists. Sign in instead.';
-    throw AppError.conflict(message, [{ field: 'email', message }]);
+    const [field, what] = err.keyPattern?.phone ? ['phone', 'mobile number'] : ['email', 'email'];
+    const message = `An account with this ${what} already exists. Sign in instead.`;
+    throw AppError.conflict(message, [{ field, message }]);
   }
 }
 
-export async function signIn({ email, password }) {
-  const user = await User.findOne({ email }).select('+passwordHash');
+/** With `phone` or `email`, whichever was given. */
+export async function signIn({ email, phone, password }) {
+  const user = await User.findOne(phone ? { phone } : { email }).select('+passwordHash');
   if (!(await verifyPassword(password, user?.passwordHash))) {
-    throw AppError.signedOut('The email or password is not right.');
+    throw AppError.signedOut(`The ${phone ? 'mobile number' : 'email'} or password is not right.`);
   }
   return assertNotSuspended(user);
 }

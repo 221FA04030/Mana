@@ -11,13 +11,16 @@ const VARIANTS = {
   /** On a forest ground or a darkened photo. */
   lime: 'bg-lime-banner text-forest hover:bg-mint-hero',
   text: 'text-ink-muted hover:text-ink',
+  /** Sign-in pages: the main action, and the way to the other page. */
+  leaf: 'bg-linear-to-b from-leaf to-leaf-deep text-surface shadow-leaf hover:brightness-110 active:translate-y-px active:brightness-95',
+  leafQuiet: 'border border-leaf bg-tile-green text-leaf-deep hover:bg-mint-top active:translate-y-px',
 };
 const SIZES = {
-  sm: 'px-3 py-1.5 text-small',
-  md: 'px-4 py-2 text-body',
-  lg: 'h-control px-4 text-body',
+  sm: 'rounded-full px-3 py-1.5 text-small',
+  md: 'rounded-full px-4 py-2 text-body',
+  lg: 'rounded-full h-control px-4 text-body',
   /** Sign-in pages, beside `lg` fields. */
-  xl: 'h-control-lg px-5 text-input',
+  xl: 'rounded-card h-control-lg px-5 text-input',
 };
 
 /**
@@ -25,7 +28,7 @@ const SIZES = {
  * `isBusy` shows that its work is under way and stops a second press.
  */
 export function Button({ variant = 'primary', size = 'md', className = '', isBusy = false, ...rest }) {
-  const look = `inline-flex items-center justify-center gap-1.5 rounded-full text-center font-bold transition-colors ${isBusy ? '' : 'disabled:opacity-60'} ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
+  const look = `inline-flex items-center justify-center gap-1.5 text-center font-bold transition ${isBusy ? '' : 'disabled:opacity-60'} ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
   if (rest.to) return <Link className={look} {...rest} />;
   if (rest.href) return <a className={look} {...rest} />;
   if (!isBusy) return <button type="button" className={look} {...rest} />;
@@ -39,11 +42,11 @@ export function Button({ variant = 'primary', size = 'md', className = '', isBus
 
 /**
  * A link in running text or beside a heading. Its size comes from the text around it. `isTall` gives a link that
- * stands on its own the height of a button to tap, on touch-sized screens.
+ * stands on its own the height of a button to tap, on touch-sized screens. `isLeaf` is for the sign-in pages.
  */
-export const TextLink = ({ isTall = false, ...props }) => (
+export const TextLink = ({ isTall = false, isLeaf = false, ...props }) => (
   <Link
-    className={`font-bold text-brand-green hover:underline ${isTall ? 'max-lg:inline-flex max-lg:min-h-control max-lg:items-center' : ''}`}
+    className={`font-bold ${isLeaf ? 'text-leaf underline underline-offset-4 hover:text-leaf-deep' : 'text-brand-green hover:underline'} ${isTall ? 'max-lg:inline-flex max-lg:min-h-control max-lg:items-center' : ''}`}
     {...props}
   />
 );

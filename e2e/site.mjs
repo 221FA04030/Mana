@@ -68,7 +68,11 @@ try {
   await page.goto(`${SITE}/signup`, { waitUntil: 'networkidle0' });
   await page.type('input[name="name"]', 'Ravi Teja');
   await page.type('input[name="email"]', 'ravi@example.com');
+  await page.type('input[name="phone"]', '9876543210');
+  await page.$eval('input[value="male"]', (radio) => radio.click());
   await page.type('input[name="password"]', 'correct horse');
+  await page.type('input[name="confirm"]', 'correct horse');
+  await page.$eval('input[name="terms"]', (box) => box.click());
   await page.click('main form button[type="submit"]');
   await page.waitForFunction(() => location.pathname !== '/signup', { timeout: 8000 });
   await page.goto(`${SITE}/profile`, { waitUntil: 'networkidle0' });

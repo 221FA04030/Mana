@@ -1,7 +1,6 @@
 import { Button } from '../../components/Button.jsx';
 import { PageHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
-import { IconTile } from '../../components/IconTile.jsx';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { useAuthOptions } from './useAuth.js';
 
@@ -15,13 +14,10 @@ export function ForgotPasswordPage() {
   const hasGoogle = Boolean(useAuthOptions()?.googleClientId);
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <span className="mb-1 lg:hidden">
-          <IconTile icon="lock_reset" tile="green" />
-        </span>
+      <div className="flex flex-col items-center gap-1.5 text-center">
         <PageHeading size="lg">Forgot your password?</PageHeading>
         <p className="text-reading text-ink-muted">
-          Mana Tenali can&apos;t send password reset emails yet. Here is how to get back in.
+          ManaTenali can&apos;t send password reset emails yet. Here is how to get back in.
         </p>
       </div>
       <ul className="flex flex-col gap-3 text-reading">
@@ -38,12 +34,12 @@ export function ForgotPasswordPage() {
         <li className="flex gap-3 rounded-card bg-surface-soft p-3.5">
           <Icon name="mail" size={20} className="mt-0.5 text-brand-green" />
           <span>
-            <strong className="block">Ask the Mana Tenali team</strong>
+            <strong className="block">Ask the ManaTenali team</strong>
             Write to the team from the email address on your account, and they will help you sign in again.
           </span>
         </li>
       </ul>
-      <Button to="/login" size="xl" className="w-full">
+      <Button to="/login" variant="leaf" size="xl" className="w-full">
         Back to sign in
       </Button>
     </div>

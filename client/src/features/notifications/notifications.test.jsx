@@ -62,7 +62,7 @@ describe('notifications', () => {
 
   it('asks signed-out people to sign in', async () => {
     const { router } = openApp('/notifications', SIGNED_OUT);
-    await screen.findByRole('heading', { name: 'Welcome to Mana Tenali' });
+    await screen.findByRole('heading', { name: 'Welcome Back' });
     expect(router.state.location.search).toBe('?next=%2Fnotifications');
   });
 });

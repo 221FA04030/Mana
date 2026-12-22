@@ -4,9 +4,9 @@ import { Notice } from './Notice.jsx';
 const boxClass =
   'w-full rounded-control border border-border bg-surface px-3 text-reading text-ink aria-invalid:border-coral-red';
 export const inputClass = `h-control ${boxClass}`;
-/** Sign-in pages: taller, with a stronger edge, because the form is all there is. */
+/** Sign-in pages: taller, with room for an icon; the placeholder shows the label, which is read out all the same. */
 const largeClass =
-  'h-control-lg w-full rounded-control border border-border-strong bg-surface px-4 text-input text-ink transition-colors hover:border-ink-muted focus-visible:border-brand-green aria-invalid:border-coral-red';
+  'h-control-lg w-full rounded-card border border-leaf-line bg-surface/90 pr-4 pl-14 text-input text-bark transition-colors placeholder:text-ink-muted hover:border-leaf focus-visible:border-leaf aria-invalid:border-coral-red';
 
 /** A label, its control, and the hint or error under it. `children(props)` draws the control with `props`. */
 export function LabelledControl({ label, error, hint, size = 'md', children }) {
@@ -14,7 +14,7 @@ export function LabelledControl({ label, error, hint, size = 'md', children }) {
   const note = error ?? hint;
   return (
     <div className={`flex min-w-0 flex-col ${size === 'lg' ? 'gap-1.5' : 'gap-1'}`}>
-      <label htmlFor={id} className={`text-body font-bold ${size === 'lg' ? 'max-lg:text-reading' : ''}`}>
+      <label htmlFor={id} className={size === 'lg' ? 'sr-only' : 'text-body font-bold'}>
         {label}
       </label>
       {children({

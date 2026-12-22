@@ -24,7 +24,7 @@ export function createRateLimits() {
     account: limiter({
       limit: 10,
       skipSuccessfulRequests: true,
-      keyGenerator: (req) => req.valid.body.email,
+      keyGenerator: (req) => req.valid.body.phone ?? req.valid.body.email,
     }),
     /** Posting, commenting and listing. */
     write: limiter({ limit: 40, keyGenerator: (req) => String(req.user._id) }),

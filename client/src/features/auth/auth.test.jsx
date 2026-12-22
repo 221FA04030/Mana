@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { openApp as open, RAVI, SIGNED_OUT } from '../../test/openApp.jsx';
@@ -6,19 +6,30 @@ import { loginPath } from './RequireAuth.jsx';
 import { safeNext } from './safeNext.js';
 
 const NONE = { data: [], meta: { page: 1, hasMore: false } };
-const WRONG = [401, { error: { message: 'The email or password is not right.' } }];
+const WRONG = [401, { error: { message: 'The mobile number or password is not right.' } }];
 
 async function signIn(user, password = 'correct horse') {
-  await user.type(await screen.findByLabelText('Email'), 'ravi@example.com');
+  await user.type(await screen.findByLabelText('Mobile Number'), '98765 43210');
   await user.type(screen.getByLabelText('Password'), password);
-  await user.click(screen.getByRole('button', { name: 'Sign in' }));
+  await user.click(screen.getByRole('button', { name: 'Sign In' }));
+}
+
+/** Fills in the whole register form. */
+async function fillRegister(user, { confirm = 'correct horse' } = {}) {
+  await user.type(await screen.findByLabelText('Full Name'), 'Ravi Teja');
+  await user.type(screen.getByLabelText('Mobile Number'), '98765 43210');
+  await user.type(screen.getByLabelText('Email Address'), 'ravi@example.com');
+  await user.click(screen.getByRole('radio', { name: 'Male' }));
+  await user.type(screen.getByLabelText('Password'), 'correct horse');
+  await user.type(screen.getByLabelText('Confirm Password'), confirm);
+  await user.click(screen.getByRole('checkbox', { name: 'Agree with Terms & Conditions' }));
 }
 
 describe('mandatory sign-in', () => {
   it('shows the sign-in page first, never Home, to someone not signed in', async () => {
     const { router, sent } = open('/', SIGNED_OUT);
-    expect(await screen.findByRole('heading', { name: 'Welcome to Mana Tenali' })).toBeInTheDocument();
-    expect(screen.getByText("Sign in to see what's happening around town.")).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Welcome Back' })).toBeInTheDocument();
+    expect(screen.getByText('Sign in to continue to ManaTenali.')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/login');
     expect(router.state.location.search).toBe('');
     expect(sent('GET', '/home')).toEqual([]); // Home's data was never even asked for
@@ -29,7 +40,7 @@ describe('mandatory sign-in', () => {
     'sends %s to sign-in, remembering it',
     async (path) => {
       const { router } = open(path, SIGNED_OUT);
-      await screen.findByRole('heading', { name: 'Welcome to Mana Tenali' });
+      await screen.findByRole('heading', { name: 'Welcome Back' });
       expect(router.state.location.pathname).toBe('/login');
       expect(new URLSearchParams(router.state.location.search).get('next')).toBe(path);
     },
@@ -48,7 +59,7 @@ describe('mandatory sign-in', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     expect(await screen.findAllByRole('navigation', { name: 'Main' })).not.toHaveLength(0);
     expect(sent('POST', '/auth/login')).toEqual([
-      { email: 'ravi@example.com', password: 'correct horse', remember: true },
+      { phone: '98765 43210', password: 'correct horse', remember: true },
     ]);
   });
 
@@ -58,8 +69,7 @@ describe('mandatory sign-in', () => {
       'POST /auth/login': [200, { data: RAVI }],
       'GET /listings/mine?page=1': [200, NONE],
     });
-    await screen.findByLabelText('Email');
-    await user.click(screen.getByRole('checkbox', { name: 'Remember me' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Remember me' }));
     await signIn(user);
     expect(await screen.findByText("You haven't listed anything yet")).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/activity');
@@ -69,7 +79,7 @@ describe('mandatory sign-in', () => {
   it('shows a wrong password as a form error and stays on sign-in', async () => {
     const { user, router } = open('/login', { ...SIGNED_OUT, 'POST /auth/login': WRONG });
     await signIn(user, 'nope');
-    expect(await screen.findByRole('alert')).toHaveTextContent('The email or password is not right.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('The mobile number or password is not right.');
     expect(router.state.location.pathname).toBe('/login');
   });
 
@@ -91,11 +101,11 @@ describe('mandatory sign-in', () => {
 
   it('links to sign-up, keeping where to go next, and to the password help', async () => {
     const { user, router } = open('/login?next=%2Foffers', SIGNED_OUT);
-    await user.click(await screen.findByRole('link', { name: 'Create an account' }));
+    await user.click(await screen.findByRole('link', { name: 'Create a New Account' }));
     expect(router.state.location.pathname).toBe('/signup');
     expect(router.state.location.search).toBe('?next=%2Foffers');
-    await user.click(screen.getByRole('link', { name: 'Sign in' }));
-    await user.click(await screen.findByRole('link', { name: 'Forgot password?' }));
+    await user.click(screen.getByRole('link', { name: 'Sign In' }));
+    await user.click(await screen.findByRole('link', { name: 'Forgot Password?' }));
     expect(await screen.findByRole('heading', { name: 'Forgot your password?' })).toBeInTheDocument();
   });
 
@@ -110,11 +120,9 @@ describe('mandatory sign-in', () => {
       ...SIGNED_OUT,
       'POST /auth/register': [409, { error: { message: 'x', details } }],
     });
-    await user.type(await screen.findByLabelText('Your name'), 'Ravi Teja');
-    await user.type(screen.getByLabelText('Email'), 'ravi@example.com');
-    await user.type(screen.getByLabelText('Password'), 'correct horse');
-    await user.click(screen.getByRole('button', { name: 'Create account' }));
-    const email = screen.getByLabelText('Email');
+    await fillRegister(user);
+    await user.click(screen.getByRole('button', { name: 'Register Now' }));
+    const email = screen.getByLabelText('Email Address');
     await waitFor(() => expect(email).toBeInvalid());
     expect(email).toHaveAccessibleDescription('This email already has an account.');
     expect(email).toHaveFocus();
@@ -123,11 +131,21 @@ describe('mandatory sign-in', () => {
 
   it('points out what is missing before asking the server, until it is corrected', async () => {
     const { user, sent } = open('/signup', SIGNED_OUT);
-    await user.click(await screen.findByRole('button', { name: 'Create account' }));
-    const [name, email, password] = ['Your name', 'Email', 'Password'].map((l) => screen.getByLabelText(l));
+    await user.click(await screen.findByRole('button', { name: 'Register Now' }));
+    const [name, phone, email, password, confirm] = [
+      'Full Name',
+      'Mobile Number',
+      'Email Address',
+      'Password',
+      'Confirm Password',
+    ].map((label) => screen.getByLabelText(label));
     expect(name).toHaveFocus();
     expect(name).toHaveAccessibleDescription('Enter your name');
+    expect(phone).toHaveAccessibleDescription('Enter your mobile number');
     expect(email).toHaveAccessibleDescription('Enter your email');
+    expect(confirm).toHaveAccessibleDescription('Enter the password again');
+    expect(screen.getByRole('group', { name: 'Gender' })).toHaveAccessibleDescription('Choose one');
+    expect(screen.getByRole('checkbox', { name: /^Agree with/ })).toBeInvalid();
     expect(password).toHaveAccessibleDescription('Use at least 8 characters');
     expect(sent('POST', '/auth/register')).toEqual([]);
     await user.type(password, 'correct horse');
@@ -147,7 +165,7 @@ describe('mandatory sign-in', () => {
     await signIn(user);
     expect(await screen.findByRole('button', { name: 'Signing in…' })).toBeDisabled();
     release();
-    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeEnabled();
+    expect(await screen.findByRole('button', { name: 'Sign In' })).toBeEnabled();
   });
 
   it('creates an account and opens Home', async () => {
@@ -155,14 +173,50 @@ describe('mandatory sign-in', () => {
       ...SIGNED_OUT,
       'POST /auth/register': [201, { data: RAVI }],
     });
-    await user.type(await screen.findByLabelText('Your name'), 'Ravi Teja');
-    await user.type(screen.getByLabelText('Email'), 'ravi@example.com');
-    await user.type(screen.getByLabelText('Password'), 'correct horse');
-    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await fillRegister(user);
+    await user.click(screen.getByRole('button', { name: 'Register Now' }));
     await screen.findAllByRole('navigation', { name: 'Main' });
     expect(router.state.location.pathname).toBe('/');
     expect(sent('POST', '/auth/register')).toEqual([
-      { name: 'Ravi Teja', email: 'ravi@example.com', password: 'correct horse' },
+      {
+        name: 'Ravi Teja',
+        phone: '98765 43210',
+        email: 'ravi@example.com',
+        gender: 'male',
+        password: 'correct horse',
+      },
+    ]);
+  });
+
+  it('asks for the same password twice', async () => {
+    const { user, sent } = open('/signup', SIGNED_OUT);
+    await fillRegister(user, { confirm: 'correct house' });
+    await user.click(screen.getByRole('button', { name: 'Register Now' }));
+    const confirm = screen.getByLabelText('Confirm Password');
+    expect(confirm).toHaveAccessibleDescription('The passwords are not the same');
+    expect(confirm).toHaveFocus();
+    expect(sent('POST', '/auth/register')).toEqual([]);
+  });
+
+  it('opens the terms over the form, keeping what was typed', async () => {
+    const { user } = open('/signup', SIGNED_OUT);
+    await user.type(await screen.findByLabelText('Full Name'), 'Ravi');
+    await user.click(screen.getByRole('button', { name: 'Terms & Conditions' }));
+    const terms = await screen.findByRole('dialog', { name: 'Terms & Conditions' });
+    await user.click(within(terms).getAllByRole('button', { name: 'Close' })[0]);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Full Name')).toHaveValue('Ravi');
+  });
+
+  it('lets an account without a mobile number sign in by email', async () => {
+    const { user, sent } = open('/login', { ...SIGNED_OUT, 'POST /auth/login': [200, { data: RAVI }] });
+    await user.click(await screen.findByRole('button', { name: 'Use my email instead' }));
+    await user.type(screen.getByLabelText('Email Address'), 'ravi@example.com');
+    await user.type(screen.getByLabelText('Password'), 'correct horse');
+    await user.click(screen.getByRole('button', { name: 'Sign In' }));
+    await screen.findAllByRole('navigation', { name: 'Main' });
+    expect(sent('POST', '/auth/login')).toEqual([
+      { email: 'ravi@example.com', password: 'correct horse', remember: true },
     ]);
   });
 
@@ -203,13 +257,13 @@ describe('profile', () => {
     await screen.findAllByRole('navigation', { name: 'Main' });
     await router.navigate('/profile');
     await user.click(await screen.findByRole('button', { name: 'Sign out' }));
-    await screen.findByRole('heading', { name: 'Welcome to Mana Tenali' });
+    await screen.findByRole('heading', { name: 'Welcome Back' });
     expect(router.state.location.pathname).toBe('/login');
     expect(router.state.location.search).toBe('');
 
     await router.navigate(-1); // Back, to the page before the profile
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
-    expect(await screen.findByRole('heading', { name: 'Welcome to Mana Tenali' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Welcome Back' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
   });
 
@@ -227,7 +281,7 @@ describe('profile', () => {
       'PATCH /users/me': [401, { error: { message: 'Please sign in to continue.' } }],
     });
     await user.click(await screen.findByRole('button', { name: 'Save' }));
-    await screen.findByRole('heading', { name: 'Welcome to Mana Tenali' });
+    await screen.findByRole('heading', { name: 'Welcome Back' });
     expect(router.state.location.search).toBe('?next=%2Fprofile');
   });
 
@@ -235,7 +289,7 @@ describe('profile', () => {
     const { router } = open('/events', {
       'GET /events?page=1': [401, { error: { message: 'Please sign in to continue.' } }],
     });
-    await screen.findByRole('heading', { name: 'Welcome to Mana Tenali' });
+    await screen.findByRole('heading', { name: 'Welcome Back' });
     expect(router.state.location.search).toBe('?next=%2Fevents');
   });
 

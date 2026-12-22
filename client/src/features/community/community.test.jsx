@@ -52,7 +52,7 @@ describe('community feed', () => {
 
   it('sends signed-out people to sign in, and shows them nothing of the post', async () => {
     const { router, sent } = openApp('/posts/p1', { ...SIGNED_OUT, ...postPage });
-    await screen.findByRole('heading', { name: 'Welcome to Mana Tenali' });
+    await screen.findByRole('heading', { name: 'Welcome Back' });
     expect(router.state.location.pathname + router.state.location.search).toBe('/login?next=%2Fposts%2Fp1');
     expect(sent('GET', '/posts/p1')).toEqual([]);
   });
