@@ -15,7 +15,8 @@ const Credit = ({ title, by, source, license, licenseUrl, children }) => (
       <a href={source} className={link}>
         {title}
       </a>{' '}
-      by {by},{' '}
+      {by && `by ${by}`}
+      {', '}
       <a href={licenseUrl} rel="license" className={link}>
         {license}
       </a>

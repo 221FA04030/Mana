@@ -2,7 +2,7 @@ import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '../../../components/Button.jsx';
-import { Field, Form, FormError, Select, TextArea } from '../../../components/Field.jsx';
+import { CheckGroup, Field, Form, FormError, Select, TextArea } from '../../../components/Field.jsx';
 import { LocalitySelect } from '../../../components/LocalitySelect.jsx';
 import { Notice } from '../../../components/Notice.jsx';
 import { PhotoPicker } from '../../../components/PhotoPicker.jsx';
@@ -22,6 +22,8 @@ function Box({ field, value, error }) {
   if (isLocality) {
     return <LocalitySelect label={label} defaultValue={value} emptyLabel="Choose a locality" error={error} />;
   }
+  if (field.kind === 'many')
+    return <CheckGroup label={label} name={name} options={options} defaultValue={value ?? []} />;
   if (options) return <Select {...shared} options={options} defaultValue={String(box.value)} />;
   if (isLong) return <TextArea {...shared} rows={5} maxLength={maxLength} />;
   return (

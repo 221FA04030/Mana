@@ -8,6 +8,9 @@ const SUITS = { family: 'Family', bachelors: 'Bachelors' };
 
 const ride = (d, features, note) => ({
   name: d.title,
+  isAvailable: d.available,
+  kind: d.kind ?? null,
+  pricePerHour: d.pricePerHour ?? null,
   pricePerDay: d.price,
   pricePerWeek: d.pricePerWeek ?? null,
   pricePerMonth: d.pricePerMonth ?? null,
@@ -16,7 +19,7 @@ const ride = (d, features, note) => ({
 });
 
 const cardFields = {
-  product: (d) => ({ title: d.title, price: d.price, condition: d.condition }),
+  product: (d) => ({ title: d.title, price: d.price, condition: d.condition, category: d.category ?? null }),
   bike: (d) => ride(d, '', d.address ?? d.locality),
   car: (d) => ride(d, joined(`${d.seats} Seater`, d.ac && 'AC'), DRIVER[d.driver]),
   house: (d) => ({
@@ -24,6 +27,9 @@ const cardFields = {
     tag: joined(d.bedrooms ? `${d.bedrooms} BHK` : HOUSE_KIND[d.kind], SUITS[d.suits]),
     address: d.address ?? d.locality,
     rentPerMonth: d.price,
+    kind: d.kind,
+    bedrooms: d.bedrooms ?? null,
+    furnishing: d.furnishing ?? null,
   }),
 };
 
@@ -32,12 +38,14 @@ export const toListingCard = (d, config) => ({
   type: d.type,
   locality: d.locality,
   status: d.status,
+  createdAt: d.createdAt,
   imageUrl: photoUrl(config, d.photoIds[0], { width: 560, height: 400 }),
   ...cardFields[d.type](d),
 });
 
 const DETAILS = [
   ...['condition', 'available', 'brand', 'kind', 'seats', 'ac', 'driver', 'bedrooms', 'suits'],
+  ...['category', 'furnishing', 'pricePerHour', 'terms'],
   ...['pricePerWeek', 'pricePerMonth'],
 ];
 

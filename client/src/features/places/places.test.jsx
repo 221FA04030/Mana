@@ -92,6 +92,32 @@ describe('finding and adding places', () => {
     expect(screen.getByRole('link', { name: 'Call Srinivas' })).toHaveAttribute('href', 'tel:+919876543210');
   });
 
+  it('offers the kinds people have added, and filters by one', async () => {
+    const { user, router } = openApp('/restaurants', {
+      'GET /places?type=restaurant&page=1': page([]),
+      'GET /places/categories?type=restaurant': [
+        200,
+        {
+          data: [
+            { name: 'Biryani', count: 2 },
+            { name: 'Bakery', count: 1 },
+          ],
+        },
+      ],
+      'GET /places?type=restaurant&category=Biryani&page=1': page([]),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Biryani' }));
+    expect(router.state.location.search).toBe('?category=Biryani');
+    expect(await screen.findByText('Nothing matches these filters')).toBeInTheDocument();
+  });
+
+  it('says that a hotel is booked by phone, and what it has', async () => {
+    openApp('/places/f1', place({ type: 'hotel', amenities: ['wifi', 'gone'] }));
+    expect(await screen.findByText(/Nothing is booked or paid here/)).toBeInTheDocument();
+    expect(screen.getByText('Wi-Fi')).toBeInTheDocument();
+    expect(screen.queryByText('gone')).not.toBeInTheDocument();
+  });
+
   it('sends a hotel with number prices, leaving empty ones out', async () => {
     const { user, router, sent } = openApp('/places/new?type=hotel', {
       ...as('user'),
@@ -103,6 +129,8 @@ describe('finding and adding places', () => {
     await user.selectOptions(screen.getByLabelText('Locality'), 'Kothapet');
     await user.type(screen.getByLabelText('Rooms from, per night (₹, optional)'), '900');
     await user.type(screen.getByLabelText('Address'), 'Station Rd');
+    await user.click(screen.getByRole('checkbox', { name: 'Wi-Fi' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Parking' }));
     await user.click(screen.getByRole('button', { name: 'Send for approval' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/places/f1'));
     expect(sent('POST', '/places')).toEqual([
@@ -112,6 +140,7 @@ describe('finding and adding places', () => {
         category: 'Lodge',
         locality: 'Kothapet',
         priceFrom: 900,
+        amenities: ['wifi', 'parking'],
         address: 'Station Rd',
         phone: '',
         hours: '',

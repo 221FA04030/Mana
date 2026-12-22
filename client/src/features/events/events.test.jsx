@@ -25,11 +25,12 @@ describe('events', () => {
   it('filters by day and entry', async () => {
     const { user } = openApp('/events', {
       'GET /events?page=1': page([EVENT]),
+      'GET /events?when=week&page=1': page([EVENT]),
       'GET /events?when=week&price=free&page=1': page([]),
     });
     expect((await screen.findByText('Coding Day')).closest('a')).toHaveAttribute('href', '/events/e1');
-    await user.click(screen.getByText('Search and filter'));
-    await user.selectOptions(screen.getByLabelText('When'), 'Next 7 days');
+    await user.click(screen.getByRole('button', { name: 'Next 7 days' }));
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
     await user.selectOptions(screen.getByLabelText('Entry'), 'Free');
     await user.click(screen.getByRole('button', { name: 'Show results' }));
     expect(await screen.findByText('Nothing matches these filters')).toBeInTheDocument();

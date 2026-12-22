@@ -30,7 +30,7 @@ export const BIKE_KINDS = ['scooter', 'motorcycle', 'electric', 'bicycle'];
 export const CAR_KINDS = ['hatchback', 'sedan', 'suv', 'muv'];
 
 /** Where the price for each length of rental is kept. Every rental has a price per day. */
-export const PRICE_FOR = { day: 'price', week: 'pricePerWeek', month: 'pricePerMonth' };
+export const PRICE_FOR = { hour: 'pricePerHour', day: 'price', week: 'pricePerWeek', month: 'pricePerMonth' };
 
 /** An admin checks rentals before others see them. `closed` was approved and then taken off by its owner. */
 const STATUSES_OF = {

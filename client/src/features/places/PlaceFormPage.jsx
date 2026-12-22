@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Field, TextArea } from '../../components/Field.jsx';
+import { CheckGroup, Field, TextArea } from '../../components/Field.jsx';
 import { LocalitySelect } from '../../components/LocalitySelect.jsx';
 import { PhotoPicker } from '../../components/PhotoPicker.jsx';
 import { TypeChoice } from '../../components/TypeChoice.jsx';
@@ -12,8 +12,10 @@ import { EditReviewed, ReviewedForm } from '../review/ReviewedForm.jsx';
 import { useSaveReviewed } from '../review/useReviewed.js';
 
 function toBody(form, typeKey, photos) {
-  const body = Object.fromEntries(new FormData(form));
-  for (const { name, type } of PLACE_TYPES[typeKey].fields) {
+  const data = new FormData(form);
+  const body = Object.fromEntries(data);
+  for (const { name, type, kind } of PLACE_TYPES[typeKey].fields) {
+    if (kind === 'many') body[name] = data.getAll(name);
     if (type === 'number') body[name] = body[name] === '' ? undefined : Number(body[name]);
   }
   return { ...body, type: typeKey, photoIds: photos.map((photo) => photo.id) };
@@ -41,9 +43,13 @@ function PlaceForm({ typeKey, place }) {
       <Field label="Name" maxLength={100} {...bound('name')} />
       <Field label="Kind" maxLength={60} hint={type.categoryHint} {...bound('category')} />
       <LocalitySelect defaultValue={place?.locality} emptyLabel="Choose a locality" error={errors.locality} />
-      {type.fields.map(({ name, ...field }) => (
-        <Field key={name} {...field} {...bound(name)} />
-      ))}
+      {type.fields.map(({ name, kind, ...field }) =>
+        kind === 'many' ? (
+          <CheckGroup key={name} name={name} {...field} defaultValue={place?.[name]} />
+        ) : (
+          <Field key={name} {...field} {...bound(name)} />
+        ),
+      )}
       <Field
         label="Opening hours (optional)"
         maxLength={120}

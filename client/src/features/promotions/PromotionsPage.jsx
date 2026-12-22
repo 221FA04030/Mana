@@ -2,7 +2,7 @@ import { EmptyNote } from '../../components/EmptyNote.jsx';
 import { TextLink } from '../../components/Button.jsx';
 import { SectionHeading } from '../../components/Heading.jsx';
 import { Page } from '../../components/Page.jsx';
-import { PageTop } from '../../components/PageTop.jsx';
+import { FeatureHead } from '../../components/FeatureHead.jsx';
 import { Skeleton } from '../../components/Skeleton.jsx';
 import { LoadError } from '../../components/StateCard.jsx';
 import { CARD_GRID } from '../../components/surfaces.js';
@@ -64,7 +64,12 @@ export function PromotionsPage() {
   usePageTitle('Events & Promotions');
   return (
     <Page>
-      <PageTop title="Events & Promotions" action={{ to: '/promotions/new', label: 'Create Promotion' }} />
+      <FeatureHead
+        photo="municipality"
+        title="Events & Promotions"
+        about="What is on in town, and what shops are offering."
+        action={{ to: '/promotions/new', label: 'Create Promotion' }}
+      />
       <PromotionTabs />
       {PROMOTION_KINDS.map((kind) => (
         <Part key={kind.key} kind={kind} />

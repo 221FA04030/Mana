@@ -37,33 +37,41 @@ const SORTS = {
 
 /** The members' own forms check what staff enter too, and the members' own services delete. */
 const RULES = {
-  post: { body: postBody, optional: ['locality'], remove: deletePost },
+  post: { body: postBody, optional: ['locality', 'topic'], remove: deletePost },
   listing: {
     body: listingBody,
-    optional: ['description', 'address', 'bedrooms', 'brand', 'kind', 'pricePerWeek', 'pricePerMonth'],
+    optional:
+      'description address bedrooms brand kind pricePerHour pricePerWeek pricePerMonth terms category furnishing'.split(
+        ' ',
+      ),
     remove: deleteListing,
   },
   place: {
     body: placeBody,
-    optional: ['description', 'address', 'hours', 'phone', 'knownFor', 'priceFrom', 'priceTo'],
+    optional: ['description', 'address', 'hours', 'phone', 'knownFor', 'priceFrom', 'priceTo', 'amenities'],
     remove: places.remove,
   },
   event: {
     body: eventBody,
-    optional: ['description', 'organizer', 'price', 'registrationUrl', 'phone'],
+    optional: ['description', 'organizer', 'category', 'price', 'registrationUrl', 'phone'],
     remove: events.remove,
   },
   promotion: { body: promotionBody, optional: PROMOTION_OPTIONAL, remove: promotions.remove },
 };
 /** Fields a form may fill in, for the page that shows and edits one item. */
 const EDITABLE = {
-  post: ['text', 'locality'],
+  post: ['text', 'locality', 'topic'],
   listing:
-    'title description price locality address phone condition available brand kind pricePerWeek pricePerMonth seats ac driver bedrooms suits'.split(
+    'title description price locality address phone condition category available brand kind pricePerHour pricePerWeek pricePerMonth terms seats ac driver bedrooms furnishing suits'.split(
       ' ',
     ),
-  place: 'name category knownFor description locality address hours phone priceFrom priceTo'.split(' '),
-  event: 'name description startsAt endsAt venue locality organizer price registrationUrl phone'.split(' '),
+  place: 'name category knownFor description locality address hours phone priceFrom priceTo amenities'.split(
+    ' ',
+  ),
+  event:
+    'name description startsAt endsAt venue locality organizer category price registrationUrl phone'.split(
+      ' ',
+    ),
   promotion: ['placement', 'title', 'subtitle', 'startsAt', 'endsAt', ...PROMOTION_OPTIONAL],
 };
 const gone = () => AppError.notFound('This is no longer here.');

@@ -108,13 +108,16 @@ describe('places', () => {
     expect(res.body.error.details[0].field).toBe(field);
   });
 
-  it.each([{ ratingAverage: 5 }, { status: 'approved' }, { priceFrom: 10 }])('refuses %j', async (extra) => {
-    const { client } = await signUp();
-    await client
-      .post(PLACES)
-      .send({ ...BODIES.restaurant, ...extra })
-      .expect(400);
-  });
+  it.each([{ ratingAverage: 5 }, { status: 'approved' }, { amenities: ['wifi'] }])(
+    'refuses %j',
+    async (extra) => {
+      const { client } = await signUp();
+      await client
+        .post(PLACES)
+        .send({ ...BODIES.restaurant, ...extra })
+        .expect(400);
+    },
+  );
 
   it('searches and filters', async () => {
     const { id } = await signUp();

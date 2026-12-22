@@ -14,6 +14,9 @@ import { PostLike } from './postLike.model.js';
 
 const AUTHOR = { path: 'authorId', select: 'name avatarId' };
 const NEWEST = { createdAt: -1, _id: -1 };
+const MOST_LIKED = { likeCount: -1, commentCount: -1, _id: -1 };
+/** "Popular" is about now: a month-old favourite must not stay on top for ever. */
+const POPULAR_FOR = 30 * 24 * 60 * 60 * 1000;
 const LIVE = { status: 'published' };
 const DUPLICATE_KEY = 11000;
 const gone = () => AppError.notFound('This post is no longer here.');
@@ -35,11 +38,19 @@ async function present(posts, viewer, config) {
   );
 }
 
-export async function listPosts({ page, q, locality, author }, viewer, config) {
+export async function listPosts({ page, q, locality, author, topic, sort }, viewer, config) {
   const filter = { ...LIVE, ...wordFilter(q, WORD_FIELDS.post) };
   if (locality) filter.locality = locality;
   if (author) filter.authorId = author;
-  const { docs, meta } = await getPage(Post.find(filter).sort(NEWEST).populate(AUTHOR), page);
+  if (topic) filter.topic = topic;
+  const isPopular = sort === 'popular';
+  if (isPopular) filter.createdAt = { $gte: new Date(Date.now() - POPULAR_FOR) };
+  const { docs, meta } = await getPage(
+    Post.find(filter)
+      .sort(isPopular ? MOST_LIKED : NEWEST)
+      .populate(AUTHOR),
+    page,
+  );
   const withAuthor = docs.filter((post) => post.authorId);
   return { data: await present(withAuthor, viewer, config), meta };
 }

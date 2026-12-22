@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/Button.jsx';
 import { ConfirmButton } from '../../components/ConfirmButton.jsx';
 import { FormError } from '../../components/Field.jsx';
+import { Icon } from '../../components/Icon.jsx';
 import { toolsClass } from '../../components/surfaces.js';
 import { isRental } from '../../config/rentals.js';
 import { apiSend } from '../../lib/api.js';
@@ -21,6 +22,7 @@ export function Contact({ listing }) {
           size="lg"
           className="w-full"
         >
+          <Icon name="call" size={18} />
           Show phone number
         </Button>
         <FormError error={contact.error} />

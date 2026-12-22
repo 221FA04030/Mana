@@ -21,14 +21,16 @@ const SORTS = {
 };
 const gone = () => AppError.notFound('This listing is no longer here.');
 
-function toFilter({ types, owner, q, group, minPrice, maxPrice, minSeats, available, duration, ...query }) {
+function toFilter({ types, owner, q, group, minPrice, maxPrice, duration, ...query }) {
+  const { minSeats, minBedrooms, available } = query;
   const filter = { status: 'active', ...wordFilter(q, WORD_FIELDS.listing) };
-  for (const field of ['type', 'locality', 'condition', 'kind', 'brand'])
+  for (const field of ['type', 'locality', 'condition', 'category', 'furnishing', 'kind', 'brand'])
     if (query[field]) filter[field] = query[field];
   if (owner) filter.ownerId = owner;
   if (group && !query.type) filter.type = { $in: types };
   if (available) filter.available = true;
   if (minSeats) filter.seats = { $gte: minSeats };
+  if (minBedrooms) filter.bedrooms = { $gte: minBedrooms };
   const price = {
     ...(duration !== 'day' && { $gt: 0 }), // only rentals that have such a price
     ...(minPrice !== undefined && { $gte: minPrice }),
@@ -102,8 +104,11 @@ export async function updateListing(id, input, user, config, settings) {
   const cleared = {
     description: undefined,
     address: undefined,
-    ...(type === 'house' && { bedrooms: undefined }),
+    ...(type === 'house' && { bedrooms: undefined, furnishing: undefined }),
+    ...(type === 'product' && { category: undefined }),
     ...(isRental(type) && {
+      pricePerHour: undefined,
+      terms: undefined,
       brand: undefined,
       kind: undefined,
       pricePerWeek: undefined,

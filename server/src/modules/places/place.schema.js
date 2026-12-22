@@ -11,7 +11,7 @@ import {
   searchFilter,
 } from '../../utils/inputs.js';
 import { pageField } from '../../utils/pages.js';
-import { PLACE_TYPES } from './place.model.js';
+import { AMENITIES, PLACE_TYPES } from './place.model.js';
 
 const common = {
   name: requiredText(100, 'Enter the name', 2),
@@ -32,14 +32,23 @@ const rate = z
 /** Strict, so nobody can send their own rating, status or owner. */
 const place = (type, fields) => z.strictObject({ type: z.literal(type), ...common, ...fields });
 
+const food = { address, phone: optionalPhone, knownFor: optionalText(80), priceFrom: rate, priceTo: rate };
+const inOrder = [
+  ({ priceFrom, priceTo }) => priceTo === undefined || (priceFrom !== undefined && priceTo >= priceFrom),
+  { path: ['priceTo'], message: 'Must not be lower than the starting price' },
+];
+const amenities = z
+  .array(z.enum(AMENITIES))
+  .transform((all) => [...new Set(all)])
+  .optional();
+
 export const placeBody = z.discriminatedUnion(
   'type',
   [
-    place('street-food', { address, phone: optionalPhone, knownFor: optionalText(80) }),
-    place('restaurant', { address, phone: optionalPhone, knownFor: optionalText(80) }),
-    place('hotel', { address, phone: optionalPhone, priceFrom: rate, priceTo: rate }).refine(
-      ({ priceFrom, priceTo }) => priceTo === undefined || (priceFrom !== undefined && priceTo >= priceFrom),
-      { path: ['priceTo'], message: 'Must not be lower than the starting price' },
+    place('street-food', food).refine(...inOrder),
+    place('restaurant', food).refine(...inOrder),
+    place('hotel', { address, phone: optionalPhone, priceFrom: rate, priceTo: rate, amenities }).refine(
+      ...inOrder,
     ),
     place('service', { address: optionalText(160), phone: anyPhone }), // someone to call, often without a shop
     place('business', { address, phone: optionalPhone }),
@@ -47,9 +56,16 @@ export const placeBody = z.discriminatedUnion(
   'Choose what you are adding',
 );
 
+const amount = z.coerce.number().int().min(0).max(MAX_PRICE).optional();
 export const listQuery = z.object({
   ...pageField,
   type: z.enum(PLACE_TYPES).optional(),
   q: searchFilter,
   locality: localityFilter,
+  category: z.string().trim().min(1).max(60).optional(),
+  amenity: z.enum(AMENITIES).optional(),
+  minPrice: amount,
+  maxPrice: amount,
+  sort: z.enum(['newest', 'rating', 'price_low', 'price_high']).default('newest'),
 });
+export const categoriesQuery = z.object({ type: z.enum(PLACE_TYPES) });

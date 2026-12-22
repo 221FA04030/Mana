@@ -30,21 +30,54 @@ describe('browsing', () => {
   it('filters through the address, so results can be shared', async () => {
     const { user, router } = openApp('/marketplace', {
       'GET /listings?type=product&page=1': page([TABLE]),
+      'GET /listings?type=product&q=lamp&page=1': page([TABLE]),
       'GET /listings?type=product&q=lamp&maxPrice=500&page=1': page([]),
     });
     expect((await screen.findByText('Teak table')).closest('a')).toHaveAttribute('href', '/listings/m1');
-    await user.click(screen.getByText('Search and filter'));
-    await user.type(screen.getByLabelText('Words'), 'lamp');
+    await user.type(screen.getByRole('searchbox', { name: 'Search products' }), 'lamp{Enter}');
+    expect(router.state.location.search).toBe('?q=lamp');
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
     await user.type(screen.getByLabelText('Up to ₹'), '500');
     await user.click(screen.getByRole('button', { name: 'Show results' }));
     expect(await screen.findByText('Nothing matches these filters')).toBeInTheDocument();
     expect(router.state.location.search).toBe('?q=lamp&maxPrice=500');
-    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    await user.click(screen.getByRole('button', { name: /Remove.*Up to ₹500/ }));
+    expect(router.state.location.search).toBe('?q=lamp');
+    await user.click(screen.getByRole('button', { name: /Remove.*lamp/ }));
     expect(await screen.findByText('Teak table')).toBeInTheDocument();
   });
 });
 
+describe('choosing at a glance', () => {
+  it('narrows to a category and puts the cheapest first', async () => {
+    const { user, router } = openApp('/marketplace', {
+      'GET /listings?type=product&page=1': page([TABLE]),
+      'GET /listings?type=product&category=furniture&page=1': page([TABLE]),
+      'GET /listings?type=product&category=furniture&sort=price_low&page=1': page([TABLE]),
+      'GET /listings?type=product&sort=price_low&page=1': page([TABLE]),
+    });
+    const furniture = await screen.findByRole('button', { name: 'Furniture' });
+    await user.click(furniture);
+    expect(router.state.location.search).toBe('?category=furniture');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Furniture' })).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Order'), 'Price: low to high');
+    expect(router.state.location.search).toBe('?category=furniture&sort=price_low');
+    await user.click(screen.getByRole('button', { name: 'All' }));
+    expect(router.state.location.search).toBe('?sort=price_low');
+  });
+});
+
 describe('a listing', () => {
+  it('goes back to its own list when it was opened from a link', async () => {
+    const { user, router } = openApp('/listings/m1', {
+      ...detail(),
+      'GET /listings?type=product&page=1': page([TABLE]),
+    });
+    await screen.findByText('₹3,500');
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    expect(router.state.location.pathname).toBe('/marketplace');
+  });
+
   it('shows the phone number only after asking', async () => {
     const { user } = openApp('/listings/m1', {
       ...detail(),

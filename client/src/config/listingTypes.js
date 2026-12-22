@@ -8,6 +8,31 @@ const AVAILABLE = {
   initial: true,
 };
 const CONDITIONS = { new: 'New', like_new: 'Like New', good: 'Good', fair: 'Fair' };
+export const PRODUCT_CATEGORIES = {
+  electronics: 'Electronics',
+  mobiles: 'Mobiles',
+  appliances: 'Appliances',
+  furniture: 'Furniture',
+  vehicles: 'Vehicles',
+  fashion: 'Clothing',
+  books: 'Books',
+  sports: 'Sports',
+  kids: 'Kids',
+  other: 'Other',
+};
+const CATEGORY_ICONS = {
+  electronics: 'tv',
+  mobiles: 'devices',
+  appliances: 'kitchen',
+  furniture: 'chair',
+  vehicles: 'two_wheeler',
+  fashion: 'checkroom',
+  books: 'menu_book',
+  sports: 'sports_cricket',
+  kids: 'toys',
+  other: 'category',
+};
+export const FURNISHING = { furnished: 'Furnished', semi: 'Semi-furnished', unfurnished: 'Unfurnished' };
 const HOUSE_KINDS = { flat: 'Flat', house: 'House', room: 'Room', hostel: 'Hostel' };
 
 const options = (...names) => Object.fromEntries(names.map((name) => [name, name]));
@@ -23,14 +48,17 @@ const BIKE_KINDS = {
   electric: 'Electric',
   bicycle: 'Bicycle',
 };
-const CAR_KINDS = { hatchback: 'Hatchback', sedan: 'Sedan', suv: 'SUV', muv: 'MUV (7 seats or more)' };
+const BIKE_ICONS = {
+  scooter: 'electric_scooter',
+  motorcycle: 'two_wheeler',
+  electric: 'bolt',
+  bicycle: 'pedal_bike',
+};
+const CAR_KINDS = { hatchback: 'Hatchback', sedan: 'Sedan', suv: 'SUV', muv: 'MUV' };
 const NOT_SAID = { '': 'Choose' };
-/** Brand and type: a filter, and a question on the form that may be left open. */
+/** Brand and type: filters (the type is a row of chips), and a question on the form that may be left open. */
 const brandAndKind = (brands, kinds) => ({
-  filters: [
-    { name: 'brand', label: 'Brand', options: brands },
-    { name: 'kind', label: 'Type', options: kinds },
-  ],
+  filters: [{ name: 'brand', label: 'Brand', options: brands }],
   fields: [
     { name: 'brand', label: 'Brand', options: { ...NOT_SAID, ...brands }, initial: '' },
     { name: 'kind', label: 'Type', options: { ...NOT_SAID, ...kinds }, initial: '' },
@@ -39,15 +67,33 @@ const brandAndKind = (brands, kinds) => ({
 const BIKE = brandAndKind(BIKE_BRANDS, BIKE_KINDS);
 const CAR = brandAndKind(CAR_BRANDS, CAR_KINDS);
 const LONGER = [
+  { name: 'pricePerHour', label: 'Rent per hour, ₹ (optional)', fact: 'Rent per hour', kind: 'number' },
   { name: 'pricePerWeek', label: 'Rent per week, ₹ (optional)', fact: 'Rent per week', kind: 'number' },
   { name: 'pricePerMonth', label: 'Rent per month, ₹ (optional)', fact: 'Rent per month', kind: 'number' },
 ].map((field) => ({ ...field, isPrice: true }));
 
+const TERMS = {
+  name: 'terms',
+  label: 'Rental conditions (optional)',
+  hint: 'For example: licence and ID needed, deposit, helmets, fuel',
+  isLong: true,
+  maxLength: 500,
+};
+
+/**
+ * `chips` is the row of choices above the list, `specs` what an item's page shows as tiles; `sorts` are the
+ * orders it can be put in when it has prices.
+ */
 export const LISTING_TYPES = {
   product: {
     path: '/marketplace',
     title: 'Buy & Sell in Tenali',
-    action: 'Sell something',
+    about: 'Good finds from people in town, and buyers for what you no longer use.',
+    photo: 'laptop',
+    noun: 'products',
+    chips: { name: 'category', label: 'Categories', options: PRODUCT_CATEGORIES, icons: CATEGORY_ICONS },
+    specs: { condition: 'verified', category: 'category' },
+    action: 'Sell an item',
     icon: 'sell',
     tile: 'green',
     priceLabel: 'Price (₹)',
@@ -56,12 +102,20 @@ export const LISTING_TYPES = {
     closed: 'Sold',
     empty: 'Nothing for sale here yet',
     filters: [{ name: 'condition', label: 'Condition', options: CONDITIONS }],
-    fields: [{ name: 'condition', label: 'Condition', options: CONDITIONS, initial: 'good' }],
+    fields: [
+      { name: 'category', label: 'Category', options: { ...NOT_SAID, ...PRODUCT_CATEGORIES }, initial: '' },
+      { name: 'condition', label: 'Condition', options: CONDITIONS, initial: 'good' },
+    ],
   },
   bike: {
     path: '/rentals?type=bike',
     label: 'Bikes',
-    title: 'Bikes for Rent',
+    title: 'Bike Rentals',
+    about: 'Scooters, motorcycles and cycles by the hour, day, week or month.',
+    photo: 'motorcycle',
+    noun: 'bikes',
+    chips: { name: 'kind', label: 'Bike types', options: BIKE_KINDS, icons: BIKE_ICONS },
+    specs: { brand: 'sell', kind: 'two_wheeler', available: 'schedule' },
     action: 'Rent out a bike',
     icon: 'two_wheeler',
     tile: 'green',
@@ -71,12 +125,24 @@ export const LISTING_TYPES = {
     closed: 'Not available',
     empty: 'No bikes for rent here yet',
     filters: BIKE.filters,
-    fields: [...BIKE.fields, AVAILABLE, ...LONGER],
+    fields: [...BIKE.fields, AVAILABLE, ...LONGER, TERMS],
   },
   car: {
     path: '/rentals?type=car',
     label: 'Cars',
-    title: 'Cars for Rent',
+    title: 'Car Rentals',
+    about: 'Drive yourself or book with a driver, for a day or a month.',
+    photo: 'car',
+    noun: 'cars',
+    chips: { name: 'kind', label: 'Car types', options: CAR_KINDS },
+    specs: {
+      seats: 'airline_seat_recline_normal',
+      kind: 'directions_car',
+      driver: 'person',
+      ac: 'ac_unit',
+      brand: 'sell',
+      available: 'schedule',
+    },
     action: 'Rent out a car',
     icon: 'directions_car',
     tile: 'green',
@@ -101,11 +167,22 @@ export const LISTING_TYPES = {
         initial: 'self',
       },
       ...LONGER,
+      TERMS,
     ],
   },
   house: {
     path: '/houses',
     title: 'House Rentals',
+    about: 'Flats, houses, rooms and hostels, straight from their owners.',
+    photo: 'living-room',
+    noun: 'homes',
+    chips: {
+      name: 'kind',
+      label: 'Home types',
+      options: HOUSE_KINDS,
+      icons: { flat: 'apartment', house: 'home_work', room: 'meeting_room', hostel: 'bed' },
+    },
+    specs: { kind: 'home_work', bedrooms: 'bed', furnishing: 'weekend', suits: 'group' },
     action: 'Rent out a home',
     icon: 'home_work',
     tile: 'red',
@@ -114,10 +191,23 @@ export const LISTING_TYPES = {
     titleHint: 'For example: Bright 2BHK flat',
     closed: 'Rented',
     empty: 'No homes for rent here yet',
-    filters: [{ name: 'kind', label: 'Type', options: HOUSE_KINDS }],
+    filters: [
+      {
+        name: 'minBedrooms',
+        label: 'Bedrooms',
+        options: { 1: '1 or more', 2: '2 or more', 3: '3 or more', 4: '4 or more' },
+      },
+      { name: 'furnishing', label: 'Furnishing', options: FURNISHING },
+    ],
     fields: [
       { name: 'kind', label: 'Type', options: HOUSE_KINDS, initial: 'flat' },
       { name: 'bedrooms', label: 'Bedrooms (optional)', kind: 'number' },
+      {
+        name: 'furnishing',
+        label: 'Furnishing',
+        options: { ...NOT_SAID, ...FURNISHING },
+        initial: '',
+      },
       {
         name: 'suits',
         label: 'Suits',

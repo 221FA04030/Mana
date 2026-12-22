@@ -9,12 +9,22 @@ const food = (d) => ({
   label: d.category,
   detail: joined(d.knownFor, d.address ?? d.locality),
   rating: rating(d),
+  hours: d.hours ?? null,
+  priceFrom: d.priceFrom ?? null,
+  priceTo: d.priceTo ?? null,
 });
 
 const cardFields = {
   'street-food': food,
   restaurant: food,
-  hotel: (d) => ({ priceFrom: d.priceFrom, priceTo: d.priceTo, address: d.address ?? d.locality }),
+  hotel: (d) => ({
+    category: d.category,
+    priceFrom: d.priceFrom,
+    priceTo: d.priceTo,
+    address: d.address ?? d.locality,
+    rating: rating(d),
+    amenities: d.amenities ?? [],
+  }),
   service: (d) => ({ trade: d.category, locality: d.locality, rating: rating(d), phone: d.phone }),
   business: (d) => ({ category: d.category, address: joined(d.address, d.locality) }),
 };
@@ -43,6 +53,7 @@ export const toPlace = (d, config) => ({
   phone: d.phone ?? null,
   priceFrom: d.priceFrom ?? null,
   priceTo: d.priceTo ?? null,
+  amenities: d.amenities ?? [],
   rating: rating(d),
   ratingCount: d.ratingCount,
   photos: largePhotos(config, d.photoIds),

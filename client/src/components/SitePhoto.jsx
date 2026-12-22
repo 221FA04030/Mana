@@ -5,7 +5,7 @@ export function SitePhoto({ name, sizes, className = '', isMain = false, alt = P
   const { avif, webp, src, width, height } = photoSources(name);
   return (
     <picture className="contents *:[source]:hidden">
-      <source type="image/avif" srcSet={avif} sizes={sizes} />
+      {avif && <source type="image/avif" srcSet={avif} sizes={sizes} />}
       <source type="image/webp" srcSet={webp} sizes={sizes} />
       <img
         src={src}

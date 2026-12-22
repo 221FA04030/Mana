@@ -37,7 +37,18 @@ function toBody(form, typeKey, photos) {
 }
 
 function ExtraField({ field, value, error }) {
-  const { name, label, options, initial } = field;
+  const { name, label, hint, options, initial, isLong, maxLength } = field;
+  if (isLong)
+    return (
+      <TextArea
+        label={label}
+        name={name}
+        hint={hint}
+        maxLength={maxLength}
+        defaultValue={value}
+        error={error}
+      />
+    );
   if (!options) {
     return (
       <Field

@@ -4,6 +4,8 @@ import { Badge } from '../../components/Badge.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { Photo } from '../../components/Photo.jsx';
 import { cardClass } from '../../components/surfaces.js';
+import { ShareButton } from '../../components/ShareButton.jsx';
+import { TOPICS } from '../../config/topics.js';
 import { joinParts, timeAgo } from '../../lib/format.js';
 import { LikeButton } from './LikeButton.jsx';
 
@@ -11,8 +13,13 @@ export function FeedPost({ post }) {
   const to = `/posts/${post.id}`;
   return (
     <article className={`flex h-full flex-col overflow-hidden ${cardClass}`}>
-      <div className="p-3">
+      <div className="flex items-start justify-between gap-2 p-3">
         <Author person={post.author} note={joinParts(post.locality, timeAgo(post.createdAt))} />
+        {TOPICS[post.topic] && (
+          <span className="shrink-0">
+            <Badge tone="green">{TOPICS[post.topic]}</Badge>
+          </span>
+        )}
       </div>
       <Link to={to} className="flex flex-1 flex-col gap-3 -outline-offset-2">
         {post.imageUrl && (
@@ -36,6 +43,13 @@ export function FeedPost({ post }) {
           {post.commentCount}
           <span className="sr-only"> comments</span>
         </Link>
+        <span className="ml-auto">
+          <ShareButton
+            title={`${post.author.name} on Mana Tenali`}
+            path={to}
+            look={{ variant: 'text', size: 'sm' }}
+          />
+        </span>
       </div>
     </article>
   );

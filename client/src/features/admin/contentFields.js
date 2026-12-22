@@ -1,5 +1,7 @@
 import { LISTING_TYPES } from '../../config/listingTypes.js';
+import { EVENT_CATEGORIES } from '../../config/events.js';
 import { PLACE_TYPES } from '../../config/placeTypes.js';
+import { TOPICS } from '../../config/topics.js';
 import { fromTimeBox, toDateBox, toTimeBox } from '../../lib/tenaliTime.js';
 
 /**
@@ -40,6 +42,7 @@ export const FORMS = {
     fields: [
       { name: 'text', label: 'Text', maxLength: 1000, isLong: true },
       { ...LOCALITY, label: 'Locality (optional)' },
+      { name: 'topic', label: 'Topic (optional)', options: { '': 'None', ...TOPICS }, initial: '' },
     ],
   },
   marketplace: { purpose: 'listing', max: 8, fields: listing('product') },
@@ -56,6 +59,12 @@ export const FORMS = {
     max: 8,
     fields: [
       NAME,
+      {
+        name: 'category',
+        label: 'Kind of event (optional)',
+        options: { '': 'None', ...EVENT_CATEGORIES },
+        initial: '',
+      },
       { name: 'startsAt', label: 'Starts', kind: 'time' },
       { name: 'endsAt', label: 'Ends', kind: 'time' },
       { name: 'venue', label: 'Venue', maxLength: 120 },
@@ -130,10 +139,11 @@ export const boxFor = ({ kind = 'text', type, initial }, value) => {
 };
 
 export const readForm = (module, form) => {
-  const raw = Object.fromEntries(new FormData(form));
+  const data = new FormData(form);
+  const raw = Object.fromEntries(data);
   return Object.fromEntries(
     FORMS[module].fields.flatMap(({ name, kind = 'text' }) =>
-      name in raw ? [[name, READ[kind](raw[name])]] : [],
+      kind === 'many' ? [[name, data.getAll(name)]] : name in raw ? [[name, READ[kind](raw[name])]] : [],
     ),
   );
 };

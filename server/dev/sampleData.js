@@ -90,13 +90,26 @@ export async function seedSampleData(now = Date.now()) {
     save(Product, listed, [
       { title: 'Royal Enfield 350', price: 145000, condition: 'like_new', locality: 'Morrispet' },
       { title: 'Activa 6G (2023)', price: 64000, condition: 'good', locality: 'Kothapet' },
-      { title: 'Teak study table', price: 3500, condition: 'good', locality: 'Nazirpet' },
-      { title: 'Air cooler, 40 litres', price: 2800, condition: 'fair', locality: 'Chenchupet' },
+      {
+        title: 'Teak study table',
+        price: 3500,
+        condition: 'good',
+        category: 'furniture',
+        locality: 'Nazirpet',
+      },
+      {
+        title: 'Air cooler, 40 litres',
+        price: 2800,
+        condition: 'fair',
+        category: 'appliances',
+        locality: 'Chenchupet',
+      },
     ]),
     save(Bike, listed, [
       {
         title: 'Honda Activa 6G',
         price: 350,
+        pricePerHour: 50,
         pricePerWeek: 2100,
         brand: 'Honda',
         kind: 'scooter',
@@ -123,6 +136,7 @@ export async function seedSampleData(now = Date.now()) {
         price: 11500,
         kind: 'flat',
         bedrooms: 2,
+        furnishing: 'semi',
         suits: 'family',
         locality: 'Morrispet',
         address: 'Morrispet 3rd Lane',

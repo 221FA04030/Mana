@@ -1,4 +1,5 @@
 import { Button } from './Button.jsx';
+import { Icon } from './Icon.jsx';
 
 /** Call and Directions, each only when there is something to call or go to. */
 export function ContactLinks({ phone, where, isMain = true }) {
@@ -7,6 +8,7 @@ export function ContactLinks({ phone, where, isMain = true }) {
     <div className="flex gap-2">
       {phone && (
         <Button href={`tel:${phone}`} variant={isMain ? 'primary' : 'quiet'} size="lg" className="flex-1">
+          <Icon name="call" size={18} />
           Call
         </Button>
       )}
@@ -19,6 +21,7 @@ export function ContactLinks({ phone, where, isMain = true }) {
           size="lg"
           className="flex-1"
         >
+          <Icon name="directions" size={18} />
           Directions
         </Button>
       )}

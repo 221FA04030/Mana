@@ -32,6 +32,25 @@ describe('community feed', () => {
     expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument();
   });
 
+  it('shows what is trending, and narrows to a topic', async () => {
+    const { user, router } = openApp('/community', {
+      'GET /posts?page=1': page([POST]),
+      'GET /posts?sort=popular&page=1': page([
+        { ...POST, id: 'p7', text: 'Kolu dolls wanted', likeCount: 9 },
+        { ...POST, id: 'p8', text: 'Nobody liked this', likeCount: 0 },
+      ]),
+      'GET /posts?topic=question&page=1': page([
+        { ...POST, id: 'p9', text: 'Good dentist?', topic: 'question' },
+      ]),
+    });
+    expect(await screen.findByText('Kolu dolls wanted')).toBeInTheDocument();
+    expect(screen.queryByText('Nobody liked this')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Questions' }));
+    expect(router.state.location.search).toBe('?topic=question');
+    expect(await screen.findByText('Good dentist?')).toBeInTheDocument();
+    expect(screen.queryByText('Kolu dolls wanted')).not.toBeInTheDocument();
+  });
+
   it('likes at once, and takes it back when the server refuses', async () => {
     let refuse;
     const { user } = openApp('/community', {

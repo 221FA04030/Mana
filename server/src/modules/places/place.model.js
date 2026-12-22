@@ -12,6 +12,11 @@ import {
 
 export const PLACE_TYPES = Object.freeze(['street-food', 'restaurant', 'hotel', 'service', 'business']);
 
+/** What a hotel says it has. */
+export const AMENITIES = Object.freeze([
+  ...['wifi', 'ac', 'parking', 'hot_water', 'tv', 'restaurant', 'breakfast', 'power_backup', 'lift'],
+]);
+
 /** Somewhere to eat, stay, shop, or someone to call. */
 const placeSchema = new mongoose.Schema(
   {
@@ -25,8 +30,10 @@ const placeSchema = new mongoose.Schema(
     address: text(160),
     hours: text(120), // as people say it: "6 AM to 11 AM, closed on Sunday"
     phone: { type: String, match: /^\+\d{8,15}$/ },
+    /** A hotel's rooms per night; somewhere to eat, for one person. */
     priceFrom: rupees,
     priceTo: rupees,
+    amenities: { type: [{ type: String, enum: AMENITIES }], default: undefined }, // hotels only
     ratingAverage: { type: Number, min: 1, max: 5 },
     ratingCount: { type: Number, default: 0, min: 0 },
     photoIds,

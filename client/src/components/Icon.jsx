@@ -1,3 +1,44 @@
+import confirmationNumber from '@material-symbols/svg-400/outlined/confirmation_number.svg?raw';
+import acUnit from '@material-symbols/svg-400/outlined/ac_unit.svg?raw';
+import airlineSeatReclineNormal from '@material-symbols/svg-400/outlined/airline_seat_recline_normal.svg?raw';
+import apartment from '@material-symbols/svg-400/outlined/apartment.svg?raw';
+import bakeryDining from '@material-symbols/svg-400/outlined/bakery_dining.svg?raw';
+import bed from '@material-symbols/svg-400/outlined/bed.svg?raw';
+import bolt from '@material-symbols/svg-400/outlined/bolt.svg?raw';
+import category from '@material-symbols/svg-400/outlined/category.svg?raw';
+import chair from '@material-symbols/svg-400/outlined/chair.svg?raw';
+import checkroom from '@material-symbols/svg-400/outlined/checkroom.svg?raw';
+import currencyRupee from '@material-symbols/svg-400/outlined/currency_rupee.svg?raw';
+import description from '@material-symbols/svg-400/outlined/description.svg?raw';
+import directions from '@material-symbols/svg-400/outlined/directions.svg?raw';
+import diversity3 from '@material-symbols/svg-400/outlined/diversity_3.svg?raw';
+import electricScooter from '@material-symbols/svg-400/outlined/electric_scooter.svg?raw';
+import elevator from '@material-symbols/svg-400/outlined/elevator.svg?raw';
+import festival from '@material-symbols/svg-400/outlined/festival.svg?raw';
+import healthAndSafety from '@material-symbols/svg-400/outlined/health_and_safety.svg?raw';
+import help from '@material-symbols/svg-400/outlined/help.svg?raw';
+import kitchen from '@material-symbols/svg-400/outlined/kitchen.svg?raw';
+import localCafe from '@material-symbols/svg-400/outlined/local_cafe.svg?raw';
+import localParking from '@material-symbols/svg-400/outlined/local_parking.svg?raw';
+import meetingRoom from '@material-symbols/svg-400/outlined/meeting_room.svg?raw';
+import menuBook from '@material-symbols/svg-400/outlined/menu_book.svg?raw';
+import pedalBike from '@material-symbols/svg-400/outlined/pedal_bike.svg?raw';
+import personSearch from '@material-symbols/svg-400/outlined/person_search.svg?raw';
+import school from '@material-symbols/svg-400/outlined/school.svg?raw';
+import share from '@material-symbols/svg-400/outlined/share.svg?raw';
+import shower from '@material-symbols/svg-400/outlined/shower.svg?raw';
+import sportsCricket from '@material-symbols/svg-400/outlined/sports_cricket.svg?raw';
+import theaterComedy from '@material-symbols/svg-400/outlined/theater_comedy.svg?raw';
+import today from '@material-symbols/svg-400/outlined/today.svg?raw';
+import toys from '@material-symbols/svg-400/outlined/toys.svg?raw';
+import tune from '@material-symbols/svg-400/outlined/tune.svg?raw';
+import tv from '@material-symbols/svg-400/outlined/tv.svg?raw';
+import volunteerActivism from '@material-symbols/svg-400/outlined/volunteer_activism.svg?raw';
+import weekend from '@material-symbols/svg-400/outlined/weekend.svg?raw';
+import wifi from '@material-symbols/svg-400/outlined/wifi.svg?raw';
+import star from '@material-symbols/svg-400/outlined/star.svg?raw';
+import verifiedUser from '@material-symbols/svg-400/outlined/verified_user.svg?raw';
+import arrowBack from '@material-symbols/svg-400/outlined/arrow_back.svg?raw';
 import groups from '@material-symbols/svg-400/outlined/groups.svg?raw';
 import groupsFill from '@material-symbols/svg-400/outlined/groups-fill.svg?raw';
 import shoppingBag from '@material-symbols/svg-400/outlined/shopping_bag.svg?raw';
@@ -83,6 +124,47 @@ import visibilityOff from '@material-symbols/svg-400/outlined/visibility_off.svg
 
 /** The reference design's icons and the admin pages', bundled as paths: no icon font to download. */
 const SOURCES = {
+  confirmation_number: confirmationNumber,
+  ac_unit: acUnit,
+  airline_seat_recline_normal: airlineSeatReclineNormal,
+  apartment,
+  bakery_dining: bakeryDining,
+  bed,
+  bolt,
+  category,
+  chair,
+  checkroom,
+  currency_rupee: currencyRupee,
+  description,
+  directions,
+  diversity_3: diversity3,
+  electric_scooter: electricScooter,
+  elevator,
+  festival,
+  health_and_safety: healthAndSafety,
+  help,
+  kitchen,
+  local_cafe: localCafe,
+  local_parking: localParking,
+  meeting_room: meetingRoom,
+  menu_book: menuBook,
+  pedal_bike: pedalBike,
+  person_search: personSearch,
+  school,
+  share,
+  shower,
+  sports_cricket: sportsCricket,
+  theater_comedy: theaterComedy,
+  today,
+  toys,
+  tune,
+  tv,
+  volunteer_activism: volunteerActivism,
+  weekend,
+  wifi,
+  star,
+  verified_user: verifiedUser,
+  arrow_back: arrowBack,
   groups,
   groups_fill: groupsFill,
   shopping_bag: shoppingBag,

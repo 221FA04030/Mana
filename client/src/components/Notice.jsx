@@ -1,6 +1,7 @@
 const TONES = {
   warning: 'bg-tile-amber text-gold-ink',
   error: 'bg-coral-flash text-coral-deep',
+  green: 'bg-tile-green text-brand-green-dark',
   neutral: 'bg-tile-gray text-ink',
 };
 

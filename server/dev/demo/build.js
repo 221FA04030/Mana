@@ -13,6 +13,7 @@ import { PostLike } from '../../src/modules/posts/postLike.model.js';
 import { Promotion } from '../../src/modules/promotions/promotion.model.js';
 import { Report } from '../../src/modules/reports/report.model.js';
 import { User } from '../../src/modules/users/user.model.js';
+import { eventDetails, listingDetails, placeDetails, postDetails } from './content/details.js';
 import { EVENT_ROWS } from './content/events.js';
 import { LISTINGS } from './content/listings.js';
 import { NEWS, NEWS_AUTHOR } from './content/news.js';
@@ -119,6 +120,7 @@ export function buildDemo({ now = Date.now(), passwordHash, withPhotos = true })
     placeByKey.set(key, { owner, status, type: fields.type });
     addContent(Place, 'place', key, {
       ...fields,
+      ...placeDetails({ key }),
       knownFor: fields.knownFor ?? undefined,
       address: fields.address ?? undefined,
       ownerId: userId(owner),
@@ -136,6 +138,7 @@ export function buildDemo({ now = Date.now(), passwordHash, withPhotos = true })
     const createdAt = ago(3 * HOUR + i * 9 * HOUR);
     addContent(LISTING_MODELS[fields.type], 'listing', key, {
       ...fields,
+      ...listingDetails({ key, type: fields.type }),
       ownerId: userId(owner),
       phone: phone(i),
       photoIds: withIds('listing', owner, key, names),
@@ -163,6 +166,7 @@ export function buildDemo({ now = Date.now(), passwordHash, withPhotos = true })
     eventByKey.set(key, { owner, status });
     addContent(Event, 'event', key, {
       ...fields,
+      ...eventDetails({ key }),
       ownerId: userId(owner),
       startsAt,
       endsAt: new Date(startsAt.getTime() + length * HOUR),
@@ -210,6 +214,7 @@ export function buildDemo({ now = Date.now(), passwordHash, withPhotos = true })
       authorId: userId(author),
       locality,
       text,
+      ...(key.startsWith('news-') ? { topic: 'update' } : postDetails(key.slice('post-'.length))),
       photoIds: withIds('post', author, key, names),
       likeCount: likes,
       commentCount: comments.length,

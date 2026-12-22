@@ -62,6 +62,30 @@ export const Select = ({ label, options, error, hint, ...select }) => (
   </LabelledControl>
 );
 
+/** Any number of choices from a few, as boxes to tick: read them with FormData.getAll(name). */
+export const CheckGroup = ({ label, name, options, defaultValue = [] }) => (
+  <fieldset className="flex flex-col gap-2">
+    <legend className="mb-1 text-body font-bold">{label}</legend>
+    <div className="grid grid-cols-2 gap-2">
+      {Object.entries(options).map(([value, text]) => (
+        <label
+          key={value}
+          className="flex min-h-control items-center gap-2 rounded-control border border-border bg-surface px-3 text-body"
+        >
+          <input
+            type="checkbox"
+            name={name}
+            value={value}
+            defaultChecked={defaultValue.includes(value)}
+            className="h-4 w-4"
+          />
+          {text}
+        </label>
+      ))}
+    </div>
+  </fieldset>
+);
+
 /** The frame of every form. The server does the checking, so its messages show instead of the browser's. */
 export const Form = ({ children, ...form }) => (
   <form noValidate className="flex w-full max-w-form flex-col gap-3" {...form}>

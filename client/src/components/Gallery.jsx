@@ -1,25 +1,78 @@
+import { useRef, useState } from 'react';
+import { Badge } from './Badge.jsx';
+import { Icon } from './Icon.jsx';
+import { NoPhoto } from './NoPhoto.jsx';
 import { Photo } from './Photo.jsx';
 
-/** A detail page's photos: the first one large, the rest as thumbnails. */
+/** A detail page's photos: one at a time, swiped or stepped through, with thumbnails below. */
 export function Gallery({ photos, name, type }) {
-  const [first, ...rest] = photos;
+  const strip = useRef(null);
+  const [shown, setShown] = useState(0);
+  const shape = 'aspect-4/3 w-full rounded-card';
+  if (!photos.length) return <NoPhoto icon={type.icon} className="h-44 w-full rounded-card md:h-72" />;
+
+  const go = (i) => strip.current.scrollTo({ left: strip.current.clientWidth * i, behavior: 'smooth' });
+  const step = (icon, label, i, side) =>
+    photos[i] && (
+      <button
+        type="button"
+        aria-label={label}
+        onClick={() => go(i)}
+        className={`absolute top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-brand-green shadow-card ${side}`}
+      >
+        <Icon name={icon} size={22} />
+      </button>
+    );
+
   return (
-    <div className="flex min-w-0 flex-col gap-2">
-      <Photo
-        src={first?.url}
-        alt={name}
-        icon={type.icon}
-        iconSize={56}
-        tile={type.tile}
-        className="aspect-4/3 w-full rounded-card"
-      />
-      {rest.length > 0 && (
-        <ul className="no-scrollbar relative flex gap-2 overflow-x-auto">
-          {rest.map(({ id, url }, i) => (
-            <li key={id} className="shrink-0">
-              <a href={url} target="_blank" rel="noreferrer" aria-label={`Open photo ${i + 2}`}>
-                <Photo src={url} icon={type.icon} tile={type.tile} className="h-20 w-20 rounded-control" />
+    <div role="group" aria-label={`Photos of ${name}`} className="flex min-w-0 flex-col gap-2.5">
+      <div className="relative">
+        <ul
+          ref={strip}
+          onScroll={({ currentTarget: { scrollLeft, clientWidth } }) =>
+            clientWidth && setShown(Math.round(scrollLeft / clientWidth))
+          }
+          className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-card"
+        >
+          {photos.map(({ id, url }, i) => (
+            <li key={id} className="w-full shrink-0 snap-start snap-always">
+              <a href={url} target="_blank" rel="noreferrer" className="block -outline-offset-4">
+                <Photo
+                  src={url}
+                  alt={i ? `${name}, photo ${i + 1}` : name}
+                  icon={type.icon}
+                  iconSize={72}
+                  tile={type.tile}
+                  isMain={i === 0}
+                  className={shape}
+                />
               </a>
+            </li>
+          ))}
+        </ul>
+        {step('chevron_left', 'Previous photo', shown - 1, 'left-3')}
+        {step('chevron_right', 'Next photo', shown + 1, 'right-3')}
+        {photos.length > 1 && (
+          <span className="absolute right-3 bottom-3">
+            <Badge tone="leaf">
+              {shown + 1} / {photos.length}
+            </Badge>
+          </span>
+        )}
+      </div>
+      {photos.length > 1 && (
+        <ul className="no-scrollbar relative flex gap-2 overflow-x-auto p-0.5">
+          {photos.map(({ id, url }, i) => (
+            <li key={id} className="shrink-0">
+              <button
+                type="button"
+                aria-label={`Show photo ${i + 1}`}
+                aria-current={i === shown}
+                onClick={() => go(i)}
+                className={`block overflow-hidden rounded-control border-2 ${i === shown ? 'border-brand-green' : 'border-border'}`}
+              >
+                <Photo src={url} icon={type.icon} tile={type.tile} className="h-16 w-20" />
+              </button>
             </li>
           ))}
         </ul>

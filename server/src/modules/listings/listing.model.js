@@ -30,6 +30,13 @@ listingSchema.index({ ownerId: 1, createdAt: -1 });
 listingSchema.index({ type: 1, createdAt: -1 }); // the admin's lists
 listingSchema.index({ status: 1, updatedAt: 1 }); // the review queue
 
+/** Optional, so what was listed before these existed stays valid. */
+export const PRODUCT_CATEGORIES = Object.freeze([
+  ...['electronics', 'mobiles', 'appliances', 'furniture', 'vehicles', 'fashion'],
+  ...['books', 'sports', 'kids', 'other'],
+]);
+export const FURNISHING = Object.freeze(['furnished', 'semi', 'unfurnished']);
+
 export const LISTING_TYPES = Object.freeze(['product', 'bike', 'car', 'house']);
 export const Listing = mongoose.model('Listing', listingSchema);
 
@@ -37,14 +44,17 @@ const type = (name, fields) => Listing.discriminator(name, new mongoose.Schema(f
 
 export const Product = type('Product', {
   condition: { type: String, enum: ['new', 'like_new', 'good', 'fair'], required: true },
+  category: { type: String, enum: PRODUCT_CATEGORIES },
 });
-/** What bikes and cars share. Older ones have no brand, kind, or weekly and monthly price. */
+/** What bikes and cars share. Older ones have no brand, kind, terms, or price but the daily one. */
 const rental = (brands, kinds) => ({
   available: { type: Boolean, default: true },
   brand: { type: String, enum: brands },
   kind: { type: String, enum: kinds },
+  pricePerHour: rupees,
   pricePerWeek: rupees,
   pricePerMonth: rupees,
+  terms: text(500), // deposit, papers needed, fuel, helmets
 });
 export const Bike = type('Bike', rental(BIKE_BRANDS, BIKE_KINDS));
 export const Car = type('Car', {
@@ -56,5 +66,6 @@ export const Car = type('Car', {
 export const House = type('House', {
   kind: { type: String, enum: ['house', 'flat', 'room', 'hostel'], required: true },
   bedrooms: { type: Number, min: 0, max: 20 },
+  furnishing: { type: String, enum: FURNISHING },
   suits: { type: String, enum: ['family', 'bachelors', 'anyone'], default: 'anyone' },
 });

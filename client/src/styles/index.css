@@ -105,6 +105,8 @@
   --spacing-card-offer: 6.625rem;
   --spacing-card-update: 6.875rem; /* the least width of a What's Happening card: three fit a 390 phone */
   --spacing-card-update-tall: 11.5rem;
+  --spacing-feature: 14rem; /* a feature's photo heading, beside a mouse */
+  --spacing-pick: 14.5rem; /* a card in a sideways row: the next one always shows */
   --spacing-bar: calc(
     env(safe-area-inset-bottom) + 7rem
   ); /* room for the floating navigation at a page's end */

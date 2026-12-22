@@ -7,6 +7,8 @@ const VARIANTS = {
   /** A quiet button that is switched on, like Saved. */
   chosen: 'border border-border bg-surface text-coral-red hover:bg-surface-soft',
   soft: 'bg-tile-green text-brand-green-dark hover:bg-mint-hero',
+  /** On a dark photograph. */
+  bright: 'bg-lime-banner text-brand-green-deep hover:bg-mint-hero',
   danger: 'bg-coral-red text-surface hover:bg-coral-deep',
   text: 'text-ink-muted hover:text-ink',
   /** Sign-in pages: the main action, and the way to the other page. */

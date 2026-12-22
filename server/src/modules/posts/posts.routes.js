@@ -5,6 +5,7 @@ import { localityFilter, requiredText, searchFilter } from '../../utils/inputs.j
 import { pageField } from '../../utils/pages.js';
 import { requireUser } from '../auth/sessions.js';
 import { ownPhotos } from '../uploads/ownPhotos.js';
+import { POST_TOPICS } from './post.model.js';
 import { postBody } from './post.schema.js';
 import * as posts from './posts.service.js';
 
@@ -13,6 +14,8 @@ const listQuery = z.object({
   q: searchFilter,
   locality: localityFilter,
   author: objectId.optional(),
+  topic: z.enum(POST_TOPICS).optional(),
+  sort: z.enum(['newest', 'popular']).default('newest'),
 });
 const commentBody = z.strictObject({ text: requiredText(500, 'Write a comment') });
 

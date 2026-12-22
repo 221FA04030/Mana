@@ -1,6 +1,6 @@
 /** Label and value rows; a detail nobody gave is left out. */
 export const Facts = ({ rows }) => (
-  <dl className="divide-y divide-border rounded-card border border-border px-4">
+  <dl className="divide-y divide-border rounded-card border border-border bg-surface px-4">
     {rows
       .filter(([, value]) => value !== undefined && value !== null && value !== '')
       .map(([label, value]) => (

@@ -115,8 +115,8 @@ export const PROMOTION_KINDS = [
 
 /** The categories inside Rentals, which search and promotions name one by one. */
 const WITHIN_RENTALS = {
-  bikes: { path: '/rentals?type=bike', label: 'Bikes for Rent', icon: 'two_wheeler', tile: 'green' },
-  cars: { path: '/rentals?type=car', label: 'Cars for Rent', icon: 'directions_car', tile: 'green' },
+  bikes: { path: '/rentals?type=bike', label: 'Bike Rentals', icon: 'two_wheeler', tile: 'green' },
+  cars: { path: '/rentals?type=car', label: 'Car Rentals', icon: 'directions_car', tile: 'green' },
 };
 /** What the API calls a module, as the site shows it. */
 export const moduleOf = (key) =>

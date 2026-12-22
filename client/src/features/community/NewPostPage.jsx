@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/Button.jsx';
-import { Form, FormError, TextArea } from '../../components/Field.jsx';
+import { Form, FormError, Select, TextArea } from '../../components/Field.jsx';
 import { LocalitySelect } from '../../components/LocalitySelect.jsx';
 import { PhotoPicker } from '../../components/PhotoPicker.jsx';
+import { TOPICS } from '../../config/topics.js';
 import { apiSend } from '../../lib/api.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useAction, useAuthOptions } from '../auth/useAuth.js';
@@ -18,9 +19,14 @@ function PostForm({ user }) {
 
   function onSubmit(event) {
     event.preventDefault();
-    const { text, locality } = Object.fromEntries(new FormData(event.currentTarget));
+    const { text, locality, topic } = Object.fromEntries(new FormData(event.currentTarget));
     create.mutate(
-      { text, locality: locality || undefined, photoIds: photos.map((photo) => photo.id) },
+      {
+        text,
+        locality: locality || undefined,
+        topic: topic || undefined,
+        photoIds: photos.map((photo) => photo.id),
+      },
       { onSuccess: ({ data }) => navigate(`/posts/${data.id}`, { replace: true }) },
     );
   }
@@ -28,6 +34,12 @@ function PostForm({ user }) {
   return (
     <Form onSubmit={onSubmit}>
       <TextArea label="What's happening?" name="text" rows={5} maxLength={1000} error={textError} />
+      <Select
+        label="What is it about? (optional)"
+        name="topic"
+        options={{ '': 'Nothing in particular', ...TOPICS }}
+        defaultValue=""
+      />
       {options?.uploads && (
         <PhotoPicker purpose="post" max={4} photos={photos} onChange={setPhotos} onBusy={setUploading} />
       )}

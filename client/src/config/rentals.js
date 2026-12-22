@@ -4,9 +4,11 @@ import { LISTING_TYPES } from './listingTypes.js';
 export const RENTAL_TYPES = { bike: LISTING_TYPES.bike, car: LISTING_TYPES.car };
 export const isRental = (type) => Object.hasOwn(RENTAL_TYPES, type);
 
+/** How long: prices and their order then mean this length. A day unless another is chosen. */
+export const DURATIONS = { hour: 'Hourly', '': 'Daily', week: 'Weekly', month: 'Monthly' };
+
 /** What a filter may be on every rental; each category adds its own `filters`. */
 export const RENTAL_FILTERS = [
-  { name: 'duration', label: 'Rent by the', options: { '': 'Day', week: 'Week', month: 'Month' } },
   { name: 'available', label: 'Availability', options: { true: 'Available now' } },
 ];
 

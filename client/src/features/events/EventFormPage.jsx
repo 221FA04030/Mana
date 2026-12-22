@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Field, TextArea } from '../../components/Field.jsx';
+import { Field, Select, TextArea } from '../../components/Field.jsx';
 import { LocalitySelect } from '../../components/LocalitySelect.jsx';
 import { PhotoPicker, POSTER_HINT } from '../../components/PhotoPicker.jsx';
+import { EVENT_CATEGORIES } from '../../config/events.js';
 import { fromTimeBox, toTimeBox } from '../../lib/tenaliTime.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useAuthOptions } from '../auth/useAuth.js';
@@ -26,6 +27,7 @@ function EventForm({ event }) {
       ...raw,
       startsAt: fromTimeBox(raw.startsAt),
       endsAt: fromTimeBox(raw.endsAt),
+      category: raw.category || undefined,
       price: raw.price === '' ? undefined : Number(raw.price),
       photoIds: photos.map((photo) => photo.id),
     };
@@ -35,6 +37,12 @@ function EventForm({ event }) {
   return (
     <ReviewedForm save={save} isEditing={Boolean(event)} isUploading={isUploading} onSubmit={onSubmit}>
       <Field label="Event name" maxLength={100} {...bound('name')} />
+      <Select
+        label="Kind of event (optional)"
+        options={{ '': 'Choose', ...EVENT_CATEGORIES }}
+        {...bound('category')}
+        defaultValue={event?.category ?? ''}
+      />
       <Field
         label="Starts"
         type="datetime-local"

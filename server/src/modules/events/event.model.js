@@ -11,6 +11,11 @@ import {
 } from '../../db/fields.js';
 import { heroFields } from '../hero/hero.fields.js';
 
+/** Optional: what kind of event it is. */
+export const EVENT_CATEGORIES = Object.freeze([
+  ...['festival', 'culture', 'community', 'education', 'health', 'sports', 'market'],
+]);
+
 const eventSchema = new mongoose.Schema(
   {
     ownerId: person,
@@ -21,6 +26,7 @@ const eventSchema = new mongoose.Schema(
     venue: required(120),
     locality: required(60),
     organizer: text(80),
+    category: { type: String, enum: EVENT_CATEGORIES },
     price: rupees, // 0 is free; missing means not stated
     registrationUrl: { type: String, match: /^https:\/\//, maxlength: 500 },
     phone: { type: String, match: /^\+\d{8,15}$/ },

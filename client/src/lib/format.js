@@ -23,6 +23,9 @@ const eventTime = new Intl.DateTimeFormat('en-US', { ...IST, hour: 'numeric', mi
 export const formatEventTime = (iso) =>
   `${eventDay.format(new Date(iso))} · ${eventTime.format(new Date(iso))}`;
 
+/** "6:00 PM", in Tenali's time zone. */
+export const formatTime = (iso) => eventTime.format(new Date(iso));
+
 /** "Dec 26", in Tenali's time zone. */
 export const formatShortDay = (iso) => eventDay.format(new Date(iso));
 

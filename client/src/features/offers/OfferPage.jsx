@@ -1,4 +1,5 @@
 import { useParams } from 'react-router-dom';
+import { BackButton } from '../../components/BackButton.jsx';
 import { Badge } from '../../components/Badge.jsx';
 import { Button } from '../../components/Button.jsx';
 import { ContactLinks } from '../../components/ContactLinks.jsx';
@@ -120,6 +121,7 @@ export function OfferPage() {
   usePageTitle(offer.data?.title ?? 'Offer');
   return (
     <Page width="reading">
+      <BackButton to="/offers" />
       <DetailState
         query={offer}
         icon="campaign"

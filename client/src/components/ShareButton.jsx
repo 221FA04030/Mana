@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Button } from './Button.jsx';
+import { Icon } from './Icon.jsx';
 
 /** The phone's own share sheet where there is one; otherwise copies the link. */
-export function ShareButton({ title, path }) {
+export function ShareButton({ title, path, look = { variant: 'quiet' } }) {
   const [note, setNote] = useState('');
 
   async function share() {
@@ -22,7 +23,8 @@ export function ShareButton({ title, path }) {
 
   return (
     <span className="inline-flex flex-wrap items-center">
-      <Button onClick={share} variant="quiet">
+      <Button onClick={share} {...look}>
+        <Icon name="share" size={16} />
         Share
       </Button>
       <span role="status" className="text-small font-semibold break-all not-empty:ml-2 text-brand-green">

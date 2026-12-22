@@ -11,6 +11,8 @@ const files = import.meta.glob('../assets/photos/*.{avif,webp}', {
 
 const BY_SA_4 = { license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' };
 const BY_SA_3 = { license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/' };
+/** The camera's owner gave these to everyone: no credit is asked for, and we name the source all the same. */
+const FREE = { license: 'Public domain', licenseUrl: 'https://creativecommons.org/public-domain/' };
 const commons = (file) => `https://commons.wikimedia.org/wiki/File:${file}`;
 
 export const PHOTOS = {
@@ -77,6 +79,54 @@ export const PHOTOS = {
     ratio: 4 / 3,
     ...BY_SA_3,
   },
+  laptop: {
+    alt: 'A laptop on a wooden desk',
+    title: 'Desk, laptop, working, technology',
+    source: commons('Desk-laptop-working-technology_(24299511976).jpg'),
+    widths: [480, 960],
+    ratio: 16 / 10,
+    ...FREE,
+  },
+  motorcycle: {
+    alt: 'A Royal Enfield Himalayan on a country road',
+    title: 'Royal Enfield Himalayan',
+    source: commons('Royal_Enfield_Himalayan_DB2K5442.jpg'),
+    widths: [480, 960],
+    ratio: 16 / 10,
+    ...FREE,
+  },
+  car: {
+    alt: 'A grey seven-seater car parked on a street',
+    title: 'Toyota Kijang Innova',
+    source: commons('Toyota_Kijang_Innova_(First_Generation).jpg'),
+    widths: [480, 960],
+    ratio: 16 / 10,
+    ...FREE,
+  },
+  'living-room': {
+    alt: 'A furnished living room with a sofa and bookshelves',
+    title: 'Furnished living room',
+    source: commons('Furnished_living_room._(Unsplash).jpg'),
+    widths: [480, 960],
+    ratio: 16 / 10,
+    ...FREE,
+  },
+  'pani-puri': {
+    alt: 'Pani puri and chaat at a street stall',
+    title: 'Pani Puri in street',
+    source: commons('Pani_Puri_in_street_r.jpg'),
+    widths: [480, 960],
+    ratio: 16 / 10,
+    ...FREE,
+  },
+  'hotel-lobby': {
+    alt: 'A hotel lobby with a chandelier',
+    title: 'Lobby at Hotel Martinez',
+    source: commons('Lobby_at_Hotel_Martinez.jpg'),
+    widths: [480, 960],
+    ratio: 16 / 10,
+    ...FREE,
+  },
 };
 
 const fileOf = (name, width, format) => files[`../assets/photos/${name}-${width}.${format}`];
@@ -103,7 +153,9 @@ export const HOME_PHOTOS = [
 /** What an <img> needs: a srcset per format, and the size that keeps its place while it loads. */
 export function photoSources(name) {
   const { widths, ratio } = PHOTOS[name];
-  const srcSet = (format) => widths.map((w) => `${fileOf(name, w, format)} ${w}w`).join(', ');
+  /** The newer photographs are kept in one format only. */
+  const srcSet = (format) =>
+    fileOf(name, widths[0], format) && widths.map((w) => `${fileOf(name, w, format)} ${w}w`).join(', ');
   const largest = widths.at(-1);
   return {
     avif: srcSet('avif'),

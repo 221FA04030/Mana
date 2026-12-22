@@ -11,7 +11,7 @@ import {
   searchFilter,
 } from '../../utils/inputs.js';
 import { pageField } from '../../utils/pages.js';
-import { LISTING_TYPES } from './listing.model.js';
+import { FURNISHING, LISTING_TYPES, PRODUCT_CATEGORIES } from './listing.model.js';
 import { BIKE_BRANDS, BIKE_KINDS, CAR_BRANDS, CAR_KINDS, PRICE_FOR } from './rentals.js';
 
 const CONDITIONS = ['new', 'like_new', 'good', 'fair'];
@@ -36,8 +36,10 @@ const rental = (brands, kinds) => ({
   available: z.boolean().default(true),
   brand: z.enum(brands, 'Choose the brand').optional(),
   kind: z.enum(kinds, 'Choose the type').optional(),
+  pricePerHour: price.optional(),
   pricePerWeek: price.optional(),
   pricePerMonth: price.optional(),
+  terms: optionalText(500),
 });
 
 /** Strict, so a field that belongs to another type (or to nobody) is refused. */
@@ -48,6 +50,7 @@ export const listingBody = z.discriminatedUnion(
       type: z.literal('product'),
       ...common,
       condition: z.enum(CONDITIONS, 'Choose the condition'),
+      category: z.enum(PRODUCT_CATEGORIES, 'Choose a category').optional(),
     }),
     z.strictObject({ type: z.literal('bike'), ...common, ...rental(BIKE_BRANDS, BIKE_KINDS) }),
     z.strictObject({
@@ -67,6 +70,7 @@ export const listingBody = z.discriminatedUnion(
       ...common,
       kind: z.enum(HOUSE_KINDS, 'Choose what it is'),
       bedrooms: z.number().int().min(0).max(20, 'At most 20 bedrooms').optional(),
+      furnishing: z.enum(FURNISHING, 'Choose how it is furnished').optional(),
       suits: z.enum(['family', 'bachelors', 'anyone'], 'Choose who it suits'),
     }),
   ],
@@ -85,6 +89,9 @@ export const listQuery = z.object({
   minPrice: amount,
   maxPrice: amount,
   condition: z.enum(CONDITIONS).optional(),
+  category: z.enum(PRODUCT_CATEGORIES).optional(),
+  furnishing: z.enum(FURNISHING).optional(),
+  minBedrooms: z.coerce.number().int().min(1).max(20).optional(),
   kind: z.enum([...HOUSE_KINDS, ...BIKE_KINDS, ...CAR_KINDS]).optional(),
   brand: z.enum([...new Set([...BIKE_BRANDS, ...CAR_BRANDS])]).optional(),
   available: z.literal('true').optional(),

@@ -14,30 +14,63 @@ const KNOWN_FOR = {
   hint: 'For example: Punugulu',
 };
 
+export const AMENITIES = {
+  wifi: { label: 'Wi-Fi', icon: 'wifi' },
+  ac: { label: 'AC', icon: 'ac_unit' },
+  parking: { label: 'Parking', icon: 'local_parking' },
+  hot_water: { label: 'Hot water', icon: 'shower' },
+  tv: { label: 'TV', icon: 'tv' },
+  restaurant: { label: 'Restaurant', icon: 'restaurant' },
+  breakfast: { label: 'Breakfast', icon: 'local_cafe' },
+  power_backup: { label: 'Power backup', icon: 'bolt' },
+  lift: { label: 'Lift', icon: 'elevator' },
+};
+const AMENITY_NAMES = Object.fromEntries(Object.entries(AMENITIES).map(([key, { label }]) => [key, label]));
+const PER_PERSON = [
+  { name: 'priceFrom', label: 'Cost for one from (₹, optional)', type: 'number' },
+  { name: 'priceTo', label: 'Up to, for one (₹, optional)', type: 'number' },
+];
+
 export const PLACE_TYPES = {
   'street-food': {
     path: '/street-food',
     title: 'Street Food in Tenali',
+    about: 'Punugulu, chaat, bajji and the stalls people queue for.',
+    photo: 'pani-puri',
+    noun: 'street food',
+    popular: 'Popular street food',
+    price: 'for one',
     action: 'Add a food stall',
     icon: 'ramen_dining',
     tile: 'red',
     categoryHint: 'For example: Tiffins, Chaat, Bajji stall',
     empty: 'No street food here yet',
-    fields: [KNOWN_FOR, ADDRESS, PHONE],
+    fields: [KNOWN_FOR, ...PER_PERSON, ADDRESS, PHONE],
   },
   restaurant: {
     path: '/restaurants',
     title: 'Restaurants in Tenali',
+    about: 'Andhra meals, biryani, tiffin centres and bakeries around town.',
+    photo: 'meals',
+    noun: 'restaurants',
+    popular: 'Top rated restaurants',
+    price: 'for one',
     action: 'Add a restaurant',
     icon: 'restaurant',
     tile: 'red',
     categoryHint: 'For example: Andhra Dining, Bakery',
     empty: 'No restaurants here yet',
-    fields: [KNOWN_FOR, ADDRESS, PHONE],
+    fields: [KNOWN_FOR, ...PER_PERSON, ADDRESS, PHONE],
   },
   hotel: {
     path: '/hotels',
     title: 'Hotels in Tenali',
+    about: 'Hotels, lodges and guest houses, with prices for the night.',
+    photo: 'hotel-lobby',
+    noun: 'hotels',
+    popular: 'Guests like these',
+    price: 'a night',
+    filters: [{ name: 'amenity', label: 'Must have', options: AMENITY_NAMES }],
     action: 'Add a hotel',
     icon: 'hotel',
     tile: 'blue',
@@ -46,6 +79,7 @@ export const PLACE_TYPES = {
     fields: [
       { name: 'priceFrom', label: 'Rooms from, per night (₹, optional)', type: 'number' },
       { name: 'priceTo', label: 'Up to, per night (₹, optional)', type: 'number' },
+      { name: 'amenities', label: 'What it has', options: AMENITY_NAMES, kind: 'many' },
       ADDRESS,
       PHONE,
     ],
@@ -53,6 +87,10 @@ export const PLACE_TYPES = {
   service: {
     path: '/services',
     title: 'Services in Tenali',
+    about: 'Electricians, plumbers, tutors and others you can call.',
+    photo: 'bose-road',
+    noun: 'services',
+    popular: 'Top rated',
     action: 'Offer a service',
     icon: 'handyman',
     tile: 'blue',
@@ -66,6 +104,10 @@ export const PLACE_TYPES = {
   business: {
     path: '/businesses',
     title: 'Businesses in Tenali',
+    about: 'Shops and businesses around town, and how to reach them.',
+    photo: 'market',
+    noun: 'businesses',
+    popular: 'Top rated',
     action: 'Add a business',
     icon: 'storefront',
     tile: 'green',

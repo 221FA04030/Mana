@@ -11,6 +11,7 @@ import {
   webAddress,
 } from '../../utils/inputs.js';
 import { pageField } from '../../utils/pages.js';
+import { EVENT_CATEGORIES } from './event.model.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -26,6 +27,7 @@ export const eventBody = z
     venue: requiredText(120, 'Enter the venue', 2),
     locality,
     organizer: optionalText(80),
+    category: z.enum(EVENT_CATEGORIES, 'Choose what kind it is').optional(),
     price: z.number().int('Use whole rupees').min(0).max(MAX_PRICE, 'That price is too high').optional(),
     registrationUrl: webAddress,
     phone: optionalPhone,
@@ -45,4 +47,5 @@ export const listQuery = z.object({
   locality: localityFilter,
   when: z.enum(['today', 'week', 'month']).optional(),
   price: z.enum(['free']).optional(),
+  category: z.enum(EVENT_CATEGORIES).optional(),
 });

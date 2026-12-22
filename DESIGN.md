@@ -40,27 +40,36 @@ All in `client/src/styles/index.css`. Nothing else decides a colour, size, corne
 
 In `client/src/components`. Use these; do not redraw them on a page.
 
-| Need                                     | Component                                                                                            |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Page frame, item page, written text      | `Page`, `DetailLayout`, `Description`                                                                |
-| Headings; heading with an action         | `PageHeading`, `SectionHeading`; `PageTop`                                                           |
-| Any button or link that looks like one   | `Button` (`primary`, `quiet`, `chosen`, `soft`, `danger`, `text`; `sm`, `md`, `lg`; `isBusy`)        |
-| A link in text                           | `TextLink`                                                                                           |
-| Forms                                    | `Form`, `Field`, `Select`, `TextArea`, `LocalitySelect`, `PasswordField`, `PhotoPicker`, `FormError` |
-| Cards                                    | `ContentCard` or the kind's own card; `CardLink` and `cardClass` for a new kind                      |
-| Category links                           | `IconLinkCard`, `IconTile`                                                                           |
-| Badge, rating, one-line message          | `Badge`, `Rating`, `Notice`                                                                          |
-| Sideways row of cards on Home            | `Rail`, moved only by the person; the next card always shows                                         |
-| Tabs, filters                            | `TypeTabs` (`tabClass`), `Filters`                                                                   |
-| Loading, empty page, empty part, failure | `Skeleton`, `Spinner`, `StateCard`, `EmptyNote`, `LoadError`                                         |
-| Card columns                             | `CARD_GRID`, `WIDE_GRID`, `COMPACT_GRID`                                                             |
-| Icons                                    | `Icon` only (Material Symbols). No typed symbols                                                     |
+| Need                                     | Component                                                                                                          |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Page frame, item page, written text      | `Page`, `DetailLayout`, `Description`                                                                              |
+| Headings; heading with an action         | `PageHeading`, `SectionHeading`; `PageTop`                                                                         |
+| Any button or link that looks like one   | `Button` (`primary`, `quiet`, `chosen`, `soft`, `danger`, `text`, `bright` on a photo; `sm`, `md`, `lg`; `isBusy`) |
+| A link in text                           | `TextLink`                                                                                                         |
+| Forms                                    | `Form`, `Field`, `Select`, `TextArea`, `CheckGroup`, `LocalitySelect`, `PasswordField`, `PhotoPicker`, `FormError` |
+| Cards                                    | `ContentCard` or the kind's own card; `CardLink` and `cardClass` for a new kind                                    |
+| Category links                           | `IconLinkCard`, `IconTile`                                                                                         |
+| Badge, rating, one-line message          | `Badge`, `Rating`, `Notice`                                                                                        |
+| Sideways row of cards on Home            | `Rail`, moved only by the person; the next card always shows                                                       |
+| Top of a feature's list page             | `FeatureHead`: photo, title, one line, main action and the way back                                                |
+| Way back on an item's page               | `BackButton`: where the person came from, or the item's own list                                                   |
+| Search, filters, order                   | `Filters` (search box, filter dialog, chosen filters), `ListHead`                                                  |
+| One choice from a row                    | `Chips` (`pill` or `tile`), `TypeTabs` between pages                                                               |
+| Sideways row of what stands out          | `PickRail`; it is simply not there when it has nothing to show                                                     |
+| An item's main facts                     | `SpecTiles`, then `Facts`; parts of the page are `Part`                                                            |
+| An item's photos; no photo               | `Gallery`; `NoPhoto`, which is plainly a sign and never a stock picture                                            |
+| Loading, empty page, empty part, failure | `Skeleton`, `Spinner`, `StateCard`, `EmptyNote`, `LoadError`                                                       |
+| Card columns                             | `CARD_GRID`, `WIDE_GRID`, `COMPACT_GRID`                                                                           |
+| Icons                                    | `Icon` only (Material Symbols). No typed symbols                                                                   |
 
 The sign-in, sign-up and password pages stand outside the main layout (`AuthLayout`) and use one size up:
 `<PageHeading size="lg">`, `AuthInput`, `<Button variant="leaf" size="xl">`. Nothing else does. They carry the ManaTenali
 brand (`AuthBranding`) and artwork in layers (`AuthBackground`, files in `client/src/assets/auth`): sky, leaves, clock tower
 and trees, a white wave, and the town along the foot. The artwork is decoration, sized from the screen by the `auth-*`
 utilities, and never covers the form. The 👋 in the heading is the one emoji.
+
+Nothing is booked or paid on ManaTenali. Pages for bikes, cars and hotels say so and lead to a phone number; never add a
+button that looks as if it books.
 
 One primary button per view. A submit button is `lg`. A new variant goes into the component, never onto a page.
 

@@ -1,12 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Author } from '../../components/Author.jsx';
+import { BackButton } from '../../components/BackButton.jsx';
+import { Badge } from '../../components/Badge.jsx';
 import { ConfirmButton } from '../../components/ConfirmButton.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { FormError } from '../../components/Field.jsx';
 import { Description, Page } from '../../components/Page.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
 import { ShareButton } from '../../components/ShareButton.jsx';
+import { cardClass } from '../../components/surfaces.js';
+import { TOPICS } from '../../config/topics.js';
 import { apiGet, apiSend } from '../../lib/api.js';
 import { joinParts, timeAgo } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
@@ -20,8 +24,11 @@ function Post({ post }) {
   const remove = useAction(() => apiSend('DELETE', `/posts/${post.id}`), { refresh: [['posts'], ['home']] });
   return (
     <>
-      <article className="flex flex-col gap-3">
-        <Author person={post.author} note={joinParts(post.locality, timeAgo(post.createdAt))} />
+      <article className={`flex flex-col gap-3 p-4 ${cardClass}`}>
+        <div className="flex items-start justify-between gap-2">
+          <Author person={post.author} note={joinParts(post.locality, timeAgo(post.createdAt))} />
+          {TOPICS[post.topic] && <Badge tone="green">{TOPICS[post.topic]}</Badge>}
+        </div>
         <Description>{post.text}</Description>
         {post.photos.map(({ id, url }, i) => (
           <img
@@ -66,6 +73,7 @@ export function PostPage() {
   usePageTitle(post.data ? `Post by ${post.data.author.name}` : 'Post');
   return (
     <Page width="reading">
+      <BackButton to="/community" />
       <h1 className="sr-only">Post</h1>
       <DetailState
         query={post}
