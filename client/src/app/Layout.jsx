@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useMatch } from 'react-router-dom';
 import { BottomNav } from '../components/BottomNav.jsx';
 import { Header } from '../components/Header.jsx';
 import { SampleNotice } from '../components/SampleNotice.jsx';
@@ -14,6 +14,7 @@ function useScrollToTop() {
 
 export function Layout() {
   useScrollToTop();
+  const isHome = Boolean(useMatch('/'));
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -26,11 +27,14 @@ export function Layout() {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-page flex-1 pt-3 pb-bar outline-none lg:pb-12"
+        className={`w-full flex-1 outline-none ${isHome ? 'flex flex-col' : 'mx-auto max-w-page pt-3 pb-bar lg:pb-12'}`}
       >
-        <div className="px-4 pb-4 empty:hidden">
-          <SampleNotice />
-        </div>
+        {/* Home paints its own ground from edge to edge, so it places this itself. */}
+        {!isHome && (
+          <div className="px-4 pb-4 empty:hidden">
+            <SampleNotice />
+          </div>
+        )}
         <Outlet />
       </main>
       <BottomNav />

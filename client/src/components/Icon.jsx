@@ -44,9 +44,12 @@ import lockReset from '@material-symbols/svg-400/outlined/lock_reset.svg?raw';
 import logout from '@material-symbols/svg-400/outlined/logout.svg?raw';
 import mail from '@material-symbols/svg-400/outlined/mail.svg?raw';
 import menu from '@material-symbols/svg-400/outlined/menu.svg?raw';
+import mic from '@material-symbols/svg-400/outlined/mic-fill.svg?raw';
+import moreHoriz from '@material-symbols/svg-400/outlined/more_horiz.svg?raw';
 import monitoring from '@material-symbols/svg-400/outlined/monitoring.svg?raw';
 import notifications from '@material-symbols/svg-400/outlined/notifications.svg?raw';
 import pause from '@material-symbols/svg-400/outlined/pause-fill.svg?raw';
+import percentDiscount from '@material-symbols/svg-400/outlined/percent_discount-fill.svg?raw';
 import personFill from '@material-symbols/svg-400/outlined/person-fill.svg?raw';
 import person from '@material-symbols/svg-400/outlined/person.svg?raw';
 import personAdd from '@material-symbols/svg-400/outlined/person_add.svg?raw';
@@ -119,9 +122,12 @@ const SOURCES = {
   logout,
   mail,
   menu,
+  mic,
   monitoring,
+  more_horiz: moreHoriz,
   notifications,
   pause,
+  percent_discount: percentDiscount,
   person,
   person_add: personAdd,
   person_fill: personFill,

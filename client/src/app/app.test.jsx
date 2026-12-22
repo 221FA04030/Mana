@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, matchRoutes, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -33,13 +33,14 @@ function open(path, fetchMock, options = null, hero = []) {
 }
 
 describe('Home', () => {
-  it('shows the sections in the reference order, with real API data', async () => {
+  it('shows its sections in order, with real API data', async () => {
     open('/', homeIs(sampleHome()));
     await screen.findByText('Royal Enfield 350');
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(headings).toEqual([
-      'Community Around You',
+      'Discover Tenali',
       'Featured in Tenali',
+      'Community Around You',
       'Buy & Sell in Tenali',
       'Find Your Ride',
       'Find Your Next Home',
@@ -60,7 +61,7 @@ describe('Home', () => {
   it('says so when a section is empty, and still opens its page', async () => {
     const { user, router } = open('/', homeIs({}));
     expect(await screen.findByText('Nothing for sale yet.')).toBeInTheDocument();
-    await user.click(screen.getByRole('link', { name: 'Restaurants' }));
+    await user.click(screen.getByRole('link', { name: 'Food' }));
     expect(router.state.location.pathname).toBe('/restaurants');
   });
 
@@ -79,7 +80,7 @@ describe('Home', () => {
     const fetchMock = vi.fn(async () => json({ error: { message: 'Not found' } }, 404));
     const { user } = open('/', fetchMock);
     expect(await screen.findByRole('alert')).toHaveTextContent("Local listings didn't load");
-    expect(screen.getByRole('link', { name: 'Restaurants' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Food' })).toBeInTheDocument();
     fetchMock.mockImplementation(homeIs(sampleHome()));
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Royal Enfield 350')).toBeInTheDocument();
@@ -104,10 +105,18 @@ describe('Home', () => {
     for (const to of seeAll) expect(main.querySelector(`section a[href="${to}"]`)).toBeInTheDocument();
   });
 
-  it('shows running promotions, and no empty section without them', async () => {
+  it('features advertisements, businesses, rentals, events and offers in turn, and no empty section without them', async () => {
     open('/', homeIs(sampleHome()));
     const promos = await screen.findByRole('region', { name: 'Featured in Tenali' });
-    expect(within(promos).getAllByRole('link')).toHaveLength(4);
+    const links = await within(promos).findAllByRole('link');
+    expect(links.slice(0, 5).map((a) => a.getAttribute('href'))).toEqual([
+      '/offers/b1',
+      '/places/z1',
+      '/listings/r1',
+      '/events/e1',
+      '/offers/o1',
+    ]);
+    expect(links).toHaveLength(10); // 4 advertisements, 1 business, 3 rentals, 1 event, 1 offer
     cleanup();
     open('/', homeIs({}));
     await screen.findByText('No posts yet.');
@@ -124,20 +133,67 @@ describe('Home', () => {
   it('has one Rentals shortcut instead of bikes and cars', async () => {
     open('/', homeIs({}));
     const shortcuts = await screen.findByRole('navigation', { name: 'Categories' });
-    expect(within(shortcuts).getByRole('link', { name: 'Rentals' })).toHaveAttribute('href', '/rentals');
-    expect(within(shortcuts).queryByRole('link', { name: /bike|car/i })).not.toBeInTheDocument();
+    expect(within(shortcuts).getByRole('link', { name: 'Bike & Car Rentals' })).toHaveAttribute(
+      'href',
+      '/rentals',
+    );
+    expect(within(shortcuts).getAllByRole('link', { name: /bike|car/i })).toHaveLength(1);
   });
 
-  it('has eight shortcuts, and every category in the menu', async () => {
+  it('has nine shortcuts with All chosen, and every category in the menu', async () => {
     const { user, router } = open('/', homeIs({}));
     const shortcuts = await screen.findByRole('navigation', { name: 'Categories' });
-    expect(within(shortcuts).getAllByRole('link')).toHaveLength(8);
+    const links = within(shortcuts).getAllByRole('link');
+    expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['All', '/'],
+      ['Food', '/restaurants'],
+      ['Bike & Car Rentals', '/rentals'],
+      ['Buy & Sell', '/marketplace'],
+      ['Events', '/events'],
+      ['Offers', '/offers'],
+      ['Services', '/services'],
+      ['Community', '/community'],
+      ['More', '/explore'],
+    ]);
+    expect(links.filter((a) => a.getAttribute('aria-current')).map((a) => a.textContent)).toEqual(['All']);
     await user.click(screen.getByRole('button', { name: 'Menu' }));
     const menu = screen.getByRole('dialog', { name: 'Menu' });
     for (const { label } of MODULES) expect(within(menu).getByRole('link', { name: label })).toBeVisible();
     await user.click(within(menu).getByRole('link', { name: 'Services' }));
     expect(router.state.location.pathname).toBe('/services');
     await waitFor(() => expect(menu).not.toHaveAttribute('open'));
+  });
+
+  it('has a photo card for each main part, and a way to all of them', async () => {
+    open('/', homeIs({}));
+    const cards = await screen.findByRole('navigation', { name: 'Explore by category' });
+    expect(
+      within(cards)
+        .getAllByRole('link')
+        .map((a) => a.getAttribute('href')),
+    ).toEqual([
+      '/restaurants',
+      '/rentals',
+      '/marketplace',
+      '/houses',
+      '/promotions',
+      '/businesses',
+      '/services',
+      '/community',
+    ]);
+    const discover = screen.getByRole('region', { name: 'Discover Tenali' });
+    expect(within(discover).getByRole('link', { name: 'Explore' })).toHaveAttribute('href', '/explore');
+  });
+
+  it('leaves out what an administrator switched off, and Food goes to the half still on', async () => {
+    const switchedOff = ['restaurants', 'events', 'houses'];
+    open('/', homeIs({}), { uploads: false, sample: false, switchedOff });
+    const shortcuts = await screen.findByRole('navigation', { name: 'Categories' });
+    await waitFor(() =>
+      expect(within(shortcuts).queryByRole('link', { name: 'Events' })).not.toBeInTheDocument(),
+    );
+    expect(within(shortcuts).getByRole('link', { name: 'Food' })).toHaveAttribute('href', '/street-food');
+    expect(screen.queryByRole('link', { name: /House Rentals/ })).not.toBeInTheDocument();
   });
 
   it('likes a post without leaving Home; an older API without likes still shows the number', async () => {
@@ -218,7 +274,8 @@ describe('Home hero', () => {
     const [banner] = sampleHome().banners;
     open('/', homeIs(sampleHome()), null, [{ ...SLIDES[2], id: banner.id }]);
     const below = await screen.findByRole('region', { name: 'Featured in Tenali' });
-    expect(within(below).getAllByRole('link')).toHaveLength(3);
+    expect(await within(below).findAllByRole('link')).toHaveLength(9);
+    expect(within(below).queryByText(banner.title)).not.toBeInTheDocument();
   });
 
   it('moves on by itself until paused', async () => {
@@ -268,6 +325,52 @@ describe('Locality', () => {
     await waitFor(() => expect(fetchMock.mock.lastCall[0]).toBe('/api/v1/home?locality=Kothapet'));
     expect(screen.getByText('Kothapet · Tenali, AP')).toBeInTheDocument();
     expect(localStorage.getItem('mana.locality')).toBe('Kothapet');
+  });
+});
+
+describe('Voice search', () => {
+  let heard;
+  class Recognition {
+    constructor() {
+      heard = this;
+    }
+    start() {}
+    stop() {
+      this.onend();
+    }
+    abort() {}
+  }
+
+  it('searches for what was said', async () => {
+    vi.stubGlobal('webkitSpeechRecognition', Recognition);
+    const { user, router } = open('/', homeIs({}));
+    const mic = await screen.findByRole('button', { name: 'Search by voice' });
+    await user.click(mic);
+    expect(mic).toHaveAttribute('aria-pressed', 'true');
+    act(() => {
+      heard.onresult({ results: [[{ transcript: 'Biryani near me.' }]] });
+      heard.onend();
+    });
+    await waitFor(() => expect(router.state.location.search).toBe('?q=Biryani%20near%20me'));
+    expect(screen.getByRole('searchbox')).toHaveValue('Biryani near me');
+  });
+
+  it('says what to do when the microphone is not allowed', async () => {
+    vi.stubGlobal('webkitSpeechRecognition', Recognition);
+    const { user } = open('/', homeIs({}));
+    await user.click(await screen.findByRole('button', { name: 'Search by voice' }));
+    act(() => {
+      heard.onerror({ error: 'not-allowed' });
+      heard.onend();
+    });
+    expect(screen.getByText(/Allow the microphone/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Search by voice' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('is left out where the browser cannot listen', async () => {
+    open('/', homeIs({}));
+    await screen.findByRole('searchbox');
+    expect(screen.queryByRole('button', { name: 'Search by voice' })).not.toBeInTheDocument();
   });
 });
 

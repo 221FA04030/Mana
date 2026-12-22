@@ -6,6 +6,7 @@ import { Photo } from '../../../components/Photo.jsx';
 import { SitePhoto } from '../../../components/SitePhoto.jsx';
 import { formatEventTime, joinParts } from '../../../lib/format.js';
 import { useHero } from '../useHero.js';
+import { bannerFrame, bannerWords } from './banner.js';
 
 const EVERY_MS = 5000;
 const RESUME_AFTER_MS = 6000;
@@ -18,23 +19,19 @@ const TYPES = {
   offer: { label: 'Offer', page: '/offers/', icon: 'sell', tile: 'green' },
   ad: { label: 'Ad', page: '/offers/', icon: 'campaign', tile: 'blue' },
 };
-const FRAME =
-  'relative mx-4 aspect-hero overflow-hidden rounded-card bg-tile-gray shadow-card md:aspect-hero-wide';
-const SHADE =
-  'absolute inset-0 flex flex-col justify-end bg-linear-to-t from-ink/85 via-ink/40 to-transparent p-4';
 
 /** Shown only while there is nothing to promote, or when it cannot be loaded. */
 const GandhiChowk = () => (
-  <section aria-label="Around Tenali" className={FRAME}>
+  <section aria-label="Around Tenali" className={bannerFrame}>
     <SitePhoto
       name="gandhi-chowk"
       isMain
       sizes="(min-width: 64rem) 62rem, calc(100vw - 2rem)"
       className="h-full w-full"
     />
-    <div className={SHADE}>
-      <p className="text-headline leading-tight font-extrabold text-surface">Gandhi Chowk</p>
-      <p className="mt-0.5 text-small font-medium text-surface">Shops and traffic around the statues</p>
+    <div className={`${bannerWords} justify-end`}>
+      <p className="text-headline leading-tight font-extrabold">Gandhi Chowk</p>
+      <p className="mt-0.5 text-small font-medium text-mint-top">Shops and traffic around the statues</p>
     </div>
   </section>
 );
@@ -45,18 +42,25 @@ function Slide({ slide, isMain, isOnly, ...rest }) {
   return (
     <div className="relative h-full w-full shrink-0 snap-start snap-always" {...rest}>
       <Link to={page + slide.id} draggable={false} className="block h-full -outline-offset-4">
-        <Photo src={slide.imageUrl} icon={icon} tile={tile} isMain={isMain} className="h-full w-full" />
-        <span className={`${SHADE} ${isOnly ? '' : 'pr-18 pb-8'}`}>
-          <span className="absolute top-3 left-3">
-            <Badge tone="dark" caps>
+        {/* The words keep the green third; the picture has the rest, so a poster is not written over. */}
+        <Photo
+          src={slide.imageUrl}
+          icon={icon}
+          tile={tile}
+          isMain={isMain}
+          className="ml-auto h-full w-3/4"
+        />
+        <span className={`${bannerWords} justify-end ${isOnly ? '' : 'pb-8 md:pb-8'}`}>
+          <span className="absolute top-3 left-4 md:left-8">
+            <Badge tone="lime" caps>
               {label}
             </Badge>
           </span>
-          <span className="line-clamp-1 text-headline leading-tight font-extrabold break-words text-surface xs:line-clamp-2">
+          <span className="line-clamp-1 w-3/5 text-headline leading-tight font-extrabold break-words xs:line-clamp-2">
             {slide.title}
           </span>
-          <span className="mt-0.5 line-clamp-1 text-small font-medium text-surface">{text}</span>
-          <span className="mt-2 max-w-full self-start truncate rounded-full bg-surface px-3 py-1 text-small font-bold text-brand-green-dark">
+          <span className="mt-0.5 line-clamp-1 w-3/5 text-small font-medium text-mint-top">{text}</span>
+          <span className="mt-2 max-w-3/5 self-start truncate rounded-full bg-lime-banner px-3 py-1 text-small font-bold text-forest">
             {slide.cta}
           </span>
         </span>
@@ -68,7 +72,7 @@ function Slide({ slide, isMain, isOnly, ...rest }) {
 /** Home's hero: approved events, offers and advertisements, as the server orders them. */
 export function HeroCarousel() {
   const { data, isPending } = useHero();
-  if (isPending) return <div aria-hidden="true" className={FRAME} />;
+  if (isPending) return <div aria-hidden="true" className={bannerFrame} />;
   if (!data?.length) return <GandhiChowk />;
   // Different slides start afresh; the same ones, loaded again, stay where they are.
   return <Slides key={data.map(({ id }) => id).join()} slides={data} />;
@@ -148,7 +152,7 @@ function Slides({ slides }) {
     <section
       aria-roledescription="carousel"
       aria-label="Events and promotions"
-      className={FRAME}
+      className={bannerFrame}
       onPointerEnter={(e) => e.pointerType === 'mouse' && hold()}
       onPointerLeave={(e) => e.pointerType === 'mouse' && letGo(0)}
     >
@@ -181,7 +185,10 @@ function Slides({ slides }) {
       </div>
       {hasMany && (
         <>
-          <div aria-hidden="true" className="pointer-events-none absolute bottom-3 left-4 flex gap-1.5">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-3 left-4 flex gap-1.5 md:left-8"
+          >
             {slides.map(({ id }, i) => (
               <span
                 key={id}
@@ -194,7 +201,7 @@ function Slides({ slides }) {
             type="button"
             aria-label={isPlaying ? 'Pause slides' : 'Play slides'}
             onClick={() => setPlaying(!isPlaying)}
-            className="absolute right-3 bottom-3 inline-flex h-control w-control items-center justify-center rounded-full bg-surface/25 text-surface backdrop-blur-sm transition active:scale-95"
+            className="absolute right-3 bottom-3 inline-flex h-control w-control items-center justify-center rounded-full bg-forest/60 text-surface backdrop-blur-sm transition active:scale-95"
           >
             <Icon name={isPlaying ? 'pause' : 'play_arrow'} size={22} />
           </button>

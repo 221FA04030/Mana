@@ -4,8 +4,14 @@ import { useAuthOptions } from './useAuth.js';
 /** Rentals is two of the API's modules: it goes only when both are off. */
 const PARTS = { rentals: ['bikes', 'cars'] };
 
-/** The categories to show: all but those an administrator has switched off. */
-export function useModules() {
+/** Whether a category is shown: false once an administrator has switched it, or all its parts, off. */
+export function useIsShown() {
   const off = useAuthOptions()?.switchedOff ?? [];
-  return MODULES.filter(({ key }) => !(PARTS[key] ?? [key]).every((part) => off.includes(part)));
+  return (key) => !(PARTS[key] ?? [key]).every((part) => off.includes(part));
+}
+
+/** The categories to show. */
+export function useModules() {
+  const isShown = useIsShown();
+  return MODULES.filter(({ key }) => isShown(key));
 }

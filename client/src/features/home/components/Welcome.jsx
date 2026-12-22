@@ -7,7 +7,7 @@ export function Welcome() {
   const { user } = useMe();
   return (
     <div className="px-4">
-      <p className="text-small font-semibold text-ink-muted">{formatToday()}</p>
+      <p className="text-small font-semibold text-mint-top">{formatToday()}</p>
       <PageHeading>{user?.name ? `${greeting()}, ${user.name}` : greeting()}</PageHeading>
     </div>
   );

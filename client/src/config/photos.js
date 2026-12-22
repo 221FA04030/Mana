@@ -77,6 +77,33 @@ export const PHOTOS = {
     ratio: 4 / 3,
     ...BY_SA_3,
   },
+  'street-crowd': {
+    alt: 'Shoppers around the fruit carts on a busy Tenali street',
+    title: 'Tenali Municipality (detail)',
+    by: 'Vin09',
+    source: commons('Tenali_Municipality.jpg'),
+    widths: [400, 800],
+    ratio: 4 / 3,
+    ...BY_SA_4,
+  },
+  apartments: {
+    alt: 'Two blocks of flats at Poranki in Andhra Pradesh',
+    title: 'Vinayaka Residency, Padmavathi Gardens, Poranki',
+    by: 'JVRKPRASAD',
+    source: commons('Vinayaka_Residency,_Padmavathi_Gardens,_Phase-II,_Poranki.jpg'),
+    widths: [400, 800],
+    ratio: 4 / 3,
+    ...BY_SA_4,
+  },
+  tailor: {
+    alt: 'A tailor at a sewing machine beside a street',
+    title: 'Tailor',
+    by: 'KALX999',
+    source: commons('Tailor.JPG'),
+    widths: [400, 800],
+    ratio: 4 / 3,
+    ...BY_SA_3,
+  },
 };
 
 const fileOf = (name, width, format) => files[`../assets/photos/${name}-${width}.${format}`];
