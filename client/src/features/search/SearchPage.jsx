@@ -8,10 +8,11 @@ import { Page } from '../../components/Page.jsx';
 import { PageTop } from '../../components/PageTop.jsx';
 import { Skeleton } from '../../components/Skeleton.jsx';
 import { LoadError, StateCard } from '../../components/StateCard.jsx';
-import { CARD_GRID } from '../../components/surfaces.js';
+import { CARD_GRID, COMPACT_GRID } from '../../components/surfaces.js';
 import { moduleOf, TILE_CLASSES } from '../../config/modules.js';
 import { apiGet } from '../../lib/api.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
+import { useSavedIds } from '../listings/useSavedIds.js';
 
 const NothingFound = ({ query }) => (
   <StateCard
@@ -33,7 +34,7 @@ const CategoryChip = ({ module }) => (
   </Link>
 );
 
-function Group({ group }) {
+function Group({ group, savedIds }) {
   const { category, kind, items, hasMore, wanted } = group;
   const { label, path } = moduleOf(category);
   const all = wanted ? `${path}${path.includes('?') ? '&' : '?'}q=${encodeURIComponent(wanted)}` : path;
@@ -49,10 +50,10 @@ function Group({ group }) {
           </span>
         )}
       </div>
-      <ul className={CARD_GRID}>
+      <ul className={kind === 'post' ? CARD_GRID : COMPACT_GRID}>
         {items.map((item) => (
           <li key={item.id} className="min-w-0">
-            <ContentCard kind={kind} item={item} />
+            <ContentCard kind={kind} item={item} savedIds={savedIds} />
           </li>
         ))}
       </ul>
@@ -61,6 +62,7 @@ function Group({ group }) {
 }
 
 function Results({ groups, query }) {
+  const savedIds = useSavedIds();
   if (!groups.length) return <NothingFound query={query} />;
   const named = groups.filter((group) => group.isNamed);
   return (
@@ -77,7 +79,7 @@ function Results({ groups, query }) {
       {groups
         .filter(({ items }) => items.length)
         .map((group) => (
-          <Group key={group.category} group={group} />
+          <Group key={group.category} group={group} savedIds={savedIds} />
         ))}
     </>
   );

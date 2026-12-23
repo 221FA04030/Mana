@@ -7,10 +7,10 @@ import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { LineTabs } from '../../components/LineTabs.jsx';
 import { PostButton } from '../../components/PostButton.jsx';
-import { RowCardSkeleton } from '../../components/RowCard.jsx';
+import { GridCardSkeleton } from '../../components/GridCard.jsx';
 import { PickRail } from '../../components/PickRail.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
-import { WIDE_GRID } from '../../components/surfaces.js';
+import { COMPACT_GRID } from '../../components/surfaces.js';
 import { PLACE_TYPES } from '../../config/placeTypes.js';
 import { apiGet } from '../../lib/api.js';
 import { useFilters, withFilter } from '../../lib/useFilters.js';
@@ -19,7 +19,6 @@ import { usePageTitle } from '../../lib/usePageTitle.js';
 import { useSavedIds } from '../listings/useSavedIds.js';
 import { PlaceCard } from './PlaceCard.jsx';
 import { PlaceListCard } from './PlaceListCard.jsx';
-import { ProviderCardSkeleton } from '../providers/ProviderCard.jsx';
 
 const FILTERS = [
   'q',
@@ -123,8 +122,8 @@ export function PlacesPage({ typeKey }) {
       />
       <PagedList
         pages={places}
-        className={WIDE_GRID}
-        Skeleton={typeKey === 'service' ? ProviderCardSkeleton : RowCardSkeleton}
+        className={COMPACT_GRID}
+        Skeleton={GridCardSkeleton}
         errorTitle="Places didn't load"
         empty={
           <StateCard

@@ -14,3 +14,6 @@ export function photoSrcSet(src) {
   const at = (width) => src.replace(SIZED, `$1,w_${width},h_${Math.round((h * width) / w)},`);
   return [...widths.map((width) => `${at(width)} ${width}w`), `${src} ${w}w`].join(', ');
 }
+
+/** Our own photo cut for a list's card, whatever small or wide size the API gave; any other address as it is. */
+export const atCardSize = (src) => src.replace(SIZED, '/image/upload/c_fill,g_auto,w_560,h_373,');

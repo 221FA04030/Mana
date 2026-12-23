@@ -5,12 +5,15 @@ import { ContentCard } from '../../components/ContentCard.jsx';
 import { SectionHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
-import { cardClass, CARD_GRID, WIDE_GRID } from '../../components/surfaces.js';
+import { cardClass, COMPACT_GRID, WIDE_GRID } from '../../components/surfaces.js';
 import { usePages } from '../../lib/usePages.js';
 import { FeedPost } from '../community/FeedPost.jsx';
 import { KINDS } from '../review/kinds.js';
 import { EventRow, ListingRow, PlaceRow, PromotionRow } from './ActivityRow.jsx';
 import { SignedIn } from './SignedIn.jsx';
+
+/** Its heart is filled, and pressing it takes the item off this list. Only what is saved is here. */
+const SavedCard = ({ kind, item }) => <ContentCard kind={kind} item={item} savedIds={[item.id]} />;
 
 const ROWS = 'flex flex-col gap-3';
 const mine = (kind) => () => [[kind.list, 'mine'], `${kind.api}/mine`];
@@ -93,8 +96,8 @@ const TABS = {
     icon: 'bookmark',
     title: 'Saved Items',
     list: () => [['saved'], '/saved'],
-    className: CARD_GRID,
-    render: ({ kind, card }) => <ContentCard kind={kind} item={card} />,
+    className: COMPACT_GRID,
+    render: ({ kind, card }) => <SavedCard kind={kind} item={card} />,
     empty: 'Nothing saved yet',
     about: 'Save things you like and find them here later.',
     action: { to: '/explore', label: 'Explore Tenali' },

@@ -82,12 +82,12 @@ The shared header is only on Home and Search: their routes ask for it with `hand
 and every new one, starts with its own heading and back arrow, and has the floating bar on wide screens too. `'bleed'` is
 for a page whose own picture reaches the top edge of the screen.
 
-Rentals (`/rentals`, drawn from `vehicle_rental_refrence.png`) has `RentalHero` as its top. Its parts are `RentalParts.jsx` and `RentalCard.jsx`; `compact` chips, `isRound`
+Rentals (`/rentals`, drawn from `vehicle_rental_refrence.png`) has `RentalHero` as its top. Its parts are in `RentalParts.jsx`; `compact` chips, `isRound`
 search and order, and `forest-mid` for what is chosen are for this page. Only free vehicles show unless the Availability
 filter asks for booked ones, and a card shows only facts its owner gave.
 
 Every other feature's list follows Buy & Sell: `FeatureHead`, an `isRound` search with the page's main button always beside it
-in the same row, `compact` chips, a round order, then `RowCard`, its photo on the left under the heart; people to call have `ProviderCard` (`local_service_card_reference.png`). An item's page is `PageTop`
+in the same row, `compact` chips, a round order, then `GridCard` in a `COMPACT_GRID` (`dobule_column_Refrence.png`): two to a row on phones, three from `md`, four from `lg`. The photo is on top under the heart, then name, price and badge, the feature's own facts, place and time. Each feature's card only says which facts go in; Search, Saved and a person's page use the same cards through `ContentCard`. An item's page is `PageTop`
 with `ItemActions`, a `hasDots` gallery and the cards of `DetailCards`: `Highlights`, `MapCard`, `FactGrid`, `IconGrid`.
 These cards are `panelClass`. What nobody gave is left out: owners of homes are not asked for bathrooms, area or amenities,
 and opening hours are free text, so no card says open or closed.

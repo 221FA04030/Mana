@@ -4,12 +4,13 @@ import { BackButton } from '../../components/BackButton.jsx';
 import { Button } from '../../components/Button.jsx';
 import { Chips, toChips } from '../../components/Chips.jsx';
 import { Filters, ListHead, PRICE_SORTS } from '../../components/Filters.jsx';
+import { GridCardSkeleton } from '../../components/GridCard.jsx';
 import { PageHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
-import { WIDE_GRID } from '../../components/surfaces.js';
+import { COMPACT_GRID } from '../../components/surfaces.js';
 import { LISTING_TYPES, PRODUCT_CATEGORIES } from '../../config/listingTypes.js';
 import { ALL_TENALI, LOCALITIES } from '../../config/localities.js';
 import { useFilters, withFilter } from '../../lib/useFilters.js';
@@ -18,7 +19,6 @@ import { usePageTitle } from '../../lib/usePageTitle.js';
 import { useMe } from '../auth/useAuth.js';
 import { BagArt } from './ItemArt.jsx';
 import { ItemCard } from './ItemCard.jsx';
-import { RentalCardSkeleton } from './RentalCard.jsx';
 import { useSavedIds } from './useSavedIds.js';
 
 const type = LISTING_TYPES.product;
@@ -136,9 +136,9 @@ export function MarketPage() {
           />
           <PagedList
             pages={listings}
-            className={WIDE_GRID}
+            className={COMPACT_GRID}
             errorTitle="Listings didn't load"
-            Skeleton={RentalCardSkeleton}
+            Skeleton={GridCardSkeleton}
             empty={
               <StateCard
                 icon={type.icon}

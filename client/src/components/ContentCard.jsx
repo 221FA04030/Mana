@@ -1,17 +1,29 @@
-import { EventCard, ListingCard, PostCard } from '../features/home/components/cards.jsx';
+import { EventListCard } from '../features/events/EventListCard.jsx';
+import { PostCard } from '../features/home/components/cards.jsx';
+import { HomeCard } from '../features/listings/HomeCard.jsx';
+import { ItemCard } from '../features/listings/ItemCard.jsx';
+import { RentalCard } from '../features/listings/RentalCard.jsx';
 import { PromotionCard } from '../features/offers/PromotionCard.jsx';
-import { PlaceCard } from '../features/places/PlaceCard.jsx';
+import { PlaceListCard } from '../features/places/PlaceListCard.jsx';
+
+const LISTINGS = { product: ItemCard, bike: RentalCard, car: RentalCard, house: HomeCard };
+
+/** Anything for sale or rent, in lists that mix them. */
+export function ListingCard(props) {
+  const Card = LISTINGS[props.item.type];
+  return <Card {...props} />;
+}
 
 const CARDS = {
   post: ({ item }) => <PostCard post={item} />,
   listing: ListingCard,
-  place: PlaceCard,
-  event: EventCard,
+  place: PlaceListCard,
+  event: EventListCard,
   promotion: PromotionCard,
 };
 
 /** The card for anything people publish, in lists that mix kinds. */
-export function ContentCard({ kind, item }) {
+export function ContentCard({ kind, item, savedIds }) {
   const Card = CARDS[kind];
-  return <Card item={item} />;
+  return <Card item={item} savedIds={savedIds} />;
 }

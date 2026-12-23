@@ -3,11 +3,12 @@ import { Navigate, useSearchParams } from 'react-router-dom';
 import { TextLink } from '../../components/Button.jsx';
 import { Chips, toChips } from '../../components/Chips.jsx';
 import { Filters, ListHead, PRICE_SORTS } from '../../components/Filters.jsx';
+import { GridCardSkeleton } from '../../components/GridCard.jsx';
 import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { SampleNotice } from '../../components/SampleNotice.jsx';
 import { TypeChoice } from '../../components/TypeChoice.jsx';
-import { WIDE_GRID } from '../../components/surfaces.js';
+import { COMPACT_GRID } from '../../components/surfaces.js';
 import { DURATIONS, isRental, RENTAL_FILTERS, RENTAL_TYPES, rentalsPath } from '../../config/rentals.js';
 import { moduleOf } from '../../lib/access.js';
 import { apiGet } from '../../lib/api.js';
@@ -16,7 +17,7 @@ import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useSwitchedOff } from '../auth/useModules.js';
-import { RentalCard, RentalCardSkeleton } from './RentalCard.jsx';
+import { RentalCard } from './RentalCard.jsx';
 import { Availability, NoVehicles, PostButtons, RentalHero } from './RentalParts.jsx';
 import { useSavedIds } from './useSavedIds.js';
 
@@ -154,9 +155,9 @@ export function RentalsPage() {
       />
       <PagedList
         pages={rentals}
-        className={WIDE_GRID}
+        className={COMPACT_GRID}
         errorTitle="Rentals didn't load"
-        Skeleton={RentalCardSkeleton}
+        Skeleton={GridCardSkeleton}
         empty={
           <NoVehicles
             onRefresh={refresh}
