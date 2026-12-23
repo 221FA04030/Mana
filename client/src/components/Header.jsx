@@ -1,7 +1,9 @@
-import { Link, NavLink, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMe } from '../features/auth/useAuth.js';
+import { useSwitchedOff } from '../features/auth/useModules.js';
 import { useUnread } from '../features/notifications/useUnread.js';
 import { useVoice } from '../lib/useVoice.js';
+import { Button } from './Button.jsx';
 import { Icon } from './Icon.jsx';
 import { LocalityPicker } from './LocalityPicker.jsx';
 import { MenuDrawer } from './MenuDrawer.jsx';
@@ -28,7 +30,7 @@ function SearchForm() {
   }
 
   return (
-    <form role="search" onSubmit={submit} className="flex flex-col gap-2">
+    <form role="search" onSubmit={submit} className="flex min-w-0 flex-1 flex-col gap-2">
       <div className="flex h-control items-center gap-2.5 rounded-full border border-mint-hero bg-surface px-4 shadow-card focus-within:border-brand-green">
         <Icon name="search" size={22} className="text-brand-green" />
         {/* Keyed by the address, so Back and Forward refill the box. */}
@@ -106,6 +108,8 @@ const Artwork = () => (
 
 export function Header() {
   const { user } = useMe();
+  const isHome = useLocation().pathname === '/';
+  const hasEvents = !useSwitchedOff().includes('events');
   return (
     <header className="sticky top-0 z-40 bg-linear-to-b from-mint-top to-page pt-[env(safe-area-inset-top)]">
       <Artwork />
@@ -146,7 +150,15 @@ export function Header() {
             </Link>
           </div>
         </div>
-        <SearchForm />
+        <div className="flex items-start gap-2">
+          <SearchForm />
+          {isHome && hasEvents && (
+            <Button to="/events/new" size="lg" className="shrink-0 whitespace-nowrap shadow-card">
+              <Icon name="calendar_month" size={20} />
+              Add Event
+            </Button>
+          )}
+        </div>
       </div>
     </header>
   );
