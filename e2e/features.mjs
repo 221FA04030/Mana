@@ -34,23 +34,14 @@ const FEATURES = [
   [
     'events',
     '/events',
-    'Events in Tenali',
+    'Events',
     'kite',
     'Festivals',
     ['Entry', 'Free'],
     null,
     'main a[href^="/events/"]:not([href*="new"])',
   ],
-  [
-    'offers',
-    '/offers',
-    'Offers in Tenali',
-    'dinners',
-    null,
-    null,
-    null,
-    'main a[href^="/offers/"]:not([href*="new"])',
-  ],
+  ['offers', '/offers', 'Offers', 'dinners', null, null, null, 'main a[href^="/offers/"]:not([href*="new"])'],
   ['ads', '/ads', 'Advertisements', null, null, null, null, 'main a[href^="/offers/"]:not([href*="new"])'],
 ];
 

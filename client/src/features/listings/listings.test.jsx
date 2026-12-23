@@ -171,7 +171,7 @@ describe('the listing form', () => {
     });
     await user.click(await screen.findByRole('button', { name: 'Publish' }));
     expect(await screen.findByText('Enter a price')).toBeInTheDocument();
-    expect(screen.getByLabelText('Rent per month (₹)')).toBeInvalid();
+    expect(screen.getByLabelText(/^Rent per month \(₹\)/)).toBeInvalid();
   });
 
   it('fills in the current values when editing', async () => {

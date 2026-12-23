@@ -88,13 +88,13 @@ describe('offers', () => {
 
   it('sends an offer from someone without a business page', async () => {
     const { user, router, sent } = openApp('/offers/new', mine(page([])));
-    await user.type(await screen.findByLabelText('Title'), 'Snack combo');
-    await user.type(screen.getByLabelText('Short description'), 'Evenings only');
-    await user.type(screen.getByLabelText('Business name'), 'Ravi Snacks');
-    await user.type(screen.getByLabelText('Original price (₹, optional)'), '100');
-    await user.type(screen.getByLabelText('Price now (₹, optional)'), '80');
-    await user.selectOptions(screen.getByLabelText('Locality'), 'Kothapet');
-    await user.type(screen.getByLabelText('Phone number'), '9876543210');
+    await user.type(await screen.findByLabelText(/^Title/), 'Snack combo');
+    await user.type(screen.getByLabelText(/^Short description/), 'Evenings only');
+    await user.type(screen.getByLabelText(/^Business name/), 'Ravi Snacks');
+    await user.type(screen.getByLabelText(/^Original price \(₹\)/), '100');
+    await user.type(screen.getByLabelText(/^Price now \(₹\)/), '80');
+    await user.selectOptions(screen.getByLabelText(/^Locality/), 'Kothapet');
+    await user.type(screen.getByLabelText(/^Phone number/), '9876543210');
     days();
     await user.click(screen.getByRole('button', { name: 'Send for approval' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/offers/o1'));
@@ -115,12 +115,12 @@ describe('offers', () => {
     const { user, router, sent } = openApp('/ads/new', mine(places));
     const target = await screen.findByLabelText(/Your business or event/);
     expect([...target.options].map((o) => o.text)).toEqual(['Nothing in particular', 'Sai Spice']);
-    expect(screen.queryByLabelText('Code (optional)')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Code/)).not.toBeInTheDocument();
     await user.selectOptions(target, 'Sai Spice');
     await user.selectOptions(screen.getByLabelText('Card colour'), 'Blue');
-    await user.type(screen.getByLabelText('Title'), 'Grand opening');
-    await user.type(screen.getByLabelText('Short description'), 'Free sweets');
-    await user.type(screen.getByLabelText('Button text (optional)'), 'Visit us');
+    await user.type(screen.getByLabelText(/^Title/), 'Grand opening');
+    await user.type(screen.getByLabelText(/^Short description/), 'Free sweets');
+    await user.type(screen.getByLabelText(/^Button text/), 'Visit us');
     days();
     await user.click(screen.getByRole('button', { name: 'Send for approval' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/offers/o1'));

@@ -5,16 +5,20 @@ import { FeatureHead } from '../../components/FeatureHead.jsx';
 import { Filters, ListHead } from '../../components/Filters.jsx';
 import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
+import { LineTabs } from '../../components/LineTabs.jsx';
+import { PostButton } from '../../components/PostButton.jsx';
+import { RowCardSkeleton, SmallCardSkeleton } from '../../components/RowCard.jsx';
 import { PickRail } from '../../components/PickRail.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
-import { TypeTabs } from '../../components/TypeTabs.jsx';
-import { CARD_GRID, COMPACT_GRID } from '../../components/surfaces.js';
+import { WIDE_GRID } from '../../components/surfaces.js';
 import { PLACE_TYPES } from '../../config/placeTypes.js';
 import { apiGet } from '../../lib/api.js';
 import { useFilters, withFilter } from '../../lib/useFilters.js';
 import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
+import { useSavedIds } from '../listings/useSavedIds.js';
 import { PlaceCard } from './PlaceCard.jsx';
+import { PlaceListCard } from './PlaceListCard.jsx';
 
 const FILTERS = ['q', 'locality', 'category', 'amenity', 'minPrice', 'maxPrice', 'sort'];
 const FOOD_TABS = { '/street-food': 'Street Food', '/restaurants': 'Restaurants' };
@@ -36,6 +40,7 @@ function CategoryChips({ typeKey, value, onPick }) {
   return (
     <Chips
       label="Kinds"
+      look="compact"
       options={[{ value: '', label: 'All' }, ...names.map((name) => ({ value: name, label: name }))]}
       value={value}
       onPick={onPick}
@@ -49,14 +54,15 @@ export function PlacesPage({ typeKey }) {
   usePageTitle(type.title);
   const [values, apply] = useFilters(FILTERS);
   const places = usePages(['places'], '/places', { type: typeKey, ...values });
-  const action = { to: `/places/new?type=${typeKey}`, label: type.action };
+  const savedIds = useSavedIds();
+  const newPlace = `/places/new?type=${typeKey}`;
   const isFiltered = Object.keys(values).length > 0;
   const { category } = values;
   const rated = places.items.filter(({ rating }) => rating);
   return (
     <Page>
-      <FeatureHead photo={type.photo} title={type.title} about={type.about} action={action} />
-      {FOOD_TABS[type.path] && <TypeTabs label="Food" tabs={FOOD_TABS} />}
+      <FeatureHead photo={type.photo} title={type.name} about={type.about} />
+      {FOOD_TABS[type.path] && <LineTabs label="Food" tabs={FOOD_TABS} />}
       <Filters
         noun={type.noun}
         filters={type.filters}
@@ -64,6 +70,9 @@ export function PlacesPage({ typeKey }) {
         onApply={apply}
         hidden={['category']}
         hasPrices={Boolean(type.price)}
+        isSheet
+        isRound
+        action={<PostButton to={newPlace}>{type.add}</PostButton>}
       />
       <CategoryChips
         key={typeKey}
@@ -88,10 +97,12 @@ export function PlacesPage({ typeKey }) {
         sorts={type.price ? PRICED_SORTS : SORTS}
         values={values}
         onApply={apply}
+        isRound
       />
       <PagedList
         pages={places}
-        className={typeKey === 'street-food' ? COMPACT_GRID : CARD_GRID}
+        className={WIDE_GRID}
+        Skeleton={['service', 'business'].includes(typeKey) ? SmallCardSkeleton : RowCardSkeleton}
         errorTitle="Places didn't load"
         empty={
           <StateCard
@@ -103,7 +114,7 @@ export function PlacesPage({ typeKey }) {
                   Show everything
                 </Button>
               ) : (
-                <Button to={action.to} variant="quiet">
+                <Button to={newPlace} variant="quiet">
                   {type.action}
                 </Button>
               )
@@ -111,7 +122,7 @@ export function PlacesPage({ typeKey }) {
           />
         }
       >
-        {(item) => <PlaceCard item={item} />}
+        {(item) => <PlaceListCard item={item} savedIds={savedIds} />}
       </PagedList>
     </Page>
   );

@@ -20,6 +20,7 @@ import { formatPrice, joinParts, timeAgo } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { ListingCard } from '../home/components/cards.jsx';
 import { ModerationTools } from '../moderation/ModerationTools.jsx';
+import { HomeDetails } from './HomeDetails.jsx';
 import { Contact, OwnerTools } from './ListingActions.jsx';
 
 const plainLabel = (label) => label.replace(/\?| \(optional\)/g, '');
@@ -45,7 +46,6 @@ const factRows = (listing, type) => [
 
 const DEAL = {
   product: 'Meet in person and check before you pay. Never send money in advance.',
-  house: 'Visit the home and meet the owner before you pay. Never send money in advance.',
   rental:
     'You book directly with the owner: call to agree on the time, price and papers. Nothing is booked or paid here.',
 };
@@ -132,7 +132,11 @@ export function ListingPage() {
       >
         {(data) => (
           <>
-            <Listing key={data.id} listing={data} />
+            {data.type === 'house' ? (
+              <HomeDetails key={data.id} listing={data} />
+            ) : (
+              <Listing key={data.id} listing={data} />
+            )}
             <MoreLikeThis listing={data} />
           </>
         )}

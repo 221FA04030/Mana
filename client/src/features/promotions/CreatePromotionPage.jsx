@@ -14,6 +14,8 @@ export const CreatePromotionPage = () => (
     title="Create Promotion"
     icon="celebration"
     reason="Sign in to post an event, offer or advertisement."
+    about="Choose what you want to share"
+    photo="municipality"
   >
     {() => (
       <ul className="grid gap-3 sm:grid-cols-2">

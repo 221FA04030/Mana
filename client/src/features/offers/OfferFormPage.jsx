@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AskLabel } from '../../components/AskLabel.jsx';
 import { Button } from '../../components/Button.jsx';
-import { Field, Select, TextArea } from '../../components/Field.jsx';
+import { Field, Select } from '../../components/Field.jsx';
 import { LocalitySelect } from '../../components/LocalitySelect.jsx';
 import { PhotoPicker, POSTER_HINT } from '../../components/PhotoPicker.jsx';
 import { Skeleton } from '../../components/Skeleton.jsx';
@@ -10,6 +11,7 @@ import { todayInTenali, toDateBox } from '../../lib/tenaliTime.js';
 import { usePages } from '../../lib/usePages.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useAuthOptions } from '../auth/useAuth.js';
+import { CountedText, StepCard } from '../listings/StepParts.jsx';
 import { KINDS } from '../review/kinds.js';
 import { EditReviewed, ReviewedForm } from '../review/ReviewedForm.jsx';
 import { useSaveReviewed } from '../review/useReviewed.js';
@@ -83,73 +85,47 @@ function PromotionForm({ placement, offer, targets }) {
 
   return (
     <ReviewedForm save={save} isEditing={Boolean(offer)} isUploading={isUploading} onSubmit={onSubmit}>
-      <Field
-        label="Title"
-        maxLength={80}
-        hint={isOffer ? 'For example: 20% off family meals' : 'For example: New silk collection'}
-        {...bound('title')}
-      />
-      <Field
-        label="Short description"
-        maxLength={140}
-        hint="Shown under the title, in lists and at the top of Home"
-        {...bound('subtitle')}
-      />
-      <TextArea label="More details (optional)" maxLength={2000} {...bound('description')} />
-      {uploads && (
-        <PhotoPicker
-          hint={POSTER_HINT}
-          purpose="promotion"
-          max={1}
-          photos={photos}
-          onChange={setPhotos}
-          onBusy={setUploading}
+      <StepCard icon={isOffer ? 'sell' : 'campaign'} title={isOffer ? 'Offer Details' : 'Ad Details'}>
+        <Field
+          label={<AskLabel>Title</AskLabel>}
+          maxLength={80}
+          hint={isOffer ? 'For example: 20% off family meals' : 'For example: New silk collection'}
+          {...bound('title')}
         />
-      )}
-      {hasTargets && (
-        <Select
-          label="Your business or event it is for (optional)"
-          name="target"
-          options={{ ...NOTHING, ...targets.options }}
-          value={target}
-          onChange={(event) => setTarget(event.target.value)}
-          hint="Its name, address and phone number are then one tap away."
-          error={errors.targetId}
+        <Field
+          label={<AskLabel>Short description</AskLabel>}
+          maxLength={140}
+          hint="Shown under the title, in lists and at the top of Home"
+          {...bound('subtitle')}
         />
-      )}
-      {targets.more && (
-        <Button
-          disabled={targets.more.isFetchingNextPage}
-          onClick={() => targets.more.fetchNextPage()}
-          variant="quiet"
-          className="self-start"
-        >
-          Load more of yours
-        </Button>
-      )}
-      <Field
-        label={optional(isOffer ? 'Business name' : 'Business or advertiser name')}
-        maxLength={80}
-        {...bound('businessName')}
-      />
-      {isOffer ? (
-        <>
+        <CountedText
+          label={<AskLabel>More details (optional)</AskLabel>}
+          maxLength={2000}
+          {...bound('description')}
+        />
+        {!isOffer && <Select label="Card colour" name="tone" options={TONES} defaultValue={offer?.tone} />}
+      </StepCard>
+      {isOffer && (
+        <StepCard icon="percent" title="Price & Discount">
           <Field
-            label="Original price (₹, optional)"
+            label={<AskLabel>Original price (₹, optional)</AskLabel>}
+            mark="currency_rupee"
             type="number"
             inputMode="numeric"
             min={0}
             {...bound('originalPrice')}
           />
           <Field
-            label="Price now (₹, optional)"
+            label={<AskLabel>Price now (₹, optional)</AskLabel>}
+            mark="currency_rupee"
             type="number"
             inputMode="numeric"
             min={0}
             {...bound('offerPrice')}
           />
           <Field
-            label="Discount (%, optional)"
+            label={<AskLabel>Discount (%, optional)</AskLabel>}
+            mark="percent"
             type="number"
             inputMode="numeric"
             min={1}
@@ -157,54 +133,114 @@ function PromotionForm({ placement, offer, targets }) {
             hint="Worked out for you when you give both prices"
             {...bound('discountPercent')}
           />
-          <Field label="Code (optional)" maxLength={20} {...bound('code')} />
-          <LocalitySelect
-            label={optional('Locality')}
-            defaultValue={offer?.locality ?? undefined}
-            emptyLabel="Choose a locality"
-            error={errors.locality}
-          />
-          <Field label="Address (optional)" maxLength={120} {...bound('address')} />
-        </>
-      ) : (
-        <>
           <Field
-            label="Web address (optional)"
-            type="url"
-            inputMode="url"
-            maxLength={500}
-            hint="Where the button leads. For example: https://example.com"
-            {...bound('link')}
+            label={<AskLabel>Code (optional)</AskLabel>}
+            mark="confirmation_number"
+            maxLength={20}
+            {...bound('code')}
           />
-          <Field
-            label="Button text (optional)"
-            maxLength={24}
-            hint="For example: Shop now"
-            {...bound('ctaText')}
-          />
-        </>
+        </StepCard>
       )}
-      <Field
-        label={isOffer ? optional('Phone number') : 'Phone number (optional)'}
-        type="tel"
-        maxLength={20}
-        hint="Everyone can see and call this number"
-        {...bound('phone')}
-      />
-      <Field
-        label={isOffer ? 'Valid from' : 'First day'}
-        type="date"
-        {...bound('startsAt')}
-        defaultValue={toDateBox(offer?.startsAt) ?? todayInTenali()}
-      />
-      <Field
-        label={isOffer ? 'Last day it is valid' : 'Last day'}
-        type="date"
-        hint="Up to 90 days"
-        {...bound('endsAt')}
-        defaultValue={toDateBox(offer?.endsAt)}
-      />
-      {!isOffer && <Select label="Card colour" name="tone" options={TONES} defaultValue={offer?.tone} />}
+      <StepCard icon="calendar_month" title={isOffer ? 'Valid Dates' : 'Dates'}>
+        <Field
+          label={<AskLabel>{isOffer ? 'Valid from' : 'First day'}</AskLabel>}
+          type="date"
+          {...bound('startsAt')}
+          defaultValue={toDateBox(offer?.startsAt) ?? todayInTenali()}
+        />
+        <Field
+          label={<AskLabel>{isOffer ? 'Last day it is valid' : 'Last day'}</AskLabel>}
+          type="date"
+          hint="Up to 90 days"
+          {...bound('endsAt')}
+          defaultValue={toDateBox(offer?.endsAt)}
+        />
+      </StepCard>
+      <StepCard icon="storefront" title="Business & Contact">
+        {hasTargets && (
+          <Select
+            label={<AskLabel>Your business or event it is for (optional)</AskLabel>}
+            mark="storefront"
+            name="target"
+            options={{ ...NOTHING, ...targets.options }}
+            value={target}
+            onChange={(event) => setTarget(event.target.value)}
+            hint="Its name, address and phone number are then one tap away."
+            error={errors.targetId}
+          />
+        )}
+        {targets.more && (
+          <Button
+            disabled={targets.more.isFetchingNextPage}
+            onClick={() => targets.more.fetchNextPage()}
+            variant="quiet"
+            className="self-start"
+          >
+            Load more of yours
+          </Button>
+        )}
+        <Field
+          label={<AskLabel>{optional(isOffer ? 'Business name' : 'Business or advertiser name')}</AskLabel>}
+          mark="storefront"
+          maxLength={80}
+          {...bound('businessName')}
+        />
+        {isOffer ? (
+          <>
+            <LocalitySelect
+              label={<AskLabel>{optional('Locality')}</AskLabel>}
+              mark="location_on"
+              defaultValue={offer?.locality ?? undefined}
+              emptyLabel="Choose a locality"
+              error={errors.locality}
+            />
+            <Field
+              label={<AskLabel>Address (optional)</AskLabel>}
+              mark="location_on"
+              maxLength={120}
+              {...bound('address')}
+            />
+          </>
+        ) : (
+          <>
+            <Field
+              label={<AskLabel>Web address (optional)</AskLabel>}
+              type="url"
+              inputMode="url"
+              maxLength={500}
+              hint="Where the button leads. For example: https://example.com"
+              {...bound('link')}
+            />
+            <Field
+              label={<AskLabel>Button text (optional)</AskLabel>}
+              maxLength={24}
+              hint="For example: Shop now"
+              {...bound('ctaText')}
+            />
+          </>
+        )}
+        <Field
+          label={<AskLabel>{isOffer ? optional('Phone number') : 'Phone number (optional)'}</AskLabel>}
+          mark="call"
+          type="tel"
+          maxLength={20}
+          hint="Everyone can see and call this number"
+          {...bound('phone')}
+        />
+      </StepCard>
+      {uploads && (
+        <StepCard icon="photo_camera" title="Poster">
+          <PhotoPicker
+            galleryTitle="Poster"
+            hint={POSTER_HINT}
+            purpose="promotion"
+            max={1}
+            photos={photos}
+            onChange={setPhotos}
+            onBusy={setUploading}
+          />
+        </StepCard>
+      )}
     </ReviewedForm>
   );
 }
@@ -221,13 +257,25 @@ function WithTargets({ placement, offer }) {
 }
 
 export const NewOfferPage = () => (
-  <SignedIn title="Publish an offer" icon="sell" reason="Sign in to publish an offer.">
+  <SignedIn
+    title="Publish an offer"
+    icon="sell"
+    reason="Sign in to publish an offer."
+    about="Tell the town about a deal"
+    photo="bose-road"
+  >
     {() => <WithTargets placement="offer" />}
   </SignedIn>
 );
 
 export const NewAdPage = () => (
-  <SignedIn title="Create an advertisement" icon="campaign" reason="Sign in to create an advertisement.">
+  <SignedIn
+    title="Create an advertisement"
+    icon="campaign"
+    reason="Sign in to create an advertisement."
+    about="Promote a local business"
+    photo="market"
+  >
     {() => <WithTargets placement="banner" />}
   </SignedIn>
 );

@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Field, Select, TextArea } from '../../components/Field.jsx';
+import { AskLabel } from '../../components/AskLabel.jsx';
+import { Field, Select } from '../../components/Field.jsx';
 import { LocalitySelect } from '../../components/LocalitySelect.jsx';
 import { PhotoPicker, POSTER_HINT } from '../../components/PhotoPicker.jsx';
 import { EVENT_CATEGORIES } from '../../config/events.js';
 import { fromTimeBox, toTimeBox } from '../../lib/tenaliTime.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useAuthOptions } from '../auth/useAuth.js';
+import { CountedText, StepCard } from '../listings/StepParts.jsx';
 import { KINDS } from '../review/kinds.js';
 import { EditReviewed, ReviewedForm } from '../review/ReviewedForm.jsx';
 import { useSaveReviewed } from '../review/useReviewed.js';
@@ -42,78 +44,110 @@ function EventForm({ event }) {
 
   return (
     <ReviewedForm save={save} isEditing={Boolean(event)} isUploading={isUploading} onSubmit={onSubmit}>
-      <Field label="Event name" maxLength={100} {...bound('name')} />
-      <Select
-        label="Kind of event (optional)"
-        options={{ '': 'Choose', ...EVENT_CATEGORIES }}
-        {...bound('category')}
-        defaultValue={event?.category ?? ''}
-      />
-      <Field
-        label="Starts"
-        type="datetime-local"
-        {...bound('startsAt')}
-        defaultValue={toTimeBox(event?.startsAt)}
-      />
-      <Field
-        label="Ends"
-        type="datetime-local"
-        {...bound('endsAt')}
-        defaultValue={toTimeBox(event?.endsAt)}
-      />
-      <Field label="Venue" maxLength={120} hint="For example: Kaviraja Park" {...bound('venue')} />
-      <LocalitySelect defaultValue={event?.locality} emptyLabel="Choose a locality" error={errors.locality} />
-      <Field
-        label="Organizer (optional)"
-        maxLength={80}
-        hint="For example: Town youth club"
-        {...bound('organizer')}
-      />
-      <Field
-        label="Entry fee (₹, optional)"
-        type="number"
-        inputMode="numeric"
-        min={0}
-        hint="0 means free. Leave it empty if it isn't decided."
-        {...bound('price')}
-      />
-      <Field
-        label="Registration page (optional)"
-        type="url"
-        inputMode="url"
-        maxLength={500}
-        hint="For example: https://forms.gle/…"
-        {...bound('registrationUrl')}
-      />
-      <Field
-        label="Phone number (optional)"
-        type="tel"
-        maxLength={20}
-        hint="Everyone can see and call this number"
-        {...bound('phone')}
-      />
-      <TextArea
-        label="About (optional)"
-        name="description"
-        maxLength={2000}
-        defaultValue={event?.description ?? undefined}
-      />
-      {options?.uploads && (
-        <PhotoPicker
-          hint={POSTER_HINT}
-          purpose="event"
-          max={8}
-          photos={photos}
-          onChange={setPhotos}
-          onBusy={setUploading}
+      <StepCard icon="celebration" title="Event Details">
+        <Field label={<AskLabel>Event name</AskLabel>} maxLength={100} {...bound('name')} />
+        <Select
+          label={<AskLabel>Kind of event (optional)</AskLabel>}
+          mark="category"
+          options={{ '': 'Choose', ...EVENT_CATEGORIES }}
+          {...bound('category')}
+          defaultValue={event?.category ?? ''}
         />
+        <Field
+          label={<AskLabel>Organizer (optional)</AskLabel>}
+          mark="group"
+          maxLength={80}
+          hint="For example: Town youth club"
+          {...bound('organizer')}
+        />
+        <CountedText
+          label={<AskLabel>About (optional)</AskLabel>}
+          name="description"
+          maxLength={2000}
+          defaultValue={event?.description ?? undefined}
+          error={errors.description}
+        />
+      </StepCard>
+      <StepCard icon="calendar_month" title="Date & Venue">
+        <Field
+          label={<AskLabel>Starts</AskLabel>}
+          type="datetime-local"
+          {...bound('startsAt')}
+          defaultValue={toTimeBox(event?.startsAt)}
+        />
+        <Field
+          label={<AskLabel>Ends</AskLabel>}
+          type="datetime-local"
+          {...bound('endsAt')}
+          defaultValue={toTimeBox(event?.endsAt)}
+        />
+        <Field
+          label={<AskLabel>Venue</AskLabel>}
+          mark="location_on"
+          maxLength={120}
+          hint="For example: Kaviraja Park"
+          {...bound('venue')}
+        />
+        <LocalitySelect
+          label={<AskLabel>Locality</AskLabel>}
+          mark="location_on"
+          defaultValue={event?.locality}
+          emptyLabel="Choose a locality"
+          error={errors.locality}
+        />
+      </StepCard>
+      <StepCard icon="confirmation_number" title="Entry & Contact">
+        <Field
+          label={<AskLabel>Entry fee (₹, optional)</AskLabel>}
+          mark="currency_rupee"
+          type="number"
+          inputMode="numeric"
+          min={0}
+          hint="0 means free. Leave it empty if it isn't decided."
+          {...bound('price')}
+        />
+        <Field
+          label={<AskLabel>Registration page (optional)</AskLabel>}
+          type="url"
+          inputMode="url"
+          maxLength={500}
+          hint="For example: https://forms.gle/…"
+          {...bound('registrationUrl')}
+        />
+        <Field
+          label={<AskLabel>Phone number (optional)</AskLabel>}
+          mark="call"
+          type="tel"
+          maxLength={20}
+          hint="Everyone can see and call this number"
+          {...bound('phone')}
+        />
+      </StepCard>
+      {options?.uploads && (
+        <StepCard icon="photo_camera" title="Event Photos">
+          <PhotoPicker
+            galleryTitle="Event photos"
+            hint={POSTER_HINT}
+            purpose="event"
+            max={8}
+            photos={photos}
+            onChange={setPhotos}
+            onBusy={setUploading}
+          />
+        </StepCard>
       )}
     </ReviewedForm>
   );
 }
 
 export const NewEventPage = () => (
-  <SignedIn title="Add an event" icon="celebration" reason="Sign in to add your event.">
+  <SignedIn
+    title="Add an event"
+    icon="celebration"
+    reason="Sign in to add your event."
+    about="Invite people in Tenali"
+    photo="kuchipudi"
+  >
     {() => <EventForm />}
   </SignedIn>
 );

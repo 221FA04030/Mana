@@ -1,5 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import { Button } from '../../components/Button.jsx';
+import { FeatureHead } from '../../components/FeatureHead.jsx';
 import { Page } from '../../components/Page.jsx';
 import { PageTop } from '../../components/PageTop.jsx';
 import { Skeleton } from '../../components/Skeleton.jsx';
@@ -27,9 +28,19 @@ function SignInCard({ icon, reason }) {
 
 /**
  * A page that needs an account: `children(user)` shows only to someone signed in. `isMarked` draws the green bar.
- * `hasOwnTop`: what it shows then has its own heading and way back.
+ * `hasOwnTop`: what it shows then has its own heading and way back. `about` is a line under the title of a form or a
+ * choice, which then stands in the middle of the page with it; `photo` is beside them.
  */
-export function SignedIn({ title, icon, reason, isMarked = false, hasOwnTop = false, children }) {
+export function SignedIn({
+  title,
+  icon,
+  reason,
+  isMarked = false,
+  hasOwnTop = false,
+  about,
+  photo,
+  children,
+}) {
   usePageTitle(title);
   const { user, isError, error, refetch } = useMe();
   let content;
@@ -37,6 +48,16 @@ export function SignedIn({ title, icon, reason, isMarked = false, hasOwnTop = fa
   else if (user === null) content = <SignInCard icon={icon} reason={reason} />;
   else if (isError) content = <LoadError title={`${title} didn't load`} error={error} onRetry={refetch} />;
   else content = <Skeleton className="h-40" />;
+  if (about) {
+    return (
+      <Page>
+        <div className="mx-auto flex w-full max-w-form flex-col gap-4">
+          <FeatureHead title={title} about={about} photo={photo} />
+          {content}
+        </div>
+      </Page>
+    );
+  }
   return (
     <Page>
       {!(hasOwnTop && user) && <PageTop title={title} isMarked={isMarked} />}

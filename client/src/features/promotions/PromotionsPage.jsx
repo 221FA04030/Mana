@@ -1,6 +1,7 @@
 import { EmptyNote } from '../../components/EmptyNote.jsx';
-import { TextLink } from '../../components/Button.jsx';
+import { Button, TextLink } from '../../components/Button.jsx';
 import { SectionHeading } from '../../components/Heading.jsx';
+import { Icon } from '../../components/Icon.jsx';
 import { Page } from '../../components/Page.jsx';
 import { FeatureHead } from '../../components/FeatureHead.jsx';
 import { Skeleton } from '../../components/Skeleton.jsx';
@@ -9,13 +10,14 @@ import { CARD_GRID } from '../../components/surfaces.js';
 import { PROMOTION_KINDS } from '../../config/modules.js';
 import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { EventCard } from '../home/components/cards.jsx';
+import { EventListCard } from '../events/EventListCard.jsx';
+import { useSavedIds } from '../listings/useSavedIds.js';
 import { PromotionCard } from '../offers/PromotionCard.jsx';
 import { PromotionTabs } from './PromotionTabs.jsx';
 
 const FEW = 3;
 const LISTS = {
-  events: { api: '/events', key: ['events'], Card: EventCard, empty: 'No events coming up yet.' },
+  events: { api: '/events', key: ['events'], Card: EventListCard, empty: 'No events coming up yet.' },
   offers: { api: '/promotions', key: ['promotions'], Card: PromotionCard, empty: 'No offers right now.' },
   ads: {
     api: '/promotions',
@@ -26,7 +28,7 @@ const LISTS = {
   },
 };
 
-function Part({ kind: { key, label, path } }) {
+function Part({ kind: { key, label, path }, savedIds }) {
   const { api, key: queryKey, query, Card, empty } = LISTS[key];
   const list = usePages(queryKey, api, query);
   let content;
@@ -39,7 +41,7 @@ function Part({ kind: { key, label, path } }) {
       <ul className={CARD_GRID}>
         {list.items.slice(0, FEW).map((item) => (
           <li key={item.id} className="min-w-0">
-            <Card item={item} />
+            <Card item={item} savedIds={savedIds} />
           </li>
         ))}
       </ul>
@@ -62,17 +64,21 @@ function Part({ kind: { key, label, path } }) {
 /** Events, offers and advertisements in one place. */
 export function PromotionsPage() {
   usePageTitle('Events & Promotions');
+  const savedIds = useSavedIds();
   return (
     <Page>
       <FeatureHead
         photo="municipality"
         title="Events & Promotions"
-        about="What is on in town, and what shops are offering."
-        action={{ to: '/promotions/new', label: 'Create Promotion' }}
+        about="What is on, and what shops are offering"
       />
+      <Button to="/promotions/new" size="lg" className="self-start shadow-card">
+        <Icon name="add" size={20} />
+        Create Promotion
+      </Button>
       <PromotionTabs />
       {PROMOTION_KINDS.map((kind) => (
-        <Part key={kind.key} kind={kind} />
+        <Part key={kind.key} kind={kind} savedIds={savedIds} />
       ))}
     </Page>
   );

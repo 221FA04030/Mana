@@ -184,7 +184,8 @@ export const LISTING_TYPES = {
   house: {
     path: '/houses',
     title: 'House Rentals',
-    about: 'Flats, houses, rooms and hostels, straight from their owners.',
+    about: 'Homes straight from their owners',
+    add: 'Post Home',
     photo: 'living-room',
     noun: 'homes',
     chips: {

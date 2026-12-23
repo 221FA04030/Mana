@@ -5,6 +5,7 @@ import { Filters, ListHead } from '../../components/Filters.jsx';
 import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { PickRail } from '../../components/PickRail.jsx';
+import { PostButton } from '../../components/PostButton.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
 import { CARD_GRID } from '../../components/surfaces.js';
 import { EVENT_CATEGORIES, EVENTS } from '../../config/events.js';
@@ -12,7 +13,9 @@ import { useFilters, withFilter } from '../../lib/useFilters.js';
 import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { EventCard } from '../home/components/cards.jsx';
+import { useSavedIds } from '../listings/useSavedIds.js';
 import { PromotionTabs } from '../promotions/PromotionTabs.jsx';
+import { EventListCard } from './EventListCard.jsx';
 
 const DAYS = Object.entries(EVENTS.when).map(([value, label]) => ({ value, label }));
 
@@ -21,16 +24,11 @@ export function EventsPage() {
   const [values, apply] = useFilters(['q', 'locality', 'when', 'category', 'price']);
   const events = usePages(['events'], '/events', values);
   const isFiltered = Object.keys(values).length > 0;
-  const action = { to: '/events/new', label: 'Add an event' };
+  const savedIds = useSavedIds();
   const pick = (name) => (value) => apply(withFilter(values, name, value));
   return (
     <Page>
-      <FeatureHead
-        photo="kuchipudi"
-        title="Events in Tenali"
-        about="Festivals, music, camps and get-togethers, soonest first."
-        action={action}
-      />
+      <FeatureHead photo="kuchipudi" title="Events" about="Festivals, music, camps and get-togethers" />
       <PromotionTabs />
       <Filters
         noun="events"
@@ -38,11 +36,14 @@ export function EventsPage() {
         values={values}
         onApply={apply}
         hidden={['when', 'category']}
+        isSheet
+        isRound
+        action={<PostButton to="/events/new">Add Event</PostButton>}
       />
-      <Chips label="When" options={DAYS} value={values.when} onPick={pick('when')} />
+      <Chips look="compact" label="When" options={DAYS} value={values.when} onPick={pick('when')} />
       <Chips
         label="Kinds of event"
-        look="tile"
+        look="compact"
         options={toChips(EVENT_CATEGORIES, EVENTS.icons)}
         value={values.category}
         onPick={pick('category')}
@@ -73,15 +74,15 @@ export function EventsPage() {
                   Show everything
                 </Button>
               ) : (
-                <Button to={action.to} variant="quiet">
-                  {action.label}
+                <Button to="/events/new" variant="quiet">
+                  Add an event
                 </Button>
               )
             }
           />
         }
       >
-        {(item) => <EventCard item={item} />}
+        {(item) => <EventListCard item={item} savedIds={savedIds} />}
       </PagedList>
     </Page>
   );

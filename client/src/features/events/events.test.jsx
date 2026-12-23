@@ -56,11 +56,11 @@ describe('events', () => {
       ...event({ isMine: true, review: { status: 'pending', note: null, version: 'v' } }),
       'POST /events': [201, { data: EVENT }],
     });
-    await user.type(await screen.findByLabelText('Event name'), 'Coding Day');
-    fireEvent.change(screen.getByLabelText('Starts'), { target: { value: '2099-12-26T18:00' } });
-    fireEvent.change(screen.getByLabelText('Ends'), { target: { value: '2099-12-26T21:00' } });
-    await user.type(screen.getByLabelText('Venue'), 'Town Hall');
-    await user.selectOptions(screen.getByLabelText('Locality'), 'Gandhi Chowk');
+    await user.type(await screen.findByLabelText(/^Event name/), 'Coding Day');
+    fireEvent.change(screen.getByLabelText(/^Starts/), { target: { value: '2099-12-26T18:00' } });
+    fireEvent.change(screen.getByLabelText(/^Ends/), { target: { value: '2099-12-26T21:00' } });
+    await user.type(screen.getByLabelText(/^Venue/), 'Town Hall');
+    await user.selectOptions(screen.getByLabelText(/^Locality/), 'Gandhi Chowk');
     await user.click(screen.getByRole('button', { name: 'Send for approval' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/events/e1'));
     const [body] = sent('POST', '/events');
@@ -74,7 +74,7 @@ describe('events', () => {
 
   it('fills in the current times when editing', async () => {
     openApp('/events/e1/edit', { ...signedIn, ...event({ isMine: true }) });
-    expect(await screen.findByLabelText('Starts')).toHaveValue('2099-12-26T18:00');
-    expect(screen.getByLabelText('Entry fee (₹, optional)')).toHaveValue(0);
+    expect(await screen.findByLabelText(/^Starts/)).toHaveValue('2099-12-26T18:00');
+    expect(screen.getByLabelText(/^Entry fee \(₹\)/)).toHaveValue(0);
   });
 });

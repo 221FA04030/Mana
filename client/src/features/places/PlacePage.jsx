@@ -1,21 +1,21 @@
 import { useParams } from 'react-router-dom';
 import { ContactLinks } from '../../components/ContactLinks.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
-import { Facts } from '../../components/Facts.jsx';
+import { FeatureHead } from '../../components/FeatureHead.jsx';
 import { Gallery } from '../../components/Gallery.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { Notice } from '../../components/Notice.jsx';
-import { Description, DetailLayout, Page, Part } from '../../components/Page.jsx';
-import { PageTop } from '../../components/PageTop.jsx';
+import { Description, DetailLayout, Page } from '../../components/Page.jsx';
 import { PickRail } from '../../components/PickRail.jsx';
 import { Rating } from '../../components/Rating.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
 import { SaveButton } from '../../components/SaveButton.jsx';
 import { ShareButton } from '../../components/ShareButton.jsx';
-import { SpecTiles } from '../../components/SpecTiles.jsx';
+import { LeadPrice, SummaryCard } from '../../components/SummaryCard.jsx';
 import { AMENITIES, PLACE_TYPES } from '../../config/placeTypes.js';
 import { formatPrice, joinParts } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
+import { StepCard } from '../listings/StepParts.jsx';
 import { isLive, KINDS } from '../review/kinds.js';
 import { ReviewTools } from '../review/ReviewTools.jsx';
 import { useReviewed } from '../review/useReviewed.js';
@@ -26,43 +26,43 @@ function Place({ place }) {
   const prices = [place.priceFrom, place.priceTo].filter(Boolean).map(formatPrice).join(' to ');
   const menu = (place.menu ?? '').split('\n').filter((dish) => dish.trim());
   const isHotel = place.type === 'hotel';
-  const specs = [
-    {
-      icon: 'currency_rupee',
-      label: isHotel ? 'Rooms per night' : 'Cost for one',
-      value: prices && (place.priceTo ? prices : `From ${prices}`),
-    },
+  const facts = [
+    { icon: 'star', label: 'Known for', value: place.knownFor },
     { icon: 'schedule', label: 'Open', value: place.hours },
-    { icon: 'star_fill', label: 'Known for', value: place.knownFor },
-  ];
-  const rows = [
-    ['Phone', place.phone],
-    ['Location', joinParts(place.address, place.locality)],
+    { icon: 'location_on', label: 'Location', value: joinParts(place.address, place.locality) },
+    { icon: 'call', label: 'Phone', value: place.phone },
   ];
   return (
     <DetailLayout media={<Gallery photos={place.photos} name={place.name} type={type} />}>
-      <div>
-        <p className="text-small font-bold text-brand-green">{place.category}</p>
-        {place.rating && (
-          <p className="mt-1 flex items-center gap-1 text-body">
-            <Rating value={place.rating} />
-            <span className="text-ink-muted">({place.ratingCount} ratings)</span>
-          </p>
-        )}
-      </div>
       <ReviewTools item={place} kind={KINDS.place} />
-      <ContactLinks
-        phone={place.phone}
-        where={place.address ? [place.name, place.address, place.locality] : []}
-      />
+      <SummaryCard
+        lead={
+          (prices || place.rating) && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {prices && <LeadPrice per={type.price}>{place.priceTo ? prices : `From ${prices}`}</LeadPrice>}
+              {place.rating && (
+                <p className="flex items-center gap-1 text-body">
+                  <Rating value={place.rating} />
+                  <span className="text-ink-muted">({place.ratingCount} ratings)</span>
+                </p>
+              )}
+            </div>
+          )
+        }
+        facts={facts}
+      >
+        <ContactLinks
+          phone={place.phone}
+          where={place.address ? [place.name, place.address, place.locality] : []}
+        />
+      </SummaryCard>
       {isHotel && (
         <Notice tone="green">
           You book directly with the hotel: call to ask for a room. Nothing is booked or paid here.
         </Notice>
       )}
-      <SpecTiles specs={specs} />
-      {place.amenities?.length > 0 && (
-        <Part title="What it has">
+      {place.amenities?.some((key) => AMENITIES[key]) && (
+        <StepCard icon="verified" title="What it has">
           <ul className="grid grid-cols-2 gap-x-3 gap-y-2.5 sm:grid-cols-3">
             {place.amenities
               .filter((key) => AMENITIES[key])
@@ -73,27 +73,24 @@ function Place({ place }) {
                 </li>
               ))}
           </ul>
-        </Part>
+        </StepCard>
       )}
       {menu.length > 0 && (
-        <Part title="Menu">
-          <ul className="divide-y divide-border rounded-card border border-border bg-surface px-4 text-body">
+        <StepCard icon="menu_book" title="Menu">
+          <ul className="-my-2.5 divide-y divide-border text-body">
             {menu.map((dish, i) => (
               <li key={i} className="py-2.5 break-words">
                 {dish}
               </li>
             ))}
           </ul>
-        </Part>
+        </StepCard>
       )}
       {place.description && (
-        <Part title="About">
+        <StepCard icon="description" title="About">
           <Description>{place.description}</Description>
-        </Part>
+        </StepCard>
       )}
-      <Part title="Where to find it">
-        <Facts rows={rows} />
-      </Part>
       <div className="flex flex-wrap items-center gap-2">
         {!place.isMine && isLive(place) && <SaveButton kind="place" item={place} />}
         <ShareButton title={place.name} path={`/places/${place.id}`} />
@@ -109,7 +106,10 @@ export function PlacePage() {
   usePageTitle(place.data?.name ?? 'Place');
   return (
     <Page>
-      <PageTop title={place.isPending ? '' : (place.data?.name ?? 'Place')} />
+      <FeatureHead
+        title={place.isPending ? '' : (place.data?.name ?? 'Place')}
+        about={place.data?.category}
+      />
       <DetailState
         query={place}
         icon="storefront"

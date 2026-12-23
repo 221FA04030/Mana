@@ -2,20 +2,20 @@ import { useParams } from 'react-router-dom';
 import { Button } from '../../components/Button.jsx';
 import { ContactLinks } from '../../components/ContactLinks.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
-import { Facts } from '../../components/Facts.jsx';
+import { FeatureHead } from '../../components/FeatureHead.jsx';
 import { Gallery } from '../../components/Gallery.jsx';
 import { Notice } from '../../components/Notice.jsx';
-import { Description, DetailLayout, Page, Part } from '../../components/Page.jsx';
-import { PageTop } from '../../components/PageTop.jsx';
+import { Description, DetailLayout, Page } from '../../components/Page.jsx';
 import { PickRail } from '../../components/PickRail.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
 import { SaveButton } from '../../components/SaveButton.jsx';
 import { ShareButton } from '../../components/ShareButton.jsx';
-import { SpecTiles } from '../../components/SpecTiles.jsx';
+import { SummaryCard } from '../../components/SummaryCard.jsx';
 import { EVENT_CATEGORIES, EVENTS } from '../../config/events.js';
 import { formatEventSpan, formatPrice, joinParts } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { DateBlock, EventCard } from '../home/components/cards.jsx';
+import { StepCard } from '../listings/StepParts.jsx';
 import { isLive, KINDS } from '../review/kinds.js';
 import { ReviewTools } from '../review/ReviewTools.jsx';
 import { useReviewed } from '../review/useReviewed.js';
@@ -24,63 +24,57 @@ const entry = (price) => (price === 0 ? 'Free' : price && formatPrice(price));
 
 function Event({ event }) {
   const hasEnded = new Date(event.endsAt) <= new Date();
-  const rows = [
-    ['Organizer', event.organizer],
-    ['Phone', event.phone],
-    ['Venue', joinParts(event.venue, event.locality)],
-  ];
   return (
     <DetailLayout media={<Gallery photos={event.photos} name={event.name} type={EVENTS} />}>
-      <div className="flex items-start gap-3">
-        <DateBlock iso={event.startsAt} />
-        <div className="min-w-0">
-          {EVENT_CATEGORIES[event.category] && (
-            <p className="text-small font-bold text-brand-green">{EVENT_CATEGORIES[event.category]}</p>
-          )}
-          <p className="mt-1 text-body">{formatEventSpan(event.startsAt, event.endsAt)}</p>
-        </div>
-      </div>
       {hasEnded && <Notice>This event has ended.</Notice>}
       <ReviewTools
         item={event}
         kind={KINDS.event}
         warning={hasEnded && 'It has ended, so it is no longer listed.'}
       />
-      {event.registrationUrl && !hasEnded && (
-        <div>
-          <Button
-            href={event.registrationUrl}
-            target="_blank"
-            rel="noreferrer nofollow"
-            size="lg"
-            className="w-full"
-          >
-            Register
-          </Button>
-          <p className="mt-1 text-center text-small text-ink-muted">
-            Opens {new URL(event.registrationUrl).hostname}
-          </p>
-        </div>
-      )}
-      <ContactLinks
-        phone={!hasEnded && event.phone}
-        where={[event.venue, event.locality]}
-        isMain={!event.registrationUrl}
-      />
-      <SpecTiles
-        specs={[
-          { icon: 'location_on', label: 'Venue', value: event.venue },
+      <SummaryCard
+        lead={
+          <div className="flex items-center gap-3">
+            <DateBlock iso={event.startsAt} />
+            <p className="min-w-0 text-reading leading-snug font-bold">
+              {formatEventSpan(event.startsAt, event.endsAt)}
+            </p>
+          </div>
+        }
+        facts={[
+          { icon: 'location_on', label: 'Venue', value: joinParts(event.venue, event.locality) },
           { icon: 'confirmation_number', label: 'Entry', value: entry(event.price) },
+          { icon: 'group', label: 'Organizer', value: event.organizer },
+          { icon: 'call', label: 'Phone', value: event.phone },
         ]}
-      />
+      >
+        {event.registrationUrl && !hasEnded && (
+          <div>
+            <Button
+              href={event.registrationUrl}
+              target="_blank"
+              rel="noreferrer nofollow"
+              size="lg"
+              className="w-full"
+            >
+              Register
+            </Button>
+            <p className="mt-1 text-center text-small text-ink-muted">
+              Opens {new URL(event.registrationUrl).hostname}
+            </p>
+          </div>
+        )}
+        <ContactLinks
+          phone={!hasEnded && event.phone}
+          where={[event.venue, event.locality]}
+          isMain={!event.registrationUrl}
+        />
+      </SummaryCard>
       {event.description && (
-        <Part title="About">
+        <StepCard icon="description" title="About">
           <Description>{event.description}</Description>
-        </Part>
+        </StepCard>
       )}
-      <Part title="Details">
-        <Facts rows={rows} />
-      </Part>
       <div className="flex flex-wrap items-center gap-2">
         {!event.isMine && isLive(event) && <SaveButton kind="event" item={event} />}
         <ShareButton title={event.name} path={`/events/${event.id}`} />
@@ -96,7 +90,10 @@ export function EventPage() {
   usePageTitle(event.data?.name ?? 'Event');
   return (
     <Page>
-      <PageTop title={event.isPending ? '' : (event.data?.name ?? 'Event')} />
+      <FeatureHead
+        title={event.isPending ? '' : (event.data?.name ?? 'Event')}
+        about={EVENT_CATEGORIES[event.data?.category]}
+      />
       <DetailState
         query={event}
         icon="celebration"

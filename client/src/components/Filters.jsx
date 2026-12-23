@@ -121,9 +121,9 @@ export function Filters({
             defaultValue={q}
             aria-label={`Search ${noun}`}
             placeholder={placeholder}
-            className={`${isRound ? inputClass.replace('rounded-control', 'rounded-full') : inputClass} pl-11 ${action ? 'pr-11' : ''} text-ellipsis shadow-card placeholder:text-ink-muted`}
+            className={`${isRound ? inputClass.replace('rounded-control', 'rounded-full') : inputClass} pl-11 ${action && !isWordsOnly ? 'pr-11' : ''} text-ellipsis shadow-card placeholder:text-ink-muted`}
           />
-          {action && (
+          {action && !isWordsOnly && (
             <button
               type="button"
               aria-label="Filters"

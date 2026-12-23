@@ -124,11 +124,11 @@ describe('finding and adding places', () => {
       ...place({ isMine: true, ...pending }),
       'POST /places': [201, { data: { ...PLACE, isMine: true, ...pending } }],
     });
-    await user.type(await screen.findByLabelText('Name'), 'Ravi Lodge');
-    await user.type(screen.getByLabelText('Kind'), 'Lodge');
-    await user.selectOptions(screen.getByLabelText('Locality'), 'Kothapet');
-    await user.type(screen.getByLabelText('Rooms from, per night (₹, optional)'), '900');
-    await user.type(screen.getByLabelText('Address'), 'Station Rd');
+    await user.type(await screen.findByLabelText(/^Name/), 'Ravi Lodge');
+    await user.type(screen.getByLabelText(/^Kind/), 'Lodge');
+    await user.selectOptions(screen.getByLabelText(/^Locality/), 'Kothapet');
+    await user.type(screen.getByLabelText(/^Rooms from, per night \(₹\)/), '900');
+    await user.type(screen.getByLabelText(/^Address/), 'Station Rd');
     await user.click(screen.getByRole('checkbox', { name: 'Wi-Fi' }));
     await user.click(screen.getByRole('checkbox', { name: 'Parking' }));
     await user.click(screen.getByRole('button', { name: 'Send for approval' }));

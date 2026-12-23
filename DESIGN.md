@@ -51,14 +51,14 @@ In `client/src/components`. Use these; do not redraw them on a page.
 | Category links                           | `IconLinkCard`, `IconTile`                                                                                         |
 | Badge, rating, one-line message          | `Badge`, `Rating`, `Notice`                                                                                        |
 | Sideways row of cards on Home            | `Rail`, moved only by the person; the next card always shows                                                       |
-| Top of a feature's list page             | `FeatureHead`: photo, title, one line, main action and the way back                                                |
+| Top of a feature's page or form          | `FeatureHead`: the way back, title, one line and a small photo; the main action is `PostButton`, beside the search |
 | Way back, on every page but Home         | `BackButton`, inside `PageTop` and `FeatureHead`: the previous page, or Home                                       |
 | Something sent in, and where it stands   | `SuccessScreen` and `Timeline` on `/submissions/:kind/:id`; forms get there with `afterSaving`                     |
 | A post just published                    | `PostShared`: its status card; `Tick` is the green tick                                                            |
 | How a change went                        | `Toaster`, shown by itself: give `useAction` or `useAdminAction` a `done`                                          |
 | Menu                                     | `MenuDrawer`; its parts are in `navItems.js`                                                                       |
 | Search, filters, order                   | `Filters` (search box, filter dialog, chosen filters), `ListHead`                                                  |
-| One choice from a row                    | `Chips` (`pill` or `tile`), `TypeTabs` between pages                                                               |
+| One choice from a row                    | `Chips` (`pill` or `tile`), `LineTabs` between pages (`TypeTabs` in the admin)                                     |
 | Sideways row of what stands out          | `PickRail`; it is simply not there when it has nothing to show                                                     |
 | An item's main facts                     | `SpecTiles`, then `Facts`; parts of the page are `Part`                                                            |
 | An item's photos; no photo               | `Gallery`; `NoPhoto`, which is plainly a sign and never a stock picture                                            |
@@ -83,6 +83,10 @@ for a page whose own picture reaches the top edge of the screen.
 Rentals (`/rentals`, drawn from `vehicle_rental_refrence.png`) has `RentalHero` as its top. Its parts are `RentalParts.jsx` and `RentalCard.jsx`; `compact` chips, `isRound`
 search and order, and `forest-mid` for what is chosen are for this page. Only free vehicles show unless the Availability
 filter asks for booked ones, and a card shows only facts its owner gave.
+
+Every other feature follows Rentals and Buy & Sell: `FeatureHead`, the search with `PostButton`, `compact` chips, then
+`RowCard` (its `small` look for shops and workers) or, for events, a banner card. An item's page is its gallery beside a
+`SummaryCard` and `StepCard` sections. Forms are `StepCard` sections whose labels go through `AskLabel`.
 
 One primary button per view. A submit button is `lg`. A new variant goes into the component, never onto a page.
 

@@ -3,6 +3,7 @@ import { FeatureHead } from '../../components/FeatureHead.jsx';
 import { Filters, ListHead } from '../../components/Filters.jsx';
 import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
+import { PostButton } from '../../components/PostButton.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
 import { WIDE_GRID } from '../../components/surfaces.js';
 import { useFilters } from '../../lib/useFilters.js';
@@ -11,15 +12,22 @@ import { usePageTitle } from '../../lib/usePageTitle.js';
 import { PromotionTabs } from '../promotions/PromotionTabs.jsx';
 import { PromotionCard } from './PromotionCard.jsx';
 
-function PromotionList({ placement, photo, about, title, heading, noun, icon, to, add }) {
+function PromotionList({ placement, photo, about, name, title = name, heading, noun, icon, to, add }) {
   usePageTitle(title);
   const [words, setWords] = useFilters(['q']);
   const list = usePages(['promotions'], '/promotions', { ...placement, ...words });
   return (
     <Page>
-      <FeatureHead photo={photo} title={title} about={about} action={{ to, label: add }} />
+      <FeatureHead photo={photo} title={name} about={about} />
       <PromotionTabs />
-      <Filters noun={noun} values={words} onApply={setWords} isWordsOnly />
+      <Filters
+        noun={noun}
+        values={words}
+        onApply={setWords}
+        isWordsOnly
+        isRound
+        action={<PostButton to={to}>{add}</PostButton>}
+      />
       <ListHead title={words.q ? `Matching ${noun}` : heading} />
       <PagedList
         pages={list}
@@ -46,13 +54,14 @@ function PromotionList({ placement, photo, about, title, heading, noun, icon, to
 export const OffersPage = () => (
   <PromotionList
     photo="bose-road"
-    about="Deals and discounts from shops in town, ending soonest first."
+    about="Deals and discounts from shops in town"
+    name="Offers"
     heading="On now"
     title="Offers in Tenali"
     noun="offers"
     icon="sell"
     to="/offers/new"
-    add="Add an offer"
+    add="Add Offer"
   />
 );
 
@@ -60,12 +69,12 @@ export const AdsPage = () => (
   <PromotionList
     placement={{ placement: 'banner' }}
     photo="market"
-    about="What local businesses are promoting right now."
+    about="What local businesses are promoting"
     heading="Being promoted now"
-    title="Advertisements"
+    name="Advertisements"
     noun="advertisements"
     icon="campaign"
     to="/ads/new"
-    add="Add an ad"
+    add="Add Ad"
   />
 );
