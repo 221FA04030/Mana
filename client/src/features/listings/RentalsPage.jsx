@@ -17,7 +17,7 @@ import { usePageTitle } from '../../lib/usePageTitle.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useSwitchedOff } from '../auth/useModules.js';
 import { RentalCard, RentalCardSkeleton } from './RentalCard.jsx';
-import { Availability, NoVehicles, RentalHero, RentCards } from './RentalParts.jsx';
+import { Availability, NoVehicles, PostButtons, RentalHero } from './RentalParts.jsx';
 import { useSavedIds } from './useSavedIds.js';
 
 const COMMON = [
@@ -115,7 +115,7 @@ export function RentalsPage() {
     <Page>
       <RentalHero />
       <div className="flex flex-col gap-2.5">
-        <RentCards types={types} linkTo={linkTo} />
+        <PostButtons types={types} />
         <Availability types={types} current={typeKey} counts={counts.data} linkTo={linkTo} />
         <Filters
           key={typeKey}

@@ -28,47 +28,23 @@ export const RentalHero = () => (
   </header>
 );
 
-const CARDS = {
-  bike: {
-    title: 'Rent a Bike',
-    about: 'Quick • Affordable',
-    icon: 'two_wheeler',
-    look: 'bg-forest-mid text-surface hover:bg-forest',
-    mark: '',
-    arrow: 'bg-surface text-brand-green',
-  },
-  car: {
-    title: 'Rent a Car',
-    about: 'Comfortable • Reliable',
-    icon: 'hatchback',
-    look: 'border border-border bg-linear-to-br from-mint-top to-mint-hero/60 text-ink hover:border-border-strong',
-    mark: 'text-brand-green',
-    arrow: 'bg-forest-mid text-surface',
-  },
-};
+const POST = { bike: 'Post Your Bike', car: 'Post Your Car' };
 
-/** The two ways in, side by side. `linkTo(type)` is the address of each. */
-export const RentCards = ({ types, linkTo }) => (
+/** The way to put up a vehicle of one's own, side by side: each opens the form for its kind. */
+export const PostButtons = ({ types }) => (
   <div className="flex gap-3">
-    {types.map((type) => {
-      const { title, about, icon, look, mark, arrow } = CARDS[type];
-      return (
-        <Link
-          key={type}
-          to={linkTo(type)}
-          className={`flex min-w-0 flex-1 items-end justify-between gap-1 rounded-card p-3 shadow-card transition-colors ${look}`}
-        >
-          <span className="min-w-0">
-            <Icon name={icon} size={30} className={mark} />
-            <span className="block text-lead leading-tight font-extrabold">{title}</span>
-            <span className="mt-0.5 block text-caption leading-tight font-medium">{about}</span>
-          </span>
-          <span className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${arrow}`}>
-            <Icon name="chevron_right" size={18} />
-          </span>
-        </Link>
-      );
-    })}
+    {types.map((type) => (
+      <Link
+        key={type}
+        to={`/listings/new?type=${type}`}
+        className="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full border border-brand-green bg-surface px-2 py-1.5 text-brand-green-dark shadow-card transition-colors hover:bg-tile-green"
+      >
+        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-green text-surface">
+          <Icon name="add" size={24} />
+        </span>
+        <span className="text-body leading-tight font-bold">{POST[type]}</span>
+      </Link>
+    ))}
   </div>
 );
 
