@@ -4,12 +4,13 @@ import { Icon } from './Icon.jsx';
 import { NoPhoto } from './NoPhoto.jsx';
 import { Photo } from './Photo.jsx';
 
-/** A detail page's photos: one at a time, swiped or stepped through, with thumbnails below. */
-export function Gallery({ photos, name, type }) {
+/** A detail page's photos: one at a time, swiped or stepped through, with thumbnails below, or `hasDots` instead. */
+export function Gallery({ photos, name, type, hasDots = false }) {
   const strip = useRef(null);
   const [shown, setShown] = useState(0);
-  const shape = 'aspect-4/3 w-full rounded-card';
-  if (!photos.length) return <NoPhoto icon={type.icon} className="h-44 w-full rounded-card md:h-72" />;
+  const round = hasDots ? 'rounded-panel' : 'rounded-card';
+  const shape = `aspect-4/3 w-full ${round}`;
+  if (!photos.length) return <NoPhoto icon={type.icon} className={`h-44 w-full md:h-72 ${round}`} />;
 
   const go = (i) => strip.current.scrollTo({ left: strip.current.clientWidth * i, behavior: 'smooth' });
   const step = (icon, label, i, side) =>
@@ -32,7 +33,7 @@ export function Gallery({ photos, name, type }) {
           onScroll={({ currentTarget: { scrollLeft, clientWidth } }) =>
             clientWidth && setShown(Math.round(scrollLeft / clientWidth))
           }
-          className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-card"
+          className={`no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain ${round}`}
         >
           {photos.map(({ id, url }, i) => (
             <li key={id} className="w-full shrink-0 snap-start snap-always">
@@ -53,14 +54,33 @@ export function Gallery({ photos, name, type }) {
         {step('chevron_left', 'Previous photo', shown - 1, 'left-3')}
         {step('chevron_right', 'Next photo', shown + 1, 'right-3')}
         {photos.length > 1 && (
-          <span className="absolute right-3 bottom-3">
-            <Badge tone="leaf">
+          <span className={`absolute right-3 flex ${hasDots ? 'top-3' : 'bottom-3'}`}>
+            <Badge tone={hasDots ? 'dark' : 'leaf'}>
               {shown + 1} / {photos.length}
             </Badge>
           </span>
         )}
       </div>
-      {photos.length > 1 && (
+      {hasDots && photos.length > 1 && (
+        <ul className="flex justify-center">
+          {photos.map(({ id }, i) => (
+            <li key={id}>
+              <button
+                type="button"
+                aria-label={`Show photo ${i + 1}`}
+                aria-current={i === shown}
+                onClick={() => go(i)}
+                className="group/dot inline-flex h-7 w-6 items-center justify-center"
+              >
+                <span
+                  className={`h-2 w-2 rounded-full transition-colors ${i === shown ? 'bg-brand-green' : 'bg-border-strong group-hover/dot:bg-ink-muted'}`}
+                />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!hasDots && photos.length > 1 && (
         <ul className="no-scrollbar relative flex gap-2 overflow-x-auto p-0.5">
           {photos.map(({ id, url }, i) => (
             <li key={id} className="shrink-0">

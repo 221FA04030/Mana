@@ -1,3 +1,4 @@
+import house from '../../assets/homes/house.svg';
 import { Button } from '../../components/Button.jsx';
 import { Chips, toChips } from '../../components/Chips.jsx';
 import { FeatureHead } from '../../components/FeatureHead.jsx';
@@ -12,6 +13,7 @@ import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { useFilters, withFilter } from '../../lib/useFilters.js';
 import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
+import { LeafyTop } from '../providers/ProviderBackdrop.jsx';
 import { HomeCard } from './HomeCard.jsx';
 import { useSavedIds } from './useSavedIds.js';
 
@@ -30,9 +32,11 @@ export function HousesPage() {
 
   return (
     <Page>
-      <FeatureHead photo={type.photo} title={type.title} about={type.about} />
+      <LeafyTop />
+      <FeatureHead picture={house} title={type.title} about={type.about} />
       <Filters
         noun={type.noun}
+        placeholder={type.searchHint}
         filters={type.filters}
         values={values}
         onApply={apply}
@@ -40,17 +44,17 @@ export function HousesPage() {
         hasPrices
         isSheet
         isRound
+        isStacked
         action={<PostButton to={NEW_HOME}>{type.add}</PostButton>}
       />
       <Chips
         label={chips.label}
-        look="compact"
         options={toChips(chips.options, chips.icons)}
         value={values[chips.name]}
         onPick={(value) => apply(withFilter(values, chips.name, value))}
       />
       <ListHead
-        title={chips.options[values.kind] ?? 'Homes to rent'}
+        title={chips.options[values.kind] ?? 'Homes to Rent'}
         sorts={PRICE_SORTS}
         isRound
         values={values}

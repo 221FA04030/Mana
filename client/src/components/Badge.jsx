@@ -12,10 +12,10 @@ const TONES = {
   dark: 'bg-ink/75 text-surface',
 };
 
-/** A short label on a card or photo. `caps` is for what kind of thing it is, not for its state. */
-export const Badge = ({ tone = 'plain', caps = false, children }) => (
+/** A short label on a card or photo. `caps` is for what kind of thing it is, not for its state; `isLarge` stands beside a price. */
+export const Badge = ({ tone = 'plain', caps = false, isLarge = false, children }) => (
   <span
-    className={`inline-block rounded-full px-2 py-0.5 text-micro font-bold ${caps ? 'uppercase' : ''} ${TONES[tone]}`}
+    className={`inline-block shrink-0 rounded-full font-bold ${isLarge ? 'px-4 py-2 text-small' : 'px-2 py-0.5 text-micro'} ${caps ? 'uppercase' : ''} ${TONES[tone]}`}
   >
     {children}
   </span>

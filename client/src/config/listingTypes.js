@@ -188,6 +188,7 @@ export const LISTING_TYPES = {
     add: 'Post Home',
     photo: 'living-room',
     noun: 'homes',
+    searchHint: 'Search homes, areas…',
     chips: {
       name: 'kind',
       label: 'Home types',

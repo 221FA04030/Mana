@@ -20,7 +20,8 @@ import { formatPrice, joinParts, timeAgo } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { ListingCard } from '../home/components/cards.jsx';
 import { ModerationTools } from '../moderation/ModerationTools.jsx';
-import { HomeDetails } from './HomeDetails.jsx';
+import { LeafyTop } from '../providers/ProviderBackdrop.jsx';
+import { HomeActions, HomeDetails } from './HomeDetails.jsx';
 import { Contact, OwnerTools } from './ListingActions.jsx';
 
 const plainLabel = (label) => label.replace(/\?| \(optional\)/g, '');
@@ -121,9 +122,14 @@ export function ListingPage() {
     queryFn: async ({ signal }) => (await apiGet(`/listings/${id}`, { signal })).data,
   });
   usePageTitle(listing.data?.title ?? 'Listing');
+  const isHome = listing.data?.type === 'house';
   return (
     <Page>
-      <PageTop title={listing.isPending ? '' : (listing.data?.title ?? 'Listing')} />
+      {isHome && <LeafyTop />}
+      <PageTop
+        title={listing.isPending ? '' : (listing.data?.title ?? 'Listing')}
+        actions={isHome && <HomeActions listing={listing.data} />}
+      />
       <DetailState
         query={listing}
         icon="sell"

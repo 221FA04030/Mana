@@ -1,0 +1,54 @@
+import { Button } from '../../components/Button.jsx';
+import { FormError } from '../../components/Field.jsx';
+import { Icon } from '../../components/Icon.jsx';
+import { WhatsAppIcon } from '../../components/WhatsAppIcon.jsx';
+import { apiSend } from '../../lib/api.js';
+import { formatPhone } from '../../lib/format.js';
+import { useAction, useGuard } from '../auth/useAuth.js';
+
+const callTo = (phone) => `tel:${phone}`;
+const chatTo = (phone, title) =>
+  `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(`Hi, I saw "${title}" on Mana Tenali. Is it still available?`)}`;
+
+/**
+ * Calling or writing to a home's owner. As on every listing, the number is only asked for when someone signed in
+ * wants it; the first press fetches it and carries on, and from then on both buttons are plain links.
+ */
+export function HomeContact({ listing: { id, title } }) {
+  const guard = useGuard();
+  const contact = useAction(() => apiSend('POST', `/listings/${id}/contact`));
+  const phone = contact.data?.data.phone;
+  const reach = (open) =>
+    guard(() => contact.mutate(undefined, { onSuccess: ({ data }) => open(data.phone) }));
+  const call = phone
+    ? { href: callTo(phone) }
+    : {
+        disabled: contact.isPending,
+        onClick: () => reach((number) => window.location.assign(callTo(number))),
+      };
+  // A browser that blocks the new tab leaves the link itself to press.
+  const chat = phone
+    ? { href: chatTo(phone, title), target: '_blank', rel: 'noreferrer' }
+    : {
+        disabled: contact.isPending,
+        onClick: () => reach((number) => window.open(chatTo(number, title), '_blank', 'noreferrer')),
+      };
+  return (
+    <section aria-label="Contact the owner" className="flex flex-col gap-2">
+      <div className="flex flex-wrap gap-3">
+        <Button {...call} variant="outline" size="lg" className="flex-auto whitespace-nowrap">
+          <Icon name="call" size={20} />
+          Call Owner
+        </Button>
+        <Button {...chat} size="lg" className="flex-auto whitespace-nowrap">
+          <WhatsAppIcon />
+          Chat on WhatsApp
+        </Button>
+      </div>
+      <p role="status" className="text-center text-small text-ink-muted empty:hidden">
+        {phone && `Owner's number: ${formatPhone(phone)}`}
+      </p>
+      <FormError error={contact.error} />
+    </section>
+  );
+}

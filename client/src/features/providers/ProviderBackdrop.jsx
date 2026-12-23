@@ -41,7 +41,7 @@ export const ProviderBackdrop = () => (
   </div>
 );
 
-/** The top of the Local Services page: the same leaves in its corners, on a green that fades into the page. */
+/** The top of Local Services and of House Rentals and its homes: the same leaves in its corners, on a green that fades into the page. */
 export const LeafyTop = () => (
   <div
     aria-hidden="true"

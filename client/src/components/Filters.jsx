@@ -77,6 +77,7 @@ const nameOf = ({ filters }, name, value) => {
  * way off. `values` come from the address, so a filtered list can be shared and Back undoes a filter. `hidden`
  * names what the page shows as chips or an order of its own. With an `action`, a page's
  * main button stands beside the search and the filters open from inside the box. `isRound` gives the search box round ends.
+ * `isStacked` puts the main button under the search on phones, as wide as the page.
  */
 export function Filters({
   noun,
@@ -89,6 +90,7 @@ export function Filters({
   placeholder = `Search ${noun}`,
   isSheet = false,
   isRound = false,
+  isStacked = false,
   action,
 }) {
   const [isOpen, setOpen] = useState(false);
@@ -96,11 +98,11 @@ export function Filters({
   const chosen = Object.entries(rest).filter(([name]) => ![...hidden, 'sort'].includes(name));
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="flex gap-2">
+      <div className={isStacked ? 'flex flex-col gap-3 sm:flex-row sm:gap-2' : 'flex gap-2'}>
         <form
           role="search"
           aria-label={`Search ${noun}`}
-          className="relative min-w-0 flex-1"
+          className={`relative min-w-0 ${isStacked ? 'sm:flex-1' : 'flex-1'}`}
           onSubmit={(event) => {
             event.preventDefault();
             const words = new FormData(event.currentTarget).get('q').trim();
@@ -121,7 +123,7 @@ export function Filters({
             defaultValue={q}
             aria-label={`Search ${noun}`}
             placeholder={placeholder}
-            className={`${isRound ? inputClass.replace('rounded-control', 'rounded-full') : inputClass} pl-11 ${action && !isWordsOnly ? 'pr-11' : ''} text-ellipsis shadow-card placeholder:text-ink-muted`}
+            className={`${isRound ? inputClass.replace('rounded-control', 'rounded-full') : inputClass} pl-11 ${action && !isWordsOnly ? 'pr-11' : ''} text-ellipsis shadow-card placeholder:text-ink-muted ${isStacked ? 'border-brand-green/60!' : ''}`}
           />
           {action && !isWordsOnly && (
             <button

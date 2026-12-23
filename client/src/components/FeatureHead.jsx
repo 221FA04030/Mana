@@ -14,14 +14,18 @@ export const HeadPhoto = ({ name }) => (
   />
 );
 
-/** The top of a feature's page or form: the way back, its name, one line about it and a small photograph. `isFloating`: a white Back button, on leaves. */
-export const FeatureHead = ({ photo, title, about, isFloating = false }) => (
+/** The top of a feature's page or form: the way back, its name, one line about it and a small photograph. `isFloating`: a white Back button, on leaves. `picture` is a
+ * drawing in the photograph's place. */
+export const FeatureHead = ({ photo, title, about, isFloating = false, picture }) => (
   <header className={`flex min-h-10 items-center ${isFloating ? 'gap-3' : 'gap-1'}`}>
     <BackButton isFloating={isFloating} />
     <div className="min-w-0 flex-1">
       {title && <PageHeading>{title}</PageHeading>}
       {about && <p className="text-body break-words text-ink-muted">{about}</p>}
     </div>
+    {picture && (
+      <img src={picture} alt="" width={160} height={116} className="h-20 w-auto shrink-0 xs:h-24" />
+    )}
     {photo && <HeadPhoto name={photo} />}
   </header>
 );
