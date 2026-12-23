@@ -32,7 +32,7 @@ const LucideIcon = ({ svg }) => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    className="h-6 w-6 shrink-0 text-brand-green lg:h-8 lg:w-8"
+    className="h-5 w-5 shrink-0 text-brand-green lg:h-6 lg:w-6"
     dangerouslySetInnerHTML={{
       __html: svg.slice(svg.indexOf('>', svg.indexOf('<svg')) + 1, svg.lastIndexOf('</svg>')),
     }}
@@ -55,10 +55,10 @@ export function QuickServices() {
           <li key={label} className="shrink-0">
             <Link
               to={to}
-              className="flex h-20 w-20 flex-col items-center justify-center gap-0.5 rounded-full border border-brand-green bg-mint-top px-2.5 shadow-card transition hover:bg-mint-hero active:scale-95 lg:h-28 lg:w-28 lg:gap-1"
+              className="flex h-17 w-17 flex-col items-center justify-center gap-0.5 rounded-full border border-brand-green bg-mint-top px-1.5 shadow-card transition hover:bg-mint-hero active:scale-95 lg:h-20 lg:w-20"
             >
               <LucideIcon svg={icon} />
-              <span className="flex h-6 items-start justify-center text-micro leading-tight font-bold text-balance text-ink lg:h-8 lg:text-small">
+              <span className="flex h-5 items-start justify-center text-micro leading-none font-bold tracking-tighter text-balance text-ink lg:h-6 lg:leading-tight lg:tracking-normal">
                 {label}
               </span>
             </Link>
