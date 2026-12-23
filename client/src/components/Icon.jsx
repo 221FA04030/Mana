@@ -24,6 +24,10 @@ import error from '@material-symbols/svg-400/outlined/error.svg?raw';
 import hourglassTop from '@material-symbols/svg-400/outlined/hourglass_top.svg?raw';
 import send from '@material-symbols/svg-400/outlined/send.svg?raw';
 import image from '@material-symbols/svg-400/outlined/image.svg?raw';
+import airportShuttle from '@material-symbols/svg-400/outlined/airport_shuttle-fill.svg?raw';
+import hatchback from '../assets/vehicles/hatchback.svg?raw';
+import sedan from '../assets/vehicles/sedan.svg?raw';
+import suv from '../assets/vehicles/suv.svg?raw';
 import info from '@material-symbols/svg-400/outlined/info.svg?raw';
 import moreVert from '@material-symbols/svg-400/outlined/more_vert.svg?raw';
 import kitchen from '@material-symbols/svg-400/outlined/kitchen.svg?raw';
@@ -160,6 +164,10 @@ const SOURCES = {
   health_and_safety: healthAndSafety,
   help,
   info,
+  airport_shuttle: airportShuttle,
+  hatchback,
+  sedan,
+  suv,
   image,
   send,
   check_circle: checkCircle,

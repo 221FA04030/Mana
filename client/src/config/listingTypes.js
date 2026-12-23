@@ -54,6 +54,7 @@ const BIKE_ICONS = {
   electric: 'bolt',
   bicycle: 'pedal_bike',
 };
+const CAR_ICONS = { hatchback: 'hatchback', sedan: 'sedan', suv: 'suv', muv: 'airport_shuttle' };
 const CAR_KINDS = { hatchback: 'Hatchback', sedan: 'Sedan', suv: 'SUV', muv: 'MUV' };
 export const FUELS = { petrol: 'Petrol', diesel: 'Diesel', cng: 'CNG', electric: 'Electric' };
 export const GEARBOXES = { manual: 'Manual', automatic: 'Automatic' };
@@ -115,6 +116,8 @@ export const LISTING_TYPES = {
     title: 'Bike Rentals',
     about: 'Scooters, motorcycles and cycles by the hour, day, week or month.',
     photo: 'motorcycle',
+    banner: 'Explore Tenali on Your Ride',
+    searchHint: 'Search bikes, scooters…',
     noun: 'bikes',
     chips: { name: 'kind', label: 'Bike types', options: BIKE_KINDS, icons: BIKE_ICONS },
     specs: { brand: 'sell', kind: 'two_wheeler', available: 'schedule' },
@@ -125,7 +128,7 @@ export const LISTING_TYPES = {
     per: '/day',
     titleHint: 'For example: Honda Activa 6G',
     closed: 'Not available',
-    empty: 'No bikes for rent here yet',
+    empty: 'No bikes available right now.',
     filters: BIKE.filters,
     fields: [...BIKE.fields, AVAILABLE, ...LONGER, TERMS],
   },
@@ -135,8 +138,10 @@ export const LISTING_TYPES = {
     title: 'Car Rentals',
     about: 'Drive yourself or book with a driver, for a day or a month.',
     photo: 'car',
+    banner: 'Drive Your Way Around Tenali',
+    searchHint: 'Search cars, SUVs…',
     noun: 'cars',
-    chips: { name: 'kind', label: 'Car types', options: CAR_KINDS },
+    chips: { name: 'kind', label: 'Car types', options: CAR_KINDS, icons: CAR_ICONS },
     specs: {
       seats: 'airline_seat_recline_normal',
       kind: 'directions_car',
@@ -154,7 +159,7 @@ export const LISTING_TYPES = {
     per: '/day',
     titleHint: 'For example: Suzuki Swift',
     closed: 'Not available',
-    empty: 'No cars for rent here yet',
+    empty: 'No cars available right now.',
     filters: [
       ...CAR.filters,
       { name: 'minSeats', label: 'Seats', options: { 4: '4 or more', 5: '5 or more', 7: '7 or more' } },

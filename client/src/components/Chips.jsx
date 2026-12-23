@@ -8,6 +8,13 @@ const LOOKS = {
     off: 'border-border bg-surface text-ink hover:border-border-strong',
     icon: 18,
   },
+  /** Words with icons, quieter when chosen: beside another row whose choice is the main one. */
+  soft: {
+    item: 'inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-body font-bold whitespace-nowrap',
+    on: 'border-brand-green bg-tile-green text-brand-green-dark',
+    off: 'border-border bg-surface text-ink hover:border-border-strong',
+    icon: 20,
+  },
   /** A row of pictures with their names: what is for sale, what kind of ride. */
   tile: {
     item: 'flex h-22 w-22 flex-col items-center justify-center gap-1.5 rounded-card border px-1 text-caption leading-tight font-bold shadow-card',
@@ -38,7 +45,9 @@ export function Chips({ label, options, value = '', onPick, look = 'pill' }) {
               onClick={() => onPick(own)}
               className={`transition-colors ${item} ${isOn ? on : off}`}
             >
-              {icon && <Icon name={icon} size={size} className={isOn ? '' : 'text-brand-green'} />}
+              {icon && (
+                <Icon name={icon} size={size} className={isOn && look !== 'soft' ? '' : 'text-brand-green'} />
+              )}
               {text}
             </button>
           </li>

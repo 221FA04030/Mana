@@ -85,6 +85,8 @@ export function Filters({
   hasPrices = false,
   isWordsOnly = false,
   hidden = [],
+  placeholder = `Search ${noun}`,
+  isSheet = false,
 }) {
   const [isOpen, setOpen] = useState(false);
   const { q, ...rest } = values;
@@ -115,7 +117,7 @@ export function Filters({
             maxLength={80}
             defaultValue={q}
             aria-label={`Search ${noun}`}
-            placeholder={`Search ${noun}`}
+            placeholder={placeholder}
             className={`${inputClass} pl-11 shadow-card placeholder:text-ink-muted`}
           />
         </form>
@@ -153,7 +155,7 @@ export function Filters({
         </ul>
       )}
       {isOpen && (
-        <Dialog title="Filters" onClose={() => setOpen(false)}>
+        <Dialog title="Filters" onClose={() => setOpen(false)} isSheet={isSheet}>
           <FilterForm
             filters={filters}
             values={values}

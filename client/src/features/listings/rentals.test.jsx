@@ -43,12 +43,11 @@ describe('Rentals', () => {
   it('shows both categories with their numbers, then the bikes or the cars', async () => {
     const { user, router } = openApp('/rentals', {
       ...COUNTS,
-      'GET /listings?group=rental&page=1': page(ACTIVA, SWIFT),
       'GET /listings?type=bike&page=1': page(ACTIVA),
       'GET /listings?type=car&page=1': page(SWIFT),
     });
-    expect(await screen.findByRole('heading', { level: 1, name: 'Rentals' })).toBeInTheDocument();
-    expect(screen.getByText('Find bikes and cars available for rent in Tenali.')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bike & Car Rentals' })).toBeInTheDocument();
+    expect(screen.getByText('Explore Tenali on Your Ride')).toBeInTheDocument();
     const categories = screen.getByRole('navigation', { name: 'Rental categories' });
     await user.click(await within(categories).findByRole('link', { name: /Bikes\s*9 available/ }));
     expect(router.state.location.search).toBe('?type=bike');
@@ -82,15 +81,15 @@ describe('Rentals', () => {
   });
 
   it.each([
-    ['/bikes?q=activa&maxPrice=500', '?type=bike&q=activa&maxPrice=500', 'Bike Rentals'],
-    ['/cars', '?type=car', 'Car Rentals'],
-  ])('sends the old address %s on', async (old, search, title) => {
+    ['/bikes?q=activa&maxPrice=500', '?type=bike&q=activa&maxPrice=500', 'Explore Tenali on Your Ride'],
+    ['/cars', '?type=car', 'Drive Your Way Around Tenali'],
+  ])('sends the old address %s on', async (old, search, banner) => {
     const { router } = openApp(old, {
       ...COUNTS,
       'GET /listings?type=bike&q=activa&maxPrice=500&page=1': page(ACTIVA),
       'GET /listings?type=car&page=1': page(SWIFT),
     });
-    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+    expect(await screen.findByText(banner)).toBeInTheDocument();
     expect(router.state.location).toMatchObject({ pathname: '/rentals', search });
   });
 

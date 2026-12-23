@@ -4,20 +4,35 @@ import { Button } from './Button.jsx';
 import { FormError } from './Field.jsx';
 import { Icon } from './Icon.jsx';
 
-/** Keeps a listing, place or event under Activity > Saved. */
-export function SaveButton({ kind, item }) {
+/** Keeps a listing, place or event under Activity > Saved. `isIcon`: only the heart, on a card's photo. */
+export function SaveButton({ kind, item, isIcon = false }) {
   const guard = useGuard();
   const save = useAction((next) => apiSend(next ? 'PUT' : 'DELETE', `/saved/${kind}/${item.id}`), {
     refresh: [[kind, item.id], ['saved']],
     done: (_answer, next) => (next ? 'Added to your saved items!' : 'Removed from your saved items.'),
   });
   const isSaved = save.isPending ? save.variables : item.isSaved;
+  const toggle = () => guard(() => save.mutate(!isSaved));
+  if (isIcon) {
+    return (
+      <button
+        type="button"
+        aria-pressed={isSaved}
+        aria-label={`Save ${item.name ?? item.title}`}
+        disabled={save.isPending}
+        onClick={toggle}
+        className={`inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface shadow-card transition-colors hover:bg-surface-soft ${isSaved ? 'text-coral-red' : 'text-ink'}`}
+      >
+        <Icon name={isSaved ? 'favorite_fill' : 'favorite'} size={20} />
+      </button>
+    );
+  }
   return (
     <>
       <Button
         aria-pressed={isSaved}
         disabled={save.isPending}
-        onClick={() => guard(() => save.mutate(!isSaved))}
+        onClick={toggle}
         variant={isSaved ? 'chosen' : 'quiet'}
       >
         <Icon name={isSaved ? 'favorite_fill' : 'favorite'} size={16} />

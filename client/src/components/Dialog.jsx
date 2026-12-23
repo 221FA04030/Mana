@@ -2,8 +2,14 @@ import { useEffect, useId, useRef } from 'react';
 import { SectionHeading } from './Heading.jsx';
 import { Icon } from './Icon.jsx';
 
-/** A question or short form over the page. It is open for as long as it is on the page; Escape closes it. */
-export function Dialog({ title, onClose, children }) {
+const PLACES = {
+  middle: 'm-auto w-[min(28rem,calc(100vw-2rem))] rounded-card',
+  sheet:
+    'mx-0 mt-auto mb-0 w-full max-w-none rounded-t-panel pb-[env(safe-area-inset-bottom)] motion-safe:animate-slide-up sm:m-auto sm:w-[min(28rem,calc(100vw-2rem))] sm:rounded-card',
+};
+
+/** A question or short form over the page. It is open for as long as it is on the page; Escape closes it. `isSheet`: on a phone it comes up from the bottom edge. */
+export function Dialog({ title, onClose, isSheet = false, children }) {
   const dialog = useRef(null);
   const id = useId();
   useEffect(() => {
@@ -20,7 +26,7 @@ export function Dialog({ title, onClose, children }) {
         onClose();
       }}
       onClick={(event) => event.target === dialog.current && onClose()}
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-card bg-surface p-0 text-ink shadow-float backdrop:bg-ink/40"
+      className={`${PLACES[isSheet ? 'sheet' : 'middle']} bg-surface p-0 text-ink shadow-float backdrop:bg-ink/40`}
     >
       <div className="flex flex-col gap-3 p-4">
         <div className="flex items-center justify-between gap-2">
