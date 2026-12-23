@@ -39,6 +39,8 @@ export function toSubmission(kind, item) {
     note,
     submittedAt: submittedAt ?? item.createdAt,
     reviewedAt,
+    /** 'bike' or 'car': these have a success screen in their own words. */
+    vehicle: isBike ? item.type : null,
     isPending: status === 'pending',
     isLive,
     isRefused,
@@ -65,7 +67,7 @@ export function stepsOf(s) {
   };
   const published = {
     key: 'published',
-    title: 'Published',
+    title: s.vehicle ? 'Live' : 'Published',
     text: `Your ${s.noun} is now visible to users.`,
     state: 'done',
   };

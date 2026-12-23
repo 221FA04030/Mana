@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '../../components/Button.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { Field, Form, FormError, Select, TextArea } from '../../components/Field.jsx';
@@ -10,47 +10,13 @@ import { StateCard } from '../../components/StateCard.jsx';
 import { TypeChoice } from '../../components/TypeChoice.jsx';
 import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { isRental } from '../../config/rentals.js';
-import { apiGet, apiSend } from '../../lib/api.js';
+import { apiGet } from '../../lib/api.js';
 import { SignedIn } from '../account/SignedIn.jsx';
-import { useAction, useAuthOptions } from '../auth/useAuth.js';
-import { savedOrWaiting } from '../../lib/toast.js';
-import { afterSaving } from '../submissions/submission.js';
+import { useAuthOptions } from '../auth/useAuth.js';
+import { RentalForm } from './RentalForm.jsx';
+import { useSaveListing } from './useSaveListing.js';
 
-/** Form boxes hold text; an empty number box means "not given", never zero. */
-const READ = {
-  number: (value) => (value === '' ? undefined : Number(value)),
-  boolean: (value) => value === 'true',
-  text: (value) => value || undefined, // "Choose" means nothing was said
-};
-
-function toBody(form, typeKey, photos) {
-  const { price, ...raw } = Object.fromEntries(new FormData(form));
-  const extras = LISTING_TYPES[typeKey].fields.map(({ name, kind = 'text' }) => [
-    name,
-    READ[kind](raw[name]),
-  ]);
-  return {
-    ...raw,
-    ...Object.fromEntries(extras),
-    type: typeKey,
-    price: READ.number(price),
-    photoIds: photos.map((photo) => photo.id),
-  };
-}
-
-function ExtraField({ field, value, error }) {
-  const { name, label, hint, options, initial, isLong, maxLength } = field;
-  if (isLong)
-    return (
-      <TextArea
-        label={label}
-        name={name}
-        hint={hint}
-        maxLength={maxLength}
-        defaultValue={value}
-        error={error}
-      />
-    );
+function ExtraField({ field: { name, label, options, initial }, value, error }) {
   if (!options) {
     return (
       <Field
@@ -75,44 +41,23 @@ function ExtraField({ field, value, error }) {
   );
 }
 
-/** Adds a listing, or edits the given one. */
+/** Adds something for sale or a home, or edits the given one. Bikes and cars have RentalForm. */
 function ListingForm({ typeKey, listing, user }) {
   const type = LISTING_TYPES[typeKey];
-  const navigate = useNavigate();
   const options = useAuthOptions();
   const [photos, setPhotos] = useState(listing?.photos ?? []);
   const [isUploading, setUploading] = useState(false);
-  const save = useAction(
-    (body) =>
-      listing ? apiSend('PUT', `/listings/${listing.id}`, body) : apiSend('POST', '/listings', body),
-    {
-      refresh: [['listings'], ['listing'], ['home']],
-      done: savedOrWaiting('listing', `Listing ${listing ? 'updated' : 'published'} successfully!`),
-    },
-  );
-  const isChecked = isRental(typeKey);
+  const { save, send } = useSaveListing(typeKey, listing);
   const errors = save.error?.fields ?? {};
   const text = (name) => ({ name, defaultValue: listing?.[name], error: errors[name] });
 
   function onSubmit(event) {
     event.preventDefault();
-    save.mutate(toBody(event.currentTarget, typeKey, photos), {
-      onSuccess: ({ data }) => {
-        const [to, state] = afterSaving('listing', data, !listing);
-        navigate(to, { replace: true, state });
-      },
-    });
+    send(event.currentTarget, photos);
   }
 
   return (
     <Form onSubmit={onSubmit}>
-      {isChecked && (
-        <p className="text-body text-ink-muted">
-          {listing
-            ? 'Your changes are checked first, unless you only change whether it is available.'
-            : 'We check every rental before others can see it.'}
-        </p>
-      )}
       <Field label="Title" maxLength={100} hint={type.titleHint} {...text('title')} />
       <Field label={type.priceLabel} type="number" inputMode="numeric" min={1} {...text('price')} />
       {type.fields.map((field) => (
@@ -153,11 +98,13 @@ function ListingForm({ typeKey, listing, user }) {
       />
       <FormError error={save.error} />
       <Button type="submit" disabled={save.isPending || isUploading} size="lg">
-        {save.isPending ? 'Saving…' : listing ? 'Save changes' : isChecked ? 'Send for approval' : 'Publish'}
+        {save.isPending ? 'Saving…' : listing ? 'Save changes' : 'Publish'}
       </Button>
     </Form>
   );
 }
+
+const AnyForm = (props) => (isRental(props.typeKey) ? <RentalForm {...props} /> : <ListingForm {...props} />);
 
 const { product, house } = LISTING_TYPES;
 const CHOICES = {
@@ -175,10 +122,11 @@ export function NewListingPage() {
       title={type?.action ?? 'What would you like to list?'}
       icon={type?.icon ?? 'sell'}
       reason="Sign in to add your listing."
+      hasOwnTop={isRental(typeKey)}
     >
       {(user) =>
         type ? (
-          <ListingForm key={typeKey} typeKey={typeKey} user={user} />
+          <AnyForm key={typeKey} typeKey={typeKey} user={user} />
         ) : (
           <TypeChoice types={CHOICES} base="/listings/new" />
         )
@@ -201,7 +149,7 @@ function EditForm({ id, user }) {
     >
       {(data) =>
         data.isMine || (user.role === 'admin' && data.review) ? (
-          <ListingForm key={data.id} typeKey={data.type} listing={data} user={user} />
+          <AnyForm key={data.id} typeKey={data.type} listing={data} user={user} />
         ) : (
           <StateCard icon="sell" title="Only its owner can edit this listing" />
         )

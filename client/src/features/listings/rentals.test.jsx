@@ -97,8 +97,8 @@ describe('Rentals', () => {
     const { user, router } = openApp('/rentals/new');
     await user.click(await screen.findByRole('link', { name: 'Rent out a bike' }));
     expect(router.state.location).toMatchObject({ pathname: '/listings/new', search: '?type=bike' });
-    expect(await screen.findByLabelText('Brand')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Seats')).not.toBeInTheDocument();
+    expect(await screen.findByLabelText(/^Brand/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Seats/)).not.toBeInTheDocument();
   });
 });
 

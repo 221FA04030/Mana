@@ -106,26 +106,47 @@ describe('a listing', () => {
 });
 
 describe('the listing form', () => {
-  it('sends a car with numbers and yes/no answers in the right form', async () => {
+  it('asks for a car in four steps, then sends numbers and yes/no answers in the right form', async () => {
     const { user, router, sent } = openApp('/listings/new?type=car', {
       ...detail(),
       'POST /listings': [201, { data: DETAIL }],
     });
-    await user.type(await screen.findByLabelText('Title'), 'Swift');
-    await user.type(screen.getByLabelText('Rent per day (₹)'), '1400');
-    await user.selectOptions(screen.getByLabelText('Brand'), 'Maruti Suzuki');
-    await user.type(screen.getByLabelText('Rent per week, ₹ (optional)'), '9000');
-    await user.selectOptions(screen.getByLabelText('AC?'), 'No');
-    await user.selectOptions(screen.getByLabelText('Locality'), 'Kothapet');
-    await user.type(screen.getByLabelText('Your phone number'), '9876543210');
-    await user.click(screen.getByRole('button', { name: 'Send for approval' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/listings/m1'));
+    const next = async (name) => {
+      await waitFor(async () => {
+        await user.click(screen.getByRole('button', { name }));
+        expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+      });
+    };
+    await user.click(await screen.findByRole('button', { name: 'Next: Vehicle Info' }));
+    expect(screen.getByLabelText(/^Listing Title/)).toBeInvalid();
+    await user.type(screen.getByLabelText(/^Listing Title/), 'Swift');
+    await user.type(screen.getByLabelText(/^Rent per day/), '1400');
+    await next('Next: Vehicle Info');
+    await user.selectOptions(screen.getByLabelText(/^Brand/), 'Maruti Suzuki');
+    await user.selectOptions(screen.getByLabelText(/^Type/), 'Hatchback');
+    await user.selectOptions(screen.getByLabelText(/^Fuel Type/), 'Petrol');
+    await user.click(screen.getByLabelText('Manual'));
+    await user.type(screen.getByLabelText('Per Week (₹)'), '9000');
+    await user.click(screen.getByLabelText('No'));
+    await next('Next: Location');
+    await user.selectOptions(screen.getByLabelText(/^Locality/), 'Kothapet');
+    await next('Next: Photos');
+    await user.type(screen.getByLabelText(/^Your phone number/), '9876543210');
+    // The last button waits a moment, so a second tap on Next cannot send the form.
+    await waitFor(async () => {
+      const submit = screen.queryByRole('button', { name: 'Submit car for approval' });
+      if (submit) await user.click(submit);
+      expect(router.state.location.pathname).toBe('/listings/m1');
+    });
     expect(sent('POST', '/listings')).toEqual([
       {
         type: 'car',
         title: 'Swift',
         price: 1400,
         brand: 'Maruti Suzuki',
+        kind: 'hatchback',
+        fuel: 'petrol',
+        gearbox: 'manual',
         pricePerWeek: 9000,
         available: true,
         seats: 5,

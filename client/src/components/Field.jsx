@@ -46,9 +46,27 @@ export function LabelledControl({ label, error, hint, icon, size = 'md', childre
   );
 }
 
-export const Field = ({ label, error, hint, size, ...input }) => (
+const Mark = ({ name }) => (
+  <Icon
+    name={name}
+    size={20}
+    className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-brand-green"
+  />
+);
+
+/** `mark` is an icon inside the box. */
+export const Field = ({ label, error, hint, size, mark, ...input }) => (
   <LabelledControl label={label} error={error} hint={hint} size={size}>
-    {(props) => <input {...props} {...input} />}
+    {({ className, ...props }) =>
+      mark ? (
+        <span className="relative block">
+          <Mark name={mark} />
+          <input {...props} className={`${className} pl-10`} {...input} />
+        </span>
+      ) : (
+        <input {...props} className={className} {...input} />
+      )
+    }
   </LabelledControl>
 );
 
@@ -74,13 +92,14 @@ export const TextArea = ({ label, error, hint, icon, count, ...input }) => (
 );
 
 /**
- * A labelled choice. `options` is { value: 'Label' }. With an `icon` beside its label it has an arrow to match, and
- * `mark` is an icon inside the box.
+ * A labelled choice. `options` is { value: 'Label' }. With an `icon` beside its label, or a `mark`
+ * inside the box, it has an arrow to match.
  */
 export const Select = ({ label, options, error, hint, icon, mark, ...select }) => (
   <LabelledControl label={label} error={error} hint={hint} icon={icon}>
     {({ className, ...props }) => {
-      const own = icon ? `appearance-none pr-10 ${mark ? 'pl-10' : ''}` : '';
+      const isStyled = icon || mark;
+      const own = isStyled ? `appearance-none pr-10 ${mark ? 'pl-10' : ''}` : '';
       const control = (
         <select {...props} className={`${className} ${own}`} {...select}>
           {Object.entries(options).map(([value, text]) => (
@@ -90,18 +109,54 @@ export const Select = ({ label, options, error, hint, icon, mark, ...select }) =
           ))}
         </select>
       );
-      if (!icon) return control;
-      const place = 'pointer-events-none absolute top-1/2 -translate-y-1/2 text-brand-green';
+      if (!isStyled) return control;
       return (
         <span className="relative block">
-          {mark && <Icon name={mark} size={20} className={`${place} left-3`} />}
+          {mark && <Mark name={mark} />}
           {control}
-          <Icon name="keyboard_arrow_down" size={22} className={`${place} right-3`} />
+          <Icon
+            name="keyboard_arrow_down"
+            size={22}
+            className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-brand-green"
+          />
         </span>
       );
     }}
   </LabelledControl>
 );
+
+/** One choice from two or three, side by side. `options` is { value: 'Label' }, `icons` is keyed the same way. */
+export const ChoiceCards = ({ label, name, options, icons = {}, defaultValue, error }) => {
+  const id = useId();
+  return (
+    <fieldset aria-describedby={error ? id : undefined} className="min-w-0">
+      <legend className="mb-1 text-body font-bold">{label}</legend>
+      <div className="grid auto-cols-fr grid-flow-col gap-2.5">
+        {Object.entries(options).map(([value, text]) => (
+          <label
+            key={value}
+            className="flex min-h-control cursor-pointer items-center justify-center gap-2 rounded-control border border-border bg-surface-soft px-2 py-2 text-center text-body leading-tight font-semibold text-ink transition-colors has-checked:border-brand-green has-checked:bg-tile-green has-checked:text-brand-green-dark has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-green"
+          >
+            <input
+              type="radio"
+              name={name}
+              value={value}
+              defaultChecked={value === defaultValue}
+              className="sr-only"
+            />
+            {icons[value] && <Icon name={icons[value]} size={20} className="text-brand-green" />}
+            {text}
+          </label>
+        ))}
+      </div>
+      {error && (
+        <p id={id} className="mt-1 text-small font-semibold text-coral-red">
+          {error}
+        </p>
+      )}
+    </fieldset>
+  );
+};
 
 /** Any number of choices from a few, as boxes to tick: read them with FormData.getAll(name). */
 export const CheckGroup = ({ label, name, options, defaultValue = [] }) => (
