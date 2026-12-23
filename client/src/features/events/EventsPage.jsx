@@ -5,10 +5,10 @@ import { Filters, ListHead } from '../../components/Filters.jsx';
 import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { PickRail } from '../../components/PickRail.jsx';
-import { GridCardSkeleton } from '../../components/GridCard.jsx';
+import { WideCardSkeleton } from '../../components/GridCard.jsx';
 import { PostButton } from '../../components/PostButton.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
-import { COMPACT_GRID } from '../../components/surfaces.js';
+import { WIDE_GRID } from '../../components/surfaces.js';
 import { EVENT_CATEGORIES, EVENTS } from '../../config/events.js';
 import { useFilters, withFilter } from '../../lib/useFilters.js';
 import { usePages } from '../../lib/usePages.js';
@@ -64,8 +64,8 @@ export function EventsPage() {
       <ListHead title={EVENT_CATEGORIES[values.category] ?? 'Upcoming events'} />
       <PagedList
         pages={events}
-        className={COMPACT_GRID}
-        Skeleton={GridCardSkeleton}
+        className={WIDE_GRID}
+        Skeleton={WideCardSkeleton}
         errorTitle="Events didn't load"
         empty={
           <StateCard

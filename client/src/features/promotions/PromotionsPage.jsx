@@ -6,7 +6,7 @@ import { Page } from '../../components/Page.jsx';
 import { FeatureHead } from '../../components/FeatureHead.jsx';
 import { Skeleton } from '../../components/Skeleton.jsx';
 import { LoadError } from '../../components/StateCard.jsx';
-import { COMPACT_GRID } from '../../components/surfaces.js';
+import { COMPACT_GRID, WIDE_GRID } from '../../components/surfaces.js';
 import { PROMOTION_KINDS } from '../../config/modules.js';
 import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
@@ -38,7 +38,7 @@ function Part({ kind: { key, label, path }, savedIds }) {
   else if (!list.items.length) content = <EmptyNote>{empty}</EmptyNote>;
   else
     content = (
-      <ul className={COMPACT_GRID}>
+      <ul className={key === 'events' ? WIDE_GRID : COMPACT_GRID}>
         {list.items.slice(0, FEW).map((item) => (
           <li key={item.id} className="min-w-0">
             <Card item={item} savedIds={savedIds} />

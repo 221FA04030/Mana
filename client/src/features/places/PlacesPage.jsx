@@ -10,7 +10,7 @@ import { PostButton } from '../../components/PostButton.jsx';
 import { GridCardSkeleton } from '../../components/GridCard.jsx';
 import { PickRail } from '../../components/PickRail.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
-import { COMPACT_GRID } from '../../components/surfaces.js';
+import { COMPACT_GRID, WIDE_GRID } from '../../components/surfaces.js';
 import { PLACE_TYPES } from '../../config/placeTypes.js';
 import { apiGet } from '../../lib/api.js';
 import { useFilters, withFilter } from '../../lib/useFilters.js';
@@ -19,6 +19,7 @@ import { usePageTitle } from '../../lib/usePageTitle.js';
 import { useSavedIds } from '../listings/useSavedIds.js';
 import { PlaceCard } from './PlaceCard.jsx';
 import { PlaceListCard } from './PlaceListCard.jsx';
+import { ProviderCardSkeleton } from '../providers/ProviderCard.jsx';
 
 const FILTERS = [
   'q',
@@ -122,8 +123,8 @@ export function PlacesPage({ typeKey }) {
       />
       <PagedList
         pages={places}
-        className={COMPACT_GRID}
-        Skeleton={GridCardSkeleton}
+        className={typeKey === 'service' ? WIDE_GRID : COMPACT_GRID}
+        Skeleton={typeKey === 'service' ? ProviderCardSkeleton : GridCardSkeleton}
         errorTitle="Places didn't load"
         empty={
           <StateCard

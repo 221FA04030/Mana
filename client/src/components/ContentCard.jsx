@@ -22,6 +22,9 @@ const CARDS = {
   promotion: PromotionCard,
 };
 
+/** Events and people to call have a wide card: one to a row on phones. */
+export const isWideCard = (kind, item) => kind === 'event' || item.type === 'service';
+
 /** The card for anything people publish, in lists that mix kinds. */
 export function ContentCard({ kind, item, savedIds }) {
   const Card = CARDS[kind];

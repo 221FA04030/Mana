@@ -9,6 +9,7 @@ export function EventListCard({ item, savedIds }) {
   const isOn = new Date(item.startsAt) <= new Date() && new Date(item.endsAt) > new Date();
   return (
     <GridCard
+      isWide
       to={`/events/${item.id}`}
       kind="event"
       item={item}

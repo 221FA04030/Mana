@@ -7,8 +7,9 @@ import { SaveButton } from './SaveButton.jsx';
 import { pulseClass } from './Skeleton.jsx';
 import { cardClass } from './surfaces.js';
 
-const frame = `relative flex h-full flex-col p-1.5 ${cardClass}`;
-const media = 'relative aspect-3/2 shrink-0 overflow-hidden rounded-control';
+const frameOf = (isWide) => `relative flex h-full p-1.5 ${isWide ? 'gap-1.5' : 'flex-col'} ${cardClass}`;
+const mediaOf = (isWide) =>
+  `relative shrink-0 overflow-hidden rounded-control ${isWide ? 'min-h-32 w-2/5' : 'aspect-3/2'}`;
 
 const Fact = ({ icon, className = '', children }) => (
   <span className={`flex min-w-0 items-center gap-1 ${className}`}>
@@ -35,6 +36,7 @@ const Score = ({ value, count }) => (
 /**
  * Something in a list, two to a row on phones, from Docs/dobule_column_Refrence.png. Every feature gives its own facts,
  * and what is missing leaves no gap. The name's link covers the card; the heart and `action` sit above it.
+ * `isWide` puts the photo beside the facts, for lists with one to a row on phones.
  * `corner` and `sign` lie over the photo, `per` says what the price is for, `place` and `time` close the card.
  */
 export function GridCard({
@@ -57,11 +59,12 @@ export function GridCard({
   time,
   action,
   children,
+  isWide = false,
 }) {
   const known = facts.filter(({ text }) => text);
   return (
-    <article className={`group ${frame}`}>
-      <div className={media}>
+    <article className={`group ${frameOf(isWide)}`}>
+      <div className={mediaOf(isWide)}>
         {item.imageUrl ? (
           <Photo
             src={atCardSize(item.imageUrl)}
@@ -143,13 +146,15 @@ export function GridCard({
 }
 
 /** What stands for these cards while they load. */
-export const GridCardSkeleton = () => (
-  <div className={frame}>
-    <div className={`${media} bg-tile-gray motion-safe:animate-pulse`} />
-    <div className="flex flex-col gap-2 px-1.5 pt-2 pb-1">
+export const GridCardSkeleton = ({ isWide = false }) => (
+  <div className={frameOf(isWide)}>
+    <div className={`${mediaOf(isWide)} bg-tile-gray motion-safe:animate-pulse`} />
+    <div className="flex flex-1 flex-col gap-2 px-1.5 pt-2 pb-1">
       <div className={`h-4 w-3/4 ${pulseClass}`} />
       <div className={`h-5 w-1/2 ${pulseClass}`} />
       <div className={`h-3 w-full ${pulseClass}`} />
     </div>
   </div>
 );
+
+export const WideCardSkeleton = () => <GridCardSkeleton isWide />;

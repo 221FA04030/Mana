@@ -16,9 +16,17 @@ const CardSkeleton = () => (
 
 /**
  * Shows a usePages result: loading, failed, empty, or the items with a "Show more" button. `Skeleton` stands for a
- * card of another shape while loading.
+ * card of another shape while loading. `isWide` says which items take two columns.
  */
-export function PagedList({ pages, className, empty, errorTitle, Skeleton = CardSkeleton, children }) {
+export function PagedList({
+  pages,
+  className,
+  empty,
+  errorTitle,
+  Skeleton = CardSkeleton,
+  isWide,
+  children,
+}) {
   const { items, isPending, isError, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = pages;
   if (isPending) {
     const isGrid = className.includes('grid');
@@ -36,7 +44,7 @@ export function PagedList({ pages, className, empty, errorTitle, Skeleton = Card
     <>
       <ul className={className}>
         {items.map((item) => (
-          <li key={item.id} className="min-w-0">
+          <li key={item.id} className={`min-w-0 ${isWide?.(item) ? 'col-span-2' : ''}`}>
             {children(item)}
           </li>
         ))}

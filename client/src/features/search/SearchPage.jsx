@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button, TextLink } from '../../components/Button.jsx';
-import { ContentCard } from '../../components/ContentCard.jsx';
+import { ContentCard, isWideCard } from '../../components/ContentCard.jsx';
 import { SectionHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { Page } from '../../components/Page.jsx';
 import { PageTop } from '../../components/PageTop.jsx';
 import { Skeleton } from '../../components/Skeleton.jsx';
 import { LoadError, StateCard } from '../../components/StateCard.jsx';
-import { CARD_GRID, COMPACT_GRID } from '../../components/surfaces.js';
+import { CARD_GRID, COMPACT_GRID, WIDE_GRID } from '../../components/surfaces.js';
 import { moduleOf, TILE_CLASSES } from '../../config/modules.js';
 import { apiGet } from '../../lib/api.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
@@ -37,6 +37,7 @@ const CategoryChip = ({ module }) => (
 function Group({ group, savedIds }) {
   const { category, kind, items, hasMore, wanted } = group;
   const { label, path } = moduleOf(category);
+  const columns = isWideCard(kind, items[0]) ? WIDE_GRID : COMPACT_GRID;
   const all = wanted ? `${path}${path.includes('?') ? '&' : '?'}q=${encodeURIComponent(wanted)}` : path;
   return (
     <section aria-label={label} className="flex flex-col gap-2">
@@ -50,7 +51,7 @@ function Group({ group, savedIds }) {
           </span>
         )}
       </div>
-      <ul className={kind === 'post' ? CARD_GRID : COMPACT_GRID}>
+      <ul className={kind === 'post' ? CARD_GRID : columns}>
         {items.map((item) => (
           <li key={item.id} className="min-w-0">
             <ContentCard kind={kind} item={item} savedIds={savedIds} />

@@ -40,9 +40,13 @@ function Like({ provider, isLong, isIconOnly }) {
       aria-label={`Like ${name}, ${shown.count} so far`}
       disabled={send.isPending}
       onClick={() => guard(toggle)}
-      className={`relative z-1 inline-flex items-center gap-1 text-small whitespace-nowrap tabular-nums ${isIconOnly ? "h-8 w-8 after:absolute after:-inset-1.5 after:content-[''] justify-center rounded-full bg-surface shadow-card" : 'min-h-9 min-w-9'}`}
+      className={`relative z-1 inline-flex items-center gap-1 text-small whitespace-nowrap tabular-nums ${isIconOnly ? 'h-11 w-11 justify-center' : 'min-h-9 min-w-9'}`}
     >
-      <Icon name={shown.liked ? 'favorite_fill' : 'favorite'} size={18} className={shown.liked ? on : off} />
+      <Icon
+        name={shown.liked ? 'favorite_fill' : 'favorite'}
+        size={isIconOnly ? 26 : 18}
+        className={shown.liked ? on : off}
+      />
       {!isIconOnly && <span className="font-bold text-ink">{shown.count}</span>}
       {isLong && <span className="text-ink-muted">{likes(shown.count)}</span>}
     </button>

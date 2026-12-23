@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '../../components/Button.jsx';
-import { ContentCard } from '../../components/ContentCard.jsx';
+import { ContentCard, isWideCard } from '../../components/ContentCard.jsx';
 import { SectionHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
@@ -97,6 +97,7 @@ const TABS = {
     title: 'Saved Items',
     list: () => [['saved'], '/saved'],
     className: COMPACT_GRID,
+    isWide: ({ kind, card }) => isWideCard(kind, card),
     render: ({ kind, card }) => <SavedCard kind={kind} item={card} />,
     empty: 'Nothing saved yet',
     about: 'Save things you like and find them here later.',
@@ -175,6 +176,7 @@ function Items({ tab, user }) {
       <PagedList
         pages={pages}
         className={tab.className ?? ROWS}
+        isWide={tab.isWide}
         errorTitle="This didn't load"
         empty={<Empty tab={tab} />}
       >
