@@ -29,6 +29,7 @@ import hatchback from '../assets/vehicles/hatchback.svg?raw';
 import sedan from '../assets/vehicles/sedan.svg?raw';
 import suv from '../assets/vehicles/suv.svg?raw';
 import calendarMonth from '@material-symbols/svg-400/outlined/calendar_month.svg?raw';
+import warning from '@material-symbols/svg-400/outlined/warning.svg?raw';
 import info from '@material-symbols/svg-400/outlined/info.svg?raw';
 import moreVert from '@material-symbols/svg-400/outlined/more_vert.svg?raw';
 import kitchen from '@material-symbols/svg-400/outlined/kitchen.svg?raw';
@@ -165,6 +166,7 @@ const SOURCES = {
   health_and_safety: healthAndSafety,
   help,
   info,
+  warning,
   calendar_month: calendarMonth,
   airport_shuttle: airportShuttle,
   hatchback,

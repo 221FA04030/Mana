@@ -56,7 +56,7 @@ function Post({ post }) {
               onConfirm={() =>
                 remove.mutate(undefined, {
                   onSuccess: () => {
-                    if (shared?.post.id === post.id) clear();
+                    if (shared?.id === post.id) clear();
                     navigate('/community', { replace: true });
                   },
                 })

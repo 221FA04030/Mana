@@ -16,36 +16,47 @@ function subscribe(listener) {
 
 const MOST = 3;
 
-/** Says how something went. `tone` is 'success', 'error' or 'pending' (sent, and waiting for an admin). */
-export function showToast(tone, text) {
+/**
+ * Says how something went. `tone` is 'success', 'error', 'warning', 'info' or 'pending' (sent, and waiting for an
+ * admin); `about` is an optional line under the words.
+ */
+export function showToast(tone, text, about) {
   lastId += 1;
   // The same words again start over instead of piling up.
-  set([...toasts.filter((toast) => toast.text !== text), { id: lastId, tone, text }].slice(-MOST));
+  set(
+    [
+      ...toasts.filter((toast) => toast.text !== text || toast.about !== about),
+      { id: lastId, tone, text, about },
+    ].slice(-MOST),
+  );
 }
 export const dismissToast = (id) => set(toasts.filter((toast) => toast.id !== id));
 export const clearToasts = () => set([]);
 export const useToasts = () => useSyncExternalStore(subscribe, () => toasts);
 
-const FAILED = 'Something went wrong. Please try again.';
+const FAILED = 'Something went wrong';
 
 /** Why a change failed, in the API's own words. A form shows each field's problem at the field. */
 export function showError(error) {
-  const isAboutFields = Object.keys(error?.fields ?? {}).length > 0;
-  if (isAboutFields) showToast('error', 'Please check the details you entered.');
-  else showToast('error', error?.status === undefined ? FAILED : error.message);
+  if (Object.keys(error?.fields ?? {}).length > 0) {
+    showToast('warning', 'Please check the details you entered');
+    return;
+  }
+  const why = error?.status === undefined ? 'Please try again.' : error.message;
+  showToast('error', FAILED, why.replace(`${FAILED}. `, ''));
 }
 
-/** A change's `done`: the words for it, or a function of (answer, input) giving words, a [tone, text] pair or nothing. */
+/** A change's `done`: the words for it, or a function of (answer, input) giving words, [tone, text, about] or nothing. */
 export function showDone(done, answer, input) {
   const said = typeof done === 'function' ? done(answer, input) : done;
   if (Array.isArray(said)) showToast(...said);
   else if (said) showToast('success', said);
 }
 
-/** For something saved: whether it is live, or waits for an admin, as the API says. */
+/** For something saved: `saved` (as `done` takes it) when it is live, or that it waits for an admin, as the API says. */
 export const savedOrWaiting =
   (noun, saved) =>
   ({ data }) =>
     (data.review?.status ?? data.status) === 'pending'
-      ? ['pending', `Your ${noun} is submitted and waiting for admin approval.`]
+      ? ['pending', `Your ${noun} is submitted!`, 'It is waiting for admin approval.']
       : saved;

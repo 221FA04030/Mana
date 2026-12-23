@@ -1,31 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { clearToasts, dismissToast, useToasts } from '../lib/toast.js';
 import { Icon } from './Icon.jsx';
+import { Tick } from './Tick.jsx';
 
 const TONES = {
-  success: {
-    icon: 'check_circle',
-    box: 'border-brand-green/30 bg-tile-green text-brand-green-dark',
-    mark: 'bg-brand-green text-surface',
-    stays: 4000,
-  },
-  error: {
-    icon: 'error',
-    box: 'border-coral-red/30 bg-coral-flash text-coral-deep',
-    mark: 'bg-coral-red text-surface',
-    stays: 6000,
-  },
-  pending: {
-    icon: 'hourglass_top',
-    box: 'border-warning/40 bg-tile-amber text-gold-ink',
-    mark: 'bg-warning text-surface',
-    stays: 6000,
-  },
+  success: { stays: 4500 }, // with the drawn tick
+  info: { icon: 'info', mark: 'bg-tile-green text-brand-green', stays: 4500 },
+  warning: { icon: 'warning', mark: 'bg-tile-amber text-warning', stays: 6000 },
+  pending: { icon: 'hourglass_top', mark: 'bg-tile-amber text-warning', stays: 6000 },
+  error: { icon: 'error', mark: 'bg-coral-flash text-coral-red', stays: 6000 },
 };
 const LEAVING_MS = 200; // as long as --animate-toast-out
 
-function Toast({ id, tone, text }) {
-  const { icon, box, mark, stays } = TONES[tone];
+function Toast({ id, tone, text, about }) {
+  const { icon, mark, stays } = TONES[tone];
   const [isLeaving, setLeaving] = useState(false);
   useEffect(() => {
     const timer = isLeaving
@@ -35,17 +23,24 @@ function Toast({ id, tone, text }) {
   }, [id, isLeaving, stays]);
   return (
     <li
-      className={`pointer-events-auto flex w-full max-w-narrow items-center gap-3 rounded-card border py-2 pr-1.5 pl-3 shadow-float ${box} ${isLeaving ? 'motion-safe:animate-toast-out' : 'motion-safe:animate-toast-in'}`}
+      className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-panel border border-border bg-surface py-3 pr-2 pl-3.5 shadow-float ${isLeaving ? 'motion-safe:animate-toast-out' : 'motion-safe:animate-toast-in'}`}
     >
-      <span className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${mark}`}>
-        <Icon name={icon} size={20} />
-      </span>
-      <p className="min-w-0 flex-1 text-body leading-snug font-bold break-words">{text}</p>
+      {icon ? (
+        <span className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${mark}`}>
+          <Icon name={icon} size={22} />
+        </span>
+      ) : (
+        <Tick size="sm" />
+      )}
+      <div className="min-w-0 flex-1 break-words">
+        <p className="text-reading leading-snug font-extrabold text-ink">{text}</p>
+        {about && <p className="mt-0.5 text-small leading-snug text-ink-muted">{about}</p>}
+      </div>
       <button
         type="button"
         aria-label="Dismiss"
         onClick={() => setLeaving(true)}
-        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-surface/60"
+        className="inline-flex h-10 w-10 shrink-0 items-center justify-center self-start rounded-full text-ink-muted hover:bg-surface-soft"
       >
         <Icon name="close" size={18} />
       </button>
@@ -53,9 +48,25 @@ function Toast({ id, tone, text }) {
   );
 }
 
+const view = window.visualViewport;
+function onViewChange(listener) {
+  view?.addEventListener('resize', listener);
+  view?.addEventListener('scroll', listener);
+  return () => {
+    view?.removeEventListener('resize', listener);
+    view?.removeEventListener('scroll', listener);
+  };
+}
+/** How much of the page's end the phone's keyboard covers, with everything fixed there. Zooming in is not that. */
+function keyboardHeight() {
+  if (!view || view.scale > 1.01) return 0;
+  const covered = Math.round(window.innerHeight - view.height - view.offsetTop);
+  return covered > 100 ? covered : 0;
+}
+
 /**
- * The one place messages about what was just done appear: the top of the screen, clear of the floating bar and of
- * the buttons at the end of forms. Being a popover puts it above open dialogs as well.
+ * The one place messages about what was just done appear: centred just above the floating bar, the newest nearest
+ * to it. Only the cards themselves take taps. Being a popover puts it above open dialogs as well.
  */
 export function Toaster() {
   const layer = useRef(null);
@@ -68,13 +79,15 @@ export function Toaster() {
     if (newest) current.showPopover(); // again for each message: a dialog may have opened since
   }, [newest]);
   useEffect(() => clearToasts, []);
+  const keyboard = useSyncExternalStore(onViewChange, keyboardHeight);
   return (
     <div
       ref={layer}
       popover="manual"
-      className="pointer-events-none fixed inset-x-0 top-0 bottom-auto z-60 m-0 h-auto w-full max-w-none overflow-visible border-0 bg-transparent p-0 pt-[env(safe-area-inset-top)]"
+      style={keyboard ? { translate: `0 ${-keyboard}px` } : undefined}
+      className="pointer-events-none fixed inset-x-0 top-auto bottom-toast z-60 m-0 h-auto w-full max-w-none overflow-visible border-0 bg-transparent p-0 lg:bottom-6"
     >
-      <ul aria-live="polite" className="flex flex-col items-center gap-2 p-3">
+      <ul aria-live="polite" className="flex flex-col items-center gap-2 px-4">
         {toasts.map((toast) => (
           <Toast key={toast.id} {...toast} />
         ))}

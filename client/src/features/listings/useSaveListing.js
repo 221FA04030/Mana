@@ -35,7 +35,12 @@ export function useSaveListing(typeKey, listing) {
       listing ? apiSend('PUT', `/listings/${listing.id}`, body) : apiSend('POST', '/listings', body),
     {
       refresh: [['listings'], ['listing'], ['home']],
-      done: savedOrWaiting('listing', `Listing ${listing ? 'updated' : 'published'} successfully!`),
+      done: savedOrWaiting(
+        'listing',
+        listing
+          ? 'Listing updated successfully!'
+          : ['success', 'Listing published successfully!', 'It is now visible to everyone in Tenali.'],
+      ),
     },
   );
   const send = (form, photos, onError) =>

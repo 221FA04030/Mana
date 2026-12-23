@@ -35,8 +35,8 @@ function useDecision({ status, isPending, isRefused, noun }, list) {
     const wasPending = before.current === 'pending';
     before.current = status;
     if (!wasPending || isPending) return;
-    if (isRefused) showToast('error', `Your ${noun} was not approved.`);
-    else showToast('success', `Your ${noun} is approved!`);
+    if (isRefused) showToast('error', `Your ${noun} was not approved`, 'The reason is on this page.');
+    else showToast('success', `Your ${noun} is approved!`, 'An admin has checked and approved it.');
     for (const key of [list, 'home', 'notifications']) client.invalidateQueries({ queryKey: [key] });
   }, [status, isPending, isRefused, noun, list, client]);
 }

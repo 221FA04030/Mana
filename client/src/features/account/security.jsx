@@ -13,7 +13,7 @@ const CHANGES_DEVICES = { refresh: [['sessions']] };
 export function PasswordForm() {
   const change = useAction((body) => apiSend('POST', '/auth/password', body), {
     ...CHANGES_DEVICES,
-    done: 'Password changed successfully!',
+    done: ['success', 'Password changed successfully!', 'Use the new one next time you sign in.'],
   });
   const errors = change.error?.fields ?? {};
   function onSubmit(event) {

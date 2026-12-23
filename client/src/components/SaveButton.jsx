@@ -9,7 +9,10 @@ export function SaveButton({ kind, item, isIcon = false }) {
   const guard = useGuard();
   const save = useAction((next) => apiSend(next ? 'PUT' : 'DELETE', `/saved/${kind}/${item.id}`), {
     refresh: [[kind, item.id], ['saved']],
-    done: (_answer, next) => (next ? 'Added to your saved items!' : 'Removed from your saved items.'),
+    done: (_answer, next) =>
+      next
+        ? ['success', 'Added to your saved items!', 'Find it under Saved in My Activity.']
+        : ['info', 'Removed from your saved items'],
   });
   const isSaved = save.isPending ? save.variables : item.isSaved;
   const toggle = () => guard(() => save.mutate(!isSaved));
