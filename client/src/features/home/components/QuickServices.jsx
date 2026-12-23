@@ -32,7 +32,7 @@ const LucideIcon = ({ svg }) => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    className="h-5 w-5 shrink-0 text-brand-green lg:h-6 lg:w-6"
+    className="h-6 w-6 shrink-0 text-brand-green lg:h-7 lg:w-7"
     dangerouslySetInnerHTML={{
       __html: svg.slice(svg.indexOf('>', svg.indexOf('<svg')) + 1, svg.lastIndexOf('</svg>')),
     }}
@@ -41,7 +41,7 @@ const LucideIcon = ({ svg }) => (
 
 /**
  * One row of round buttons, from Docs/quick_service_refrence_image.png: phones swipe it, wider screens show them all.
- * Every label has room for two lines, so a long one never moves the icon above it. Every category is under More.
+ * Each name stands under its circle. Every category is under More.
  */
 export function QuickServices() {
   const off = useSwitchedOff();
@@ -53,12 +53,11 @@ export function QuickServices() {
       <ul className="no-scrollbar relative flex gap-2 overflow-x-auto overscroll-x-contain px-4 pt-0.5 pb-3 text-center md:justify-between">
         {shown.map(({ to, label, icon }) => (
           <li key={label} className="shrink-0">
-            <Link
-              to={to}
-              className="flex h-17 w-17 flex-col items-center justify-center gap-0.5 rounded-full border border-brand-green bg-mint-top px-1.5 shadow-card transition hover:bg-mint-hero active:scale-95 lg:h-20 lg:w-20"
-            >
-              <LucideIcon svg={icon} />
-              <span className="flex h-5 items-start justify-center text-micro leading-none font-bold tracking-tighter text-balance text-ink lg:h-6 lg:leading-tight lg:tracking-normal">
+            <Link to={to} className="group flex w-16 flex-col items-center gap-1.5 rounded-control lg:w-24">
+              <span className="flex h-13 w-13 items-center justify-center rounded-full border border-brand-green bg-mint-top shadow-card transition group-hover:bg-mint-hero group-active:scale-95 lg:h-16 lg:w-16">
+                <LucideIcon svg={icon} />
+              </span>
+              <span className="text-micro leading-tight font-bold text-balance text-ink lg:text-small">
                 {label}
               </span>
             </Link>
