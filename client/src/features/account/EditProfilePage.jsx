@@ -44,7 +44,7 @@ function PhotoPanel({ user }) {
 
 function DetailsPanel({ user }) {
   const { choose } = useLocality();
-  const change = useAccountChange(saveProfile);
+  const change = useAccountChange(saveProfile, 'Profile updated successfully!');
 
   function onSubmit(event) {
     event.preventDefault();

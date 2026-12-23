@@ -19,8 +19,14 @@ export function Comments({ postId }) {
   const guard = useGuard();
   const { user } = useMe();
   const refresh = [['comments', postId], ['post', postId], ['posts'], ['home']];
-  const add = useAction((text) => apiSend('POST', path, { text }), { refresh });
-  const remove = useAction((id) => apiSend('DELETE', `${path}/${id}`), { refresh });
+  const add = useAction((text) => apiSend('POST', path, { text }), {
+    refresh,
+    done: 'Comment added successfully!',
+  });
+  const remove = useAction((id) => apiSend('DELETE', `${path}/${id}`), {
+    refresh,
+    done: 'Comment deleted successfully!',
+  });
 
   function onSubmit(event) {
     event.preventDefault();

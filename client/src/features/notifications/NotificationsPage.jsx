@@ -68,6 +68,7 @@ export function NotificationList() {
   const news = usePages(['notifications', 'list'], '/notifications', {}, { staleTime: 0 });
   const { mutate: markRead } = useAction((until) => apiSend('POST', '/notifications/read', { until }), {
     refresh: [['notifications', 'unread']], // not the list: what is new stays marked while it is read
+    isQuiet: true,
   });
   const newest = news.items[0];
   const until = newest?.isNew && !news.isFetching ? newest.at : null;

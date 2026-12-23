@@ -72,11 +72,12 @@ export function ConfirmProvider({ children }) {
   );
 }
 
-/** A change made on the admin pages. Everything shown may depend on it, so everything open is read again. */
-export function useAdminAction(send) {
+/** A change made on the admin pages; `done` is what to say when it worked. Everything shown may depend on it, so everything open is read again. */
+export function useAdminAction(send, done = 'Updated successfully!') {
   const client = useQueryClient();
   const ask = useContext(ConfirmContext);
   return useMutation({
+    meta: { done },
     mutationFn: async (input) => {
       try {
         return await send(input);

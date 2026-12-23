@@ -11,7 +11,10 @@ import { AdminHead, ConfirmDialog, FilterBar, Loaded, Pager, Panel } from '../ui
 import { useAdmin, useAdminAction, useListQuery } from '../useAdmin.jsx';
 
 function DeleteComment({ comment, onClose }) {
-  const remove = useAdminAction(() => apiSend('DELETE', `/admin/comments/${comment.post.id}/${comment.id}`));
+  const remove = useAdminAction(
+    () => apiSend('DELETE', `/admin/comments/${comment.post.id}/${comment.id}`),
+    'Comment deleted successfully!',
+  );
   return (
     <ConfirmDialog
       title="Delete this comment for good?"

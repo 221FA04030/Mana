@@ -13,6 +13,7 @@ import { isRental } from '../../config/rentals.js';
 import { apiGet, apiSend } from '../../lib/api.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useAction, useAuthOptions } from '../auth/useAuth.js';
+import { savedOrWaiting } from '../../lib/toast.js';
 
 /** Form boxes hold text; an empty number box means "not given", never zero. */
 const READ = {
@@ -83,7 +84,10 @@ function ListingForm({ typeKey, listing, user }) {
   const save = useAction(
     (body) =>
       listing ? apiSend('PUT', `/listings/${listing.id}`, body) : apiSend('POST', '/listings', body),
-    { refresh: [['listings'], ['listing'], ['home']] },
+    {
+      refresh: [['listings'], ['listing'], ['home']],
+      done: savedOrWaiting('listing', `Listing ${listing ? 'updated' : 'published'} successfully!`),
+    },
   );
   const isChecked = isRental(typeKey);
   const errors = save.error?.fields ?? {};

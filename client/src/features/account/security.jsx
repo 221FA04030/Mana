@@ -11,7 +11,10 @@ import { deviceName } from './deviceName.js';
 const CHANGES_DEVICES = { refresh: [['sessions']] };
 
 export function PasswordForm() {
-  const change = useAction((body) => apiSend('POST', '/auth/password', body), CHANGES_DEVICES);
+  const change = useAction((body) => apiSend('POST', '/auth/password', body), {
+    ...CHANGES_DEVICES,
+    done: 'Password changed successfully!',
+  });
   const errors = change.error?.fields ?? {};
   function onSubmit(event) {
     event.preventDefault();
@@ -57,8 +60,14 @@ export function Devices() {
     queryFn: ({ signal }) => apiGet('/auth/sessions', { signal }),
     staleTime: 0,
   });
-  const end = useAction((id) => apiSend('DELETE', `/auth/sessions/${id}`), CHANGES_DEVICES);
-  const endOthers = useAction(() => apiSend('POST', '/auth/sessions/end-others'), CHANGES_DEVICES);
+  const end = useAction((id) => apiSend('DELETE', `/auth/sessions/${id}`), {
+    ...CHANGES_DEVICES,
+    done: 'That device is signed out.',
+  });
+  const endOthers = useAction(() => apiSend('POST', '/auth/sessions/end-others'), {
+    ...CHANGES_DEVICES,
+    done: 'Your other devices are signed out.',
+  });
   const signOut = useSignOut('/auth/logout');
   return (
     <Panel title="Where you are signed in">

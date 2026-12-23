@@ -21,7 +21,10 @@ import { LikeButton } from './LikeButton.jsx';
 
 function Post({ post }) {
   const navigate = useNavigate();
-  const remove = useAction(() => apiSend('DELETE', `/posts/${post.id}`), { refresh: [['posts'], ['home']] });
+  const remove = useAction(() => apiSend('DELETE', `/posts/${post.id}`), {
+    refresh: [['posts'], ['home']],
+    done: 'Post deleted successfully!',
+  });
   return (
     <>
       <article className={`flex flex-col gap-3 p-4 ${cardClass}`}>

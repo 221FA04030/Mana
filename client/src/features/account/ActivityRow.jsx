@@ -19,8 +19,9 @@ function ManageDialog({ title, page, api, lists, toggle, onClose }) {
   const refresh = [...lists, ['home'], ['moderation']];
   const setStatus = useAction((status) => apiSend('PATCH', `${api}/status`, { status }), {
     refresh: [['listing'], ...refresh],
+    done: 'Listing updated successfully!',
   });
-  const remove = useAction(() => apiSend('DELETE', api), { refresh });
+  const remove = useAction(() => apiSend('DELETE', api), { refresh, done: 'Deleted successfully!' });
   const isBusy = setStatus.isPending || remove.isPending;
   return (
     <Dialog title={title} onClose={onClose}>

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { showError } from '../lib/toast.js';
 import { uploadPhoto } from '../lib/uploadPhoto.js';
 import { Button } from './Button.jsx';
 import { Icon } from './Icon.jsx';
@@ -28,7 +29,9 @@ export function PhotoPicker({ purpose, max, photos, onChange, onBusy, hint }) {
       status === 'fulfilled' ? [{ id: value, url: URL.createObjectURL(files[i]) }] : [],
     );
     onChange([...photos, ...added]);
-    setError(results.find((result) => result.status === 'rejected')?.reason ?? null);
+    const failure = results.find((result) => result.status === 'rejected')?.reason ?? null;
+    setError(failure);
+    if (failure) showError(failure);
     setUploading(0);
     onBusy(false);
   }

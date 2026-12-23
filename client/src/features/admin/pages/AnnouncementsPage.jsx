@@ -136,7 +136,10 @@ function SendDialog({ item, onClose }) {
     staleTime: 'static', // counted once each time it is asked; sending does not count again
     gcTime: 0,
   });
-  const send = useAdminAction(() => apiSend('POST', `/admin/announcements/${item.id}/send`));
+  const send = useAdminAction(
+    () => apiSend('POST', `/admin/announcements/${item.id}/send`),
+    'Announcement sent successfully!',
+  );
   const count = counted.data?.data.count;
   return (
     <ConfirmDialog

@@ -18,11 +18,13 @@ const EMPTY = {
 
 /** Approve at once, or open it to look closer. Approving names the version seen, so a later edit is not approved unseen. */
 function Decide({ row, onReject }) {
-  const approve = useAdminAction(() =>
-    apiSend('POST', `/admin/content/${row.module}/${row.id}/status`, {
-      step: 'approve',
-      version: row.version,
-    }),
+  const approve = useAdminAction(
+    () =>
+      apiSend('POST', `/admin/content/${row.module}/${row.id}/status`, {
+        step: 'approve',
+        version: row.version,
+      }),
+    'Approved successfully!',
   );
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
@@ -48,12 +50,14 @@ function Decide({ row, onReject }) {
 }
 
 function Reject({ row, onClose }) {
-  const reject = useAdminAction((note) =>
-    apiSend('POST', `/admin/content/${row.module}/${row.id}/status`, {
-      step: 'reject',
-      note,
-      version: row.version,
-    }),
+  const reject = useAdminAction(
+    (note) =>
+      apiSend('POST', `/admin/content/${row.module}/${row.id}/status`, {
+        step: 'reject',
+        note,
+        version: row.version,
+      }),
+    'Sent back to its owner.',
   );
   return (
     <ConfirmDialog

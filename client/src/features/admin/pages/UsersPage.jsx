@@ -105,7 +105,10 @@ export function UsersPage() {
 
 export function NewUserPage() {
   const navigate = useNavigate();
-  const create = useAdminAction((body) => apiSend('POST', '/admin/users', body));
+  const create = useAdminAction(
+    (body) => apiSend('POST', '/admin/users', body),
+    'Account created successfully!',
+  );
   const errors = create.error?.fields ?? {};
   function onSubmit(event) {
     event.preventDefault();

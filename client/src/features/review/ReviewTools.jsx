@@ -16,6 +16,11 @@ const NOTES = {
   rejected: resubmit,
   hidden: resubmit,
 };
+const DECIDED = {
+  approved: 'Approved successfully!',
+  rejected: 'Sent back to its owner.',
+  hidden: 'Hidden successfully!',
+};
 const listsOf = (kind) => [[kind.list], ['promotions'], ['promotion'], ['home'], ['moderation']];
 
 function OwnerTools({ item, kind, warning }) {
@@ -24,6 +29,7 @@ function OwnerTools({ item, kind, warning }) {
   const remove = useAction(() => apiSend('DELETE', `${kind.api}/${item.id}`), {
     // Not this item's own page: it would ask for something that is gone.
     refresh: listsOf(kind).filter(([key]) => key !== kind.key),
+    done: 'Deleted successfully!',
   });
   const leave = () => navigate(`/activity?tab=${kind.list}`, { replace: true });
   return (
@@ -57,7 +63,7 @@ function AdminTools({ item, kind }) {
       : { decision: 'rejected', label: 'Send back' };
   const review = useAction(
     (body) => apiSend('PATCH', `${kind.api}/${item.id}/review`, { ...body, version }),
-    { refresh: [[kind.key, item.id], ...listsOf(kind)] },
+    { refresh: [[kind.key, item.id], ...listsOf(kind)], done: (_answer, { decision }) => DECIDED[decision] },
   );
 
   return (

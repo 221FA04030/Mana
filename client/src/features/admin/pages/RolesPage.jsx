@@ -103,7 +103,10 @@ function RoleForm({ role, groups }) {
   const save = useAdminAction((body) =>
     role ? apiSend('PUT', `/admin/roles/${role.key}`, body) : apiSend('POST', '/admin/roles', body),
   );
-  const remove = useAdminAction(() => apiSend('DELETE', `/admin/roles/${role.key}`));
+  const remove = useAdminAction(
+    () => apiSend('DELETE', `/admin/roles/${role.key}`),
+    'Role deleted successfully!',
+  );
   const errors = save.error?.fields ?? {};
   const leave = () => navigate('/admin/roles');
 

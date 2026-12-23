@@ -16,7 +16,9 @@ export const REASONS = {
 export function ReportButton({ kind, targetId, look = { variant: 'quiet' } }) {
   const [open, setOpen] = useState(false);
   const guard = useGuard();
-  const report = useAction((body) => apiSend('POST', '/reports', body));
+  const report = useAction((body) => apiSend('POST', '/reports', body), {
+    done: 'Report sent successfully!',
+  });
 
   if (report.isSuccess) {
     return (

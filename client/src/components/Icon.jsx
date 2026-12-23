@@ -19,6 +19,9 @@ import elevator from '@material-symbols/svg-400/outlined/elevator.svg?raw';
 import festival from '@material-symbols/svg-400/outlined/festival.svg?raw';
 import healthAndSafety from '@material-symbols/svg-400/outlined/health_and_safety.svg?raw';
 import help from '@material-symbols/svg-400/outlined/help.svg?raw';
+import checkCircle from '@material-symbols/svg-400/outlined/check_circle.svg?raw';
+import error from '@material-symbols/svg-400/outlined/error.svg?raw';
+import hourglassTop from '@material-symbols/svg-400/outlined/hourglass_top.svg?raw';
 import info from '@material-symbols/svg-400/outlined/info.svg?raw';
 import moreVert from '@material-symbols/svg-400/outlined/more_vert.svg?raw';
 import kitchen from '@material-symbols/svg-400/outlined/kitchen.svg?raw';
@@ -155,6 +158,9 @@ const SOURCES = {
   health_and_safety: healthAndSafety,
   help,
   info,
+  check_circle: checkCircle,
+  error,
+  hourglass_top: hourglassTop,
   more_vert: moreVert,
   kitchen,
   local_cafe: localCafe,

@@ -4,7 +4,10 @@ import { Icon } from '../../../components/Icon.jsx';
 import { apiDownload } from '../../../lib/api.js';
 
 export function DownloadButton({ path, query }) {
-  const download = useMutation({ mutationFn: () => apiDownload(path, query) });
+  const download = useMutation({
+    mutationFn: () => apiDownload(path, query),
+    meta: { done: 'Downloaded successfully!' },
+  });
   return (
     <span className="flex flex-wrap items-center gap-2">
       {download.isError && (

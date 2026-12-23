@@ -63,7 +63,7 @@ function Actions({ item, module }) {
   const [asking, setAsking] = useState(null);
   const path = `/admin/content/${module}/${item.id}`;
   const change = useAdminAction((body) => apiSend('POST', `${path}/status`, body));
-  const remove = useAdminAction(() => apiSend('DELETE', path));
+  const remove = useAdminAction(() => apiSend('DELETE', path), 'Deleted successfully!');
   const { to, noun } = SECTION[module];
   const steps = stepsFor(item);
   const send = (step, note, options) =>

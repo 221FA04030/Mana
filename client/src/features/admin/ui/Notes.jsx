@@ -7,7 +7,10 @@ import { Panel, Timeline } from './parts.jsx';
 
 /** What staff tell each other about an item. The owner never sees these. */
 export function Notes({ notes, path, mayAdd }) {
-  const add = useAdminAction((text) => apiSend('POST', `/admin${path}/notes`, { text }));
+  const add = useAdminAction(
+    (text) => apiSend('POST', `/admin${path}/notes`, { text }),
+    'Note added successfully!',
+  );
   function onSubmit(event) {
     event.preventDefault();
     const form = event.currentTarget;

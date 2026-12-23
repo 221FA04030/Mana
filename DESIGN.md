@@ -53,6 +53,7 @@ In `client/src/components`. Use these; do not redraw them on a page.
 | Sideways row of cards on Home            | `Rail`, moved only by the person; the next card always shows                                                       |
 | Top of a feature's list page             | `FeatureHead`: photo, title, one line, main action and the way back                                                |
 | Way back, on every page but Home         | `BackButton`, inside `PageTop` and `FeatureHead`: the previous page, or Home                                       |
+| How a change went                        | `Toaster`, shown by itself: give `useAction` or `useAdminAction` a `done`                                          |
 | Menu                                     | `MenuDrawer`; its parts are in `navItems.js`                                                                       |
 | Search, filters, order                   | `Filters` (search box, filter dialog, chosen filters), `ListHead`                                                  |
 | One choice from a row                    | `Chips` (`pill` or `tile`), `TypeTabs` between pages                                                               |

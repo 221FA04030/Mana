@@ -17,7 +17,10 @@ export function Composer({ topic }) {
   const [photos, setPhotos] = useState([]);
   const [hasPicker, setPicker] = useState(false);
   const [isUploading, setUploading] = useState(false);
-  const create = useAction((body) => apiSend('POST', '/posts', body), { refresh: [['posts'], ['home']] });
+  const create = useAction((body) => apiSend('POST', '/posts', body), {
+    refresh: [['posts'], ['home']],
+    done: 'Post created successfully!',
+  });
 
   function onSubmit(event) {
     event.preventDefault();

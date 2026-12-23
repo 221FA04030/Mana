@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiGet, apiSend } from '../../lib/api.js';
+import { savedOrWaiting } from '../../lib/toast.js';
 import { useAction } from '../auth/useAuth.js';
 
 export const useReviewed = (kind, id) =>
@@ -13,5 +14,8 @@ export const useSaveReviewed = (kind, item) =>
   useAction(
     (body) => (item ? apiSend('PUT', `${kind.api}/${item.id}`, body) : apiSend('POST', kind.api, body)),
     // A promotion shows only while its place or event does, so it goes stale with them.
-    { refresh: [[kind.list], [kind.key], ['promotions'], ['promotion'], ['home']] },
+    {
+      refresh: [[kind.list], [kind.key], ['promotions'], ['promotion'], ['home']],
+      done: savedOrWaiting(kind.noun, 'Saved successfully!'),
+    },
   );

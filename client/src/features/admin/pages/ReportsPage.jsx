@@ -108,7 +108,10 @@ function CaseActions({ found }) {
   const hide = useAdminAction((note) =>
     apiSend('POST', `/admin/content/${module}/${id}/status`, { step: 'hide', note }),
   );
-  const removeComment = useAdminAction(() => apiSend('DELETE', `/admin/comments/${found.card.postId}/${id}`));
+  const removeComment = useAdminAction(
+    () => apiSend('DELETE', `/admin/comments/${found.card.postId}/${id}`),
+    'Comment deleted successfully!',
+  );
   const isOpen = ['new', 'reviewing'].includes(status);
   const mayResolve = isOpen && can(user, 'reports.resolve');
   const mayHide =

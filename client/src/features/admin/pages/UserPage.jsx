@@ -83,7 +83,10 @@ function EditDialog({ person, onClose }) {
 }
 
 function SuspendDialog({ person, onClose }) {
-  const suspend = useAdminAction((body) => apiSend('POST', `/admin/users/${person.id}/suspend`, body));
+  const suspend = useAdminAction(
+    (body) => apiSend('POST', `/admin/users/${person.id}/suspend`, body),
+    'Account suspended.',
+  );
   return (
     <ConfirmDialog
       title={`Suspend ${person.name}?`}
@@ -101,7 +104,10 @@ function SuspendDialog({ person, onClose }) {
 
 function DeleteDialog({ person, onClose }) {
   const navigate = useNavigate();
-  const remove = useAdminAction((body) => apiSend('DELETE', `/admin/users/${person.id}`, body));
+  const remove = useAdminAction(
+    (body) => apiSend('DELETE', `/admin/users/${person.id}`, body),
+    'Account deleted.',
+  );
   return (
     <ConfirmDialog
       title={`Delete ${person.name} for good?`}
@@ -132,8 +138,8 @@ function Actions({ person }) {
   const [open, setOpen] = useState(null);
   const path = `/admin/users/${person.id}`;
   const verify = useAdminAction((isVerified) => apiSend('PUT', `${path}/verified`, { isVerified }));
-  const reactivate = useAdminAction(() => apiSend('POST', `${path}/reactivate`));
-  const signOut = useAdminAction(() => apiSend('POST', `${path}/sign-out`));
+  const reactivate = useAdminAction(() => apiSend('POST', `${path}/reactivate`), 'Account reactivated.');
+  const signOut = useAdminAction(() => apiSend('POST', `${path}/sign-out`), 'Signed out on every device.');
   const { may } = person;
   const Open = DIALOGS[open];
   if (!Object.values(may).some(Boolean)) {

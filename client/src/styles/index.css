@@ -118,6 +118,8 @@
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
   --animate-rise: rise 300ms cubic-bezier(0.2, 0, 0, 1) backwards;
+  --animate-toast-in: toast 250ms cubic-bezier(0.2, 0, 0, 1) backwards;
+  --animate-toast-out: toast-out 200ms ease-in forwards;
 }
 
 @layer base {
@@ -206,6 +208,20 @@
   @media (width >= 64rem) {
     width: 42%;
     margin-left: auto;
+  }
+}
+
+/* Messages come down from the top edge, and leave the same way. */
+@keyframes toast {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem) scale(0.97);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(-1rem) scale(0.97);
   }
 }
 

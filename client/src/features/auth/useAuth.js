@@ -57,10 +57,11 @@ export function noticeSignOut(client, error) {
 }
 
 /** A change to the account whose answer is the up-to-date person (or nothing, when it signs out). */
-export function useAccountChange(send) {
+export function useAccountChange(send, done) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: send,
+    meta: { done },
     onSuccess: (body) => setMe(client, body?.data ?? null),
     onError: (error) => noticeSignOut(client, error),
   });
@@ -80,6 +81,7 @@ export function useSignOut(path) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: () => apiSend('POST', path),
+    meta: { done: 'Signed out successfully!' },
     onSuccess: () => {
       setMe(client, null);
       client.setQueryData(LEFT, true);
@@ -88,11 +90,15 @@ export function useSignOut(path) {
   });
 }
 
-/** Any other change. `refresh` names the lists it affects: [['posts'], ['home']]. */
-export function useAction(send, { refresh = [] } = {}) {
+/**
+ * Any other change. `refresh` names the lists it affects: [['posts'], ['home']]. `done` is what to say when it
+ * worked (lib/toast.js); a failure is always told, unless it `isQuiet`.
+ */
+export function useAction(send, { refresh = [], done, isQuiet } = {}) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: send,
+    meta: { done, isQuiet },
     onSuccess: () => Promise.all(refresh.map((queryKey) => client.invalidateQueries({ queryKey }))),
     onError: (error) => noticeSignOut(client, error),
   });

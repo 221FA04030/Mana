@@ -61,6 +61,7 @@ function DeleteListing({ listing, next, disabled }) {
   const navigate = useNavigate();
   const remove = useAction(() => apiSend('DELETE', `/listings/${listing.id}`), {
     refresh: [['listings'], ['home'], ['moderation']],
+    done: 'Listing deleted successfully!',
   });
   return (
     <>
@@ -79,6 +80,7 @@ export function OwnerTools({ listing, type }) {
   const isActive = listing.status === 'active';
   const setStatus = useAction((status) => apiSend('PATCH', `/listings/${listing.id}/status`, { status }), {
     refresh: [['listing'], ['listings'], ['home']],
+    done: 'Listing updated successfully!',
   });
   return (
     <div className={toolsClass}>
