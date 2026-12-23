@@ -1,15 +1,13 @@
 import { Link } from 'react-router-dom';
-import { Badge } from '../../components/Badge.jsx';
 import { Button } from '../../components/Button.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { Photo } from '../../components/Photo.jsx';
 import { pulseClass } from '../../components/Skeleton.jsx';
-import { RatingCount } from '../../components/Stars.jsx';
+import { HalfStars } from '../../components/Stars.jsx';
 import { ProviderLikeButton } from './ProviderLikeButton.jsx';
-import { skillIcon, tradeIcon } from './useProvider.js';
+import { tradeIcon } from './useProvider.js';
 
 const frame = 'relative rounded-card border border-meadow bg-surface p-3 shadow-card';
-const MOST_SKILLS = 3;
 
 const inTenali = (locality) => (/tenali/i.test(locality) ? locality : `${locality}, Tenali`);
 const messageTo = ({ name, phone }) =>
@@ -50,61 +48,65 @@ const Portrait = ({ item }) => (
   </div>
 );
 
-/** Rating | experience. Each fact brings the line before it; the one that starts a row has its line cut off. */
-const Facts = ({ item: { rating, ratingCount, experienceYears } }) => (
-  <div className="overflow-hidden">
-    <ul
-      aria-label="At a glance"
-      className="-ml-2 flex flex-wrap gap-y-1 text-caption tracking-tight text-ink-muted *:border-l *:border-border-strong *:px-2"
-    >
-      <li className="inline-flex items-center">
-        {rating ? <RatingCount rating={rating} count={ratingCount} isLong isSmall /> : 'No reviews yet'}
-      </li>
-      {experienceYears > 0 && (
-        <li className="inline-flex items-center gap-1 whitespace-nowrap">
-          <Icon name="work" size={14} className="text-brand-green-dark" />
-          {experienceYears}+ {experienceYears === 1 ? 'year' : 'years'} experience
-        </li>
-      )}
-    </ul>
-  </div>
+/** The score, its stars and how many gave one; an invitation while nobody has. Both take the same room. */
+const Score = ({ rating, count }) => (
+  <p className="flex min-h-5 flex-wrap items-center gap-x-1.5 gap-y-1 text-caption text-ink-muted tabular-nums">
+    {rating ? (
+      <>
+        <span className="rounded-full bg-meadow-soft px-2 py-0.5 text-small leading-none font-bold text-ink">
+          <span className="sr-only">Rated </span>
+          {rating.toFixed(1)}
+        </span>
+        <HalfStars value={rating} />
+        <span className="whitespace-nowrap">
+          ({count} {count === 1 ? 'review' : 'reviews'})
+        </span>
+      </>
+    ) : (
+      <span className="font-semibold text-brand-green-dark">Be the first to review</span>
+    )}
+  </p>
 );
 
-const Skills = ({ skills }) => (
-  <ul aria-label="Specializations" className="flex flex-wrap gap-2">
-    {skills.slice(0, MOST_SKILLS).map((skill) => {
-      const { icon, tone } = skillIcon(skill);
-      return (
-        <li
-          key={skill}
-          className="inline-flex min-h-8 max-w-full min-w-0 flex-auto items-center justify-center gap-1.5 rounded-full bg-surface-soft px-2.5 text-caption font-medium text-ink"
-        >
-          <Icon name={icon} size={16} className={tone} />
-          <span className="truncate">{skill}</span>
+/** What is known in a provider's favour, each only when the API says so. */
+const Trust = ({ item }) => {
+  const signs = [
+    { label: 'Verified', icon: 'verified_user', isTrue: item.status === 'approved' },
+    { label: 'Top Rated', icon: 'trophy', isTrue: item.isTopRated },
+  ].filter(({ isTrue }) => isTrue);
+  if (!signs.length) return null;
+  return (
+    <ul aria-label="Trust" className="relative flex flex-wrap items-center gap-2.5 xs:pl-2">
+      {signs.map(({ label, icon }) => (
+        <li key={label} className="group/sign flex items-center gap-2.5">
+          <span aria-hidden="true" className="h-4 border-l border-border-strong group-first/sign:hidden" />
+          <span className="inline-flex min-h-6 items-center gap-1.5 rounded-full bg-tile-green px-2.5 text-caption font-bold text-brand-green-dark">
+            <Icon name={icon} size={16} className="text-brand-green" />
+            {label}
+          </span>
         </li>
-      );
-    })}
-  </ul>
-);
+      ))}
+    </ul>
+  );
+};
 
 /**
- * A provider on the Local Services list, drawn from Docs/local_service_card_refernce.png. The name's link covers the
+ * A provider on the Local Services list, drawn from Docs/local_service_card_reference.png. The name's link covers the
  * card; the heart and the two buttons sit above it. What the API does not send is left out.
  */
 export function ProviderCard({ item }) {
-  const { id, name, trade, locality, phone, isTopRated, likeCount, specializations = [] } = item;
+  const { id, name, trade, locality, phone, rating, ratingCount, likeCount } = item;
   return (
-    <article className={`${frame} flex h-full flex-col gap-3`}>
+    <article className={`${frame} flex h-full flex-col gap-2.5`}>
       <Hills />
-      <div className="relative flex gap-2.5">
+      <div className="relative flex gap-4">
         <Portrait item={item} />
-        <div className="flex min-w-0 flex-1 flex-col gap-1 border-l border-meadow pl-2.5">
-          <div className="flex min-h-6 flex-wrap items-center gap-1.5 pr-10">
-            <span className="inline-flex max-w-full items-center gap-1.5 rounded-control bg-meadow-soft px-2 py-1 text-caption leading-none font-bold text-brand-green-dark">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex pr-10">
+            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-meadow-soft px-2.5 py-1 text-caption leading-none font-bold text-brand-green-dark">
               <Icon name={tradeIcon(trade)} size={14} />
               <span className="truncate leading-tight">{trade}</span>
             </span>
-            {isTopRated && <Badge tone="amber">Top rated</Badge>}
           </div>
           <h3 className="line-clamp-2 pr-8 text-title leading-tight font-extrabold break-words text-ink">
             {name}
@@ -115,16 +117,10 @@ export function ProviderCard({ item }) {
               <span className="truncate">{inTenali(locality)}</span>
             </p>
           )}
-          <div className="mt-auto pt-1">
-            <Facts item={item} />
-          </div>
+          <Score rating={rating} count={ratingCount} />
         </div>
       </div>
-      {specializations.length > 0 && (
-        <div className="relative">
-          <Skills skills={specializations} />
-        </div>
-      )}
+      <Trust item={item} />
       <Link
         to={`/places/${id}`}
         state={{ isProvider: true }}
@@ -137,7 +133,7 @@ export function ProviderCard({ item }) {
         </div>
       )}
       {phone && (
-        <div className="relative z-1 mt-auto grid grid-cols-2 gap-3 xs:pl-16">
+        <div className="relative z-1 mt-auto grid grid-cols-2 gap-3 xs:pl-10">
           <Button
             href={messageTo(item)}
             target="_blank"
@@ -162,7 +158,7 @@ export function ProviderCard({ item }) {
 /** The same card while the list loads. */
 export const ProviderCardSkeleton = () => (
   <div className={`${frame} flex flex-col gap-3`}>
-    <div className="flex gap-2.5">
+    <div className="flex gap-4">
       <div className={`h-19 w-19 shrink-0 ${pulseClass}`} />
       <div className="flex flex-1 flex-col gap-2">
         <div className={`h-5 w-1/3 ${pulseClass}`} />

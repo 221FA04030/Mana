@@ -108,13 +108,14 @@ export const PLACE_TYPES = {
     about: 'Electricians, plumbers, tutors and more',
     photo: 'bose-road',
     noun: 'services',
+    all: 'All Services',
+    placeholder: 'Search services (e.g., electrician)',
     /** '' is what the API does by itself. */
     sorts: {
       '': 'Recommended',
-      rating: 'Highest rated',
-      reviews: 'Most reviewed',
-      likes: 'Most liked',
-      newest: 'Newest providers',
+      rating: 'Highest Rated',
+      reviews: 'Most Reviewed',
+      newest: 'Recently Added',
     },
     filters: [
       {

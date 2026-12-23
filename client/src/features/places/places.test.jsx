@@ -94,9 +94,8 @@ describe('finding and adding places', () => {
     expect(screen.getByRole('link', { name: 'Message Srinivas on WhatsApp' }).href).toContain(
       'https://wa.me/919876543210?text=',
     );
-    expect(screen.getByText('No reviews yet')).toBeInTheDocument();
-    expect(screen.queryByText(/experience/)).not.toBeInTheDocument();
-    expect(screen.queryByRole('list', { name: 'Specializations' })).not.toBeInTheDocument();
+    expect(screen.getByText('Be the first to review')).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Trust' })).not.toBeInTheDocument();
   });
 
   it('offers the kinds people have added, and filters by one', async () => {

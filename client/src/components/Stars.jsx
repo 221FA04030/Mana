@@ -13,11 +13,30 @@ export const Stars = ({ value, size = 16 }) => (
   </span>
 );
 
-/** "4.8 (126)" on a card, "4.8 (126 reviews)" with `isLong`; `isSmall` where it shares a narrow line. */
-export const RatingCount = ({ rating, count, isLong = false, isSmall = false }) => (
-  <span
-    className={`inline-flex items-center gap-1 whitespace-nowrap tabular-nums ${isSmall ? 'text-caption' : 'text-small'}`}
-  >
+/** Five bright stars beside a written score, filled to the half below it: 4.8 is four and a half. */
+export const HalfStars = ({ value, size = 15 }) => (
+  <span aria-hidden="true" className="inline-flex text-border">
+    {ALL.map((n) => {
+      const part = Math.floor(value * 2) / 2 - n + 1;
+      return (
+        <span key={n} className="relative inline-flex">
+          <Icon name="star_fill" size={size} />
+          {part > 0 && (
+            <span
+              className={`absolute inset-y-0 left-0 inline-flex overflow-hidden text-star ${part < 1 ? 'w-1/2' : 'w-full'}`}
+            >
+              <Icon name="star_fill" size={size} />
+            </span>
+          )}
+        </span>
+      );
+    })}
+  </span>
+);
+
+/** "4.8 (126)" on a card, "4.8 (126 reviews)" with `isLong`. */
+export const RatingCount = ({ rating, count, isLong = false }) => (
+  <span className="inline-flex items-center gap-1 text-small whitespace-nowrap tabular-nums">
     <Icon name="star_fill" size={16} className="text-warning" />
     <span className="sr-only">Rated </span>
     <span className="font-bold text-ink">{rating.toFixed(1)}</span>

@@ -17,6 +17,7 @@ import { useFilters, withFilter } from '../../lib/useFilters.js';
 import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { useSavedIds } from '../listings/useSavedIds.js';
+import { LeafyTop } from '../providers/ProviderBackdrop.jsx';
 import { PlaceCard } from './PlaceCard.jsx';
 import { PlaceListCard } from './PlaceListCard.jsx';
 import { ProviderCardSkeleton } from '../providers/ProviderCard.jsx';
@@ -71,12 +72,15 @@ export function PlacesPage({ typeKey }) {
   const isFiltered = Object.keys(values).length > 0;
   const { category } = values;
   const rated = places.items.filter(({ rating }) => rating);
+  const isService = typeKey === 'service';
   return (
     <Page>
-      <FeatureHead photo={type.photo} title={type.name} about={type.about} />
+      {isService && <LeafyTop />}
+      <FeatureHead photo={type.photo} title={type.name} about={type.about} isFloating={isService} />
       {FOOD_TABS[type.path] && <LineTabs label="Food" tabs={FOOD_TABS} />}
       <Filters
         noun={type.noun}
+        placeholder={type.placeholder}
         filters={type.filters}
         values={values}
         onApply={apply}
@@ -116,7 +120,7 @@ export function PlacesPage({ typeKey }) {
         </PickRail>
       )}
       <ListHead
-        title={category ?? `All ${type.noun}`}
+        title={category ?? type.all ?? `All ${type.noun}`}
         sorts={type.sorts ?? (type.price ? PRICED_SORTS : SORTS)}
         values={values}
         onApply={apply}

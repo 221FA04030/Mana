@@ -40,3 +40,20 @@ export const ProviderBackdrop = () => (
     <div className="h-56 bg-linear-to-b from-mint-top to-page" />
   </div>
 );
+
+/** The top of the Local Services page: the same leaves in its corners, on a green that fades into the page. */
+export const LeafyTop = () => (
+  <div
+    aria-hidden="true"
+    className="pointer-events-none absolute inset-x-0 -z-1 -mt-3 h-72 overflow-hidden bg-linear-to-b from-mint-top to-page select-none"
+  >
+    <img
+      src={LEFT}
+      alt=""
+      width={176}
+      height={316}
+      className="absolute -top-14 left-0 h-auto w-14 lg:hidden"
+    />
+    <img src={RIGHT} alt="" width={133} height={366} className="absolute -top-14 right-0 h-auto w-10" />
+  </div>
+);
