@@ -33,7 +33,7 @@ All in `client/src/styles/index.css`. Nothing else decides a colour, size, corne
 | Depth                               | `shadow-card`, on cards; `shadow-float`, on the floating navigation only                                                                                                                     |
 | Widths                              | `max-w-page`, `max-w-reading`, `max-w-form`, `max-w-narrow`                                                                                                                                  |
 | Spacing                             | 16 page margin and between parts of a page, 12 between cards and fields, 8 between buttons                                                                                                   |
-| Breakpoints                         | `xs` 375, `sm` 640, `md` 768, `lg` 1024 (navigation moves from the floating bar to the header)                                                                                               |
+| Breakpoints                         | `xs` 375, `sm` 640, `md` 768, `lg` 1024 (on Home and Search, navigation moves from the floating bar to the header)                                                                           |
 | Motion                              | 150ms on state changes; cards rise once as a list arrives. Only Home's hero moves by itself: it has a pause button, and starts paused under reduced motion                                   |
 
 ## Components
@@ -76,8 +76,11 @@ Nothing is booked or paid on ManaTenali. Pages for bikes, cars and hotels say so
 button that looks as if it books. The one exception is Book Now on Rentals, from its reference: it opens the vehicle's
 page, where the owner's number is.
 
-Rentals (`/rentals`, drawn from `vehicle_rental_refrence.png`) has no shared header: `OWN_TOP` in `Layout.jsx` names such
-pages, and `RentalHero` is its top. Its parts are `RentalParts.jsx` and `RentalCard.jsx`; `compact` chips, `isRound`
+The shared header is only on Home and Search: their routes ask for it with `handle: { top: 'site' }`. Every other page,
+and every new one, starts with its own heading and back arrow, and has the floating bar on wide screens too. `'bleed'` is
+for a page whose own picture reaches the top edge of the screen.
+
+Rentals (`/rentals`, drawn from `vehicle_rental_refrence.png`) has `RentalHero` as its top. Its parts are `RentalParts.jsx` and `RentalCard.jsx`; `compact` chips, `isRound`
 search and order, and `forest-mid` for what is chosen are for this page. Only free vehicles show unless the Availability
 filter asks for booked ones, and a card shows only facts its owner gave.
 

@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
+import { Outlet, useLocation, useMatches, useNavigationType } from 'react-router-dom';
 import { BottomNav } from '../components/BottomNav.jsx';
 import { Header } from '../components/Header.jsx';
 import { SampleNotice } from '../components/SampleNotice.jsx';
@@ -22,12 +22,18 @@ function useScroll() {
   }, [pathname, key, isReturn, isMenu]);
 }
 
-/** Pages whose own top stands in for the shared header. They show SampleNotice themselves. */
-const OWN_TOP = new Set(['/rentals']);
+/**
+ * What is at the top of a page, from its route's `handle.top`:
+ * - 'site': the shared header with the menu, locality, news, profile and search. Only for routes that ask for it.
+ * - 'bleed': the page's own picture, up to the very edge of the screen. It shows SampleNotice itself.
+ * - nothing said, as for every new route: the page's own heading, just below the phone's status bar.
+ */
+const useTop = () => useMatches().findLast(({ handle }) => handle?.top)?.handle.top ?? 'page';
 
 export function Layout() {
   useScroll();
-  const hasOwnTop = OWN_TOP.has(useLocation().pathname.replace(/\/+$/, ''));
+  const top = useTop();
+  const hasHeader = top === 'site';
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -36,20 +42,24 @@ export function Layout() {
       >
         Skip to content
       </a>
-      {!hasOwnTop && <Header />}
+      {hasHeader && <Header />}
       <main
         id="main"
         tabIndex={-1}
-        className={`mx-auto w-full max-w-page flex-1 pb-bar outline-none lg:pb-12 ${hasOwnTop ? '' : 'pt-3'}`}
+        className={`mx-auto w-full max-w-page flex-1 pb-bar outline-none ${hasHeader ? 'lg:pb-12' : ''} ${top === 'page' ? 'pt-[env(safe-area-inset-top)]' : ''}`}
       >
-        {!hasOwnTop && (
-          <div className="px-4 pb-4 empty:hidden">
-            <SampleNotice />
+        {top === 'bleed' ? (
+          <Outlet />
+        ) : (
+          <div className="pt-3">
+            <div className="px-4 pb-4 empty:hidden">
+              <SampleNotice />
+            </div>
+            <Outlet />
           </div>
         )}
-        <Outlet />
       </main>
-      <BottomNav />
+      <BottomNav isOnDesktop={!hasHeader} />
     </div>
   );
 }

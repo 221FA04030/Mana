@@ -10,7 +10,7 @@ export const Page = ({ width = 'full', children }) => (
 /** One item's page: its photos beside its details, stacked on phones. */
 export const DetailLayout = ({ media, children }) => (
   <article className="grid gap-5 md:grid-cols-2 md:gap-8">
-    <div className="min-w-0 md:sticky md:top-32 md:self-start">{media}</div>
+    <div className="min-w-0 md:sticky md:top-6 md:self-start">{media}</div>
     <div className="flex min-w-0 flex-col gap-4">{children}</div>
   </article>
 );

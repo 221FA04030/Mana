@@ -61,9 +61,15 @@ const authPages = [
   { path: 'reset-password', element: <ResetPasswordPage /> },
 ];
 
-/** Everything else is for signed-in members: RequireAuth sends anyone else to /login and back. */
+/** Only these have the shared header: Home, and Search, whose words are typed in it. See Layout. */
+const withSiteHeader = { top: 'site' };
+
+/**
+ * Everything else is for signed-in members: RequireAuth sends anyone else to /login and back. A page starts with its
+ * own heading and way back unless its `handle` says otherwise.
+ */
 const memberPages = [
-  { index: true, element: <HomePage /> },
+  { index: true, element: <HomePage />, handle: withSiteHeader },
   { path: 'community', element: <CommunityPage /> },
   { path: 'community/new', element: <NewPostPage /> },
   { path: 'posts/:id', element: <PostPage /> },
@@ -74,7 +80,7 @@ const memberPages = [
       path: path.slice(1),
       element: key === 'product' ? <MarketPage /> : <HousesPage />,
     })),
-  { path: 'rentals', element: <RentalsPage /> },
+  { path: 'rentals', element: <RentalsPage />, handle: { top: 'bleed' } },
   { path: 'rentals/new', element: <NewRentalPage /> },
   { path: 'bikes', element: <OldRentalPath type="bike" /> },
   { path: 'cars', element: <OldRentalPath type="car" /> },
@@ -106,7 +112,7 @@ const memberPages = [
   { path: 'reports', element: <Navigate to="/admin/reports" replace /> },
   { path: 'notifications', element: <NotificationsPage /> },
   { path: 'explore', element: <ExplorePage /> },
-  { path: 'search', element: <SearchPage /> },
+  { path: 'search', element: <SearchPage />, handle: withSiteHeader },
   { path: 'submissions/:kind/:id', element: <SubmissionPage /> },
   { path: 'activity', element: <ActivityPage /> },
   { path: 'profile', element: <ProfilePage /> },

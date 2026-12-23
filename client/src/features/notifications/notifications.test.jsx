@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { openApp, RAVI, SIGNED_OUT } from '../../test/openApp.jsx';
 
@@ -36,7 +36,7 @@ const list = (...data) => ({
 describe('notifications', () => {
   it('counts news in the header, and clears the count once it has been shown', async () => {
     let count = 1;
-    const { sent } = openApp('/notifications', {
+    const { sent, user, router } = openApp('/', {
       ...signedIn,
       ...list(LIKE, HIDDEN),
       'GET /notifications/unread': () => [200, { data: { count } }],
@@ -45,11 +45,13 @@ describe('notifications', () => {
         return [204];
       },
     });
+    await user.click(await screen.findByRole('link', { name: 'Notifications, 1 new' }));
     const news = await screen.findByText('Kiran K and 1 other liked your post');
     expect(news.closest('a')).toHaveAttribute('href', '/posts/p1');
     await waitFor(() => expect(sent('POST', '/notifications/read')).toEqual([{ until: AT }]));
-    expect(await screen.findByRole('link', { name: 'Notifications' })).toBeInTheDocument();
     expect(news).toHaveTextContent('New:'); // still marked while it is being read
+    await act(() => router.navigate('/'));
+    expect(await screen.findByRole('link', { name: 'Notifications' })).toBeInTheDocument();
   });
 
   it('gives the reason for a hidden post without linking to a page that is gone', async () => {

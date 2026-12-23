@@ -336,12 +336,13 @@ async function checkPostsAndListings(browser) {
   await see(buyer, 'Yes, ours too');
   const liked = await buyer.$('button[aria-label="Like, 1 so far"][aria-pressed="true"]');
   check('a like and a comment survive a reload', Boolean(liked));
-  await seller.reload({ waitUntil: 'networkidle0' });
+  await seller.goto(`${URL_}/`, { waitUntil: 'networkidle0' });
   await seller.waitForSelector('a[aria-label="Notifications, 2 new"]');
   await seller.$eval('a[aria-label^="Notifications"]', (a) => a.click());
   await see(seller, 'Kiran commented on your post');
-  await seller.waitForSelector('a[aria-label="Notifications"]');
   await seller.screenshot({ path: `${OUT}notifications.png`, fullPage: true });
+  await seller.goto(`${URL_}/`, { waitUntil: 'networkidle0' });
+  await seller.waitForSelector('a[aria-label="Notifications"]');
   check('the author hears about a like and a comment', true);
 
   await seller.goto(`${URL_}/listings/new?type=product`, { waitUntil: 'networkidle0' });

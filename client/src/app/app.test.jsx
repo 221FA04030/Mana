@@ -359,6 +359,19 @@ describe('Other pages', () => {
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
   });
 
+  it.each([
+    ['/', true],
+    ['/search?q=zzzz', true],
+    ['/marketplace', false],
+    ['/listings/new?type=product', false],
+    ['/rentals', false],
+    ['/community/new', false],
+  ])('%s has the shared header: %s', async (path, hasHeader) => {
+    open(path, homeIs(sampleHome()));
+    await screen.findByRole('main');
+    expect(screen.queryAllByRole('searchbox', { name: 'Search Tenali' })).toHaveLength(hasHeader ? 1 : 0);
+  });
+
   it('shows a way back from an unknown address', async () => {
     open('/nope', homeIs({}));
     expect(await screen.findByRole('link', { name: 'Go to Home' })).toHaveAttribute('href', '/');

@@ -303,13 +303,13 @@ function measure(isMember, isAdmin) {
     }
   }
   if (document.querySelectorAll('h1').length !== 1) found.add('not exactly one h1');
-  const hasOwnTop = location.pathname === '/rentals'; // it has a top of its own, and no header navigation
-  if (isMember && !hasOwnTop && !document.querySelector('header form[role=search]'))
-    found.add('no shared header');
+  const wantsHeader = ['/', '/search'].includes(location.pathname); // every other page starts with its own heading
+  const hasHeader = Boolean(document.querySelector('input[aria-label="Search Tenali"]'));
+  if (isMember && !isAdmin && hasHeader !== wantsHeader)
+    found.add(wantsHeader ? 'no shared header' : 'the shared header on a page of its own');
   if (
     isMember &&
     !isAdmin &&
-    !(hasOwnTop && innerWidth >= 1024) &&
     [...document.querySelectorAll('nav[aria-label="Main"]')].filter((n) => n.offsetHeight).length !== 1
   )
     found.add('not exactly one main navigation');

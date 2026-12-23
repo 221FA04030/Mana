@@ -85,7 +85,7 @@ export function Toaster() {
       ref={layer}
       popover="manual"
       style={keyboard ? { translate: `0 ${-keyboard}px` } : undefined}
-      className="pointer-events-none fixed inset-x-0 top-auto bottom-toast z-60 m-0 h-auto w-full max-w-none overflow-visible border-0 bg-transparent p-0 lg:bottom-6"
+      className="pointer-events-none fixed inset-x-0 top-auto bottom-toast z-60 m-0 h-auto w-full max-w-none overflow-visible border-0 bg-transparent p-0"
     >
       <ul aria-live="polite" className="flex flex-col items-center gap-2 px-4">
         {toasts.map((toast) => (

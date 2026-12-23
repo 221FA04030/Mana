@@ -21,12 +21,15 @@ const Destination = ({ to, label, icon, isSection = false }) => (
   </NavLink>
 );
 
-/** The floating bar on phones and tablets. Taps beside it reach the page underneath. */
-export function BottomNav() {
+/**
+ * The floating bar on phones and tablets, and on wide screens where no shared header has the navigation
+ * (`isOnDesktop`). Taps beside it reach the page underneath.
+ */
+export function BottomNav({ isOnDesktop }) {
   return (
     <nav
       aria-label="Main"
-      className="pointer-events-none fixed inset-x-0 bottom-[env(safe-area-inset-bottom)] z-50 px-2 pb-3 xs:px-3 lg:hidden"
+      className={`pointer-events-none fixed inset-x-0 bottom-[env(safe-area-inset-bottom)] z-50 px-2 pb-3 xs:px-3 ${isOnDesktop ? '' : 'lg:hidden'}`}
     >
       <div className="pointer-events-auto mx-auto flex max-w-narrow items-center rounded-full border border-border bg-surface p-1.5 shadow-float">
         {BAR_BEFORE.map((item) => (
