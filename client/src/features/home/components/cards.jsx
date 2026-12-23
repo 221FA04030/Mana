@@ -218,8 +218,7 @@ function HomeRentalCard({ item }) {
 const costOf = ({ priceFrom, priceTo }) =>
   priceFrom && [priceFrom, priceTo].filter(Boolean).map(formatPrice).join('–');
 
-/** `isWide` gives street food the same photo shape as restaurants, for a row that mixes them. */
-export function FoodCard({ item, isWide = false }) {
+export function FoodCard({ item }) {
   const isStreet = item.type === 'street-food';
   const cost = costOf(item);
   return (
@@ -229,7 +228,7 @@ export function FoodCard({ item, isWide = false }) {
         alt={item.name}
         icon={isStreet ? 'ramen_dining' : 'restaurant'}
         tile="amber"
-        className={isStreet && !isWide ? topPhoto : widePhoto}
+        className={isStreet ? topPhoto : widePhoto}
         foot={item.rating && <Stars value={item.rating} />}
       />
       <div className="flex flex-1 flex-col gap-0.5 p-3">

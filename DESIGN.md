@@ -6,7 +6,9 @@ page is for; the brand, type, colour, spacing, controls and behaviour may not.
 The look comes from `Docs/home_page_refrence.png`: a light green ground (`page`), a header that fades into it with leaves
 and a pale landmark behind, white cards, green line icons, Plus Jakarta Sans, and the round MT mark with `ManaTenali`.
 
-Home is six parts in this order: header, hero, Quick Services, What's Happening, the business banner, the floating bar. Its
+Home follows `manatenali_homepage_Refrence.png`: header, hero, Quick Services, Community, then Buy & Sell, Bike & Car Rentals,
+House Rentals, Food & Restaurants and Events, each a `TileGrid` of the tiles in `FeatureCards.jsx`; What's Happening and local
+businesses come last. Its
 pictures are in `client/public/images/home` and are shown through `HomePicture`. They are decoration: one stands in for a
 missing photo only when the item's own words name it (`features/home/happenings.js`), and nothing is ever made up.
 

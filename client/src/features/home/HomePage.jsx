@@ -6,7 +6,7 @@ import { QuickServices } from './components/QuickServices.jsx';
 import { WhatsHappening } from './components/WhatsHappening.jsx';
 import { useHome } from './useHome.js';
 
-/** Home: the hero, the shortcuts, a row of cards for each category, what is happening, and local businesses last. */
+/** Home: the hero, the shortcuts, the newest of each category, what is happening, and local businesses last. */
 export function HomePage() {
   usePageTitle(null);
   const query = useHome();

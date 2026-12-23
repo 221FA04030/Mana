@@ -4,8 +4,17 @@ import { SectionHeading } from '../../../components/Heading.jsx';
 import { Icon } from '../../../components/Icon.jsx';
 import { pulseClass } from '../../../components/Skeleton.jsx';
 
-/** A Home section with its title, an optional line about it, and the way to its own page. `isMarked` draws the green bar beside it. */
-export function Section({ id, title, about, seeAll, seeAllLabel = 'See All', isMarked = false, children }) {
+/** A Home section with its title, an optional line about it, and the way to its own page. `isMarked` draws the green bar beside it, `icon` a round green picture instead. */
+export function Section({
+  id,
+  title,
+  about,
+  seeAll,
+  seeAllLabel = 'See All',
+  isMarked = false,
+  icon,
+  children,
+}) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3 px-4">
@@ -14,6 +23,14 @@ export function Section({ id, title, about, seeAll, seeAllLabel = 'See All', isM
             aria-hidden="true"
             className="h-9 w-1.5 shrink-0 rounded-full bg-linear-to-b from-brand-green from-60% to-mint-hero"
           />
+        )}
+        {icon && (
+          <span
+            aria-hidden="true"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-green text-surface"
+          >
+            <Icon name={icon} size={22} />
+          </span>
         )}
         <div className="min-w-0 flex-1">
           <SectionHeading id={`${id}-title`}>{title}</SectionHeading>
@@ -34,8 +51,37 @@ export function Section({ id, title, about, seeAll, seeAllLabel = 'See All', isM
   );
 }
 
+/** The first `most` of a section's items in a grid, nothing hidden to the side. `skeleton` is a card's height. */
+export function TileGrid({ items, isLoading, empty, most, className, skeleton, children }) {
+  const grid = `relative grid gap-2.5 px-4 md:gap-3 ${className}`;
+  if (isLoading) {
+    return (
+      <div role="status" aria-label="Loading" className={grid}>
+        {Array.from({ length: most }, (_, n) => (
+          <div key={n} className={`${pulseClass} ${skeleton}`} />
+        ))}
+      </div>
+    );
+  }
+  if (!items.length)
+    return (
+      <div className="px-4">
+        <EmptyNote>{empty}</EmptyNote>
+      </div>
+    );
+  return (
+    <ul className={`${grid} motion-safe:*:animate-rise`}>
+      {items.slice(0, most).map((item) => (
+        <li key={item.id} className="min-w-0">
+          {children(item)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
- * The sideways row of cards every section uses, moved only by the person. `skeleton` is the card size, so
+ * The sideways row of cards of Community and what follows Events, moved only by the person. `skeleton` is the card size, so
  * nothing jumps on load.
  */
 export function Rail({ items, isLoading, empty, skeleton, children }) {
