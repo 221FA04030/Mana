@@ -10,7 +10,7 @@ The browser still sees one address: Vercel serves the website and passes `/api/*
 
 1. **Render:** New > Blueprint, pick this repository. `render.yaml` creates the `mana-api` service and asks for
    the secrets. Set `APP_ORIGIN` to the Vercel address (https, no trailing slash). `SERVE_CLIENT=false` and
-   `TRUST_PROXY=2` (Vercel, then Render's proxy) are set by the Blueprint.
+   `TRUST_PROXY=2` (Vercel, then Render's edge; the host's private addresses are not counted) are set by the Blueprint.
 2. **Atlas:** free Render services have no fixed outgoing address, so the network access list must allow them.
 3. **Vercel:** put the Render address into the three rewrites in `client/vercel.json` (a test fails until you
    do), then import the repository with Root Directory `client`. Vercel needs no environment variables.
@@ -56,9 +56,9 @@ Run **one instance**. Rate limits are counted in memory, so a second instance wo
 
 ## Before inviting people
 
-- Signing in is required for every page. Password reset and email verification are not built yet: they need an
-  email service. Until then, /forgot-password points people to Google sign-in or to the team, so give it a contact
-  address before launch.
+- Signing in is required for every page. Password reset emails need `BREVO_API_KEY` and `MAIL_FROM` (a sender verified
+  in Brevo): set both or neither, as the server does not start with only one. Without them someone who forgets their
+  password cannot get back in. Email addresses are not verified.
 - Try one photo upload and one Google sign-in on the real site. Automated checks cannot cover those.
 
 ## Try the image on your computer

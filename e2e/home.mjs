@@ -404,6 +404,15 @@ const setDate = (page, name, days) =>
     new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10),
   );
 
+/** From "it is waiting" to the page of the item itself, which its owner and the admins can open. */
+async function openSent(page) {
+  await see(page, 'waiting for admin approval');
+  const [, kind, id] = /submissions\/(\w+)\/(\w+)/.exec(page.url());
+  const list = { place: 'places', event: 'events', promotion: 'offers' }[kind];
+  await page.goto(`${URL_}/${list}/${id}`, { waitUntil: 'networkidle0' });
+  await see(page, 'Waiting for approval');
+}
+
 /** Presses each "Next: …" of a form in steps, then its last button. It ignores a press just after a step has changed. */
 async function sendForm(page, last) {
   const nextOf = () =>
@@ -436,7 +445,7 @@ async function checkApproval(browser) {
   await owner.select('select[name="locality"]', 'Kothapet');
   await fillHidden('address', 'Near the water tank');
   await sendForm(owner, 'Send for approval');
-  await see(owner, 'Waiting for approval');
+  await openSent(owner);
   await owner.screenshot({ path: `${OUT}place-waiting.png`, fullPage: true });
 
   const search = `${URL_}/businesses?q=tailors`;
@@ -473,7 +482,7 @@ async function checkApproval(browser) {
   await setDate(owner, 'endsAt', 7);
   await owner.screenshot({ path: `${OUT}offer-form.png`, fullPage: true });
   await sendForm(owner, 'Send for approval');
-  await see(owner, 'Waiting for approval');
+  await openSent(owner);
   await owner.screenshot({ path: `${OUT}banner-waiting.png`, fullPage: true });
   await admin.goto(owner.url(), { waitUntil: 'networkidle0' });
   await press(admin, 'Approve');
@@ -481,7 +490,7 @@ async function checkApproval(browser) {
   await visitor.goto(`${URL_}/ads`, { waitUntil: 'networkidle0' });
   const banner = await visitor.$$eval('main a[href^="/offers/"]', (all) => {
     const found = all.find((a) => a.textContent.includes('Blouse stitching'));
-    return found && { href: found.getAttribute('href'), text: found.textContent };
+    return found && { href: found.getAttribute('href'), text: found.closest('article').textContent };
   });
   check('an approved banner is listed', Boolean(banner), JSON.stringify(banner));
   check('the banner is labelled', banner?.text.includes('Sponsored'));

@@ -67,6 +67,12 @@ let visitors = 0;
 async function openPage(browser, { isQuiet } = {}) {
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
+  waiting.set(page, new Map());
+  page.on('request', (r) => {
+    if (r.isNavigationRequest() && r.frame() === page.mainFrame()) waiting.get(page).clear();
+    waiting.get(page).set(r, Date.now());
+  });
+  for (const over of ['requestfinished', 'requestfailed']) page.on(over, (r) => waiting.get(page).delete(r));
   visitors += 1;
   await page.setExtraHTTPHeaders({ 'X-Forwarded-For': `10.0.2.${visitors}` });
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
@@ -88,8 +94,24 @@ async function openPage(browser, { isQuiet } = {}) {
   return page;
 }
 
-const settled = (page) => page.waitForNetworkIdle({ idleTime: 250, timeout: 20_000 });
-const go = (page, path) => page.goto(SITE + path, { waitUntil: 'networkidle0' });
+const waiting = new WeakMap(); // each page's requests still on their way, and since when
+/** Vite's development server can leave a page's script, fetched ahead of need, without an end. The API may not. */
+const isAwaited = ([request, since]) => request.resourceType() !== 'script' || Date.now() - since < 5000;
+/** Until nothing has been on its way for a moment. Puppeteer's own wait counts requests a page change has dropped. */
+async function settled(page) {
+  const until = Date.now() + 20_000;
+  for (let quiet = 0; quiet < 5;) {
+    const left = [...waiting.get(page)].filter(isAwaited);
+    if (Date.now() > until) throw new Error(`${page.url()} still waits for ${left.map(([r]) => r.url())}`);
+    quiet = left.length ? 0 : quiet + 1;
+    await new Promise((done) => setTimeout(done, 50));
+  }
+}
+async function go(page, path) {
+  await page.goto(SITE + path, { waitUntil: 'load' });
+  await page.waitForSelector('h1');
+  await settled(page);
+}
 const heading = (page) => page.$eval('main h1', (h) => h.textContent.trim());
 const text = (page) => page.$eval('main', (m) => m.innerText);
 
@@ -210,7 +232,7 @@ async function checkFeature(browser, [name, path, h1, words, chip, filter, order
 
   // Nothing found, still loading, and a server that fails.
   await go(page, `${path}${path.includes('?') ? '&' : '?'}q=zzzz`);
-  check(`${name}: says when nothing matches`, /matches|match/.test(await text(page)));
+  check(`${name}: says when nothing matches`, /match|No vehicles found/.test(await text(page)));
   await page.close();
   const slow = await openPage(browser, { isQuiet: true });
   await slow.setRequestInterception(true);
@@ -244,15 +266,7 @@ async function checkShortcuts(browser) {
   const links = await page.$$eval('main nav a, main a', (all) => [
     ...new Set(all.map((a) => a.getAttribute('href'))),
   ]);
-  for (const path of [
-    '/community',
-    '/marketplace',
-    '/rentals?type=bike',
-    '/rentals?type=car',
-    '/houses',
-    '/restaurants',
-    '/events',
-  ])
+  for (const path of ['/community', '/marketplace', '/rentals', '/houses', '/restaurants', '/events'])
     check(`Home leads to ${path}`, links.includes(path));
   const bar = await page.$$eval('nav[aria-label="Main"]', (all) =>
     all

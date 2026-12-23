@@ -107,7 +107,17 @@ describe('Home', () => {
         },
       ],
       offers: [{ id: 'o1', title: 'Biryani Fest', discountPercent: 40, endsAt: inDays(5) }],
-      community: [{ id: 'p1', text: 'Road work near the bus stand', locality: 'Kothapet' }],
+      community: [
+        {
+          id: 'p1',
+          text: 'Road work near the bus stand',
+          locality: 'Kothapet',
+          author: { id: 'u1', name: 'Ravi' },
+          createdAt: inDays(-1),
+          likeCount: 0,
+          commentCount: 0,
+        },
+      ],
     };
     open('/', homeIs(home));
     const shown = await cards();
@@ -174,7 +184,8 @@ describe('Home', () => {
       expect(within(menu).getByRole('link', { name: new RegExp(`^(Local )?${label}$`) })).toBeVisible();
     await user.click(within(menu).getByRole('link', { name: 'Services' }));
     expect(router.state.location.pathname).toBe('/services');
-    await waitFor(() => expect(menu).not.toHaveAttribute('open'));
+    // That page has a heading of its own, so the menu goes with the header.
+    await waitFor(() => expect(menu).not.toBeInTheDocument());
   });
 });
 
@@ -313,7 +324,7 @@ describe('Voice search', () => {
       heard.onend();
     });
     await waitFor(() => expect(router.state.location.search).toBe('?q=Biryani%20near%20me'));
-    expect(screen.getByRole('searchbox')).toHaveValue('Biryani near me');
+    await waitFor(() => expect(screen.getByRole('searchbox')).toHaveValue('Biryani near me'));
   });
 
   it('says what to do when the microphone is not allowed', async () => {

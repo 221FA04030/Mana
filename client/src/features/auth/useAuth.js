@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { apiGet, apiSend } from '../../lib/api.js';
 
@@ -96,12 +96,27 @@ export function useSignOut(path) {
  */
 export function useAction(send, { refresh = [], done, isQuiet } = {}) {
   const client = useQueryClient();
-  return useMutation({
+  const isSending = useRef(false);
+  const action = useMutation({
     mutationFn: send,
     meta: { done, isQuiet },
     onSuccess: () => Promise.all(refresh.map((queryKey) => client.invalidateQueries({ queryKey }))),
     onError: (error) => noticeSignOut(client, error),
+    onSettled: () => {
+      isSending.current = false;
+    },
   });
+  const { mutate } = action;
+  // A second press can come before the button is drawn as busy: it must not send the same thing twice.
+  const mutateOnce = useCallback(
+    (...args) => {
+      if (isSending.current) return;
+      isSending.current = true;
+      mutate(...args);
+    },
+    [mutate],
+  );
+  return { ...action, mutate: mutateOnce };
 }
 
 /** Wraps an action that needs an account: signed-out people go to sign in and come back. */

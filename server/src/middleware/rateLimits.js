@@ -28,6 +28,14 @@ export function createRateLimits() {
     }),
     /** Password reset emails to one address, whether or not it has an account. */
     reset: limiter({ limit: 5, windowMs: 60 * 60 * 1000, keyGenerator: (req) => req.valid.body.email }),
+    /** Every change a member makes, likes, saves and deletes too. The stricter ones below count as well. */
+    change: limiter({
+      limit: 300,
+      skip: (req) => req.method === 'GET' || req.method === 'HEAD',
+      keyGenerator: (req) => String(req.user._id),
+    }),
+    /** Searching reads every collection at once. */
+    search: limiter({ limit: 200, keyGenerator: (req) => String(req.user._id) }),
     /** Posting, commenting and listing. */
     write: limiter({ limit: 40, keyGenerator: (req) => String(req.user._id) }),
     /** Likes and reviews of services: enough for anyone, not for pushing someone up the list. */

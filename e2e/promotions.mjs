@@ -145,6 +145,15 @@ async function create(page, choice) {
   await page.waitForSelector('main form [type="date"], main form [type="datetime-local"]');
 }
 
+/** From "it is waiting" to the page of the item itself, which its owner and the admins can open. */
+async function openSent(page) {
+  await see(page, 'waiting for admin approval');
+  const [, kind, id] = /submissions\/(\w+)\/(\w+)/.exec(page.url());
+  const list = { place: 'places', event: 'events', promotion: 'offers' }[kind];
+  await page.goto(`${SITE}/${list}/${id}`, { waitUntil: 'networkidle0' });
+  await see(page, 'Waiting for approval');
+}
+
 /** Presses each "Next: …" of a form in steps, then its last button. It ignores a press just after a step has changed. */
 async function sendForm(page, last) {
   const nextOf = () =>
@@ -166,7 +175,7 @@ async function send(page, name) {
   check(`the ${name} form fits the phone`, await fits(page));
   await page.screenshot({ path: `${OUT}${name}-form.png`, fullPage: true });
   await sendForm(page, 'Send for approval');
-  await see(page, 'Waiting for approval').catch(async (err) => {
+  await openSent(page).catch(async (err) => {
     const said = await page.$$eval('main form [aria-invalid="true"], main form [role="alert"]', (all) =>
       all.map((el) => `${el.name ?? ''} ${el.parentElement.innerText} = ${el.value ?? ''}`),
     );

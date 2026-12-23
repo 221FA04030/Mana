@@ -6,9 +6,9 @@ import { search } from './search.service.js';
 
 const query = z.object({ q: z.string().trim().max(80, 'Use at most 80 characters').default('') });
 
-export function searchRoutes({ config }) {
+export function searchRoutes({ config, limits }) {
   const router = Router();
-  router.get('/', validQuery(query), async (req, res) => {
+  router.get('/', limits.search, validQuery(query), async (req, res) => {
     res.json({
       data: await search(req.valid.query.q, config, {
         isShown: (key) => isOn(req.settings, key),

@@ -78,6 +78,8 @@ export function Wizard({
   const [photos, setPhotos] = useState(savedPhotos ?? []);
   const [isUploading, setUploading] = useState(false);
   const movedAt = useRef(0);
+  // Once it is saved too: the form stays until the next page is here, and must not be sent again meanwhile.
+  const isSending = save.isPending || save.isSuccess;
   const toFocus = useRef(null); // a field with a problem, or 'step' after moving
 
   useEffect(() => {
@@ -109,7 +111,7 @@ export function Wizard({
 
   function onSubmit(event) {
     event.preventDefault();
-    if (save.isPending || isUploading || Date.now() - movedAt.current < DOUBLE_TAP_MS) return;
+    if (isSending || isUploading || Date.now() - movedAt.current < DOUBLE_TAP_MS) return;
     const found = check(steps[step], form.current, isNew);
     if (Object.keys(found).length) show(found);
     else if (step < last) go(step + 1);
@@ -122,7 +124,6 @@ export function Wizard({
   }
 
   const back = step > 0 ? () => go(step - 1) : undefined;
-  const isSending = save.isPending;
   let label = submit;
   if (isSending) label = 'Submitting…';
   else if (step < last) label = steps[step].next;

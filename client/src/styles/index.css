@@ -40,7 +40,7 @@
   --color-chart-3: #b45309;
   --color-gold-ink: #4a3800;
   --color-coral-flash: #fbe9e9;
-  --color-coral-red: #d94343;
+  --color-coral-red: #cf3a3a;
   --color-warning: #d99a28; /* never for text: tile-amber is its tint, gold-ink its words */
   --color-coral-deep: #b42318; /* coral text on a coral surface */
   --color-tile-green: #eaf7e5;
@@ -49,7 +49,7 @@
   --color-tile-amber: #f9f0df;
   --color-tile-gray: #f0f6ee;
   --color-ink: #202820;
-  --color-ink-muted: #718074;
+  --color-ink-muted: #647167;
   --color-border: #e2ebdf;
   --color-border-strong: #b7c3bb; /* a card under the pointer */
 

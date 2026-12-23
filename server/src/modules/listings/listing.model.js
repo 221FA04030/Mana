@@ -26,6 +26,8 @@ const listingSchema = new mongoose.Schema(
 // Lists sort by createdAt, then _id. With both in the index MongoDB reads one page, not every match.
 listingSchema.index({ status: 1, type: 1, locality: 1, createdAt: -1, _id: -1 });
 listingSchema.index({ status: 1, type: 1, createdAt: -1, _id: -1 });
+listingSchema.index({ status: 1, type: 1, price: 1, _id: -1 }); // cheapest first
+listingSchema.index({ status: 1, type: 1, price: -1, _id: -1 }); // dearest first
 listingSchema.index({ ownerId: 1, createdAt: -1 });
 
 listingSchema.index({ type: 1, createdAt: -1 }); // the admin's lists

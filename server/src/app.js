@@ -2,6 +2,7 @@ import express from 'express';
 import compression from 'compression';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { createRateLimits } from './middleware/rateLimits.js';
+import { trustProxies } from './middleware/trustProxies.js';
 import { sameOrigin } from './middleware/sameOrigin.js';
 import { securityHeaders } from './middleware/securityHeaders.js';
 import { adminRoutes } from './modules/admin/admin.routes.js';
@@ -52,7 +53,7 @@ export function createApp(
   const deps = { config, sessions, limits, settings, verifyGoogle, sendMail };
 
   const app = express();
-  app.set('trust proxy', config.trustProxy);
+  app.set('trust proxy', trustProxies(config.trustProxy));
   app.use(securityHeaders(config));
   app.use(compression());
   app.use('/api/v1/health', healthRoutes); // before the limits: hosting platforms ask often
@@ -69,7 +70,7 @@ export function createApp(
   app.use('/api/v1', sessions.load, withSettings(settings));
   app.use('/api/v1/auth', authRoutes(deps)); // signing in, up and out: the only API open to everyone
   // Mana Tenali is for signed-in members: everything below answers 401 without a live session.
-  app.use('/api/v1', requireUser, refuseInMaintenance, countUse);
+  app.use('/api/v1', requireUser, limits.change, refuseInMaintenance, countUse);
   // A feature that is switched off neither lists nor accepts anything; its admin pages still work.
   for (const [path, kind] of Object.entries(FEATURE_PATHS)) {
     const isOpen = requireFeature(kind, (req) => req.query.type ?? req.body?.type);

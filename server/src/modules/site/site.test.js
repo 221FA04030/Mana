@@ -84,12 +84,20 @@ describe('the pages', () => {
     }
   });
 
-  it.each(['/profile', '/search?q=x', '/login', '/signup', '/forgot-password', '/listings/new'])(
-    'keeps %s out of search',
-    async (path) => {
-      expect(await html(path)).toContain('noindex');
-    },
-  );
+  it.each([
+    '/profile',
+    '/profile/security',
+    '/search?q=x',
+    '/login',
+    '/signup',
+    '/forgot-password',
+    '/listings/new',
+    '/help',
+    '/about',
+    '/submissions/place/0123456789abcdef01234567',
+  ])('keeps %s out of search', async (path) => {
+    expect(await html(path)).toContain('noindex');
+  });
 });
 
 describe('files', () => {

@@ -157,7 +157,7 @@ describe('finding and adding places', () => {
         photoIds: [],
       },
     ]);
-    expect(await screen.findByText('Waiting for approval')).toBeInTheDocument();
+    expect(await screen.findByText('Pending Approval')).toBeInTheDocument();
   });
 
   it('keeps the approval queue to admins', async () => {

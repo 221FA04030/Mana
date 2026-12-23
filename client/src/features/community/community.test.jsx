@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { openApp, RAVI, SIGNED_OUT } from '../../test/openApp.jsx';
 
@@ -19,6 +19,25 @@ const POST = {
 };
 const signedIn = { 'GET /auth/me': [200, { data: RAVI }] };
 const postPage = { 'GET /posts/p1': [200, { data: POST }], 'GET /posts/p1/comments?page=1': page([]) };
+
+describe('sending', () => {
+  it('sends a post once, however quickly the button is pressed', async () => {
+    const { sent } = openApp('/community/new', {
+      'POST /posts': [201, { data: { ...POST, isHidden: false } }],
+      'GET /posts?author=u2': page([POST]),
+      ...postPage,
+    });
+    const text = await screen.findByLabelText("What's happening?");
+    fireEvent.change(text, { target: { value: 'Badminton on Sunday?' } });
+    const button = screen.getByRole('button', { name: 'Post' });
+    act(() => {
+      button.click();
+      button.click();
+    });
+    expect(await screen.findByRole('heading', { name: 'Comments' })).toBeInTheDocument();
+    expect(sent('POST', '/posts')).toHaveLength(1);
+  });
+});
 
 describe('community feed', () => {
   it('loads page by page without repeating a post', async () => {

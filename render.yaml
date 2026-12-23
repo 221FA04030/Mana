@@ -19,7 +19,8 @@ services:
         value: production
       - key: SERVE_CLIENT
         value: 'false' # Vercel serves the website
-      # Visitor -> Vercel -> Render's proxy -> this server: two proxies.
+      # Visitor -> Vercel -> Cloudflare (Render's edge) -> this server: two public proxies.
+      # Render's own 10.x addresses are not counted (server/src/middleware/trustProxies.js).
       - key: TRUST_PROXY
         value: '2'
       - key: APP_ORIGIN # the Vercel address, e.g. https://mana.vercel.app (https, no path, no trailing slash)

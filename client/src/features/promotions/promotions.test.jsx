@@ -33,7 +33,7 @@ describe('Events & Promotions', () => {
       'Create an Advertisement': '/ads/new',
     };
     for (const [name, to] of Object.entries(forms))
-      expect(screen.getByRole('link', { name: new RegExp(name) })).toHaveAttribute('href', to);
+      expect(await screen.findByRole('link', { name: new RegExp(name) })).toHaveAttribute('href', to);
     expect(router.state.location.pathname).toBe('/promotions/new');
   });
 });

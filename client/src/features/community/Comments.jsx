@@ -31,7 +31,8 @@ export function Comments({ postId }) {
   function onSubmit(event) {
     event.preventDefault();
     const text = new FormData(event.currentTarget).get('text').trim();
-    if (text) guard(() => add.mutate(text, { onSuccess: () => form.current?.reset() }));
+    if (!text) event.currentTarget.elements.text.focus();
+    else guard(() => add.mutate(text, { onSuccess: () => form.current?.reset() }));
   }
 
   return (

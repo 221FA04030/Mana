@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { openApp as open, RAVI, SIGNED_OUT } from '../../test/openApp.jsx';
@@ -103,7 +103,7 @@ describe('mandatory sign-in', () => {
     await user.click(await screen.findByRole('link', { name: 'Create a New Account' }));
     expect(router.state.location.pathname).toBe('/signup');
     expect(router.state.location.search).toBe('?next=%2Foffers');
-    await user.click(screen.getByRole('link', { name: 'Sign In' }));
+    await user.click(await screen.findByRole('link', { name: 'Sign In' }));
     await user.click(await screen.findByRole('link', { name: 'Forgot Password?' }));
     expect(await screen.findByRole('heading', { name: 'Forgot your password?' })).toBeInTheDocument();
   });
@@ -273,7 +273,7 @@ describe('mandatory sign-in', () => {
 
 describe('profile', () => {
   it('saves details, and Home follows the new locality', async () => {
-    const { user, sent } = open('/profile/edit', {
+    const { user, router, sent } = open('/profile/edit', {
       'PATCH /users/me': (init) => [200, { data: { ...RAVI, ...JSON.parse(init.body) } }],
     });
     const name = await screen.findByLabelText('Your name');
@@ -283,7 +283,8 @@ describe('profile', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Saved')).toBeInTheDocument();
     expect(sent('PATCH', '/users/me')).toEqual([{ name: 'Ravi K', locality: 'Kothapet' }]);
-    expect(screen.getByText('Kothapet, Tenali')).toBeInTheDocument();
+    await act(() => router.navigate('/'));
+    expect(await screen.findByText('Kothapet, Tenali')).toBeInTheDocument();
   });
 
   it('signs out to the sign-in page, and Back cannot show the profile again', async () => {
