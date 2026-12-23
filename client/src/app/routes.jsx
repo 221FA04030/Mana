@@ -4,6 +4,8 @@ import { Skeleton } from '../components/Skeleton.jsx';
 import { LISTING_TYPES } from '../config/listingTypes.js';
 import { isRental } from '../config/rentals.js';
 import { PLACE_TYPES } from '../config/placeTypes.js';
+import { AboutPage } from '../features/about/AboutPage.jsx';
+import { HelpPage } from '../features/about/HelpPage.jsx';
 import { CommunityPage } from '../features/community/CommunityPage.jsx';
 import { ActivityPage } from '../features/account/ActivityPage.jsx';
 import { EditProfilePage } from '../features/account/EditProfilePage.jsx';
@@ -107,6 +109,8 @@ const memberPages = [
   { path: 'profile/edit', element: <EditProfilePage /> },
   { path: 'profile/security', element: <SecurityPage /> },
   { path: 'profile/permissions', element: <PermissionsPage /> },
+  { path: 'help', element: <HelpPage /> },
+  { path: 'about', element: <AboutPage /> },
   { path: 'photo-credits', element: <PhotoCreditsPage /> },
   { path: '*', element: <NotFoundPage /> },
 ];

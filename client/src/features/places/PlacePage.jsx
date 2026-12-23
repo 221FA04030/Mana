@@ -1,13 +1,12 @@
 import { useParams } from 'react-router-dom';
-import { BackButton } from '../../components/BackButton.jsx';
 import { ContactLinks } from '../../components/ContactLinks.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { Facts } from '../../components/Facts.jsx';
 import { Gallery } from '../../components/Gallery.jsx';
-import { PageHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { Notice } from '../../components/Notice.jsx';
 import { Description, DetailLayout, Page, Part } from '../../components/Page.jsx';
+import { PageTop } from '../../components/PageTop.jsx';
 import { PickRail } from '../../components/PickRail.jsx';
 import { Rating } from '../../components/Rating.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
@@ -44,7 +43,6 @@ function Place({ place }) {
     <DetailLayout media={<Gallery photos={place.photos} name={place.name} type={type} />}>
       <div>
         <p className="text-small font-bold text-brand-green">{place.category}</p>
-        <PageHeading>{place.name}</PageHeading>
         {place.rating && (
           <p className="mt-1 flex items-center gap-1 text-body">
             <Rating value={place.rating} />
@@ -111,7 +109,7 @@ export function PlacePage() {
   usePageTitle(place.data?.name ?? 'Place');
   return (
     <Page>
-      <BackButton to={PLACE_TYPES[place.data?.type]?.path ?? '/explore'} />
+      <PageTop title={place.isPending ? '' : (place.data?.name ?? 'Place')} />
       <DetailState
         query={place}
         icon="storefront"

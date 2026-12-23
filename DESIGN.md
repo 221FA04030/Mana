@@ -43,7 +43,7 @@ In `client/src/components`. Use these; do not redraw them on a page.
 | Need                                     | Component                                                                                                          |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Page frame, item page, written text      | `Page`, `DetailLayout`, `Description`                                                                              |
-| Headings; heading with an action         | `PageHeading`, `SectionHeading`; `PageTop`                                                                         |
+| Headings; the top of a page              | `PageHeading`, `SectionHeading`; `PageTop` (Back arrow and title)                                                  |
 | Any button or link that looks like one   | `Button` (`primary`, `quiet`, `chosen`, `soft`, `danger`, `text`, `bright` on a photo; `sm`, `md`, `lg`; `isBusy`) |
 | A link in text                           | `TextLink`                                                                                                         |
 | Forms                                    | `Form`, `Field`, `Select`, `TextArea`, `CheckGroup`, `LocalitySelect`, `PasswordField`, `PhotoPicker`, `FormError` |
@@ -52,7 +52,8 @@ In `client/src/components`. Use these; do not redraw them on a page.
 | Badge, rating, one-line message          | `Badge`, `Rating`, `Notice`                                                                                        |
 | Sideways row of cards on Home            | `Rail`, moved only by the person; the next card always shows                                                       |
 | Top of a feature's list page             | `FeatureHead`: photo, title, one line, main action and the way back                                                |
-| Way back on an item's page               | `BackButton`: where the person came from, or the item's own list                                                   |
+| Way back, on every page but Home         | `BackButton`, inside `PageTop` and `FeatureHead`: the previous page, or Home                                       |
+| Menu                                     | `MenuDrawer`; its parts are in `navItems.js`                                                                       |
 | Search, filters, order                   | `Filters` (search box, filter dialog, chosen filters), `ListHead`                                                  |
 | One choice from a row                    | `Chips` (`pill` or `tile`), `TypeTabs` between pages                                                               |
 | Sideways row of what stands out          | `PickRail`; it is simply not there when it has nothing to show                                                     |

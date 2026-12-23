@@ -1,12 +1,11 @@
 import { useParams } from 'react-router-dom';
-import { BackButton } from '../../components/BackButton.jsx';
 import { Badge } from '../../components/Badge.jsx';
 import { Button } from '../../components/Button.jsx';
 import { ContactLinks } from '../../components/ContactLinks.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { Facts } from '../../components/Facts.jsx';
-import { PageHeading } from '../../components/Heading.jsx';
 import { Description, Page } from '../../components/Page.jsx';
+import { PageTop } from '../../components/PageTop.jsx';
 import { Photo } from '../../components/Photo.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
 import { ShareButton } from '../../components/ShareButton.jsx';
@@ -63,9 +62,6 @@ function Offer({ offer }) {
           </Badge>
           {offer.sponsored && <Badge caps>Sponsored</Badge>}
         </span>
-        <div className="mt-1.5">
-          <PageHeading>{offer.title}</PageHeading>
-        </div>
         <p className="mt-1 text-reading break-words">{offer.subtitle}</p>
         <OfferPrice item={offer} />
       </div>
@@ -121,7 +117,7 @@ export function OfferPage() {
   usePageTitle(offer.data?.title ?? 'Offer');
   return (
     <Page width="reading">
-      <BackButton to="/offers" />
+      <PageTop title={offer.isPending ? '' : (offer.data?.title ?? 'Offer')} />
       <DetailState
         query={offer}
         icon="campaign"

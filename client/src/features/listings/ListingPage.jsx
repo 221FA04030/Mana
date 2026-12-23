@@ -1,14 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { Author } from '../../components/Author.jsx';
-import { BackButton } from '../../components/BackButton.jsx';
 import { ContactLinks } from '../../components/ContactLinks.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { Facts } from '../../components/Facts.jsx';
 import { Gallery } from '../../components/Gallery.jsx';
-import { PageHeading } from '../../components/Heading.jsx';
 import { Notice } from '../../components/Notice.jsx';
 import { Description, DetailLayout, Page, Part } from '../../components/Page.jsx';
+import { PageTop } from '../../components/PageTop.jsx';
 import { PickRail } from '../../components/PickRail.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
 import { SaveButton } from '../../components/SaveButton.jsx';
@@ -57,8 +56,7 @@ function Listing({ listing }) {
   return (
     <DetailLayout media={<Gallery photos={listing.photos} name={listing.title} type={type} />}>
       <div>
-        <PageHeading>{listing.title}</PageHeading>
-        <p className="mt-1 text-headline font-extrabold text-brand-green tabular-nums">
+        <p className="text-headline font-extrabold text-brand-green tabular-nums">
           {formatPrice(listing.price)}
           <span className="text-reading">{type.per}</span>
         </p>
@@ -125,7 +123,7 @@ export function ListingPage() {
   usePageTitle(listing.data?.title ?? 'Listing');
   return (
     <Page>
-      <BackButton to={LISTING_TYPES[listing.data?.type]?.path ?? '/explore'} />
+      <PageTop title={listing.isPending ? '' : (listing.data?.title ?? 'Listing')} />
       <DetailState
         query={listing}
         icon="sell"

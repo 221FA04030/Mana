@@ -1,16 +1,13 @@
-import { Button } from './Button.jsx';
-import { PageHeading } from './Heading.jsx';
+import { BackButton } from './BackButton.jsx';
+import { HeadingMark, PageHeading } from './Heading.jsx';
 
-/** A page's title with its one main action. */
-export function PageTop({ title, action }) {
-  return (
-    <div className="flex min-h-10 items-center justify-between gap-3">
-      <PageHeading>{title}</PageHeading>
-      {action && (
-        <Button to={action.to} className="shrink-0">
-          {action.label}
-        </Button>
-      )}
+/** The top of every page without a photo heading: the way back and the page's title, once it is known. */
+export const PageTop = ({ title, isMarked = false }) => (
+  <div className="flex min-h-10 items-center gap-1">
+    <BackButton />
+    <div className="flex min-w-0 items-center gap-2.5">
+      {isMarked && <HeadingMark />}
+      {title && <PageHeading>{title}</PageHeading>}
     </div>
-  );
-}
+  </div>
+);

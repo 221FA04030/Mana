@@ -1,19 +1,29 @@
-import { useEffect } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { BottomNav } from '../components/BottomNav.jsx';
 import { Header } from '../components/Header.jsx';
 import { SampleNotice } from '../components/SampleNotice.jsx';
 
-/** New pages open at the top. Going to the same address again counts too. */
-function useScrollToTop() {
-  const { pathname, key } = useLocation();
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' }); // not returned: newer browsers answer with a promise
-  }, [pathname, key]);
+/** How far down each page of this visit was left, by its place in the history. */
+const leftAt = new Map();
+
+/** New pages open at the top, also the same address again. Back and Forward return to where the page was left. */
+function useScroll() {
+  const { pathname, key, state } = useLocation();
+  const isReturn = useNavigationType() === 'POP';
+  const isMenu = Boolean(state?.isMenuOpen); // the menu lies over the page, which stays where it is
+  useLayoutEffect(() => {
+    window.history.scrollRestoration = 'manual';
+    // Instant, and not returned: newer browsers answer with a promise.
+    if (!isMenu) window.scrollTo({ top: (isReturn && leftAt.get(key)) || 0, behavior: 'instant' });
+    const remember = () => leftAt.set(key, window.scrollY);
+    window.addEventListener('scroll', remember, { passive: true });
+    return () => window.removeEventListener('scroll', remember);
+  }, [pathname, key, isReturn, isMenu]);
 }
 
 export function Layout() {
-  useScrollToTop();
+  useScroll();
   return (
     <div className="flex min-h-dvh flex-col">
       <a

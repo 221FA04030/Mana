@@ -19,6 +19,8 @@ import elevator from '@material-symbols/svg-400/outlined/elevator.svg?raw';
 import festival from '@material-symbols/svg-400/outlined/festival.svg?raw';
 import healthAndSafety from '@material-symbols/svg-400/outlined/health_and_safety.svg?raw';
 import help from '@material-symbols/svg-400/outlined/help.svg?raw';
+import info from '@material-symbols/svg-400/outlined/info.svg?raw';
+import moreVert from '@material-symbols/svg-400/outlined/more_vert.svg?raw';
 import kitchen from '@material-symbols/svg-400/outlined/kitchen.svg?raw';
 import localCafe from '@material-symbols/svg-400/outlined/local_cafe.svg?raw';
 import localParking from '@material-symbols/svg-400/outlined/local_parking.svg?raw';
@@ -152,6 +154,8 @@ const SOURCES = {
   festival,
   health_and_safety: healthAndSafety,
   help,
+  info,
+  more_vert: moreVert,
   kitchen,
   local_cafe: localCafe,
   local_parking: localParking,

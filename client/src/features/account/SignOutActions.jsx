@@ -22,7 +22,8 @@ const WAYS = {
   },
 };
 
-function SignOutDialog({ way, onClose }) {
+/** Asks first, then signs out: `way` is a key of WAYS. */
+export function SignOutDialog({ way, onClose, onDone }) {
   const { path, title, about, confirm, variant } = WAYS[way];
   const signOut = useSignOut(path);
   return (
@@ -33,7 +34,11 @@ function SignOutDialog({ way, onClose }) {
         <Button variant="quiet" onClick={onClose}>
           Cancel
         </Button>
-        <Button variant={variant} isBusy={signOut.isPending} onClick={() => signOut.mutate()}>
+        <Button
+          variant={variant}
+          isBusy={signOut.isPending}
+          onClick={() => signOut.mutate(undefined, { onSuccess: onDone })}
+        >
           {confirm}
         </Button>
       </div>

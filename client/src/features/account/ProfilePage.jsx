@@ -27,7 +27,7 @@ const LANGUAGES = (
 
 export function ProfilePage() {
   return (
-    <AccountFrame title="My Profile" hasBack={false}>
+    <AccountFrame title="My Profile">
       {(user) => (
         <>
           <ProfileHero user={user} />

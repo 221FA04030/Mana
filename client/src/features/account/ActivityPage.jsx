@@ -1,181 +1,191 @@
+import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '../../components/Button.jsx';
-import { PagedList } from '../../components/PagedList.jsx';
-import { StateCard } from '../../components/StateCard.jsx';
-import { LISTING_TYPES } from '../../config/listingTypes.js';
-import { usePages } from '../../lib/usePages.js';
 import { ContentCard } from '../../components/ContentCard.jsx';
-import { tabClass } from '../../components/TypeTabs.jsx';
-import { CARD_GRID, WIDE_GRID } from '../../components/surfaces.js';
+import { SectionHeading } from '../../components/Heading.jsx';
+import { Icon } from '../../components/Icon.jsx';
+import { PagedList } from '../../components/PagedList.jsx';
+import { cardClass, CARD_GRID, WIDE_GRID } from '../../components/surfaces.js';
+import { usePages } from '../../lib/usePages.js';
 import { FeedPost } from '../community/FeedPost.jsx';
-import { EventCard, ListingCard } from '../home/components/cards.jsx';
-import { PromotionCard } from '../offers/PromotionCard.jsx';
-import { PlaceCard } from '../places/PlaceCard.jsx';
-import { KINDS, STATUS } from '../review/kinds.js';
+import { KINDS } from '../review/kinds.js';
+import { EventRow, ListingRow, PlaceRow, PromotionRow } from './ActivityRow.jsx';
 import { SignedIn } from './SignedIn.jsx';
 
-/** Why others do not see a listing; one that is closed says so in its type's own word. */
-const NOT_LIVE = {
-  pending: 'Waiting for approval',
-  rejected: 'Needs changes',
-  hidden: 'Hidden by a moderator',
-};
+const ROWS = 'flex flex-col gap-3';
+const mine = (kind) => () => [[kind.list, 'mine'], `${kind.api}/mine`];
 
-/** An empty tab with the one thing to do about it. */
-const Nothing = ({ icon, title, to, label }) => (
-  <StateCard icon={icon} title={title} action={<Button to={to}>{label}</Button>} />
-);
-
-/** The person's things for sale (`sale`), or their bikes, cars and homes for rent (`rental`). */
-function MyListings({ group, ...nothing }) {
-  const listings = usePages(['listings', 'mine'], '/listings/mine', { group });
-  return (
-    <PagedList
-      pages={listings}
-      className={CARD_GRID}
-      errorTitle="Your listings didn't load"
-      empty={<Nothing {...nothing} />}
-    >
-      {(item) => (
-        <div className="flex h-full flex-col gap-1">
-          <ListingCard item={item} />
-          {item.status !== 'active' && (
-            <p className="px-1 text-small font-bold text-ink-muted">
-              {NOT_LIVE[item.status] ?? LISTING_TYPES[item.type].closed}
-            </p>
-          )}
-        </div>
-      )}
-    </PagedList>
-  );
-}
-
-const MySales = () => (
-  <MyListings
-    group="sale"
-    icon="sell"
-    title="You aren't selling anything yet"
-    to="/listings/new?type=product"
-    label="Sell an item"
-  />
-);
-const MyRentals = () => (
-  <MyListings
-    group="rental"
-    icon="car_rental"
-    title="You haven't listed a rental yet"
-    to="/listings/new"
-    label="List a rental"
-  />
-);
-
-/** ManaTenali takes no bookings: they are agreed by phone, so there are none to list. */
-const Bookings = () => (
-  <StateCard icon="event" title="No bookings here" action={<Button to="/rentals">Browse rentals</Button>}>
-    Bikes, cars, homes and hotels are booked by calling the owner, so ManaTenali has no record of them.
-  </StateCard>
-);
-
-function Saved() {
-  const saved = usePages(['saved'], '/saved');
-  return (
-    <PagedList
-      pages={saved}
-      className={CARD_GRID}
-      errorTitle="Saved items didn't load"
-      empty={<Nothing icon="favorite" title="Nothing saved yet" to="/explore" label="Discover Tenali" />}
-    >
-      {({ kind, card }) => <ContentCard kind={kind} item={card} />}
-    </PagedList>
-  );
-}
-
-function MyPosts({ user }) {
-  const posts = usePages(['posts'], '/posts', { author: user.id });
-  return (
-    <PagedList
-      pages={posts}
-      className={WIDE_GRID}
-      errorTitle="Your posts didn't load"
-      empty={<Nothing icon="forum" title="You haven't posted yet" to="/community/new" label="Create post" />}
-    >
-      {(post) => <FeedPost post={post} />}
-    </PagedList>
-  );
-}
-
-/** The person's own places, events or promotions, each with where it stands. */
-function Mine({ kind, Card, ...nothing }) {
-  const mine = usePages([kind.list, 'mine'], `${kind.api}/mine`);
-  return (
-    <PagedList
-      pages={mine}
-      className={CARD_GRID}
-      errorTitle="This didn't load"
-      empty={<Nothing {...nothing} />}
-    >
-      {(item) => {
-        const isOver = item.endsAt && new Date(item.endsAt) <= new Date();
-        return (
-          <div className="flex h-full flex-col gap-1">
-            <Card item={item} />
-            <p className="px-1 text-small font-bold text-ink-muted">
-              {isOver ? 'Ended' : STATUS[item.status]}
-            </p>
-          </div>
-        );
-      }}
-    </PagedList>
-  );
-}
-
-const MyPlaces = () => (
-  <Mine
-    kind={KINDS.place}
-    Card={PlaceCard}
-    icon="storefront"
-    title="You haven't added a business yet"
-    to="/places/new"
-    label="Add your business"
-  />
-);
-const MyEvents = () => (
-  <Mine
-    kind={KINDS.event}
-    Card={EventCard}
-    icon="celebration"
-    title="You haven't added an event yet"
-    to="/events/new"
-    label="Add an event"
-  />
-);
-const MyPromotions = () => (
-  <Mine
-    kind={KINDS.promotion}
-    Card={PromotionCard}
-    icon="campaign"
-    title="You haven't promoted anything yet"
-    to="/promotions/new"
-    label="Create Promotion"
-  />
-);
-
+/** Each category: its card, its heading, where its items come from, and the one thing to do about it. */
 const TABS = {
-  posts: { label: 'Your posts', Tab: MyPosts },
-  listings: { label: 'Items for sale', Tab: MySales },
-  rentals: { label: 'Rentals', Tab: MyRentals },
-  bookings: { label: 'Bookings', Tab: Bookings },
-  places: { label: 'Your businesses', Tab: MyPlaces },
-  events: { label: 'Your events', Tab: MyEvents },
-  promotions: { label: 'Your offers and ads', Tab: MyPromotions },
-  saved: { label: 'Saved', Tab: Saved },
+  posts: {
+    label: 'Posts',
+    icon: 'article',
+    title: 'Your Posts',
+    list: (user) => [['posts'], '/posts', { author: user.id }],
+    className: WIDE_GRID,
+    render: (post) => <FeedPost post={post} />,
+    empty: "You haven't posted yet",
+    about: 'Ask a question or share what is happening near you.',
+    action: { to: '/community/new', label: 'Create Post', icon: 'add' },
+  },
+  listings: {
+    label: 'For Sale',
+    icon: 'sell',
+    title: 'Items for Sale',
+    list: () => [['listings', 'mine'], '/listings/mine', { group: 'sale' }],
+    render: (item) => <ListingRow item={item} />,
+    empty: "You aren't selling anything yet",
+    about: 'Someone in Tenali may be looking for what you no longer use.',
+    action: { to: '/listings/new?type=product', label: 'Sell an Item', icon: 'add' },
+  },
+  rentals: {
+    label: 'Rentals',
+    icon: 'car_rental',
+    title: 'Your Rentals',
+    list: () => [['listings', 'mine'], '/listings/mine', { group: 'rental' }],
+    render: (item) => <ListingRow item={item} />,
+    empty: "You haven't listed a rental yet",
+    about: 'Rent out your bike, car or home to people in town.',
+    action: { to: '/listings/new', label: 'List a Rental', icon: 'add' },
+  },
+  /** No `list`: ManaTenali takes no bookings, they are agreed by phone. */
+  bookings: {
+    label: 'Bookings',
+    icon: 'event_available',
+    title: 'Bookings',
+    empty: 'No bookings here',
+    about:
+      'Bikes, cars, homes and hotels are booked by calling the owner, so ManaTenali has no record of them.',
+    action: { to: '/rentals', label: 'Browse Rentals' },
+  },
+  places: {
+    label: 'Businesses',
+    icon: 'storefront',
+    title: 'Your Businesses',
+    list: mine(KINDS.place),
+    render: (item) => <PlaceRow item={item} />,
+    empty: "You haven't added a business yet",
+    about: 'Add your shop, restaurant or service so people can find it.',
+    action: { to: '/places/new', label: 'Add Business', icon: 'add' },
+  },
+  promotions: {
+    label: 'Offers',
+    icon: 'campaign',
+    title: 'Your Offers',
+    list: mine(KINDS.promotion),
+    render: (item) => <PromotionRow item={item} />,
+    empty: "You haven't promoted anything yet",
+    about: 'Tell the town about a discount or something new.',
+    action: { to: '/promotions/new', label: 'Create Offer', icon: 'add' },
+  },
+  events: {
+    label: 'Events',
+    icon: 'celebration',
+    title: 'Your Events',
+    list: mine(KINDS.event),
+    render: (item) => <EventRow item={item} />,
+    empty: "You haven't added an event yet",
+    about: 'Invite people to a festival, class or get-together.',
+    action: { to: '/events/new', label: 'Add Event', icon: 'add' },
+  },
+  saved: {
+    label: 'Saved',
+    icon: 'bookmark',
+    title: 'Saved Items',
+    list: () => [['saved'], '/saved'],
+    className: CARD_GRID,
+    render: ({ kind, card }) => <ContentCard kind={kind} item={card} />,
+    empty: 'Nothing saved yet',
+    about: 'Save things you like and find them here later.',
+    action: { to: '/explore', label: 'Explore Tenali' },
+  },
 };
+
+const categoryClass = (isOn) =>
+  `flex h-20 w-20 flex-col items-center justify-center gap-1.5 rounded-card border text-small font-bold shadow-card transition-colors ${isOn ? 'border-brand-green bg-brand-green text-surface' : 'border-border bg-surface text-ink hover:border-border-strong'}`;
+
+/** Every category in one sideways row, with the chosen one in sight. */
+function Categories({ current }) {
+  const row = useRef(null);
+  useEffect(() => {
+    const chosen = row.current.querySelector('[aria-current]');
+    row.current.scrollLeft = chosen.offsetLeft - (row.current.clientWidth - chosen.offsetWidth) / 2;
+  }, [current]);
+  return (
+    <nav aria-label="Your activity">
+      <ul
+        ref={row}
+        className="no-scrollbar relative -mx-4 flex gap-2.5 overflow-x-auto overscroll-x-contain px-4 pt-0.5 pb-2"
+      >
+        {Object.entries(TABS).map(([key, { label, icon }]) => {
+          const isOn = key === current;
+          return (
+            <li key={key} className="shrink-0">
+              <Link
+                to={`/activity?tab=${key}`}
+                replace
+                aria-current={isOn ? 'page' : undefined}
+                className={categoryClass(isOn)}
+              >
+                <Icon name={icon} size={24} className={isOn ? '' : 'text-brand-green'} />
+                {label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+const Action = ({ action }) => (
+  <Button to={action.to} className="shrink-0 whitespace-nowrap">
+    {action.icon && <Icon name={action.icon} size={18} />}
+    {action.label}
+  </Button>
+);
+
+const Empty = ({ tab }) => (
+  <div className={`flex flex-col items-center gap-2 px-6 py-8 text-center ${cardClass}`}>
+    <span className="mb-1 inline-flex h-20 w-20 items-center justify-center rounded-full bg-tile-green text-brand-green">
+      <Icon name={tab.icon} size={40} />
+    </span>
+    <p className="text-title leading-tight font-extrabold">{tab.empty}</p>
+    <p className="mb-2 max-w-sm text-body text-ink-muted">{tab.about}</p>
+    <Action action={tab.action} />
+  </div>
+);
+
+/** The heading counts what has loaded; "20+" says there is more to show. */
+function Items({ tab, user }) {
+  const pages = usePages(...tab.list(user));
+  const count = pages.items.length;
+  return (
+    <>
+      <div className="flex min-h-10 items-center justify-between gap-3">
+        <SectionHeading>
+          {tab.title}
+          {!pages.isPending && !(pages.isError && !count) && ` (${count}${pages.hasNextPage ? '+' : ''})`}
+        </SectionHeading>
+        {count > 0 && <Action action={tab.action} />}
+      </div>
+      <PagedList
+        pages={pages}
+        className={tab.className ?? ROWS}
+        errorTitle="This didn't load"
+        empty={<Empty tab={tab} />}
+      >
+        {tab.render}
+      </PagedList>
+    </>
+  );
+}
 
 export function ActivityPage() {
   const [params] = useSearchParams();
   const asked = params.get('tab') ?? '';
   const current = Object.hasOwn(TABS, asked) ? asked : 'listings';
-  const { Tab } = TABS[current];
+  const tab = TABS[current];
   return (
     <SignedIn
       title="My Activity"
@@ -184,20 +194,15 @@ export function ActivityPage() {
     >
       {(user) => (
         <>
-          <nav aria-label="Your activity" className="flex flex-wrap gap-2">
-            {Object.entries(TABS).map(([key, { label }]) => (
-              <Link
-                key={key}
-                to={`/activity?tab=${key}`}
-                replace
-                aria-current={key === current ? 'page' : undefined}
-                className={tabClass(key === current)}
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-          <Tab user={user} />
+          <Categories current={current} />
+          {tab.list ? (
+            <Items key={current} tab={tab} user={user} />
+          ) : (
+            <>
+              <SectionHeading>{tab.title}</SectionHeading>
+              <Empty tab={tab} />
+            </>
+          )}
         </>
       )}
     </SignedIn>

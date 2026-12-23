@@ -1,5 +1,5 @@
-import { PageHeading } from '../../components/Heading.jsx';
 import { Page } from '../../components/Page.jsx';
+import { PageTop } from '../../components/PageTop.jsx';
 import { SitePhoto } from '../../components/SitePhoto.jsx';
 import { HOME_PHOTOS, PHOTOS } from '../../config/photos.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
@@ -28,7 +28,7 @@ export function PhotoCreditsPage() {
   usePageTitle('Photo credits');
   return (
     <Page>
-      <PageHeading>Photo credits</PageHeading>
+      <PageTop title="Photo credits" />
       <p className="max-w-prose text-reading text-ink-muted">
         These photographs come from Wikimedia Commons. We cropped, resized and lightly colour-corrected them.
         Photos on businesses, listings, events and posts were added by the people who published those. The

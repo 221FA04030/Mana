@@ -1,19 +1,24 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from './Icon.jsx';
 
-/** Back to where the person came from; opened from a shared link there is no such place, so `to` it is. */
-export function BackButton({ to, isOnPhoto = false }) {
+/** Whether this visit has an earlier page. The browser's router numbers its pages; elsewhere the first has no key. */
+const hasPrevious = (key) => {
+  const number = window.history.state?.idx;
+  return number === undefined ? key !== 'default' : number > 0;
+};
+
+/** The arrow at the top left of every page but Home: to where the person came from, or Home from a shared link. */
+export function BackButton({ isOnPhoto = false }) {
   const navigate = useNavigate();
   const { key } = useLocation();
-  const isFirst = key === 'default';
   return (
     <button
       type="button"
-      onClick={() => (isFirst ? navigate(to, { replace: true }) : navigate(-1))}
-      className={`inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full text-body font-bold ${isOnPhoto ? '-my-1 h-10 pr-3 text-surface hover:underline' : 'h-control border border-border bg-surface pr-4 pl-3 text-ink shadow-card transition-colors hover:border-border-strong'}`}
+      aria-label="Back"
+      onClick={() => (hasPrevious(key) ? navigate(-1) : navigate('/', { replace: true }))}
+      className={`-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${isOnPhoto ? 'text-surface hover:bg-forest-mid' : 'text-brand-green-dark hover:bg-tile-green'}`}
     >
-      <Icon name="arrow_back" size={18} className={isOnPhoto ? '' : 'text-brand-green'} />
-      Back
+      <Icon name="arrow_back" size={24} />
     </button>
   );
 }

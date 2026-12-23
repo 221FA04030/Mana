@@ -2,9 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button, TextLink } from '../../components/Button.jsx';
 import { ContentCard } from '../../components/ContentCard.jsx';
-import { PageHeading, SectionHeading } from '../../components/Heading.jsx';
+import { SectionHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { Page } from '../../components/Page.jsx';
+import { PageTop } from '../../components/PageTop.jsx';
 import { Skeleton } from '../../components/Skeleton.jsx';
 import { LoadError, StateCard } from '../../components/StateCard.jsx';
 import { CARD_GRID } from '../../components/surfaces.js';
@@ -98,7 +99,7 @@ export function SearchPage() {
   else content = <Results groups={data} query={query} />;
   return (
     <Page>
-      <PageHeading>{query ? `Results for "${query}"` : 'Search Tenali'}</PageHeading>
+      <PageTop title={query ? `Results for "${query}"` : 'Search Tenali'} />
       {content}
     </Page>
   );

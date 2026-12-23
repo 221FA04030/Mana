@@ -131,6 +131,8 @@ async function routes() {
     'profile/security': ['/profile/security'],
     'profile/permissions': ['/profile/permissions'],
     'photo-credits': ['/photo-credits'],
+    help: ['/help'],
+    about: ['/about'],
     '*': ['/nope'],
     login: ['/login'],
     signup: ['/signup'],

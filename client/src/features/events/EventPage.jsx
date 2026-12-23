@@ -1,13 +1,12 @@
 import { useParams } from 'react-router-dom';
-import { BackButton } from '../../components/BackButton.jsx';
 import { Button } from '../../components/Button.jsx';
 import { ContactLinks } from '../../components/ContactLinks.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { Facts } from '../../components/Facts.jsx';
 import { Gallery } from '../../components/Gallery.jsx';
-import { PageHeading } from '../../components/Heading.jsx';
 import { Notice } from '../../components/Notice.jsx';
 import { Description, DetailLayout, Page, Part } from '../../components/Page.jsx';
+import { PageTop } from '../../components/PageTop.jsx';
 import { PickRail } from '../../components/PickRail.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
 import { SaveButton } from '../../components/SaveButton.jsx';
@@ -38,7 +37,6 @@ function Event({ event }) {
           {EVENT_CATEGORIES[event.category] && (
             <p className="text-small font-bold text-brand-green">{EVENT_CATEGORIES[event.category]}</p>
           )}
-          <PageHeading>{event.name}</PageHeading>
           <p className="mt-1 text-body">{formatEventSpan(event.startsAt, event.endsAt)}</p>
         </div>
       </div>
@@ -98,7 +96,7 @@ export function EventPage() {
   usePageTitle(event.data?.name ?? 'Event');
   return (
     <Page>
-      <BackButton to="/events" />
+      <PageTop title={event.isPending ? '' : (event.data?.name ?? 'Event')} />
       <DetailState
         query={event}
         icon="celebration"

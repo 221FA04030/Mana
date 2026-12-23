@@ -2,8 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { DetailState } from '../../components/DetailState.jsx';
 import { EmptyNote } from '../../components/EmptyNote.jsx';
-import { PageHeading, SectionHeading } from '../../components/Heading.jsx';
+import { SectionHeading } from '../../components/Heading.jsx';
 import { Page } from '../../components/Page.jsx';
+import { PageTop } from '../../components/PageTop.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { Photo } from '../../components/Photo.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
@@ -27,7 +28,6 @@ function Person({ person }) {
       <div className="flex items-center gap-3">
         <Photo src={person.avatarUrl} icon="person_fill" tile="green" className="h-16 w-16 rounded-full" />
         <div className="min-w-0">
-          <PageHeading>{person.name}</PageHeading>
           <p className="text-small text-ink-muted">
             {joinParts(person.locality, `Joined ${monthAndYear.format(new Date(person.joinedAt))}`)}
           </p>
@@ -69,6 +69,7 @@ export function PersonPage() {
   usePageTitle(person.data?.name ?? 'Profile');
   return (
     <Page>
+      <PageTop title={person.isPending ? '' : (person.data?.name ?? 'Profile')} />
       <DetailState
         query={person}
         icon="person"

@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Author } from '../../components/Author.jsx';
-import { BackButton } from '../../components/BackButton.jsx';
 import { Badge } from '../../components/Badge.jsx';
 import { ConfirmButton } from '../../components/ConfirmButton.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { FormError } from '../../components/Field.jsx';
 import { Description, Page } from '../../components/Page.jsx';
+import { PageTop } from '../../components/PageTop.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
 import { ShareButton } from '../../components/ShareButton.jsx';
 import { cardClass } from '../../components/surfaces.js';
@@ -73,8 +73,7 @@ export function PostPage() {
   usePageTitle(post.data ? `Post by ${post.data.author.name}` : 'Post');
   return (
     <Page width="reading">
-      <BackButton to="/community" />
-      <h1 className="sr-only">Post</h1>
+      <PageTop title="Post" />
       <DetailState
         query={post}
         icon="forum"

@@ -1,5 +1,6 @@
 import { Button } from '../components/Button.jsx';
 import { Page } from '../components/Page.jsx';
+import { PageTop } from '../components/PageTop.jsx';
 import { StateCard } from '../components/StateCard.jsx';
 import { usePageTitle } from '../lib/usePageTitle.js';
 
@@ -8,6 +9,7 @@ export function NotFoundPage() {
   const home = <Button to="/">Go to Home</Button>;
   return (
     <Page>
+      <PageTop />
       <StateCard isPage icon="explore" title="We couldn't find that page" action={home} />
     </Page>
   );

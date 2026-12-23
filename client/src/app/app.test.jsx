@@ -171,7 +171,8 @@ describe('Home', () => {
     const { user, router } = open('/', homeIs({}));
     await user.click(await screen.findByRole('button', { name: 'Menu' }));
     const menu = screen.getByRole('dialog', { name: 'Menu' });
-    for (const { label } of MODULES) expect(within(menu).getByRole('link', { name: label })).toBeVisible();
+    for (const { label } of MODULES)
+      expect(within(menu).getByRole('link', { name: new RegExp(`^(Local )?${label}$`) })).toBeVisible();
     await user.click(within(menu).getByRole('link', { name: 'Services' }));
     expect(router.state.location.pathname).toBe('/services');
     await waitFor(() => expect(menu).not.toHaveAttribute('open'));

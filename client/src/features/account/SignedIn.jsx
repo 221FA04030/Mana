@@ -1,7 +1,7 @@
 import { useLocation } from 'react-router-dom';
 import { Button } from '../../components/Button.jsx';
-import { HeadingMark, PageHeading } from '../../components/Heading.jsx';
 import { Page } from '../../components/Page.jsx';
+import { PageTop } from '../../components/PageTop.jsx';
 import { Skeleton } from '../../components/Skeleton.jsx';
 import { LoadError, StateCard } from '../../components/StateCard.jsx';
 import { usePageTitle } from '../../lib/usePageTitle.js';
@@ -36,10 +36,7 @@ export function SignedIn({ title, icon, reason, isMarked = false, children }) {
   else content = <Skeleton className="h-40" />;
   return (
     <Page>
-      <div className="flex items-center gap-2.5">
-        {isMarked && <HeadingMark />}
-        <PageHeading>{title}</PageHeading>
-      </div>
+      <PageTop title={title} isMarked={isMarked} />
       {content}
     </Page>
   );

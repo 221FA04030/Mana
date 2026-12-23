@@ -68,14 +68,14 @@ describe('choosing at a glance', () => {
 });
 
 describe('a listing', () => {
-  it('goes back to its own list when it was opened from a link', async () => {
+  it('goes back to Home when it was opened from a link', async () => {
     const { user, router } = openApp('/listings/m1', {
       ...detail(),
-      'GET /listings?type=product&page=1': page([TABLE]),
+      'GET /home': [200, { data: {} }],
     });
     await screen.findByText('₹3,500');
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    expect(router.state.location.pathname).toBe('/marketplace');
+    expect(router.state.location.pathname).toBe('/');
   });
 
   it('shows the phone number only after asking', async () => {
