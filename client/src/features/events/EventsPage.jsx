@@ -15,6 +15,7 @@ import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { EventCard } from '../home/components/cards.jsx';
 import { useSavedIds } from '../listings/useSavedIds.js';
+import { LeafyTop } from '../providers/ProviderBackdrop.jsx';
 import { PromotionTabs } from '../promotions/PromotionTabs.jsx';
 import { EventListCard } from './EventListCard.jsx';
 
@@ -29,6 +30,7 @@ export function EventsPage() {
   const pick = (name) => (value) => apply(withFilter(values, name, value));
   return (
     <Page>
+      <LeafyTop />
       <FeatureHead photo="kuchipudi" title="Events" about="Festivals, music, camps and get-togethers" />
       <PromotionTabs />
       <Filters
@@ -38,13 +40,15 @@ export function EventsPage() {
         onApply={apply}
         hidden={['when', 'category']}
         isSheet
+        placeholder="Search events, venues…"
         isRound
+        isStacked
         action={<PostButton to="/events/new">Add Event</PostButton>}
       />
-      <Chips look="compact" label="When" options={DAYS} value={values.when} onPick={pick('when')} />
+      <Chips label="When" options={DAYS} value={values.when} onPick={pick('when')} />
       <Chips
         label="Kinds of event"
-        look="compact"
+        look="soft"
         options={toChips(EVENT_CATEGORIES, EVENTS.icons)}
         value={values.category}
         onPick={pick('category')}

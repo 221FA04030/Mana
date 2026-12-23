@@ -1,6 +1,8 @@
 /** Something published or a thing to open. Inside a CardLink it answers the pointer. */
 export const cardClass =
   'rounded-card border border-border bg-surface shadow-card transition-colors group-hover:border-border-strong';
+/** The rounder card of lists and item pages, from the House Rentals reference. */
+export const panelClass = cardClass.replace('rounded-card', 'rounded-panel');
 /** A round white button that floats on a page's artwork. */
 export const floatingButtonClass =
   'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface text-ink shadow-card transition-colors hover:bg-tile-green';

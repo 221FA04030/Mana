@@ -5,16 +5,11 @@ import { NoPhoto } from './NoPhoto.jsx';
 import { Photo } from './Photo.jsx';
 import { CardHeart } from './RowCard.jsx';
 import { pulseClass } from './Skeleton.jsx';
-import { cardClass } from './surfaces.js';
-
-const LOOKS = {
-  plain: { frame: cardClass, picture: 'aspect-video w-full' },
-  large: { frame: cardClass.replace('rounded-card', 'rounded-panel'), picture: 'aspect-3/2 w-full' },
-};
+import { panelClass } from './surfaces.js';
 
 /**
- * Something in a list under its own wide picture: a home, an event. `corner` and `foot` lie over the picture. The
- * name's link covers the card; the heart and the button, which says `open`, sit above it. `isLarge` is a home's: a taller picture, rounder corners and an arrow on the button.
+ * Something in a list under its own wide picture: a home, a meal, a room, an event. `corner` and `foot` lie over the picture. The
+ * name's link covers the card; the heart and the button, which says `open`, sit above it. `isTall` is a home's picture, which has more to show.
  */
 export function PosterCard({
   to,
@@ -27,13 +22,13 @@ export function PosterCard({
   eyebrow,
   open,
   aside,
-  isLarge = false,
+  isTall = false,
   children,
 }) {
-  const { frame, picture } = LOOKS[isLarge ? 'large' : 'plain'];
+  const picture = `w-full ${isTall ? 'aspect-3/2' : 'aspect-video'}`;
   const name = item.name ?? item.title;
   return (
-    <article className={`group relative flex h-full flex-col overflow-hidden ${frame}`}>
+    <article className={`group relative flex h-full flex-col overflow-hidden ${panelClass}`}>
       <div className="relative">
         {item.imageUrl ? (
           <Photo src={item.imageUrl} alt="" icon={icon} tile="green" className={picture} />
@@ -56,17 +51,12 @@ export function PosterCard({
         {children}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
           {aside}
-          <Button
-            to={to}
-            variant="outline"
-            size={isLarge ? 'md' : 'sm'}
-            className="relative z-1 ml-auto whitespace-nowrap"
-          >
+          <Button to={to} variant="outline" className="relative z-1 ml-auto whitespace-nowrap">
             <span>
               {open}
               <span className="sr-only">: {name}</span>
             </span>
-            {isLarge && <Icon name="arrow_forward" size={16} />}
+            <Icon name="arrow_forward" size={16} />
           </Button>
         </div>
       </div>
@@ -75,8 +65,8 @@ export function PosterCard({
 }
 
 export const PosterCardSkeleton = () => (
-  <div className={`overflow-hidden ${cardClass}`}>
-    <div className={`bg-tile-gray motion-safe:animate-pulse ${LOOKS.plain.picture}`} />
+  <div className={`overflow-hidden ${panelClass}`}>
+    <div className={`bg-tile-gray motion-safe:animate-pulse aspect-video w-full`} />
     <div className="flex flex-col gap-2 p-3">
       <div className={`h-4 w-3/4 ${pulseClass}`} />
       <div className={`h-3 w-1/2 ${pulseClass}`} />

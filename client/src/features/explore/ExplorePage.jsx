@@ -4,12 +4,14 @@ import { Page } from '../../components/Page.jsx';
 import { CARD_GRID } from '../../components/surfaces.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { useModules } from '../auth/useModules.js';
+import { LeafyTop } from '../providers/ProviderBackdrop.jsx';
 
 export function ExplorePage() {
   usePageTitle('Discover');
   const modules = useModules();
   return (
     <Page>
+      <LeafyTop />
       <FeatureHead photo="gandhi-chowk" title="Discover Tenali" about="Everything in town, in one place" />
       <ul className={CARD_GRID}>
         {modules.map((module) => {

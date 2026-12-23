@@ -2,19 +2,18 @@ import { useParams } from 'react-router-dom';
 import { Badge } from '../../components/Badge.jsx';
 import { Button } from '../../components/Button.jsx';
 import { ContactLinks } from '../../components/ContactLinks.jsx';
+import { FactGrid, ItemActions, MapCard } from '../../components/DetailCards.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
-import { FeatureHead } from '../../components/FeatureHead.jsx';
-import { Description, Page } from '../../components/Page.jsx';
+import { Description, Page, Part } from '../../components/Page.jsx';
+import { PageTop } from '../../components/PageTop.jsx';
 import { Photo } from '../../components/Photo.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
-import { ShareButton } from '../../components/ShareButton.jsx';
-import { SummaryCard } from '../../components/SummaryCard.jsx';
 import { moduleOf } from '../../config/modules.js';
-import { formatDay, joinParts } from '../../lib/format.js';
+import { formatDay, formatPhone } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { OfferPrice } from '../home/components/cards.jsx';
 import { BannerCard } from './BannerCard.jsx';
-import { StepCard } from '../listings/StepParts.jsx';
+import { LeafyTop } from '../providers/ProviderBackdrop.jsx';
 import { KINDS } from '../review/kinds.js';
 import { ReviewTools } from '../review/ReviewTools.jsx';
 import { useReviewed } from '../review/useReviewed.js';
@@ -40,8 +39,7 @@ function Offer({ offer }) {
   const facts = [
     { icon: 'storefront', label: 'From', value: offer.businessName ?? offer.targetName },
     { icon: 'confirmation_number', label: 'Code', value: offer.code },
-    { icon: 'location_on', label: 'Address', value: joinParts(offer.address, offer.locality) },
-    { icon: 'call', label: 'Phone', value: offer.phone },
+    { icon: 'call', label: 'Phone', value: offer.phone && formatPhone(offer.phone) },
     { icon: 'today', label: isAd ? 'First day' : 'Valid from', value: formatDay(offer.startsAt) },
     { icon: 'event', label: 'Last day', value: formatDay(offer.endsAt) },
   ];
@@ -53,7 +51,7 @@ function Offer({ offer }) {
           alt=""
           icon="campaign"
           tile="amber"
-          className="aspect-2/1 w-full rounded-card"
+          className="aspect-2/1 w-full rounded-panel"
         />
       )}
       <ReviewTools item={offer} kind={KINDS.promotion} warning={whyNotShown(offer)} />
@@ -65,58 +63,57 @@ function Offer({ offer }) {
           </div>
         </div>
       )}
-      <SummaryCard
-        lead={
-          <div>
-            <span className="flex flex-wrap gap-1.5">
-              <Badge tone={isAd ? 'blue' : 'green'} caps>
-                {isAd ? 'Ad' : 'Offer'}
-              </Badge>
-              {offer.sponsored && <Badge caps>Sponsored</Badge>}
-            </span>
-            <p className="mt-2 text-reading font-semibold break-words">{offer.subtitle}</p>
-            <OfferPrice item={offer} />
-          </div>
-        }
-        facts={facts}
-      >
-        {offer.link && !hasEnded && (
-          <div>
-            <Button
-              href={offer.link}
-              target="_blank"
-              rel="noreferrer nofollow sponsored"
-              size="lg"
-              className="w-full"
-            >
-              {offer.ctaText ?? 'Learn more'}
-            </Button>
-            <p className="mt-1 text-center text-small text-ink-muted">Opens {new URL(offer.link).hostname}</p>
-          </div>
-        )}
-        {!hasEnded && (offer.phone || offer.address) && (
-          <ContactLinks phone={offer.phone} where={[offer.address, offer.locality]} isMain={!offer.link} />
-        )}
-        {open && (
+      <div>
+        <span className="flex flex-wrap gap-1.5">
+          <Badge tone="green" caps>
+            {isAd ? 'Ad' : 'Offer'}
+          </Badge>
+          {offer.sponsored && <Badge caps>Sponsored</Badge>}
+        </span>
+        <p className="mt-2 text-title leading-snug font-extrabold break-words">{offer.subtitle}</p>
+        <OfferPrice item={offer} />
+      </div>
+      <MapCard where={[offer.address, offer.locality]} />
+      {offer.description && (
+        <Part title={isAd ? 'About' : 'About this offer'}>
+          <Description>{offer.description}</Description>
+        </Part>
+      )}
+      <Part title="Details">
+        <FactGrid facts={facts} />
+      </Part>
+      {offer.link && !hasEnded && (
+        <div>
           <Button
-            to={open.to}
-            variant={!hasEnded && (offer.link || offer.phone) ? 'quiet' : 'primary'}
+            href={offer.link}
+            target="_blank"
+            rel="noreferrer nofollow sponsored"
             size="lg"
             className="w-full"
           >
-            <span className="truncate">{open.label}</span>
+            {offer.ctaText ?? 'Learn more'}
           </Button>
-        )}
-      </SummaryCard>
-      {offer.description && (
-        <StepCard icon="description" title="About">
-          <Description>{offer.description}</Description>
-        </StepCard>
+          <p className="mt-1 text-center text-small text-ink-muted">Opens {new URL(offer.link).hostname}</p>
+        </div>
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        <ShareButton title={offer.title} path={`/offers/${offer.id}`} />
-        {!offer.isMine && <ReportButton kind="promotion" targetId={offer.id} />}
-      </div>
+      {!hasEnded && (offer.phone || offer.address) && (
+        <ContactLinks phone={offer.phone} where={[offer.address, offer.locality]} isMain={!offer.link} />
+      )}
+      {open && (
+        <Button
+          to={open.to}
+          variant={!hasEnded && (offer.link || offer.phone) ? 'quiet' : 'primary'}
+          size="lg"
+          className="w-full"
+        >
+          <span className="truncate">{open.label}</span>
+        </Button>
+      )}
+      {!offer.isMine && (
+        <div className="flex">
+          <ReportButton kind="promotion" targetId={offer.id} />
+        </div>
+      )}
     </article>
   );
 }
@@ -127,7 +124,11 @@ export function OfferPage() {
   usePageTitle(offer.data?.title ?? 'Offer');
   return (
     <Page width="reading">
-      <FeatureHead title={offer.isPending ? '' : (offer.data?.title ?? 'Offer')} />
+      <LeafyTop />
+      <PageTop
+        title={offer.isPending ? '' : (offer.data?.title ?? 'Offer')}
+        actions={offer.data && <ItemActions item={offer.data} path={`/offers/${id}`} />}
+      />
       <DetailState
         query={offer}
         icon="campaign"

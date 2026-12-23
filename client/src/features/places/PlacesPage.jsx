@@ -7,10 +7,11 @@ import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { LineTabs } from '../../components/LineTabs.jsx';
 import { PostButton } from '../../components/PostButton.jsx';
-import { RowCardSkeleton, SmallCardSkeleton } from '../../components/RowCard.jsx';
+import { PosterCardSkeleton } from '../../components/PosterCard.jsx';
+import { RowCardSkeleton } from '../../components/RowCard.jsx';
 import { PickRail } from '../../components/PickRail.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
-import { WIDE_GRID } from '../../components/surfaces.js';
+import { CARD_GRID, WIDE_GRID } from '../../components/surfaces.js';
 import { PLACE_TYPES } from '../../config/placeTypes.js';
 import { apiGet } from '../../lib/api.js';
 import { useFilters, withFilter } from '../../lib/useFilters.js';
@@ -37,10 +38,12 @@ const FOOD_TABS = { '/street-food': 'Street Food', '/restaurants': 'Restaurants'
 const SORTS = { '': 'Newest first', rating: 'Best rated' };
 const PRICED_SORTS = { ...SORTS, price_low: 'Price: low to high', price_high: 'Price: high to low' };
 const ENOUGH_RATED = 2;
-const SKELETONS = { service: ProviderCardSkeleton, business: SmallCardSkeleton };
+/** Pictures large enough for a card's whole width lie on top; shops and people have small square ones. */
+const SKELETONS = { service: ProviderCardSkeleton, business: RowCardSkeleton };
+const GRIDS = { service: WIDE_GRID, business: WIDE_GRID };
 
 /** The kinds people have really added, so a chip never leads to an empty list. */
-function CategoryChips({ typeKey, value, onPick }) {
+function CategoryChips({ typeKey, look, value, onPick }) {
   const { data = [] } = useQuery({
     queryKey: ['places', 'categories', typeKey],
     queryFn: async ({ signal }) =>
@@ -53,7 +56,7 @@ function CategoryChips({ typeKey, value, onPick }) {
   return (
     <Chips
       label="Kinds"
-      look="compact"
+      look={look}
       options={[{ value: '', label: 'All' }, ...names.map((name) => ({ value: name, label: name }))]}
       value={value}
       onPick={onPick}
@@ -75,7 +78,7 @@ export function PlacesPage({ typeKey }) {
   const isService = typeKey === 'service';
   return (
     <Page>
-      {isService && <LeafyTop />}
+      <LeafyTop />
       <FeatureHead photo={type.photo} title={type.name} about={type.about} isFloating={isService} />
       {FOOD_TABS[type.path] && <LineTabs label="Food" tabs={FOOD_TABS} />}
       <Filters
@@ -88,11 +91,13 @@ export function PlacesPage({ typeKey }) {
         hasPrices={Boolean(type.price)}
         isSheet
         isRound
+        isStacked={!isService}
         action={<PostButton to={newPlace}>{type.add}</PostButton>}
       />
       <CategoryChips
         key={typeKey}
         typeKey={typeKey}
+        look={isService ? 'compact' : 'pill'}
         value={category}
         onPick={(value) => apply(withFilter(values, 'category', value))}
       />
@@ -128,8 +133,8 @@ export function PlacesPage({ typeKey }) {
       />
       <PagedList
         pages={places}
-        className={WIDE_GRID}
-        Skeleton={SKELETONS[typeKey] ?? RowCardSkeleton}
+        className={GRIDS[typeKey] ?? CARD_GRID}
+        Skeleton={SKELETONS[typeKey] ?? PosterCardSkeleton}
         errorTitle="Places didn't load"
         empty={
           <StateCard

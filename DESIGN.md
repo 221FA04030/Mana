@@ -84,11 +84,12 @@ Rentals (`/rentals`, drawn from `vehicle_rental_refrence.png`) has `RentalHero` 
 search and order, and `forest-mid` for what is chosen are for this page. Only free vehicles show unless the Availability
 filter asks for booked ones, and a card shows only facts its owner gave.
 
-Every other feature follows Rentals and Buy & Sell: `FeatureHead`, the search with `PostButton`, `compact` chips, then
-`RowCard` (its `small` look for shops), `ProviderCard` for people to call (`local_service_card_reference.png`) or, for events, a banner card. An item's page is its gallery beside a
-`SummaryCard` and `StepCard` sections. Homes and events use `PosterCard`.
-House Rentals and a home's page are drawn from `home_rental_refrence.png`: `LeafyTop`, `isStacked` search, `isLarge` cards,
-a gallery with dots, `rounded-panel` cards. Bathrooms, area and amenities are not asked of owners, so none are shown.
+Every other feature follows House Rentals, drawn from `home_rental_refrence.png`. A list is `LeafyTop`, `FeatureHead`, an
+`isStacked` search, `pill` chips, then `PosterCard` (homes, food, rooms, events) or `RowCard` where the photos are small and
+square (shops, offers); people to call have `ProviderCard` (`local_service_card_reference.png`). An item's page is `PageTop`
+with `ItemActions`, a `hasDots` gallery and the cards of `DetailCards`: `Highlights`, `MapCard`, `FactGrid`, `IconGrid`.
+These cards are `panelClass`. What nobody gave is left out: owners of homes are not asked for bathrooms, area or amenities,
+and opening hours are free text, so no card says open or closed.
 Every form that adds something is a `Wizard` of three or four steps, each a `StepCard`, its labels through `AskLabel`.
 
 A service provider's page (`features/providers`, drawn from `Docs/service_refrence_image.png`) is a `'bleed'` page that only

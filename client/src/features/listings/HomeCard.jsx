@@ -23,7 +23,7 @@ export function HomeCard({ item, savedIds }) {
       icon="home_work"
       corner={label && <Badge tone="leaf">{label}</Badge>}
       open="View Details"
-      isLarge
+      isTall
       aside={<CardPrice per="/ month">{formatPrice(item.rentPerMonth)}</CardPrice>}
     >
       {item.address && <CardFact icon="location_on">{item.address}</CardFact>}

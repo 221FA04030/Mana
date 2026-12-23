@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { Author } from '../../components/Author.jsx';
 import { ContactLinks } from '../../components/ContactLinks.jsx';
+import { ItemActions } from '../../components/DetailCards.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { Facts } from '../../components/Facts.jsx';
 import { Gallery } from '../../components/Gallery.jsx';
@@ -21,7 +22,7 @@ import { usePageTitle } from '../../lib/usePageTitle.js';
 import { ListingCard } from '../home/components/cards.jsx';
 import { ModerationTools } from '../moderation/ModerationTools.jsx';
 import { LeafyTop } from '../providers/ProviderBackdrop.jsx';
-import { HomeActions, HomeDetails } from './HomeDetails.jsx';
+import { HomeDetails } from './HomeDetails.jsx';
 import { Contact, OwnerTools } from './ListingActions.jsx';
 
 const plainLabel = (label) => label.replace(/\?| \(optional\)/g, '');
@@ -128,7 +129,15 @@ export function ListingPage() {
       {isHome && <LeafyTop />}
       <PageTop
         title={listing.isPending ? '' : (listing.data?.title ?? 'Listing')}
-        actions={isHome && <HomeActions listing={listing.data} />}
+        actions={
+          isHome && (
+            <ItemActions
+              kind={!listing.data.isMine && listing.data.status === 'active' ? 'listing' : undefined}
+              item={listing.data}
+              path={`/listings/${id}`}
+            />
+          )
+        }
       />
       <DetailState
         query={listing}

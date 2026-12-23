@@ -6,13 +6,14 @@ import { Page } from '../../components/Page.jsx';
 import { FeatureHead } from '../../components/FeatureHead.jsx';
 import { Skeleton } from '../../components/Skeleton.jsx';
 import { LoadError } from '../../components/StateCard.jsx';
-import { CARD_GRID } from '../../components/surfaces.js';
+import { CARD_GRID, WIDE_GRID } from '../../components/surfaces.js';
 import { PROMOTION_KINDS } from '../../config/modules.js';
 import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { EventListCard } from '../events/EventListCard.jsx';
 import { useSavedIds } from '../listings/useSavedIds.js';
 import { PromotionCard } from '../offers/PromotionCard.jsx';
+import { LeafyTop } from '../providers/ProviderBackdrop.jsx';
 import { PromotionTabs } from './PromotionTabs.jsx';
 
 const FEW = 3;
@@ -38,7 +39,7 @@ function Part({ kind: { key, label, path }, savedIds }) {
   else if (!list.items.length) content = <EmptyNote>{empty}</EmptyNote>;
   else
     content = (
-      <ul className={CARD_GRID}>
+      <ul className={key === 'events' ? CARD_GRID : WIDE_GRID}>
         {list.items.slice(0, FEW).map((item) => (
           <li key={item.id} className="min-w-0">
             <Card item={item} savedIds={savedIds} />
@@ -67,12 +68,13 @@ export function PromotionsPage() {
   const savedIds = useSavedIds();
   return (
     <Page>
+      <LeafyTop />
       <FeatureHead
         photo="municipality"
         title="Events & Promotions"
         about="What is on, and what shops are offering"
       />
-      <Button to="/promotions/new" size="lg" className="self-start shadow-card">
+      <Button to="/promotions/new" size="lg" className="shadow-card sm:self-start">
         <Icon name="add" size={20} />
         Create Promotion
       </Button>
