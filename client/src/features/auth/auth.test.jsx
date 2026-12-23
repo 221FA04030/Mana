@@ -6,10 +6,10 @@ import { loginPath } from './RequireAuth.jsx';
 import { safeNext } from './safeNext.js';
 
 const NONE = { data: [], meta: { page: 1, hasMore: false } };
-const WRONG = [401, { error: { message: 'The mobile number or password is not right.' } }];
+const WRONG = [401, { error: { message: 'The email or password is not right.' } }];
 
 async function signIn(user, password = 'correct horse') {
-  await user.type(await screen.findByLabelText('Mobile Number'), '98765 43210');
+  await user.type(await screen.findByLabelText('Email Address'), 'ravi@example.com');
   await user.type(screen.getByLabelText('Password'), password);
   await user.click(screen.getByRole('button', { name: 'Sign In' }));
 }
@@ -17,7 +17,6 @@ async function signIn(user, password = 'correct horse') {
 /** Fills in the whole register form. */
 async function fillRegister(user, { confirm = 'correct horse' } = {}) {
   await user.type(await screen.findByLabelText('Full Name'), 'Ravi Teja');
-  await user.type(screen.getByLabelText('Mobile Number'), '98765 43210');
   await user.type(screen.getByLabelText('Email Address'), 'ravi@example.com');
   await user.click(screen.getByRole('radio', { name: 'Male' }));
   await user.type(screen.getByLabelText('Password'), 'correct horse');
@@ -59,7 +58,7 @@ describe('mandatory sign-in', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     expect(await screen.findAllByRole('navigation', { name: 'Main' })).not.toHaveLength(0);
     expect(sent('POST', '/auth/login')).toEqual([
-      { phone: '98765 43210', password: 'correct horse', remember: true },
+      { email: 'ravi@example.com', password: 'correct horse', remember: true },
     ]);
   });
 
@@ -79,7 +78,7 @@ describe('mandatory sign-in', () => {
   it('shows a wrong password as a form error and stays on sign-in', async () => {
     const { user, router } = open('/login', { ...SIGNED_OUT, 'POST /auth/login': WRONG });
     await signIn(user, 'nope');
-    expect(await screen.findByRole('alert')).toHaveTextContent('The mobile number or password is not right.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('The email or password is not right.');
     expect(router.state.location.pathname).toBe('/login');
   });
 
@@ -132,16 +131,14 @@ describe('mandatory sign-in', () => {
   it('points out what is missing before asking the server, until it is corrected', async () => {
     const { user, sent } = open('/signup', SIGNED_OUT);
     await user.click(await screen.findByRole('button', { name: 'Register Now' }));
-    const [name, phone, email, password, confirm] = [
+    const [name, email, password, confirm] = [
       'Full Name',
-      'Mobile Number',
       'Email Address',
       'Password',
       'Confirm Password',
     ].map((label) => screen.getByLabelText(label));
     expect(name).toHaveFocus();
     expect(name).toHaveAccessibleDescription('Enter your name');
-    expect(phone).toHaveAccessibleDescription('Enter your mobile number');
     expect(email).toHaveAccessibleDescription('Enter your email');
     expect(confirm).toHaveAccessibleDescription('Enter the password again');
     expect(screen.getByRole('group', { name: 'Gender' })).toHaveAccessibleDescription('Choose one');
@@ -180,7 +177,6 @@ describe('mandatory sign-in', () => {
     expect(sent('POST', '/auth/register')).toEqual([
       {
         name: 'Ravi Teja',
-        phone: '98765 43210',
         email: 'ravi@example.com',
         gender: 'male',
         password: 'correct horse',
@@ -208,16 +204,54 @@ describe('mandatory sign-in', () => {
     expect(screen.getByLabelText('Full Name')).toHaveValue('Ravi');
   });
 
-  it('lets an account without a mobile number sign in by email', async () => {
-    const { user, sent } = open('/login', { ...SIGNED_OUT, 'POST /auth/login': [200, { data: RAVI }] });
-    await user.click(await screen.findByRole('button', { name: 'Use my email instead' }));
-    await user.type(screen.getByLabelText('Email Address'), 'ravi@example.com');
-    await user.type(screen.getByLabelText('Password'), 'correct horse');
-    await user.click(screen.getByRole('button', { name: 'Sign In' }));
-    await screen.findAllByRole('navigation', { name: 'Main' });
-    expect(sent('POST', '/auth/login')).toEqual([
-      { email: 'ravi@example.com', password: 'correct horse', remember: true },
-    ]);
+  it('asks for no mobile number', async () => {
+    const { router } = open('/login', SIGNED_OUT);
+    await screen.findByLabelText('Email Address');
+    expect(screen.queryByText(/mobile/i)).not.toBeInTheDocument();
+    await router.navigate('/signup');
+    await screen.findByLabelText('Full Name');
+    expect(screen.queryByLabelText(/mobile/i)).not.toBeInTheDocument();
+  });
+
+  it('sends a reset link, and says the same whoever asks', async () => {
+    const { user, sent } = open('/forgot-password', {
+      ...SIGNED_OUT,
+      'POST /auth/forgot-password': [202, { data: { sent: true } }],
+    });
+    await user.click(await screen.findByRole('button', { name: 'Send Reset Link' }));
+    expect(screen.getByLabelText('Email Address')).toHaveAccessibleDescription('Enter your email');
+    await user.type(screen.getByLabelText('Email Address'), 'ravi@example.com{Enter}');
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'If ravi@example.com has a ManaTenali account',
+    );
+    expect(sent('POST', '/auth/forgot-password')).toEqual([{ email: 'ravi@example.com' }]);
+  });
+
+  it('says so when the server cannot send email', async () => {
+    open('/forgot-password', {
+      ...SIGNED_OUT,
+      'GET /auth/options': [200, { data: { googleClientId: null, passwordReset: false } }],
+    });
+    expect(await screen.findByText(/can't send password reset emails right now/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Email Address')).not.toBeInTheDocument();
+  });
+
+  it('sets a new password from the emailed link', async () => {
+    let answer = [400, { error: { message: 'This link has expired or was already used.' } }];
+    const { user, router, sent } = open('/reset-password#token=abc', {
+      ...SIGNED_OUT,
+      'POST /auth/reset-password': () => answer,
+    });
+    await user.type(await screen.findByLabelText('New Password'), 'brand new horse');
+    await user.type(screen.getByLabelText('Confirm Password'), 'brand new horse');
+    await user.click(screen.getByRole('button', { name: 'Save New Password' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('expired');
+    expect(screen.getByRole('link', { name: 'Send a new link' })).toHaveAttribute('href', '/forgot-password');
+    answer = [204];
+    await user.click(screen.getByRole('button', { name: 'Save New Password' }));
+    await user.click(await screen.findByRole('link', { name: 'Sign In' }));
+    expect(router.state.location.pathname).toBe('/login');
+    expect(sent('POST', '/auth/reset-password')[1]).toEqual({ token: 'abc', password: 'brand new horse' });
   });
 
   it.each([

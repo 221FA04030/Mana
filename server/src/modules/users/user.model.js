@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 60 },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    /** Another way to sign in: +919876543210. Not proved to be theirs, so never shown to anyone. */
+    /** Kept from when people signed in with it; no longer asked for or used. Never shown to anyone. */
     phone: { type: String, match: /^\+91[6-9]\d{9}$/ },
     gender: { type: String, enum: GENDERS },
     emailVerified: { type: Boolean, default: false },

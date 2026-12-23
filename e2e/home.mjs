@@ -272,8 +272,8 @@ async function checkAccount(browser) {
   await page.$eval('main a[href^="/signup"]', (a) => a.click());
   await page.waitForSelector('input[name="name"]');
   await page.screenshot({ path: `${OUT}signup.png` });
-  await fillRegister(page, 'Ravi Teja', 'ravi@example.com', '98765 43210');
-  await see(page, "You haven't listed anything yet");
+  await fillRegister(page, 'Ravi Teja', 'ravi@example.com');
+  await see(page, "You aren't selling anything yet");
   check('sign-up returns to the page that asked for it', page.url().endsWith('/activity'), page.url());
 
   await page.goto(`${URL_}/profile/edit`, { waitUntil: 'networkidle0' });
@@ -293,17 +293,15 @@ async function checkAccount(browser) {
   await page.waitForFunction(() => location.pathname === '/login');
   await page.goto(`${URL_}/profile`, { waitUntil: 'networkidle0' });
   check('signed out means signed out', new URL(page.url()).pathname === '/login', page.url());
-  await fill(page, 'Mobile Number', '9876543210');
+  await fill(page, 'Email Address', 'ravi@example.com');
   await page.type('input[name="password"]', 'correct horse');
   await press(page, 'Sign In');
   await see(page, 'ravi@example.com');
   check('signs back in', page.url().endsWith('/profile'), page.url());
 }
 
-let people = 0;
-async function fillRegister(page, name, email, phone) {
+async function fillRegister(page, name, email) {
   await fill(page, 'Full Name', name);
-  await fill(page, 'Mobile Number', phone);
   await fill(page, 'Email Address', email);
   await page.$eval('input[value="female"]', (radio) => radio.click());
   await page.type('input[name="password"]', 'correct horse');
@@ -315,8 +313,7 @@ async function fillRegister(page, name, email, phone) {
 async function signUp(browser, name, expected) {
   const page = await openPage(browser, 390, { expected, member: false });
   await page.goto(`${URL_}/signup?next=/community`, { waitUntil: 'networkidle0' });
-  people += 1;
-  await fillRegister(page, name, `${name.toLowerCase()}@example.com`, String(9_000_000_000 + people));
+  await fillRegister(page, name, `${name.toLowerCase()}@example.com`);
   await see(page, 'Fresh Kolakaluru');
   return page;
 }
@@ -378,7 +375,7 @@ async function checkPostsAndListings(browser) {
   check('a sold listing disappears for everyone else', true);
   await press(seller, 'Delete');
   await press(seller, 'Yes, delete');
-  await see(seller, "You haven't listed anything yet");
+  await see(seller, "You aren't selling anything yet");
   check('the owner can take a listing down', true);
 }
 
@@ -414,7 +411,6 @@ async function checkApproval(browser) {
   check('a new business stays hidden until approved', true);
 
   await admin.goto(`${URL_}/login?next=/review`, { waitUntil: 'networkidle0' });
-  await press(admin, 'Use my email instead');
   await fill(admin, 'Email Address', SAMPLE_ADMIN.email);
   await admin.type('input[name="password"]', SAMPLE_ADMIN.password);
   await press(admin, 'Sign In');

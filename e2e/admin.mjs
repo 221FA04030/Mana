@@ -57,7 +57,6 @@ async function signIn(person, width) {
   await page.setViewport({ width, height: 844 });
   page.on('pageerror', (e) => failures.push(`page error: ${e.message}`));
   await go(page, '/login');
-  await press(page, 'Use my email instead');
   await page.type('input[name="email"]', person.email);
   await page.type('input[name="password"]', person.password);
   await page.keyboard.press('Enter');

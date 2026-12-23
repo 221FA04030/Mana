@@ -1,14 +1,9 @@
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-/** The ways people write an Indian mobile number: with +91, 91 or 0 before it, with spaces or dashes in it. */
-const MOBILE = /^(?:\+?91|0)?[6-9]\d{9}$/;
 export const MIN_PASSWORD = 8;
 
 /** One check per field, in the server's own words (auth.routes.js); undefined when nothing is wrong. */
 const CHECKS = {
   name: ({ name }) => name.trim().length < 2 && 'Enter your name',
-  phone: ({ phone }) =>
-    (!phone.trim() && 'Enter your mobile number') ||
-    (!MOBILE.test(phone.replace(/[\s()-]/g, '')) && 'Enter a 10-digit mobile number'),
   email: ({ email }) =>
     (!email.trim() && 'Enter your email') || (!EMAIL.test(email.trim()) && 'Enter a valid email'),
   gender: ({ gender }) => !gender && 'Choose one',

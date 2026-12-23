@@ -68,7 +68,6 @@ try {
   await page.goto(`${SITE}/signup`, { waitUntil: 'networkidle0' });
   await page.type('input[name="name"]', 'Ravi Teja');
   await page.type('input[name="email"]', 'ravi@example.com');
-  await page.type('input[name="phone"]', '9876543210');
   await page.$eval('input[value="male"]', (radio) => radio.click());
   await page.type('input[name="password"]', 'correct horse');
   await page.type('input[name="confirm"]', 'correct horse');

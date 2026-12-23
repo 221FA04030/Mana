@@ -3,7 +3,7 @@ import { Button, TextLink } from '../../components/Button.jsx';
 import { Form, FormError } from '../../components/Field.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { AuthInput, EmailInput, MobileInput } from './AuthInput.jsx';
+import { AuthInput, EmailInput } from './AuthInput.jsx';
 import { AuthHeading, Or, WithGoogle } from './AuthParts.jsx';
 import { GenderSelector } from './GenderSelector.jsx';
 import { PasswordField } from './PasswordField.jsx';
@@ -11,8 +11,8 @@ import { TermsField } from './TermsField.jsx';
 import { useAuthOptions, useMe } from './useAuth.js';
 import { useAuthForm } from './useAuthForm.js';
 
-const NAMES = ['name', 'phone', 'email', 'gender', 'newPassword', 'confirm', 'terms'];
-const toBody = ({ name, phone, email, gender, password }) => ({ name, phone, email, gender, password });
+const NAMES = ['name', 'email', 'gender', 'newPassword', 'confirm', 'terms'];
+const toBody = ({ name, email, gender, password }) => ({ name, email, gender, password });
 
 export function RegisterPage() {
   usePageTitle('Create your account');
@@ -55,7 +55,6 @@ export function RegisterPage() {
           maxLength={60}
           error={problems.name}
         />
-        <MobileInput autoComplete="tel" error={problems.phone} />
         <EmailInput autoComplete="email" error={problems.email} />
         <GenderSelector error={problems.gender} />
         <PasswordField

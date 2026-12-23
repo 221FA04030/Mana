@@ -19,11 +19,16 @@ const schema = z
     CLOUDINARY_CLOUD_NAME: optional,
     CLOUDINARY_API_KEY: optional,
     CLOUDINARY_API_SECRET: optional,
+    BREVO_API_KEY: optional,
+    MAIL_FROM: z.preprocess((value) => (value === '' ? undefined : value), z.email().optional()),
   })
   .superRefine((env, ctx) => {
     const cloudinary = [env.CLOUDINARY_CLOUD_NAME, env.CLOUDINARY_API_KEY, env.CLOUDINARY_API_SECRET];
     if (cloudinary.some(Boolean) && !cloudinary.every(Boolean)) {
       ctx.addIssue({ code: 'custom', path: ['CLOUDINARY_*'], message: 'set all three values or none' });
+    }
+    if (Boolean(env.BREVO_API_KEY) !== Boolean(env.MAIL_FROM)) {
+      ctx.addIssue({ code: 'custom', path: ['BREVO_API_KEY, MAIL_FROM'], message: 'set both or neither' });
     }
     if (env.NODE_ENV === 'production' && !env.APP_ORIGIN.startsWith('https://')) {
       ctx.addIssue({ code: 'custom', path: ['APP_ORIGIN'], message: 'must be https in production' });
@@ -52,5 +57,6 @@ export function loadEnv(source = process.env) {
       apiKey: env.CLOUDINARY_API_KEY,
       apiSecret: env.CLOUDINARY_API_SECRET,
     },
+    mail: env.BREVO_API_KEY && { apiKey: env.BREVO_API_KEY, from: env.MAIL_FROM },
   };
 }

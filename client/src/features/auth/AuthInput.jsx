@@ -20,19 +20,6 @@ export const AuthInput = ({ icon, label, error, hint, ...input }) => (
   </LabelledControl>
 );
 
-export const MobileInput = (input) => (
-  <AuthInput
-    icon="call"
-    label="Mobile Number"
-    name="phone"
-    type="tel"
-    inputMode="tel"
-    enterKeyHint="next"
-    maxLength={20}
-    {...input}
-  />
-);
-
 export const EmailInput = (input) => (
   <AuthInput
     icon="mail"

@@ -14,6 +14,7 @@ import { ProfilePage } from '../features/account/ProfilePage.jsx';
 import { SecurityPage } from '../features/account/SecurityPage.jsx';
 import { AuthLayout } from '../features/auth/AuthLayout.jsx';
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage.jsx';
+import { ResetPasswordPage } from '../features/auth/ResetPasswordPage.jsx';
 import { LoginPage } from '../features/auth/LoginPage.jsx';
 import { RegisterPage } from '../features/auth/RegisterPage.jsx';
 import { RequireAuth } from '../features/auth/RequireAuth.jsx';
@@ -55,7 +56,7 @@ const authPages = [
   { path: 'login', element: <LoginPage /> },
   { path: 'signup', element: <RegisterPage /> },
   { path: 'forgot-password', element: <ForgotPasswordPage /> },
-  { path: 'reset-password', element: <ForgotPasswordPage /> },
+  { path: 'reset-password', element: <ResetPasswordPage /> },
 ];
 
 /** Everything else is for signed-in members: RequireAuth sends anyone else to /login and back. */

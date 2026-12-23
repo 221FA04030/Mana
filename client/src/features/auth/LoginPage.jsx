@@ -1,10 +1,9 @@
-import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { Button, TextLink } from '../../components/Button.jsx';
 import { Form, FormError } from '../../components/Field.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { EmailInput, MobileInput } from './AuthInput.jsx';
+import { EmailInput } from './AuthInput.jsx';
 import { AuthHeading, Or, WithGoogle } from './AuthParts.jsx';
 import { PasswordField } from './PasswordField.jsx';
 import { useAuthOptions, useMe } from './useAuth.js';
@@ -15,18 +14,15 @@ export function LoginPage() {
   usePageTitle('Sign in');
   const { user } = useMe();
   const options = useAuthOptions();
-  // Accounts from before mobile numbers were asked for, and Google's, have only an email.
-  const [isByEmail, setByEmail] = useState(false);
-  const { next, keepNext, problems, error, isSending, isBusy, form, startAgain, onGoogle } = useAuthForm({
+  const { next, keepNext, problems, error, isSending, isBusy, form, onGoogle } = useAuthForm({
     path: '/auth/login',
-    names: [isByEmail ? 'email' : 'phone', 'password'],
-    toBody: ({ remember, ...who }) => ({ ...who, remember: Boolean(remember) }),
+    names: ['email', 'password'],
+    toBody: ({ email, password, remember }) => ({ email, password, remember: Boolean(remember) }),
   });
 
   // Already signed in (or just now): go where they were headed, Home unless they came from elsewhere.
   if (user) return <Navigate to={next} replace />;
 
-  const Who = isByEmail ? EmailInput : MobileInput;
   return (
     <div className="flex flex-col gap-4">
       <AuthHeading
@@ -41,7 +37,7 @@ export function LoginPage() {
 
       <FormError error={error} />
       <Form {...form} className="flex w-full flex-col gap-3">
-        <Who key={isByEmail} autoComplete="username" error={problems.email ?? problems.phone} />
+        <EmailInput autoComplete="username" error={problems.email} />
         <PasswordField
           size="lg"
           name="password"
@@ -81,16 +77,6 @@ export function LoginPage() {
           </Button>
         )}
         <WithGoogle options={options} onCredential={onGoogle} />
-        <Button
-          variant="text"
-          className="self-center"
-          onClick={() => {
-            startAgain();
-            setByEmail(!isByEmail);
-          }}
-        >
-          {isByEmail ? 'Use my mobile number instead' : 'Use my email instead'}
-        </Button>
       </div>
     </div>
   );

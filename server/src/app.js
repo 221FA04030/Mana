@@ -31,6 +31,7 @@ import {
 import { searchEngineRoutes, siteFiles, siteRoutes } from './modules/site/site.routes.js';
 import { uploadsRoutes } from './modules/uploads/uploads.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
+import { createMailer } from './utils/mailer.js';
 
 const FEATURE_PATHS = {
   posts: 'post',
@@ -41,11 +42,14 @@ const FEATURE_PATHS = {
 };
 
 /** Builds the app without connecting or listening, so tests can use it directly. */
-export function createApp(config, { verifyGoogle = createGoogleVerifier(config.googleClientId) } = {}) {
+export function createApp(
+  config,
+  { verifyGoogle = createGoogleVerifier(config.googleClientId), sendMail = createMailer(config.mail) } = {},
+) {
   const sessions = createSessions(config);
   const limits = createRateLimits();
   const settings = createSettings(config);
-  const deps = { config, sessions, limits, settings, verifyGoogle };
+  const deps = { config, sessions, limits, settings, verifyGoogle, sendMail };
 
   const app = express();
   app.set('trust proxy', config.trustProxy);

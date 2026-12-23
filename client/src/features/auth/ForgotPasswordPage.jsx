@@ -1,25 +1,76 @@
+import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Button } from '../../components/Button.jsx';
-import { PageHeading } from '../../components/Heading.jsx';
+import { Form, FormError } from '../../components/Field.jsx';
 import { Icon } from '../../components/Icon.jsx';
+import { Notice } from '../../components/Notice.jsx';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { useAuthOptions } from './useAuth.js';
+import { EmailInput } from './AuthInput.jsx';
+import { AuthHeading } from './AuthParts.jsx';
+import { findProblems } from './problems.js';
+import { post, useAuthOptions } from './useAuth.js';
 
-/**
- * Mana Tenali cannot email a reset link yet (the server has no mail service), so this page says so
- * plainly and points to what does work, rather than a form that pretends to send something.
- * /reset-password shows it too, so any old or guessed link still lands somewhere useful.
- */
-export function ForgotPasswordPage() {
-  usePageTitle('Forgot password');
+/** Asks for the email and says a link is on its way: the same words whether or not it has an account. */
+function AskForLink() {
+  const send = useMutation({ mutationFn: post('/auth/forgot-password') });
+  const [problem, setProblem] = useState();
+  const [email, setEmail] = useState('');
+
+  function onSubmit(event) {
+    event.preventDefault();
+    const found = findProblems({ email }, ['email']).email;
+    setProblem(found);
+    if (found) event.currentTarget.querySelector('[name="email"]').focus();
+    else send.mutate({ email }, { onError: ({ fields }) => setProblem(fields?.email) });
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <AuthHeading title="Forgot your password?">
+        {send.isSuccess
+          ? 'Check your email.'
+          : 'Enter your email and we will send you a link to choose a new one.'}
+      </AuthHeading>
+      {send.isSuccess ? (
+        <Notice tone="green" role="status">
+          If {email.trim()} has a ManaTenali account, a link is on its way. It works for 30 minutes. If you
+          don&apos;t see it, look in your spam folder.
+        </Notice>
+      ) : (
+        <>
+          <FormError error={problem ? null : send.error} />
+          <Form onSubmit={onSubmit} className="flex w-full flex-col gap-3">
+            <EmailInput
+              autoComplete="email"
+              enterKeyHint="send"
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setProblem(undefined);
+              }}
+              error={problem}
+            />
+            <Button type="submit" variant="leaf" size="xl" isBusy={send.isPending} className="w-full">
+              {send.isPending ? 'Sending…' : 'Send Reset Link'}
+            </Button>
+          </Form>
+        </>
+      )}
+      <Button to="/login" variant="leafQuiet" size="xl" className="w-full">
+        Back to sign in
+      </Button>
+    </div>
+  );
+}
+
+/** The server has no email service set up: say so plainly, and point to what does work. */
+function NoEmail() {
   const hasGoogle = Boolean(useAuthOptions()?.googleClientId);
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col items-center gap-1.5 text-center">
-        <PageHeading size="lg">Forgot your password?</PageHeading>
-        <p className="text-reading text-ink-muted">
-          ManaTenali can&apos;t send password reset emails yet. Here is how to get back in.
-        </p>
-      </div>
+      <AuthHeading title="Forgot your password?">
+        ManaTenali can&apos;t send password reset emails right now. Here is how to get back in.
+      </AuthHeading>
       <ul className="flex flex-col gap-3 text-reading">
         {hasGoogle && (
           <li className="flex gap-3 rounded-card bg-surface-soft p-3.5">
@@ -44,4 +95,9 @@ export function ForgotPasswordPage() {
       </Button>
     </div>
   );
+}
+
+export function ForgotPasswordPage() {
+  usePageTitle('Forgot password');
+  return useAuthOptions()?.passwordReset === false ? <NoEmail /> : <AskForLink />;
 }

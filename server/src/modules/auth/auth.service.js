@@ -1,6 +1,7 @@
 import { AppError } from '../../utils/AppError.js';
 import { User } from '../users/user.model.js';
 import { hashPassword, verifyPassword } from './password.js';
+import { PasswordReset } from './passwordReset.model.js';
 import { Session } from './session.model.js';
 import { endAllSessions, endOtherSessions } from './sessions.js';
 
@@ -20,24 +21,22 @@ const assertOpen = ({ registration }) => {
   if (!registration) throw AppError.forbidden('New accounts are not being accepted right now.');
 };
 
-export async function register({ name, email, phone, gender, password }, settings) {
+export async function register({ name, email, gender, password }, settings) {
   assertOpen(settings);
   const passwordHash = await hashPassword(password);
   try {
-    return await User.create({ name, email, phone, gender, passwordHash });
+    return await User.create({ name, email, gender, passwordHash });
   } catch (err) {
     if (err.code !== DUPLICATE_KEY) throw err;
-    const [field, what] = err.keyPattern?.phone ? ['phone', 'mobile number'] : ['email', 'email'];
-    const message = `An account with this ${what} already exists. Sign in instead.`;
-    throw AppError.conflict(message, [{ field, message }]);
+    const message = 'An account with this email already exists. Sign in instead.';
+    throw AppError.conflict(message, [{ field: 'email', message }]);
   }
 }
 
-/** With `phone` or `email`, whichever was given. */
-export async function signIn({ email, phone, password }) {
-  const user = await User.findOne(phone ? { phone } : { email }).select('+passwordHash');
+export async function signIn({ email, password }) {
+  const user = await User.findOne({ email }).select('+passwordHash');
   if (!(await verifyPassword(password, user?.passwordHash))) {
-    throw AppError.signedOut(`The ${phone ? 'mobile number' : 'email'} or password is not right.`);
+    throw AppError.signedOut('The email or password is not right.');
   }
   return assertNotSuspended(user);
 }
@@ -91,6 +90,7 @@ export async function changePassword(user, session, { password, newPassword }) {
   const account = await checkOwnPassword(user._id, password);
   account.passwordHash = await hashPassword(newPassword);
   await account.save();
+  await PasswordReset.deleteMany({ userId: user._id }); // an emailed link must not undo this
   await endOtherSessions(user._id, session._id);
   await Session.updateOne({ _id: session._id }, { confirmedAt: new Date() });
 }

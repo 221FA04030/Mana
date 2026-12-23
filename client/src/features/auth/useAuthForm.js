@@ -49,7 +49,6 @@ export function useAuthForm({ path, names, toBody }) {
     isSending: account.isPending,
     isBusy: account.isPending || google.isPending,
     form: { onSubmit, onInput },
-    startAgain,
     onGoogle(credential) {
       startAgain();
       google.mutate({ credential });
