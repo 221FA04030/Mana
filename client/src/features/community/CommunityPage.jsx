@@ -17,6 +17,7 @@ import { usePageTitle } from '../../lib/usePageTitle.js';
 import { EventCard } from '../home/components/cards.jsx';
 import { Composer } from './Composer.jsx';
 import { FeedPost } from './FeedPost.jsx';
+import { PostShared } from './PostShared.jsx';
 
 /** Not a topic of posts: it shows the town's own events. */
 const EVENTS = 'events';
@@ -144,6 +145,7 @@ export function CommunityPage() {
       ) : (
         <>
           <Composer topic={topic} />
+          <PostShared />
           <Posts words={words} setWords={setWords} />
         </>
       )}

@@ -54,6 +54,7 @@ In `client/src/components`. Use these; do not redraw them on a page.
 | Top of a feature's list page             | `FeatureHead`: photo, title, one line, main action and the way back                                                |
 | Way back, on every page but Home         | `BackButton`, inside `PageTop` and `FeatureHead`: the previous page, or Home                                       |
 | Something sent in, and where it stands   | `SuccessScreen` and `Timeline` on `/submissions/:kind/:id`; forms get there with `afterSaving`                     |
+| A post just published                    | `PostShared`: the notification, then its status card; `Tick` is the green tick                                     |
 | How a change went                        | `Toaster`, shown by itself: give `useAction` or `useAdminAction` a `done`                                          |
 | Menu                                     | `MenuDrawer`; its parts are in `navItems.js`                                                                       |
 | Search, filters, order                   | `Filters` (search box, filter dialog, chosen filters), `ListHead`                                                  |

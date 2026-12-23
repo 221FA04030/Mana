@@ -10,6 +10,7 @@ import { TOPICS } from '../../config/topics.js';
 import { apiSend } from '../../lib/api.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useAction, useAuthOptions } from '../auth/useAuth.js';
+import { useJustShared } from './justShared.js';
 
 const LONGEST = 500;
 
@@ -53,6 +54,7 @@ const Illustration = () => (
 
 function PostForm({ user }) {
   const navigate = useNavigate();
+  const { share } = useJustShared();
   const options = useAuthOptions();
   const [photos, setPhotos] = useState([]);
   const [length, setLength] = useState(0);
@@ -60,7 +62,6 @@ function PostForm({ user }) {
   const [isUploading, setUploading] = useState(false);
   const create = useAction((body) => apiSend('POST', '/posts', body), {
     refresh: [['posts'], ['home']],
-    done: 'Post created successfully!',
   });
   const textError = create.error?.fields?.text;
 
@@ -74,7 +75,12 @@ function PostForm({ user }) {
         topic: topic || undefined,
         photoIds: photos.map((photo) => photo.id),
       },
-      { onSuccess: ({ data }) => navigate(`/posts/${data.id}`, { replace: true }) },
+      {
+        onSuccess: ({ data }) => {
+          share(data);
+          navigate(`/posts/${data.id}`, { replace: true });
+        },
+      },
     );
   }
 

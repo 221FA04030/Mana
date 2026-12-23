@@ -17,9 +17,12 @@ import { usePageTitle } from '../../lib/usePageTitle.js';
 import { useAction } from '../auth/useAuth.js';
 import { ModerationTools } from '../moderation/ModerationTools.jsx';
 import { Comments } from './Comments.jsx';
+import { useJustShared } from './justShared.js';
 import { LikeButton } from './LikeButton.jsx';
+import { PostShared } from './PostShared.jsx';
 
 function Post({ post }) {
+  const { shared, clear } = useJustShared();
   const navigate = useNavigate();
   const remove = useAction(() => apiSend('DELETE', `/posts/${post.id}`), {
     refresh: [['posts'], ['home']],
@@ -51,7 +54,12 @@ function Post({ post }) {
               question="Delete this post?"
               disabled={remove.isPending}
               onConfirm={() =>
-                remove.mutate(undefined, { onSuccess: () => navigate('/community', { replace: true }) })
+                remove.mutate(undefined, {
+                  onSuccess: () => {
+                    if (shared?.post.id === post.id) clear();
+                    navigate('/community', { replace: true });
+                  },
+                })
               }
             />
           ) : (
@@ -77,6 +85,7 @@ export function PostPage() {
   return (
     <Page width="reading">
       <PageTop title="Post" />
+      <PostShared postId={id} />
       <DetailState
         query={post}
         icon="forum"

@@ -7,11 +7,13 @@ import { PhotoPicker } from '../../components/PhotoPicker.jsx';
 import { cardClass } from '../../components/surfaces.js';
 import { apiSend } from '../../lib/api.js';
 import { useAction, useAuthOptions, useGuard, useMe } from '../auth/useAuth.js';
+import { useJustShared } from './justShared.js';
 
 /** A short post, written on the spot under the topic that is open. Create Post has the full form. */
 export function Composer({ topic }) {
   const { user } = useMe();
   const guard = useGuard();
+  const { share } = useJustShared();
   const canUpload = useAuthOptions()?.uploads;
   const [text, setText] = useState('');
   const [photos, setPhotos] = useState([]);
@@ -19,7 +21,6 @@ export function Composer({ topic }) {
   const [isUploading, setUploading] = useState(false);
   const create = useAction((body) => apiSend('POST', '/posts', body), {
     refresh: [['posts'], ['home']],
-    done: 'Post created successfully!',
   });
 
   function onSubmit(event) {
@@ -33,7 +34,8 @@ export function Composer({ topic }) {
     };
     guard(() =>
       create.mutate(body, {
-        onSuccess: () => {
+        onSuccess: ({ data }) => {
+          share(data);
           setText('');
           setPhotos([]);
           setPicker(false);

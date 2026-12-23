@@ -2,24 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Button } from '../../components/Button.jsx';
 import { SectionHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
-
-const Tick = () => (
-  <span className="relative inline-flex h-32 w-32 items-center justify-center">
-    <span className="absolute inset-0 rounded-full bg-brand-green/20 motion-safe:animate-halo" />
-    <svg viewBox="0 0 120 120" aria-hidden="true" className="relative h-28 w-28 motion-safe:animate-pop">
-      <circle cx="60" cy="60" r="60" className="fill-brand-green" />
-      <path
-        d="M34 62L52 80L87 43"
-        pathLength="1"
-        fill="none"
-        strokeWidth="10"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="stroke-surface tick-line motion-safe:animate-draw"
-      />
-    </svg>
-  </span>
-);
+import { Tick } from '../../components/Tick.jsx';
 
 /** Fills the screen once the API has taken a submission. What it says about approval is what the API says. */
 export function SuccessScreen({ submission, onClose }) {
