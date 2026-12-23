@@ -4,8 +4,8 @@ import { Button } from './Button.jsx';
 import { FormError } from './Field.jsx';
 import { Icon } from './Icon.jsx';
 
-/** Keeps a listing, place or event under Activity > Saved. `isIcon`: only the heart, on a card's photo. */
-export function SaveButton({ kind, item, isIcon = false }) {
+/** Keeps a listing, place or event under Activity > Saved. `isIcon`: only the heart, on a card's photo; `isFlat`: beside words. */
+export function SaveButton({ kind, item, isIcon = false, isFlat = false }) {
   const guard = useGuard();
   const save = useAction((next) => apiSend(next ? 'PUT' : 'DELETE', `/saved/${kind}/${item.id}`), {
     refresh: [[kind, item.id], ['saved']],
@@ -24,7 +24,7 @@ export function SaveButton({ kind, item, isIcon = false }) {
         aria-label={`Save ${item.name ?? item.title}`}
         disabled={save.isPending}
         onClick={toggle}
-        className={`inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface shadow-card transition-colors hover:bg-surface-soft ${isSaved ? 'text-coral-red' : 'text-ink'}`}
+        className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-surface-soft ${isFlat ? '' : 'bg-surface shadow-card'} ${isSaved ? 'text-coral-red' : 'text-ink'}`}
       >
         <Icon name={isSaved ? 'favorite_fill' : 'favorite'} size={20} />
       </button>

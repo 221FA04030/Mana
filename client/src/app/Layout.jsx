@@ -22,8 +22,12 @@ function useScroll() {
   }, [pathname, key, isReturn, isMenu]);
 }
 
+/** Pages whose own top stands in for the shared header. They show SampleNotice themselves. */
+const OWN_TOP = new Set(['/rentals']);
+
 export function Layout() {
   useScroll();
+  const hasOwnTop = OWN_TOP.has(useLocation().pathname.replace(/\/+$/, ''));
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -32,15 +36,17 @@ export function Layout() {
       >
         Skip to content
       </a>
-      <Header />
+      {!hasOwnTop && <Header />}
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-page flex-1 pt-3 pb-bar outline-none lg:pb-12"
+        className={`mx-auto w-full max-w-page flex-1 pb-bar outline-none lg:pb-12 ${hasOwnTop ? '' : 'pt-3'}`}
       >
-        <div className="px-4 pb-4 empty:hidden">
-          <SampleNotice />
-        </div>
+        {!hasOwnTop && (
+          <div className="px-4 pb-4 empty:hidden">
+            <SampleNotice />
+          </div>
+        )}
         <Outlet />
       </main>
       <BottomNav />

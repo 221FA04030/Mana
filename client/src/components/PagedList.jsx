@@ -14,15 +14,18 @@ const CardSkeleton = () => (
   </div>
 );
 
-/** Shows a usePages result: loading, failed, empty, or the items with a "Show more" button. */
-export function PagedList({ pages, className, empty, errorTitle, children }) {
+/**
+ * Shows a usePages result: loading, failed, empty, or the items with a "Show more" button. `Skeleton` stands for a
+ * card of another shape while loading.
+ */
+export function PagedList({ pages, className, empty, errorTitle, Skeleton = CardSkeleton, children }) {
   const { items, isPending, isError, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = pages;
   if (isPending) {
     const isGrid = className.includes('grid');
     return (
       <div role="status" aria-label="Loading" className={className}>
         {[0, 1, 2, 3].map((n) =>
-          isGrid ? <CardSkeleton key={n} /> : <div key={n} className={`h-20 ${pulseClass}`} />,
+          isGrid ? <Skeleton key={n} /> : <div key={n} className={`h-20 ${pulseClass}`} />,
         )}
       </div>
     );

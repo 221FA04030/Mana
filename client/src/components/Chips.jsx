@@ -15,6 +15,13 @@ const LOOKS = {
     off: 'border-border bg-surface text-ink hover:border-border-strong',
     icon: 20,
   },
+  /** Small pills on a page with several rows of them: Rentals. */
+  compact: {
+    item: 'inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-small font-bold whitespace-nowrap shadow-card',
+    on: 'border-forest-mid bg-forest-mid text-surface',
+    off: 'border-border bg-surface text-ink hover:border-border-strong',
+    icon: 18,
+  },
   /** A row of pictures with their names: what is for sale, what kind of ride. */
   tile: {
     item: 'flex h-22 w-22 flex-col items-center justify-center gap-1.5 rounded-card border px-1 text-caption leading-tight font-bold shadow-card',

@@ -44,13 +44,20 @@ function toFilter({ types, owner, q, group, minPrice, maxPrice, duration, ...que
 
 const cards = ({ docs, meta }, config) => ({ data: docs.map((doc) => toListingCard(doc, config)), meta });
 
+/** Rentals come with how many match in all. */
 export async function listListings(query, config, settings) {
   const types = rentalTypesOn(settings);
   // Some fields belong to one type each, not the shared schema; validation has made them safe.
-  const found = Listing.find(toFilter({ ...query, types }), null, { strictQuery: false }).sort(
+  const filter = toFilter({ ...query, types });
+  const found = Listing.find(filter, null, { strictQuery: false }).sort(
     SORTS[query.sort](PRICE_FOR[query.duration]),
   );
-  return cards(await getPage(found.populate(SELLER), query.page), config);
+  const [page, total] = await Promise.all([
+    getPage(found.populate(SELLER), query.page),
+    query.group || isRental(query.type) ? Listing.countDocuments(filter, { strictQuery: false }) : undefined,
+  ]);
+  const { data, meta } = cards(page, config);
+  return { data, meta: total === undefined ? meta : { ...meta, total } };
 }
 
 /** `group` keeps only what they sell, or only what they rent out: bikes, cars and homes. */

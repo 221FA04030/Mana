@@ -303,10 +303,13 @@ function measure(isMember, isAdmin) {
     }
   }
   if (document.querySelectorAll('h1').length !== 1) found.add('not exactly one h1');
-  if (isMember && !document.querySelector('header form[role=search]')) found.add('no shared header');
+  const hasOwnTop = location.pathname === '/rentals'; // it has a top of its own, and no header navigation
+  if (isMember && !hasOwnTop && !document.querySelector('header form[role=search]'))
+    found.add('no shared header');
   if (
     isMember &&
     !isAdmin &&
+    !(hasOwnTop && innerWidth >= 1024) &&
     [...document.querySelectorAll('nav[aria-label="Main"]')].filter((n) => n.offsetHeight).length !== 1
   )
     found.add('not exactly one main navigation');

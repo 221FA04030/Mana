@@ -73,7 +73,13 @@ and trees, a white wave, and the town along the foot. The artwork is decoration,
 utilities, and never covers the form. The 👋 in the heading is the one emoji.
 
 Nothing is booked or paid on ManaTenali. Pages for bikes, cars and hotels say so and lead to a phone number; never add a
-button that looks as if it books.
+button that looks as if it books. The one exception is Book Now on Rentals, from its reference: it opens the vehicle's
+page, where the owner's number is.
+
+Rentals (`/rentals`, drawn from `vehicle_rental_refrence.png`) has no shared header: `OWN_TOP` in `Layout.jsx` names such
+pages, and `RentalHero` is its top. Its parts are `RentalParts.jsx` and `RentalCard.jsx`; `compact` chips, `isRound`
+search and order, and `forest-mid` for what is chosen are for this page. Only free vehicles show unless the Availability
+filter asks for booked ones, and a card shows only facts its owner gave.
 
 One primary button per view. A submit button is `lg`. A new variant goes into the component, never onto a page.
 

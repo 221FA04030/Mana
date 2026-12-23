@@ -7,9 +7,9 @@ export const isRental = (type) => Object.hasOwn(RENTAL_TYPES, type);
 /** How long: prices and their order then mean this length. A day unless another is chosen. */
 export const DURATIONS = { hour: 'Hourly', '': 'Daily', week: 'Weekly', month: 'Monthly' };
 
-/** What a filter may be on every rental; each category adds its own `filters`. */
+/** What a filter may be on every rental; each category adds its own `filters`. Only free ones show unless asked. */
 export const RENTAL_FILTERS = [
-  { name: 'available', label: 'Availability', options: { true: 'Available now' } },
+  { name: 'available', label: 'Availability', options: { '': 'Available now', any: 'Booked ones too' } },
 ];
 
 /** /rentals with a category and filters: rentalsPath('bike', { q: 'activa' }). */

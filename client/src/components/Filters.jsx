@@ -75,7 +75,7 @@ const nameOf = ({ filters }, name, value) => {
 /**
  * Search within one list, and its other filters in a dialog. What is chosen shows below, each part with its own
  * way off. `values` come from the address, so a filtered list can be shared and Back undoes a filter. `hidden`
- * names what the page shows as chips or an order of its own.
+ * names what the page shows as chips or an order of its own. `isRound` gives the search box round ends.
  */
 export function Filters({
   noun,
@@ -87,6 +87,7 @@ export function Filters({
   hidden = [],
   placeholder = `Search ${noun}`,
   isSheet = false,
+  isRound = false,
 }) {
   const [isOpen, setOpen] = useState(false);
   const { q, ...rest } = values;
@@ -118,7 +119,7 @@ export function Filters({
             defaultValue={q}
             aria-label={`Search ${noun}`}
             placeholder={placeholder}
-            className={`${inputClass} pl-11 shadow-card placeholder:text-ink-muted`}
+            className={`${isRound ? inputClass.replace('rounded-control', 'rounded-full') : inputClass} pl-11 text-ellipsis shadow-card placeholder:text-ink-muted`}
           />
         </form>
         {!isWordsOnly && (
@@ -177,24 +178,33 @@ export const PRICE_SORTS = {
   price_high: 'Price: high to low',
 };
 
-/** The main list's heading, with the order it is in where there is a choice. */
-export function ListHead({ title, sorts, values, onApply }) {
+/** The main list's heading, with the order it is in where there is a choice. `isRound` is the outlined pill. */
+export function ListHead({ title, sorts, values, onApply, isRound = false }) {
   return (
     <div className="flex min-h-control items-center justify-between gap-3">
       <SectionHeading>{title}</SectionHeading>
       {sorts && (
-        <select
-          aria-label="Order"
-          value={values.sort ?? ''}
-          onChange={(event) => onApply(withFilter(values, 'sort', event.target.value))}
-          className="h-control max-w-1/2 rounded-control border border-border bg-surface px-3 text-body font-semibold text-ink"
-        >
-          {Object.entries(sorts).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+        <span className={`relative ${isRound ? 'shrink-0' : 'max-w-1/2'}`}>
+          <select
+            aria-label="Order"
+            value={values.sort ?? ''}
+            onChange={(event) => onApply(withFilter(values, 'sort', event.target.value))}
+            className={`h-control max-w-full border bg-surface font-semibold text-ink ${isRound ? 'appearance-none rounded-full border-brand-green pr-9 pl-4 text-small' : 'rounded-control border-border px-3 text-body'}`}
+          >
+            {Object.entries(sorts).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          {isRound && (
+            <Icon
+              name="keyboard_arrow_down"
+              size={18}
+              className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
+            />
+          )}
+        </span>
       )}
     </div>
   );

@@ -23,6 +23,7 @@ const cardFields = {
   bike: (d) => ride(d, '', d.address ?? d.locality),
   car: (d) => ({
     ...ride(d, joined(`${d.seats} Seater`, d.ac && 'AC'), DRIVER[d.driver]),
+    seats: d.seats ?? null,
     fuel: d.fuel ?? null,
     gearbox: d.gearbox ?? null,
   }),
