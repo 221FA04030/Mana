@@ -1,5 +1,7 @@
+import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { SampleNotice } from '../../components/SampleNotice.jsx';
+import { Skeleton } from '../../components/Skeleton.jsx';
 import { ClockTower, Clouds, Leaves, SideWave, Town, Wave } from './AuthBackground.jsx';
 import { AuthBranding } from './AuthBranding.jsx';
 
@@ -23,7 +25,9 @@ export function AuthLayout() {
       <div className="auth-form relative z-10 flex flex-1 flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] lg:justify-center lg:pt-16">
         <div className="mx-auto flex w-full max-w-narrow flex-col gap-4 px-6 pt-2">
           <main id="main">
-            <Outlet />
+            <Suspense fallback={<Skeleton className="h-80" />}>
+              <Outlet />
+            </Suspense>
           </main>
           <div className="empty:hidden">
             <SampleNotice />

@@ -30,6 +30,9 @@ const cardFields = {
 };
 const HAS_SQUARE_PHOTO = new Set(['service', 'business']);
 
+/** What no card shows, so lists need not read it. */
+export const NOT_ON_PLACE_CARDS = '-description -menu -reviewNote';
+
 export const toPlaceCard = (d, config) => ({
   id: String(d._id),
   type: d.type,

@@ -1,52 +1,77 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
 import { Navigate } from 'react-router-dom';
 import { Skeleton } from '../components/Skeleton.jsx';
 import { LISTING_TYPES } from '../config/listingTypes.js';
 import { isRental } from '../config/rentals.js';
 import { PLACE_TYPES } from '../config/placeTypes.js';
-import { AboutPage } from '../features/about/AboutPage.jsx';
-import { HelpPage } from '../features/about/HelpPage.jsx';
-import { CommunityPage } from '../features/community/CommunityPage.jsx';
-import { ActivityPage } from '../features/account/ActivityPage.jsx';
-import { EditProfilePage } from '../features/account/EditProfilePage.jsx';
-import { PermissionsPage } from '../features/account/PermissionsPage.jsx';
-import { ProfilePage } from '../features/account/ProfilePage.jsx';
-import { SecurityPage } from '../features/account/SecurityPage.jsx';
 import { AuthLayout } from '../features/auth/AuthLayout.jsx';
-import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage.jsx';
-import { ResetPasswordPage } from '../features/auth/ResetPasswordPage.jsx';
-import { LoginPage } from '../features/auth/LoginPage.jsx';
-import { RegisterPage } from '../features/auth/RegisterPage.jsx';
 import { RequireAuth } from '../features/auth/RequireAuth.jsx';
-import { NewPostPage } from '../features/community/NewPostPage.jsx';
-import { PostPage } from '../features/community/PostPage.jsx';
-import { PhotoCreditsPage } from '../features/credits/PhotoCreditsPage.jsx';
-import { EditEventPage, NewEventPage } from '../features/events/EventFormPage.jsx';
-import { EventPage } from '../features/events/EventPage.jsx';
-import { EventsPage } from '../features/events/EventsPage.jsx';
-import { ExplorePage } from '../features/explore/ExplorePage.jsx';
-import { HomePage } from '../features/home/HomePage.jsx';
-import { HousesPage } from '../features/listings/HousesPage.jsx';
-import { EditListingPage, NewListingPage } from '../features/listings/ListingFormPage.jsx';
-import { ListingPage } from '../features/listings/ListingPage.jsx';
-import { MarketPage } from '../features/listings/MarketPage.jsx';
-import { NewRentalPage, OldRentalPath, RentalsPage } from '../features/listings/RentalsPage.jsx';
-import { NotificationsPage } from '../features/notifications/NotificationsPage.jsx';
-import { EditOfferPage, NewAdPage, NewOfferPage } from '../features/offers/OfferFormPage.jsx';
-import { OfferPage } from '../features/offers/OfferPage.jsx';
-import { AdsPage, OffersPage } from '../features/offers/OffersPage.jsx';
-import { PersonPage } from '../features/people/PersonPage.jsx';
-import { EditPlacePage, NewPlacePage } from '../features/places/PlaceFormPage.jsx';
-import { PlacePage } from '../features/places/PlacePage.jsx';
-import { PlacesPage } from '../features/places/PlacesPage.jsx';
-import { CreatePromotionPage } from '../features/promotions/CreatePromotionPage.jsx';
-import { PromotionsPage } from '../features/promotions/PromotionsPage.jsx';
-import { SearchPage } from '../features/search/SearchPage.jsx';
-import { SubmissionPage } from '../features/submissions/SubmissionPage.jsx';
 import { CrashPage, NotFoundPage } from './ErrorPages.jsx';
 import { Layout } from './Layout.jsx';
+import { lazyPage } from './lazyPage.js';
 
-const AdminApp = lazy(() => import('../features/admin/AdminApp.jsx'));
+/** Each page is a file of its own, loaded when it is first opened (or a little before: see preload.js). */
+const AboutPage = lazyPage(() => import('../features/about/AboutPage.jsx'), 'AboutPage');
+const HelpPage = lazyPage(() => import('../features/about/HelpPage.jsx'), 'HelpPage');
+const CommunityPage = lazyPage(() => import('../features/community/CommunityPage.jsx'), 'CommunityPage');
+const ActivityPage = lazyPage(() => import('../features/account/ActivityPage.jsx'), 'ActivityPage');
+const EditProfilePage = lazyPage(() => import('../features/account/EditProfilePage.jsx'), 'EditProfilePage');
+const PermissionsPage = lazyPage(() => import('../features/account/PermissionsPage.jsx'), 'PermissionsPage');
+const ProfilePage = lazyPage(() => import('../features/account/ProfilePage.jsx'), 'ProfilePage');
+const SecurityPage = lazyPage(() => import('../features/account/SecurityPage.jsx'), 'SecurityPage');
+const ForgotPasswordPage = lazyPage(
+  () => import('../features/auth/ForgotPasswordPage.jsx'),
+  'ForgotPasswordPage',
+);
+const ResetPasswordPage = lazyPage(
+  () => import('../features/auth/ResetPasswordPage.jsx'),
+  'ResetPasswordPage',
+);
+const LoginPage = lazyPage(() => import('../features/auth/LoginPage.jsx'), 'LoginPage');
+const RegisterPage = lazyPage(() => import('../features/auth/RegisterPage.jsx'), 'RegisterPage');
+const NewPostPage = lazyPage(() => import('../features/community/NewPostPage.jsx'), 'NewPostPage');
+const PostPage = lazyPage(() => import('../features/community/PostPage.jsx'), 'PostPage');
+const PhotoCreditsPage = lazyPage(
+  () => import('../features/credits/PhotoCreditsPage.jsx'),
+  'PhotoCreditsPage',
+);
+const EditEventPage = lazyPage(() => import('../features/events/EventFormPage.jsx'), 'EditEventPage');
+const NewEventPage = lazyPage(() => import('../features/events/EventFormPage.jsx'), 'NewEventPage');
+const EventPage = lazyPage(() => import('../features/events/EventPage.jsx'), 'EventPage');
+const EventsPage = lazyPage(() => import('../features/events/EventsPage.jsx'), 'EventsPage');
+const ExplorePage = lazyPage(() => import('../features/explore/ExplorePage.jsx'), 'ExplorePage');
+const HomePage = lazyPage(() => import('../features/home/HomePage.jsx'), 'HomePage');
+const HousesPage = lazyPage(() => import('../features/listings/HousesPage.jsx'), 'HousesPage');
+const EditListingPage = lazyPage(() => import('../features/listings/ListingFormPage.jsx'), 'EditListingPage');
+const NewListingPage = lazyPage(() => import('../features/listings/ListingFormPage.jsx'), 'NewListingPage');
+const ListingPage = lazyPage(() => import('../features/listings/ListingPage.jsx'), 'ListingPage');
+const MarketPage = lazyPage(() => import('../features/listings/MarketPage.jsx'), 'MarketPage');
+const NewRentalPage = lazyPage(() => import('../features/listings/RentalsPage.jsx'), 'NewRentalPage');
+const OldRentalPath = lazyPage(() => import('../features/listings/RentalsPage.jsx'), 'OldRentalPath');
+const RentalsPage = lazyPage(() => import('../features/listings/RentalsPage.jsx'), 'RentalsPage');
+const NotificationsPage = lazyPage(
+  () => import('../features/notifications/NotificationsPage.jsx'),
+  'NotificationsPage',
+);
+const EditOfferPage = lazyPage(() => import('../features/offers/OfferFormPage.jsx'), 'EditOfferPage');
+const NewAdPage = lazyPage(() => import('../features/offers/OfferFormPage.jsx'), 'NewAdPage');
+const NewOfferPage = lazyPage(() => import('../features/offers/OfferFormPage.jsx'), 'NewOfferPage');
+const OfferPage = lazyPage(() => import('../features/offers/OfferPage.jsx'), 'OfferPage');
+const AdsPage = lazyPage(() => import('../features/offers/OffersPage.jsx'), 'AdsPage');
+const OffersPage = lazyPage(() => import('../features/offers/OffersPage.jsx'), 'OffersPage');
+const PersonPage = lazyPage(() => import('../features/people/PersonPage.jsx'), 'PersonPage');
+const EditPlacePage = lazyPage(() => import('../features/places/PlaceFormPage.jsx'), 'EditPlacePage');
+const NewPlacePage = lazyPage(() => import('../features/places/PlaceFormPage.jsx'), 'NewPlacePage');
+const PlacePage = lazyPage(() => import('../features/places/PlacePage.jsx'), 'PlacePage');
+const PlacesPage = lazyPage(() => import('../features/places/PlacesPage.jsx'), 'PlacesPage');
+const CreatePromotionPage = lazyPage(
+  () => import('../features/promotions/CreatePromotionPage.jsx'),
+  'CreatePromotionPage',
+);
+const PromotionsPage = lazyPage(() => import('../features/promotions/PromotionsPage.jsx'), 'PromotionsPage');
+const SearchPage = lazyPage(() => import('../features/search/SearchPage.jsx'), 'SearchPage');
+const SubmissionPage = lazyPage(() => import('../features/submissions/SubmissionPage.jsx'), 'SubmissionPage');
+const AdminApp = lazyPage(() => import('../features/admin/AdminApp.jsx'), 'default');
 const admin = (
   <Suspense fallback={<Skeleton className="h-dvh" />}>
     <AdminApp />

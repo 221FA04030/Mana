@@ -25,8 +25,9 @@ const postSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
-postSchema.index({ status: 1, locality: 1, createdAt: -1 });
-postSchema.index({ status: 1, createdAt: -1 });
+// Lists sort by createdAt, then _id. With both in the index MongoDB reads one page, not every match.
+postSchema.index({ status: 1, locality: 1, createdAt: -1, _id: -1 });
+postSchema.index({ status: 1, createdAt: -1, _id: -1 });
 postSchema.index({ authorId: 1, createdAt: -1 });
 
 postSchema.index({ createdAt: -1 });

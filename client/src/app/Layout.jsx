@@ -1,8 +1,9 @@
-import { useLayoutEffect } from 'react';
+import { Suspense, useLayoutEffect } from 'react';
 import { Outlet, useLocation, useMatches, useNavigationType } from 'react-router-dom';
 import { BottomNav } from '../components/BottomNav.jsx';
 import { Header } from '../components/Header.jsx';
 import { SampleNotice } from '../components/SampleNotice.jsx';
+import { Skeleton } from '../components/Skeleton.jsx';
 
 /** How far down each page of this visit was left, by its place in the history. */
 const leftAt = new Map();
@@ -30,6 +31,14 @@ function useScroll() {
  */
 const useTop = () => useMatches().findLast(({ handle }) => handle?.top)?.handle.top ?? 'page';
 
+/** Only for the first page of a visit: after that the page before stays until the next one is here. */
+const PageLoading = () => (
+  <div className="flex flex-col gap-4 px-4 pt-3">
+    <Skeleton className="aspect-hero md:aspect-hero-wide" />
+    <Skeleton />
+  </div>
+);
+
 export function Layout() {
   useScroll();
   const top = useTop();
@@ -48,16 +57,18 @@ export function Layout() {
         tabIndex={-1}
         className={`mx-auto w-full max-w-page flex-1 pb-bar outline-none ${hasHeader ? 'lg:pb-12' : ''} ${top === 'page' ? 'pt-[env(safe-area-inset-top)]' : ''}`}
       >
-        {top === 'bleed' ? (
-          <Outlet />
-        ) : (
-          <div className="pt-3">
-            <div className="px-4 pb-4 empty:hidden">
-              <SampleNotice />
-            </div>
+        <Suspense fallback={<PageLoading />}>
+          {top === 'bleed' ? (
             <Outlet />
-          </div>
-        )}
+          ) : (
+            <div className="pt-3">
+              <div className="px-4 pb-4 empty:hidden">
+                <SampleNotice />
+              </div>
+              <Outlet />
+            </div>
+          )}
+        </Suspense>
       </main>
       <BottomNav isOnDesktop={!hasHeader} />
     </div>

@@ -45,8 +45,9 @@ const placeSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
-placeSchema.index({ status: 1, type: 1, locality: 1, createdAt: -1 });
-placeSchema.index({ status: 1, type: 1, createdAt: -1 });
+// Lists sort by createdAt, then _id. With both in the index MongoDB reads one page, not every match.
+placeSchema.index({ status: 1, type: 1, locality: 1, createdAt: -1, _id: -1 });
+placeSchema.index({ status: 1, type: 1, createdAt: -1, _id: -1 });
 placeSchema.index({ status: 1, updatedAt: 1 }); // the review queue
 placeSchema.index({ ownerId: 1, createdAt: -1 });
 

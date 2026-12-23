@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { Author } from '../../components/Author.jsx';
 import { Badge } from '../../components/Badge.jsx';
@@ -9,8 +10,8 @@ import { TOPICS } from '../../config/topics.js';
 import { joinParts, timeAgo } from '../../lib/format.js';
 import { LikeButton } from './LikeButton.jsx';
 
-/** `isFeed` is for Community: the words come before the photo, and the place has a line of its own. */
-export function FeedPost({ post, isFeed = false }) {
+/** Drawn again only when its post changes, so "Show more" leaves the posts already there alone. `isFeed` is for Community: the words come before the photo, and the place has a line of its own. */
+export const FeedPost = memo(function FeedPost({ post, isFeed = false }) {
   const to = `/posts/${post.id}`;
   return (
     <article className={`flex h-full flex-col overflow-hidden ${cardClass}`}>
@@ -63,4 +64,4 @@ export function FeedPost({ post, isFeed = false }) {
       </div>
     </article>
   );
-}
+});

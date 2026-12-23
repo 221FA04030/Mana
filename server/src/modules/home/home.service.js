@@ -1,11 +1,11 @@
 import { REVIEW } from '../../db/fields.js';
 import { moduleOf } from '../access/permissions.js';
 import { Event } from '../events/event.model.js';
-import { toEventCard } from '../events/event.view.js';
+import { NOT_ON_EVENT_CARDS, toEventCard } from '../events/event.view.js';
 import { Listing } from '../listings/listing.model.js';
-import { toListingCard } from '../listings/listing.view.js';
+import { NOT_ON_LISTING_CARDS, toListingCard } from '../listings/listing.view.js';
 import { Place } from '../places/place.model.js';
-import { toPlaceCard } from '../places/place.view.js';
+import { NOT_ON_PLACE_CARDS, toPlaceCard } from '../places/place.view.js';
 import { Post } from '../posts/post.model.js';
 import { toPostCard } from '../posts/post.view.js';
 import { likedIds } from '../posts/posts.service.js';
@@ -14,18 +14,17 @@ import { runningPromotions } from '../promotions/promotions.service.js';
 const NEWEST = { createdAt: -1 };
 
 /** The newest matches from one locality first, then from everywhere else until the limit. */
-async function nearFirst(Model, filter, limit, locality) {
-  if (!locality) return Model.find(filter).sort(NEWEST).limit(limit).lean();
-  const near = await Model.find({ ...filter, locality })
-    .sort(NEWEST)
-    .limit(limit)
-    .lean();
-  if (near.length === limit) return near;
-  const rest = await Model.find({ ...filter, locality: { $ne: locality } })
-    .sort(NEWEST)
-    .limit(limit - near.length)
-    .lean();
-  return [...near, ...rest];
+async function nearFirst(Model, filter, limit, locality, fields = '') {
+  const newest = (where) =>
+    Model.find({ ...filter, ...where })
+      .select(fields)
+      .sort(NEWEST)
+      .limit(limit)
+      .lean();
+  if (!locality) return newest();
+  // Asked for together: waiting to see how many are near would be a second trip to the database.
+  const [near, rest] = await Promise.all([newest({ locality }), newest({ locality: { $ne: locality } })]);
+  return [...near, ...rest].slice(0, limit);
 }
 
 /** Everything Home shows, in one answer. Only published, approved and current content. */
@@ -33,10 +32,12 @@ export async function getHome({ locality }, viewer, config, { isShown = () => tr
   /** Nothing of a feature that is switched off. */
   const ifShown = (module, find) => (isShown(module) ? find() : []);
   const listings = (type, limit) =>
-    ifShown(moduleOf('listing', type), () => nearFirst(Listing, { status: 'active', type }, limit, locality));
+    ifShown(moduleOf('listing', type), () =>
+      nearFirst(Listing, { status: 'active', type }, limit, locality, NOT_ON_LISTING_CARDS),
+    );
   const places = (type, limit) =>
     ifShown(moduleOf('place', type), () =>
-      nearFirst(Place, { status: REVIEW.APPROVED, type }, limit, locality),
+      nearFirst(Place, { status: REVIEW.APPROVED, type }, limit, locality, NOT_ON_PLACE_CARDS),
     );
 
   const [
@@ -65,6 +66,7 @@ export async function getHome({ locality }, viewer, config, { isShown = () => tr
     places('hotel', 5),
     ifShown('events', () =>
       Event.find({ status: REVIEW.APPROVED, endsAt: { $gt: now } })
+        .select(NOT_ON_EVENT_CARDS)
         .sort({ startsAt: 1 })
         .limit(5)
         .lean(),

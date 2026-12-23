@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { TILE_CLASSES } from '../config/modules.js';
+import { photoSrcSet } from '../lib/photoSrcSet.js';
 import { Icon } from './Icon.jsx';
 
 /** A photo in a fixed frame. With no photo, or one that fails to load, the frame shows an icon. */
@@ -15,11 +16,15 @@ export function Photo({ src, alt = '', icon, iconSize = 32, tile = 'gray', class
       </span>
     );
   }
+  const srcSet = photoSrcSet(src);
   return (
     <img
-      src={src}
       alt={alt}
       loading={isMain ? 'eager' : 'lazy'}
+      // "auto" is the width it is really shown at. Browsers that do not know it take the full size, as before.
+      sizes={srcSet && (isMain ? '100vw' : 'auto, 100vw')}
+      srcSet={srcSet}
+      src={src}
       fetchPriority={isMain ? 'high' : undefined}
       decoding="async"
       onError={() => setFailedSrc(src)}

@@ -3,7 +3,7 @@ import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
 import { endOfDayInTenali } from '../../utils/tenaliTime.js';
 import { reviewedContent } from '../review/review.service.js';
 import { Event } from './event.model.js';
-import { toEvent, toEventCard } from './event.view.js';
+import { NOT_ON_EVENT_CARDS, toEvent, toEventCard } from './event.view.js';
 
 const SOONEST = { startsAt: 1, _id: 1 };
 /** How many days after today each choice reaches. */
@@ -28,6 +28,6 @@ export const events = {
     if (when) filter.startsAt = { $lte: endOfDayInTenali(now, DAYS_AHEAD[when]) };
     if (category) filter.category = category;
     if (price === 'free') filter.price = 0;
-    return content.cards(Event.find(filter).sort(SOONEST), page, config);
+    return content.cards(Event.find(filter).select(NOT_ON_EVENT_CARDS).sort(SOONEST), page, config);
   },
 };

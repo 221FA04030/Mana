@@ -8,7 +8,7 @@ import { forgetContent } from '../content/forget.js';
 import { isSavedBy } from '../favourites/favourite.model.js';
 import { deletePhotos, ownsPhoto } from '../uploads/cloudinary.js';
 import { Listing } from './listing.model.js';
-import { toListing, toListingCard } from './listing.view.js';
+import { NOT_ON_LISTING_CARDS, toListing, toListingCard } from './listing.view.js';
 import { rentalTypesOn } from './rentals.service.js';
 import { isRental, PRICE_FOR } from './rentals.js';
 
@@ -53,7 +53,7 @@ export async function listListings(query, config, settings) {
     SORTS[query.sort](PRICE_FOR[query.duration]),
   );
   const [page, total] = await Promise.all([
-    getPage(found.populate(SELLER), query.page),
+    getPage(found.select(NOT_ON_LISTING_CARDS).populate(SELLER), query.page),
     query.group || isRental(query.type) ? Listing.countDocuments(filter, { strictQuery: false }) : undefined,
   ]);
   const { data, meta } = cards(page, config);

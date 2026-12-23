@@ -2,7 +2,7 @@ import { REVIEW } from '../../db/fields.js';
 import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
 import { reviewedContent } from '../review/review.service.js';
 import { Place } from './place.model.js';
-import { toPlace, toPlaceCard } from './place.view.js';
+import { NOT_ON_PLACE_CARDS, toPlace, toPlaceCard } from './place.view.js';
 
 const NEWEST = { createdAt: -1, _id: -1 };
 const SORTS = {
@@ -46,7 +46,7 @@ export const places = {
       ...(maxPrice !== undefined && { $lte: maxPrice }),
     };
     if (Object.keys(price).length) filter.priceFrom = price;
-    return content.cards(Place.find(filter).sort(SORTS[sort]), page, config);
+    return content.cards(Place.find(filter).select(NOT_ON_PLACE_CARDS).sort(SORTS[sort]), page, config);
   },
 
   /** The kinds approved places of a type really have, most common first: [{ name, count }]. */

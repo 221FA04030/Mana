@@ -1,5 +1,8 @@
 import { largePhotos, photoUrl } from '../uploads/cloudinary.js';
 
+/** What no card shows, so lists need not read it. */
+export const NOT_ON_EVENT_CARDS = '-description -registrationUrl -reviewNote';
+
 export const toEventCard = (d, config) => ({
   id: String(d._id),
   name: d.name,

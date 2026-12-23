@@ -38,6 +38,9 @@ const cardFields = {
   }),
 };
 
+/** What no card shows, so lists need not read it. */
+export const NOT_ON_LISTING_CARDS = '-description -terms -reviewNote';
+
 export const toListingCard = (d, config) => ({
   id: String(d._id),
   type: d.type,

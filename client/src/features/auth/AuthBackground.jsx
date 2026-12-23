@@ -1,5 +1,6 @@
 import town from '../../assets/auth/bottom-city.svg';
 import tower from '../../assets/auth/clock-tower-1500.webp';
+import towerSmall from '../../assets/auth/clock-tower-1080.webp';
 import towerWide from '../../assets/auth/clock-tower-3000.webp';
 import cloud from '../../assets/auth/cloud.svg';
 import leaves from '../../assets/auth/leaves-top.svg';
@@ -28,6 +29,8 @@ export const ClockTower = () => (
     <source media="(min-width: 48rem)" srcSet={towerWide} width="3000" height="700" />
     <img
       src={tower}
+      srcSet={`${towerSmall} 1080w, ${tower} 1500w`}
+      sizes="100vw"
       alt=""
       width="1500"
       height="700"

@@ -1,4 +1,5 @@
-const TIMEOUT_MS = 20_000;
+/** The server may have to wake up first, which takes it 20 to 30 seconds. */
+const TIMEOUT_MS = 40_000;
 
 export class ApiError extends Error {
   constructor(message, status, details = [], code) {
