@@ -10,7 +10,6 @@ import { WIDE_GRID } from '../../components/surfaces.js';
 import { useFilters } from '../../lib/useFilters.js';
 import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { LeafyTop } from '../providers/ProviderBackdrop.jsx';
 import { PromotionTabs } from '../promotions/PromotionTabs.jsx';
 import { PromotionCard } from './PromotionCard.jsx';
 
@@ -20,18 +19,16 @@ function PromotionList({ placement, photo, about, name, title = name, heading, n
   const list = usePages(['promotions'], '/promotions', { ...placement, ...words });
   return (
     <Page>
-      <LeafyTop />
       <FeatureHead photo={photo} title={name} about={about} />
-      <PromotionTabs />
       <Filters
         noun={noun}
         values={words}
         onApply={setWords}
         isWordsOnly
         isRound
-        isStacked
         action={<PostButton to={to}>{add}</PostButton>}
       />
+      <PromotionTabs />
       <ListHead title={words.q ? `Matching ${noun}` : heading} />
       <PagedList
         pages={list}

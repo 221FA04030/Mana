@@ -1,7 +1,6 @@
 import { Badge } from '../../components/Badge.jsx';
-import { PosterCard } from '../../components/PosterCard.jsx';
 import { Rating } from '../../components/Rating.jsx';
-import { CardFact, CardPrice, RowCard } from '../../components/RowCard.jsx';
+import { CardFact, RowCard } from '../../components/RowCard.jsx';
 import { AMENITIES, PLACE_TYPES } from '../../config/placeTypes.js';
 import { formatPrice } from '../../lib/format.js';
 import { ProviderCard } from '../providers/ProviderCard.jsx';
@@ -15,77 +14,54 @@ function Food({ item }) {
   const where = parts.pop();
   return (
     <>
-      {parts.length > 0 && <CardFact icon="star">Known for {parts.join(', ')}</CardFact>}
+      {parts.length > 0 && <CardFact icon="restaurant">{parts.join(', ')}</CardFact>}
       {where && <CardFact icon="location_on">{where}</CardFact>}
       {item.hours && <CardFact icon="schedule">{item.hours}</CardFact>}
     </>
   );
 }
 
-const Hotel = ({ item }) => {
-  const known = (item.amenities ?? []).filter((key) => AMENITIES[key]);
-  return (
-    <>
-      {item.address && <CardFact icon="location_on">{item.address}</CardFact>}
-      {known.length > 0 && (
-        <ul aria-label="What it has" className="flex flex-wrap gap-1 pt-0.5">
-          {known.slice(0, 3).map((key) => (
-            <li key={key} className="flex">
-              <Badge tone="green">{AMENITIES[key].label}</Badge>
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
-  );
-};
+const Address = ({ item }) => item.address && <CardFact icon="location_on">{item.address}</CardFact>;
 
-/** A place in its feature's list: food and rooms under a wide photo with their prices, a shop beside its own. */
+const FACTS = { 'street-food': Food, restaurant: Food, hotel: Address, business: Address };
+
+/** A place in its feature's list: somewhere to eat, stay or shop. A worker to call has a card of their own. */
 export function PlaceListCard({ item, savedIds }) {
   if (item.type === 'service') return <ProviderCard item={item} />;
   const type = PLACE_TYPES[item.type];
-  const shared = {
-    to: `/places/${item.id}`,
-    kind: 'place',
-    item,
-    savedIds,
-    icon: type.icon,
-    open: 'View Details',
-  };
-  if (item.type === 'business') {
-    return (
-      <RowCard
-        {...shared}
-        eyebrow={item.category && <Badge tone="green">{item.category}</Badge>}
-        aside={
-          item.rating && (
-            <span className="text-small">
-              <Rating value={item.rating} />
-            </span>
-          )
-        }
-      >
-        {item.address && <CardFact icon="location_on">{item.address}</CardFact>}
-      </RowCard>
-    );
-  }
-  const cost = costOf(item);
+  const Facts = FACTS[item.type];
   const label = item.label ?? item.category;
-  const Facts = item.type === 'hotel' ? Hotel : Food;
+  const badges = [
+    label,
+    ...(item.amenities ?? [])
+      .filter((key) => AMENITIES[key])
+      .slice(0, 2)
+      .map((key) => AMENITIES[key].label),
+  ].filter(Boolean);
   return (
-    <PosterCard
-      {...shared}
-      corner={label && <Badge tone="leaf">{label}</Badge>}
+    <RowCard
+      to={`/places/${item.id}`}
+      kind="place"
+      item={item}
+      savedIds={savedIds}
+      icon={type.icon}
+      price={costOf(item)}
+      per={type.price}
       foot={
-        item.rating && (
-          <span className="rounded-full bg-surface px-2.5 py-1 text-small leading-none shadow-card">
-            <Rating value={item.rating} />
-          </span>
-        )
+        badges.length > 0 &&
+        badges.map((name) => (
+          <Badge key={name} tone="green">
+            {name}
+          </Badge>
+        ))
       }
-      aside={cost && <CardPrice per={type.price}>{cost}</CardPrice>}
     >
+      {item.rating && (
+        <p className="flex text-small">
+          <Rating value={item.rating} />
+        </p>
+      )}
       <Facts item={item} />
-    </PosterCard>
+    </RowCard>
   );
 }

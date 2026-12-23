@@ -84,9 +84,8 @@ Rentals (`/rentals`, drawn from `vehicle_rental_refrence.png`) has `RentalHero` 
 search and order, and `forest-mid` for what is chosen are for this page. Only free vehicles show unless the Availability
 filter asks for booked ones, and a card shows only facts its owner gave.
 
-Every other feature follows House Rentals, drawn from `home_rental_refrence.png`. A list is `LeafyTop`, `FeatureHead`, an
-`isStacked` search, `pill` chips, then `PosterCard` (homes, food, rooms, events) or `RowCard` where the photos are small and
-square (shops, offers); people to call have `ProviderCard` (`local_service_card_reference.png`). An item's page is `PageTop`
+Every other feature's list follows Buy & Sell: `FeatureHead`, an `isRound` search with the page's main button always beside it
+in the same row, `compact` chips, a round order, then `RowCard`, its photo on the left under the heart; people to call have `ProviderCard` (`local_service_card_reference.png`). An item's page is `PageTop`
 with `ItemActions`, a `hasDots` gallery and the cards of `DetailCards`: `Highlights`, `MapCard`, `FactGrid`, `IconGrid`.
 These cards are `panelClass`. What nobody gave is left out: owners of homes are not asked for bathrooms, area or amenities,
 and opening hours are free text, so no card says open or closed.

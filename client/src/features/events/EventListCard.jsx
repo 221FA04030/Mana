@@ -1,29 +1,34 @@
 import { Badge } from '../../components/Badge.jsx';
-import { PosterCard } from '../../components/PosterCard.jsx';
-import { CardFact } from '../../components/RowCard.jsx';
+import { CardFact, RowCard } from '../../components/RowCard.jsx';
 import { EVENT_CATEGORIES } from '../../config/events.js';
 import { formatEventSpan, formatPrice, joinParts } from '../../lib/format.js';
 import { DateBlock } from '../home/components/cards.jsx';
 
-/** An event in the list, under its banner: its day, what kind it is, when, where and what it costs to get in. */
+/** An event in the list: its day on its photo, what it costs to get in, when, where and what kind it is. */
 export function EventListCard({ item, savedIds }) {
-  const entry = item.price === 0 ? 'Free entry' : item.price && `${formatPrice(item.price)} entry`;
   const isOn = new Date(item.startsAt) <= new Date() && new Date(item.endsAt) > new Date();
+  const kind = EVENT_CATEGORIES[item.category];
   return (
-    <PosterCard
+    <RowCard
       to={`/events/${item.id}`}
       kind="event"
       item={item}
       savedIds={savedIds}
       icon="celebration"
       corner={<DateBlock iso={item.startsAt} />}
-      foot={isOn && <Badge tone="solid">On now</Badge>}
-      eyebrow={EVENT_CATEGORIES[item.category]}
-      open="View Event"
-      aside={entry && <Badge tone="green">{entry}</Badge>}
+      price={item.price === 0 ? 'Free' : item.price && formatPrice(item.price)}
+      per="entry"
+      foot={
+        (isOn || kind) && (
+          <>
+            {isOn && <Badge tone="solid">On now</Badge>}
+            {kind && <Badge tone="green">{kind}</Badge>}
+          </>
+        )
+      }
     >
-      <CardFact icon="schedule">{formatEventSpan(item.startsAt, item.endsAt)}</CardFact>
+      <p className="text-small text-ink-muted">{formatEventSpan(item.startsAt, item.endsAt)}</p>
       <CardFact icon="location_on">{joinParts(item.venue, item.locality)}</CardFact>
-    </PosterCard>
+    </RowCard>
   );
 }

@@ -41,7 +41,7 @@ export const ProviderBackdrop = () => (
   </div>
 );
 
-/** The top of every feature's list and of its items' pages: the same leaves in its corners, on a green that fades into the page. */
+/** The top of the pages of single homes, places, events and offers: the same leaves in its corners, on a green that fades into the page. */
 export const LeafyTop = () => (
   <div
     aria-hidden="true"

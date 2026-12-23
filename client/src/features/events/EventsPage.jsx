@@ -5,17 +5,16 @@ import { Filters, ListHead } from '../../components/Filters.jsx';
 import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { PickRail } from '../../components/PickRail.jsx';
-import { PosterCardSkeleton } from '../../components/PosterCard.jsx';
+import { RowCardSkeleton } from '../../components/RowCard.jsx';
 import { PostButton } from '../../components/PostButton.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
-import { CARD_GRID } from '../../components/surfaces.js';
+import { WIDE_GRID } from '../../components/surfaces.js';
 import { EVENT_CATEGORIES, EVENTS } from '../../config/events.js';
 import { useFilters, withFilter } from '../../lib/useFilters.js';
 import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { EventCard } from '../home/components/cards.jsx';
 import { useSavedIds } from '../listings/useSavedIds.js';
-import { LeafyTop } from '../providers/ProviderBackdrop.jsx';
 import { PromotionTabs } from '../promotions/PromotionTabs.jsx';
 import { EventListCard } from './EventListCard.jsx';
 
@@ -30,9 +29,7 @@ export function EventsPage() {
   const pick = (name) => (value) => apply(withFilter(values, name, value));
   return (
     <Page>
-      <LeafyTop />
       <FeatureHead photo="kuchipudi" title="Events" about="Festivals, music, camps and get-togethers" />
-      <PromotionTabs />
       <Filters
         noun="events"
         filters={EVENTS.filters}
@@ -42,13 +39,13 @@ export function EventsPage() {
         isSheet
         placeholder="Search events, venues…"
         isRound
-        isStacked
         action={<PostButton to="/events/new">Add Event</PostButton>}
       />
-      <Chips label="When" options={DAYS} value={values.when} onPick={pick('when')} />
+      <PromotionTabs />
+      <Chips look="compact" label="When" options={DAYS} value={values.when} onPick={pick('when')} />
       <Chips
         label="Kinds of event"
-        look="soft"
+        look="compact"
         options={toChips(EVENT_CATEGORIES, EVENTS.icons)}
         value={values.category}
         onPick={pick('category')}
@@ -67,8 +64,8 @@ export function EventsPage() {
       <ListHead title={EVENT_CATEGORIES[values.category] ?? 'Upcoming events'} />
       <PagedList
         pages={events}
-        className={CARD_GRID}
-        Skeleton={PosterCardSkeleton}
+        className={WIDE_GRID}
+        Skeleton={RowCardSkeleton}
         errorTitle="Events didn't load"
         empty={
           <StateCard

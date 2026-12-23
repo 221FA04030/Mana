@@ -6,14 +6,13 @@ import { Filters, ListHead, PRICE_SORTS } from '../../components/Filters.jsx';
 import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { PostButton } from '../../components/PostButton.jsx';
-import { PosterCardSkeleton } from '../../components/PosterCard.jsx';
+import { RowCardSkeleton } from '../../components/RowCard.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
-import { CARD_GRID } from '../../components/surfaces.js';
+import { WIDE_GRID } from '../../components/surfaces.js';
 import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { useFilters, withFilter } from '../../lib/useFilters.js';
 import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { LeafyTop } from '../providers/ProviderBackdrop.jsx';
 import { HomeCard } from './HomeCard.jsx';
 import { useSavedIds } from './useSavedIds.js';
 
@@ -32,7 +31,6 @@ export function HousesPage() {
 
   return (
     <Page>
-      <LeafyTop />
       <FeatureHead picture={house} title={type.title} about={type.about} />
       <Filters
         noun={type.noun}
@@ -44,11 +42,11 @@ export function HousesPage() {
         hasPrices
         isSheet
         isRound
-        isStacked
         action={<PostButton to={NEW_HOME}>{type.add}</PostButton>}
       />
       <Chips
         label={chips.label}
+        look="compact"
         options={toChips(chips.options, chips.icons)}
         value={values[chips.name]}
         onPick={(value) => apply(withFilter(values, chips.name, value))}
@@ -62,8 +60,8 @@ export function HousesPage() {
       />
       <PagedList
         pages={listings}
-        className={CARD_GRID}
-        Skeleton={PosterCardSkeleton}
+        className={WIDE_GRID}
+        Skeleton={RowCardSkeleton}
         errorTitle="Listings didn't load"
         empty={
           <StateCard
