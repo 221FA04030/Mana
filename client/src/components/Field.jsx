@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { Icon } from './Icon.jsx';
 import { Notice } from './Notice.jsx';
 
 const boxClass =
@@ -41,24 +42,55 @@ export const Field = ({ label, error, hint, size, ...input }) => (
   </LabelledControl>
 );
 
-export const TextArea = ({ label, error, hint, ...input }) => (
+/** `icon` stands at the start of the first line. `count` is how much is written: it shows against `maxLength`. */
+export const TextArea = ({ label, error, hint, icon, count, ...input }) => (
   <LabelledControl label={label} error={error} hint={hint}>
-    {(props) => <textarea rows={4} {...props} className={`py-2.5 ${boxClass}`} {...input} />}
+    {(props) => (
+      <span className="relative block">
+        {icon && <Icon name={icon} size={20} className="absolute top-3 left-3 text-brand-green" />}
+        <textarea
+          rows={4}
+          {...props}
+          className={`block py-2.5 ${boxClass} ${icon ? 'pl-10' : ''} ${count === undefined ? '' : 'pb-8'}`}
+          {...input}
+        />
+        {count !== undefined && (
+          <span className="pointer-events-none absolute right-3 bottom-2 rounded-full bg-surface px-1 text-small text-ink-muted tabular-nums">
+            {count}/{input.maxLength}
+          </span>
+        )}
+      </span>
+    )}
   </LabelledControl>
 );
 
-/** A labelled choice. `options` is { value: 'Label' }. */
-export const Select = ({ label, options, error, hint, ...select }) => (
+/** A labelled choice. `options` is { value: 'Label' }. With an `icon` it has its own arrow to match. */
+export const Select = ({ label, options, error, hint, icon, ...select }) => (
   <LabelledControl label={label} error={error} hint={hint}>
-    {(props) => (
-      <select {...props} {...select}>
-        {Object.entries(options).map(([value, text]) => (
-          <option key={value} value={value}>
-            {text}
-          </option>
-        ))}
-      </select>
-    )}
+    {({ className, ...props }) => {
+      const control = (
+        <select
+          {...props}
+          className={`${className} ${icon ? 'appearance-none pr-10 pl-10' : ''}`}
+          {...select}
+        >
+          {Object.entries(options).map(([value, text]) => (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          ))}
+        </select>
+      );
+      if (!icon) return control;
+      const mark = 'pointer-events-none absolute top-1/2 -translate-y-1/2 text-brand-green';
+      return (
+        <span className="relative block">
+          <Icon name={icon} size={20} className={`${mark} left-3`} />
+          {control}
+          <Icon name="keyboard_arrow_down" size={22} className={`${mark} right-3`} />
+        </span>
+      );
+    }}
   </LabelledControl>
 );
 
