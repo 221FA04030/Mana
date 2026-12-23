@@ -7,11 +7,14 @@ const NARROW = 'w-44 md:w-56';
 const WIDE = 'w-64 md:w-72';
 const ofType = (list, type) => list.filter((item) => item.type === type);
 const listing = (item) => <ListingCard item={item} />;
-const placeLink = (Card) => (item) => (
-  <CardLink to={`/places/${item.id}`}>
-    <Card item={item} />
-  </CardLink>
-);
+const placeLink = (Card) =>
+  function placeCard(item) {
+    return (
+      <CardLink to={`/places/${item.id}`}>
+        <Card item={item} />
+      </CardLink>
+    );
+  };
 
 /**
  * Home's categories, in order. `modules` are the API's names for what a section shows: it goes when an administrator
