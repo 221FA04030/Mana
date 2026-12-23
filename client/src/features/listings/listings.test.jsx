@@ -162,7 +162,7 @@ describe('the listing form', () => {
   });
 
   it('shows each problem next to its field', async () => {
-    const { user } = openApp('/listings/new?type=product', {
+    const { user } = openApp('/listings/new?type=house', {
       ...signedIn,
       'POST /listings': [
         400,
@@ -171,14 +171,14 @@ describe('the listing form', () => {
     });
     await user.click(await screen.findByRole('button', { name: 'Publish' }));
     expect(await screen.findByText('Enter a price')).toBeInTheDocument();
-    expect(screen.getByLabelText('Price (₹)')).toBeInvalid();
+    expect(screen.getByLabelText('Rent per month (₹)')).toBeInvalid();
   });
 
   it('fills in the current values when editing', async () => {
     openApp('/listings/m1/edit', detail({ isMine: true, phone: '+919876543210' }));
-    expect(await screen.findByLabelText('Title')).toHaveValue('Teak table');
-    expect(screen.getByLabelText('Condition')).toHaveValue('good');
-    expect(screen.getByLabelText('Your phone number')).toHaveValue('+919876543210');
+    expect(await screen.findByLabelText(/^Listing Title/)).toHaveValue('Teak table');
+    expect(screen.getByLabelText('Good')).toBeChecked();
+    expect(screen.getByLabelText(/^Your phone number/)).toHaveValue('+919876543210');
   });
 
   it('does not open for someone else', async () => {

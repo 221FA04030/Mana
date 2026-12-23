@@ -345,15 +345,29 @@ async function checkPostsAndListings(browser) {
   check('the author hears about a like and a comment', true);
 
   await seller.goto(`${URL_}/listings/new?type=product`, { waitUntil: 'networkidle0' });
-  await press(seller, 'Publish');
+  /** The form ignores a press just after a step has changed, so a double tap cannot send it. */
+  const next = async (name) => {
+    await new Promise((done) => setTimeout(done, 600));
+    await press(seller, name);
+  };
+  await next('Next: Item Details');
   await see(seller, 'Give it a title');
   check('the form points at what is missing', true);
   await seller.screenshot({ path: `${OUT}listing-form.png`, fullPage: true });
   await seller.type('input[name="title"]', 'Rosewood chair');
   await seller.type('input[name="price"]', '1200');
+  await seller.select('select[name="category"]', 'furniture');
+  await next('Next: Item Details');
+  await seller.$eval('input[name="condition"][value="good"]', (radio) => radio.click());
+  await next('Next: Location');
   await seller.select('select[name="locality"]', 'Morrispet');
+  await next('Next: Photos');
   await seller.type('input[name="phone"]', '98765 43210');
-  await press(seller, 'Publish');
+  await next('Submit for review');
+  await see(seller, 'Your item is submitted!');
+  await seller.goto(seller.url().replace('/submissions/listing/', '/listings/'), {
+    waitUntil: 'networkidle0',
+  });
   await see(seller, 'This is your listing');
 
   await buyer.goto(`${URL_}/marketplace?q=rosewood`, { waitUntil: 'networkidle0' });

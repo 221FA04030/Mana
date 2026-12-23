@@ -75,7 +75,8 @@ const nameOf = ({ filters }, name, value) => {
 /**
  * Search within one list, and its other filters in a dialog. What is chosen shows below, each part with its own
  * way off. `values` come from the address, so a filtered list can be shared and Back undoes a filter. `hidden`
- * names what the page shows as chips or an order of its own. `isRound` gives the search box round ends.
+ * names what the page shows as chips or an order of its own. With an `action`, a page's
+ * main button stands beside the search and the filters open from inside the box. `isRound` gives the search box round ends.
  */
 export function Filters({
   noun,
@@ -88,6 +89,7 @@ export function Filters({
   placeholder = `Search ${noun}`,
   isSheet = false,
   isRound = false,
+  action,
 }) {
   const [isOpen, setOpen] = useState(false);
   const { q, ...rest } = values;
@@ -119,10 +121,22 @@ export function Filters({
             defaultValue={q}
             aria-label={`Search ${noun}`}
             placeholder={placeholder}
-            className={`${isRound ? inputClass.replace('rounded-control', 'rounded-full') : inputClass} pl-11 text-ellipsis shadow-card placeholder:text-ink-muted`}
+            className={`${isRound ? inputClass.replace('rounded-control', 'rounded-full') : inputClass} pl-11 ${action ? 'pr-11' : ''} text-ellipsis shadow-card placeholder:text-ink-muted`}
           />
+          {action && (
+            <button
+              type="button"
+              aria-label="Filters"
+              aria-haspopup="dialog"
+              onClick={() => setOpen(true)}
+              className={`absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-full ${chosen.length ? 'text-brand-green' : 'text-ink-muted hover:text-brand-green'}`}
+            >
+              <Icon name="tune" size={20} />
+            </button>
+          )}
         </form>
-        {!isWordsOnly && (
+        {action}
+        {!isWordsOnly && !action && (
           <Button
             onClick={() => setOpen(true)}
             aria-haspopup="dialog"

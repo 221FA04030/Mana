@@ -24,16 +24,7 @@ const place = 'main a[href^="/places/"]:not([href*="new"])';
 const LOW = ['Price: low to high', 'priceOf'];
 const FEATURES = [
   ['community', '/community', 'Community', null, 'Questions', null, null, 'main a[href^="/posts/"]'],
-  [
-    'buy-sell',
-    '/marketplace',
-    'Buy & Sell in Tenali',
-    'sofa',
-    'Furniture',
-    ['Condition', 'Good'],
-    LOW,
-    listing,
-  ],
+  ['buy-sell', '/marketplace', 'Buy & Sell', 'sofa', 'Furniture', ['Condition', 'Good'], LOW, listing],
   ['bikes', '/rentals?type=bike', 'Bike & Car Rentals', 'pulsar', 'Scooter', ['Brand', 'TVS'], LOW, listing],
   ['cars', '/rentals?type=car', 'Bike & Car Rentals', 'innova', 'SUV', ['Seats', '5 or more'], LOW, listing],
   ['houses', '/houses', 'House Rentals', 'balcony', 'House', ['Bedrooms', '3 or more'], LOW, listing],

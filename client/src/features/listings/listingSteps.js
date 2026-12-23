@@ -1,5 +1,5 @@
-/** The four steps, with the API's fields each one asks for. */
-export const STEPS = [
+/** The steps of each form, with the API's fields each one asks for. */
+export const RENTAL_STEPS = [
   { label: 'Basic Details', next: 'Next: Vehicle Info', fields: ['title', 'price', 'available'] },
   {
     label: 'Vehicle Info',
@@ -14,6 +14,12 @@ export const STEPS = [
     next: 'Next: Photos',
     fields: ['terms', 'locality', 'address', 'description'],
   },
+  { label: 'Photos & Contact', fields: ['photoIds', 'phone'] },
+];
+export const ITEM_STEPS = [
+  { label: 'Basic Details', next: 'Next: Item Details', fields: ['title', 'price', 'category'] },
+  { label: 'Item Details', next: 'Next: Location', fields: ['condition', 'description'] },
+  { label: 'Location', next: 'Next: Photos', fields: ['locality', 'address'] },
   { label: 'Photos & Contact', fields: ['photoIds', 'phone'] },
 ];
 
@@ -37,13 +43,15 @@ const WHEN_NEW = {
   kind: 'Choose the type',
   fuel: 'Choose the fuel',
   gearbox: 'Choose the transmission',
+  category: 'Choose a category',
+  condition: 'Choose the condition',
 };
 
-/** What is wrong in one step, as { field: message }. `form.elements` says which questions this vehicle has. */
-export function problemsIn(step, form, isNew) {
+/** What is wrong in one step, as { field: message }. `form.elements` says which questions there are. */
+export function problemsIn({ fields }, form, isNew) {
   const answers = new FormData(form);
   const found = {};
-  for (const name of STEPS[step].fields) {
+  for (const name of fields) {
     if (!form.elements.namedItem(name)) continue;
     const value = String(answers.get(name) ?? '').trim();
     const said = RULES[name]?.(value) ?? true;
@@ -54,4 +62,5 @@ export function problemsIn(step, form, isNew) {
 }
 
 /** The first step with one of these fields, or -1. */
-export const stepWith = (errors) => STEPS.findIndex(({ fields }) => fields.some((name) => errors[name]));
+export const stepWith = (steps, errors) =>
+  steps.findIndex(({ fields }) => fields.some((name) => errors[name]));

@@ -1,11 +1,8 @@
-import { useState } from 'react';
-import { ChoiceCards, Field, Select, TextArea } from '../../components/Field.jsx';
-import { SectionHeading } from '../../components/Heading.jsx';
+import { ChoiceCards, Field, Select } from '../../components/Field.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { LocalitySelect } from '../../components/LocalitySelect.jsx';
-import { PhotoPicker } from '../../components/PhotoPicker.jsx';
-import { cardClass } from '../../components/surfaces.js';
 import { LISTING_TYPES } from '../../config/listingTypes.js';
+import { CountedText, Maybe, Must, PhotosContactStep, StepCard } from './StepParts.jsx';
 
 /** What the two forms say differently. Their questions and answers come from LISTING_TYPES. */
 export const VEHICLES = {
@@ -25,47 +22,13 @@ export const VEHICLES = {
   },
 };
 
-const Must = ({ children }) => (
-  <>
-    {children} <span className="text-coral-red">*</span>
-  </>
-);
-const Maybe = ({ children }) => (
-  <>
-    {children} <span className="font-normal text-ink-muted">(Optional)</span>
-  </>
-);
-
-const Card = ({ icon, title, children }) => (
-  <section className={`flex flex-col gap-4 p-4 sm:p-5 ${cardClass}`}>
-    <div className="flex items-center gap-3">
-      <Icon name={icon} size={28} className="text-brand-green" />
-      <SectionHeading>{title}</SectionHeading>
-    </div>
-    {children}
-  </section>
-);
-
 const optionsOf = (typeKey, name) =>
   LISTING_TYPES[typeKey].fields.find((field) => field.name === name).options;
-
-/** Long text that shows how much of it is written. */
-function CountedText({ defaultValue = '', ...rest }) {
-  const [count, setCount] = useState(defaultValue.length);
-  return (
-    <TextArea
-      defaultValue={defaultValue}
-      count={count}
-      onChange={(event) => setCount(event.target.value.length)}
-      {...rest}
-    />
-  );
-}
 
 export function BasicDetailsStep({ typeKey, listing, errors }) {
   const { icon, title } = VEHICLES[typeKey];
   return (
-    <Card icon="description" title="Basic Details">
+    <StepCard icon="description" title="Basic Details">
       <Field
         label={<Must>Listing Title</Must>}
         name="title"
@@ -100,7 +63,7 @@ export function BasicDetailsStep({ typeKey, listing, errors }) {
         <Icon name="currency_rupee" size={22} className="text-brand-green" />
         You can also set hourly, weekly and monthly prices in the next step.
       </p>
-    </Card>
+    </StepCard>
   );
 }
 
@@ -132,7 +95,7 @@ export function VehicleInformationStep({ typeKey, listing, errors, isNew }) {
     />
   );
   return (
-    <Card icon={icon} title="Vehicle Information">
+    <StepCard icon={icon} title="Vehicle Information">
       {choice('brand', 'Brand', 'sell')}
       {choice('kind', 'Type', icon)}
       {typeKey === 'car' && (
@@ -186,14 +149,14 @@ export function VehicleInformationStep({ typeKey, listing, errors, isNew }) {
           {amount('pricePerMonth', 'Per Month (₹)')}
         </div>
       </fieldset>
-    </Card>
+    </StepCard>
   );
 }
 
 export function RentalConditionsStep({ typeKey, listing, errors, user }) {
   const { terms, about } = VEHICLES[typeKey];
   return (
-    <Card icon="location_on" title="Location & Rental Conditions">
+    <StepCard icon="location_on" title="Location & Rental Conditions">
       <CountedText
         label={<Maybe>Rental Conditions</Maybe>}
         name="terms"
@@ -227,45 +190,15 @@ export function RentalConditionsStep({ typeKey, listing, errors, user }) {
         defaultValue={listing?.description}
         error={errors.description}
       />
-    </Card>
+    </StepCard>
   );
 }
 
-export function VehiclePhotosContactStep({ typeKey, listing, errors, hasUploads, photos, onPhotos, onBusy }) {
-  return (
-    <>
-      {hasUploads && (
-        <Card icon="photo_camera" title="Vehicle Photos">
-          <PhotoPicker
-            purpose="listing"
-            galleryTitle="Vehicle photos"
-            hint={`Add up to 8 clear photos of your ${VEHICLES[typeKey].noun}.`}
-            max={8}
-            photos={photos}
-            onChange={onPhotos}
-            onBusy={onBusy}
-          />
-          {errors.photoIds && (
-            <p role="alert" className="text-small font-semibold text-coral-red">
-              {errors.photoIds}
-            </p>
-          )}
-        </Card>
-      )}
-      <Card icon="call" title="Contact Details">
-        <Field
-          label={<Must>Your phone number</Must>}
-          name="phone"
-          mark="call"
-          type="tel"
-          autoComplete="tel"
-          required
-          maxLength={20}
-          hint="Shown only to signed-in people who request it."
-          defaultValue={listing?.phone}
-          error={errors.phone}
-        />
-      </Card>
-    </>
-  );
-}
+export const VehiclePhotosContactStep = (props) => (
+  <PhotosContactStep
+    title="Vehicle Photos"
+    noun={VEHICLES[props.typeKey].noun}
+    phoneHint="Shown only to signed-in people who request it."
+    {...props}
+  />
+);

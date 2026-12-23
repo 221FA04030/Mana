@@ -7,7 +7,7 @@ const AVAILABLE = {
   kind: 'boolean',
   initial: true,
 };
-const CONDITIONS = { new: 'New', like_new: 'Like New', good: 'Good', fair: 'Fair' };
+export const CONDITIONS = { new: 'New', like_new: 'Like New', good: 'Good', fair: 'Fair' };
 export const PRODUCT_CATEGORIES = {
   electronics: 'Electronics',
   mobiles: 'Mobiles',
@@ -96,7 +96,7 @@ export const LISTING_TYPES = {
     noun: 'products',
     chips: { name: 'category', label: 'Categories', options: PRODUCT_CATEGORIES, icons: CATEGORY_ICONS },
     specs: { condition: 'verified', category: 'category' },
-    action: 'Sell an item',
+    action: 'Post an Item',
     icon: 'sell',
     tile: 'green',
     priceLabel: 'Price (₹)',

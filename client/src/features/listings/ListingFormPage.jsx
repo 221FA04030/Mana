@@ -9,10 +9,10 @@ import { PhotoPicker } from '../../components/PhotoPicker.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
 import { TypeChoice } from '../../components/TypeChoice.jsx';
 import { LISTING_TYPES } from '../../config/listingTypes.js';
-import { isRental } from '../../config/rentals.js';
 import { apiGet } from '../../lib/api.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useAuthOptions } from '../auth/useAuth.js';
+import { ItemForm } from './ItemForm.jsx';
 import { RentalForm } from './RentalForm.jsx';
 import { useSaveListing } from './useSaveListing.js';
 
@@ -41,8 +41,8 @@ function ExtraField({ field: { name, label, options, initial }, value, error }) 
   );
 }
 
-/** Adds something for sale or a home, or edits the given one. Bikes and cars have RentalForm. */
-function ListingForm({ typeKey, listing, user }) {
+/** Adds a home, or edits the given one. */
+function HouseForm({ typeKey, listing, user }) {
   const type = LISTING_TYPES[typeKey];
   const options = useAuthOptions();
   const [photos, setPhotos] = useState(listing?.photos ?? []);
@@ -104,7 +104,11 @@ function ListingForm({ typeKey, listing, user }) {
   );
 }
 
-const AnyForm = (props) => (isRental(props.typeKey) ? <RentalForm {...props} /> : <ListingForm {...props} />);
+const FORMS = { product: ItemForm, bike: RentalForm, car: RentalForm, house: HouseForm };
+function AnyForm(props) {
+  const TypeForm = FORMS[props.typeKey];
+  return <TypeForm {...props} />;
+}
 
 const { product, house } = LISTING_TYPES;
 const CHOICES = {
@@ -122,7 +126,7 @@ export function NewListingPage() {
       title={type?.action ?? 'What would you like to list?'}
       icon={type?.icon ?? 'sell'}
       reason="Sign in to add your listing."
-      hasOwnTop={isRental(typeKey)}
+      hasOwnTop={Boolean(type) && type !== house}
     >
       {(user) =>
         type ? (

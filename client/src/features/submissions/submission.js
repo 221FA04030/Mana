@@ -19,6 +19,21 @@ export function afterSaving(kind, item, isNew) {
   return [`${CONTENT[kind].page}/${item.id}`, undefined];
 }
 
+const vehicle = (type) => ({
+  title: 'Your vehicle is submitted!',
+  review: 'Our team will review your listing before it becomes visible to renters.',
+  another: { to: `/listings/new?type=${type}`, label: 'Add Another Listing' },
+});
+const WORDS = {
+  bike: vehicle('bike'),
+  car: vehicle('car'),
+  product: {
+    title: 'Your item is submitted!',
+    review: 'Our team will review your listing before it becomes visible to buyers.',
+    another: { to: '/listings/new?type=product', label: 'Post Another Item' },
+  },
+};
+
 /** The same few facts about any kind, all from the API. */
 export function toSubmission(kind, item) {
   const isListing = kind === 'listing';
@@ -39,8 +54,8 @@ export function toSubmission(kind, item) {
     note,
     submittedAt: submittedAt ?? item.createdAt,
     reviewedAt,
-    /** 'bike' or 'car': these have a success screen in their own words. */
-    vehicle: isBike ? item.type : null,
+    /** Some listings have a success screen in their own words. */
+    words: (isListing && WORDS[item.type]) || null,
     isPending: status === 'pending',
     isLive,
     isRefused,
@@ -67,7 +82,7 @@ export function stepsOf(s) {
   };
   const published = {
     key: 'published',
-    title: s.vehicle ? 'Live' : 'Published',
+    title: s.words ? 'Live' : 'Published',
     text: `Your ${s.noun} is now visible to users.`,
     state: 'done',
   };

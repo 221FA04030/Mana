@@ -26,9 +26,10 @@ import { EventPage } from '../features/events/EventPage.jsx';
 import { EventsPage } from '../features/events/EventsPage.jsx';
 import { ExplorePage } from '../features/explore/ExplorePage.jsx';
 import { HomePage } from '../features/home/HomePage.jsx';
-import { BrowsePage } from '../features/listings/BrowsePage.jsx';
+import { HousesPage } from '../features/listings/HousesPage.jsx';
 import { EditListingPage, NewListingPage } from '../features/listings/ListingFormPage.jsx';
 import { ListingPage } from '../features/listings/ListingPage.jsx';
+import { MarketPage } from '../features/listings/MarketPage.jsx';
 import { NewRentalPage, OldRentalPath, RentalsPage } from '../features/listings/RentalsPage.jsx';
 import { NotificationsPage } from '../features/notifications/NotificationsPage.jsx';
 import { EditOfferPage, NewAdPage, NewOfferPage } from '../features/offers/OfferFormPage.jsx';
@@ -71,7 +72,7 @@ const memberPages = [
     .filter(([key]) => !isRental(key))
     .map(([key, { path }]) => ({
       path: path.slice(1),
-      element: <BrowsePage key={key} typeKey={key} />,
+      element: key === 'product' ? <MarketPage /> : <HousesPage />,
     })),
   { path: 'rentals', element: <RentalsPage /> },
   { path: 'rentals/new', element: <NewRentalPage /> },

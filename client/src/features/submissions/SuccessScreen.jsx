@@ -10,9 +10,9 @@ import { Timeline } from './Timeline.jsx';
 /** Fills the screen once the API has taken a submission. What it says about approval is what the API says. */
 export function SuccessScreen({ submission, onClose }) {
   const dialog = useRef(null);
-  const { isPending, isLive, noun, name, page, vehicle } = submission;
+  const { isPending, isLive, noun, name, page, words } = submission;
   let next = { to: '/', label: 'Go to Home' };
-  if (vehicle) next = { to: `/listings/new?type=${vehicle}`, label: 'Add Another Listing' };
+  if (words) next = words.another;
   else if (isLive) next = { to: page, label: `View Your ${noun[0].toUpperCase()}${noun.slice(1)}` };
   useEffect(() => {
     const element = dialog.current;
@@ -33,23 +33,19 @@ export function SuccessScreen({ submission, onClose }) {
         <Tick />
         <div className="mt-2 flex flex-col gap-1.5">
           <SectionHeading id="sent-title">
-            <span className="text-welcome">
-              {vehicle ? 'Your vehicle is submitted!' : 'Submitted Successfully!'}
-            </span>
+            <span className="text-welcome">{words?.title ?? 'Submitted Successfully!'}</span>
           </SectionHeading>
           <p className="text-reading text-ink-muted">
-            {vehicle && isPending
-              ? 'Our team will review your listing before it becomes visible to renters.'
-              : 'Your submission has been received successfully.'}
+            {words && isPending ? words.review : 'Your submission has been received successfully.'}
           </p>
           <p className="text-reading font-bold break-words">{name}</p>
         </div>
-        {vehicle && isPending && (
+        {words && isPending && (
           <div className={`w-full p-4 text-left ${cardClass}`}>
             <Timeline steps={stepsOf(submission)} />
           </div>
         )}
-        {!vehicle && isPending && (
+        {!words && isPending && (
           <div className="flex flex-col items-center gap-2 rounded-card border border-warning/40 bg-tile-amber px-5 py-4 text-gold-ink">
             <span className="inline-flex items-center gap-1.5 text-body font-extrabold">
               <Icon name="hourglass_top" size={18} />
@@ -65,7 +61,7 @@ export function SuccessScreen({ submission, onClose }) {
         )}
         <div className="mt-4 flex w-full flex-col gap-2.5">
           <Button size="lg" onClick={onClose} className="w-full">
-            {vehicle ? 'View Listing Status' : 'View Submission Status'}
+            {words ? 'View Listing Status' : 'View Submission Status'}
           </Button>
           <Button size="lg" variant="quiet" to={next.to} replace className="w-full">
             {next.label}
