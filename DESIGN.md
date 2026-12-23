@@ -86,7 +86,8 @@ filter asks for booked ones, and a card shows only facts its owner gave.
 
 Every other feature follows Rentals and Buy & Sell: `FeatureHead`, the search with `PostButton`, `compact` chips, then
 `RowCard` (its `small` look for shops and workers) or, for events, a banner card. An item's page is its gallery beside a
-`SummaryCard` and `StepCard` sections. Forms are `StepCard` sections whose labels go through `AskLabel`.
+`SummaryCard` and `StepCard` sections. Homes and events use `PosterCard`.
+Every form that adds something is a `Wizard` of three or four steps, each a `StepCard`, its labels through `AskLabel`.
 
 One primary button per view. A submit button is `lg`. A new variant goes into the component, never onto a page.
 

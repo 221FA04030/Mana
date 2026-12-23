@@ -5,9 +5,9 @@ import { Filters, ListHead, PRICE_SORTS } from '../../components/Filters.jsx';
 import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { PostButton } from '../../components/PostButton.jsx';
-import { RowCardSkeleton } from '../../components/RowCard.jsx';
+import { PosterCardSkeleton } from '../../components/PosterCard.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
-import { WIDE_GRID } from '../../components/surfaces.js';
+import { CARD_GRID } from '../../components/surfaces.js';
 import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { useFilters, withFilter } from '../../lib/useFilters.js';
 import { usePages } from '../../lib/usePages.js';
@@ -58,8 +58,8 @@ export function HousesPage() {
       />
       <PagedList
         pages={listings}
-        className={WIDE_GRID}
-        Skeleton={RowCardSkeleton}
+        className={CARD_GRID}
+        Skeleton={PosterCardSkeleton}
         errorTitle="Listings didn't load"
         empty={
           <StateCard

@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { openApp, RAVI } from '../../test/openApp.jsx';
+import { pressNext } from '../../test/walk.js';
 
 const page = (data) => [200, { data, meta: { page: 1, hasMore: false } }];
 const OFFER = {
@@ -90,13 +91,16 @@ describe('offers', () => {
     const { user, router, sent } = openApp('/offers/new', mine(page([])));
     await user.type(await screen.findByLabelText(/^Title/), 'Snack combo');
     await user.type(screen.getByLabelText(/^Short description/), 'Evenings only');
-    await user.type(screen.getByLabelText(/^Business name/), 'Ravi Snacks');
+    await pressNext(user, 'Next: Price & Dates');
     await user.type(screen.getByLabelText(/^Original price \(₹\)/), '100');
     await user.type(screen.getByLabelText(/^Price now \(₹\)/), '80');
-    await user.selectOptions(screen.getByLabelText(/^Locality/), 'Kothapet');
-    await user.type(screen.getByLabelText(/^Phone number/), '9876543210');
     days();
-    await user.click(screen.getByRole('button', { name: 'Send for approval' }));
+    await pressNext(user, 'Next: Business');
+    await user.type(screen.getByLabelText(/^Business name/), 'Ravi Snacks');
+    await user.selectOptions(screen.getByLabelText(/^Locality/), 'Kothapet');
+    await pressNext(user, 'Next: Poster');
+    await user.type(screen.getByLabelText(/^Phone number/), '9876543210');
+    await pressNext(user, 'Send for approval');
     await waitFor(() => expect(router.state.location.pathname).toBe('/offers/o1'));
     const [body] = sent('POST', '/promotions');
     expect(body).toMatchObject({
@@ -116,13 +120,16 @@ describe('offers', () => {
     const target = await screen.findByLabelText(/Your business or event/);
     expect([...target.options].map((o) => o.text)).toEqual(['Nothing in particular', 'Sai Spice']);
     expect(screen.queryByLabelText(/^Code/)).not.toBeInTheDocument();
-    await user.selectOptions(target, 'Sai Spice');
     await user.selectOptions(screen.getByLabelText('Card colour'), 'Blue');
     await user.type(screen.getByLabelText(/^Title/), 'Grand opening');
     await user.type(screen.getByLabelText(/^Short description/), 'Free sweets');
-    await user.type(screen.getByLabelText(/^Button text/), 'Visit us');
+    await pressNext(user, 'Next: Dates');
     days();
-    await user.click(screen.getByRole('button', { name: 'Send for approval' }));
+    await pressNext(user, 'Next: Business');
+    await user.selectOptions(target, 'Sai Spice');
+    await user.type(screen.getByLabelText(/^Button text/), 'Visit us');
+    await pressNext(user, 'Next: Poster');
+    await pressNext(user, 'Send for approval');
     await waitFor(() => expect(router.state.location.pathname).toBe('/offers/o1'));
     expect(sent('POST', '/promotions')).toMatchObject([
       {

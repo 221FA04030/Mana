@@ -106,7 +106,9 @@ const see = (page, text) =>
   page.waitForFunction((t) => document.querySelector('main')?.innerText.includes(t), { timeout: 8000 }, text);
 const press = (page, name) => page.locator(`::-p-aria([name="${name}"][role="button"])`).click();
 const type = async (page, fields) => {
-  for (const [name, value] of Object.entries(fields)) await page.type(`main form [name="${name}"]`, value);
+  // Every step is on the page from the start, so a field can be filled before its step shows.
+  for (const [name, value] of Object.entries(fields))
+    await page.$eval(`main form [name="${name}"]`, (box, v) => void (box.value = v), value);
 };
 const setBox = (page, name, value) =>
   page.$eval(`input[name="${name}"]`, (box, v) => void (box.value = v), value);
@@ -143,10 +145,27 @@ async function create(page, choice) {
   await page.waitForSelector('main form [type="date"], main form [type="datetime-local"]');
 }
 
+/** Presses each "Next: …" of a form in steps, then its last button. It ignores a press just after a step has changed. */
+async function sendForm(page, last) {
+  const nextOf = () =>
+    page.$$eval('main form button[type="submit"]', (all) => all[0]?.innerText.trim() ?? '');
+  for (let name = await nextOf(); name.startsWith('Next'); name = await nextOf()) {
+    await new Promise((done) => setTimeout(done, 600));
+    await press(page, name);
+    await page.waitForFunction(
+      (old) => document.querySelector('main form button[type="submit"]')?.innerText.trim() !== old,
+      { timeout: 5000 },
+      name,
+    );
+  }
+  await new Promise((done) => setTimeout(done, 600));
+  await press(page, last);
+}
+
 async function send(page, name) {
   check(`the ${name} form fits the phone`, await fits(page));
   await page.screenshot({ path: `${OUT}${name}-form.png`, fullPage: true });
-  await press(page, 'Send for approval');
+  await sendForm(page, 'Send for approval');
   await see(page, 'Waiting for approval').catch(async (err) => {
     const said = await page.$$eval('main form [aria-invalid="true"], main form [role="alert"]', (all) =>
       all.map((el) => `${el.name ?? ''} ${el.parentElement.innerText} = ${el.value ?? ''}`),

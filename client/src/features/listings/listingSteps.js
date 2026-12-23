@@ -22,6 +22,16 @@ export const ITEM_STEPS = [
   { label: 'Location', next: 'Next: Photos', fields: ['locality', 'address'] },
   { label: 'Photos & Contact', fields: ['photoIds', 'phone'] },
 ];
+export const HOME_STEPS = [
+  { label: 'Basic Details', next: 'Next: Home Details', fields: ['title', 'price'] },
+  {
+    label: 'Home Details',
+    next: 'Next: Location',
+    fields: ['kind', 'bedrooms', 'furnishing', 'suits', 'description'],
+  },
+  { label: 'Location', next: 'Next: Photos', fields: ['locality', 'address'] },
+  { label: 'Photos & Contact', fields: ['photoIds', 'phone'] },
+];
 
 const isWhole = (value) => /^\d+$/.test(value) && Number(value) >= 1;
 const isMobile = (value) => /^(?:\+?91|0)?[6-9]\d{9}$/.test(value.replace(/[\s()-]/g, ''));
@@ -60,7 +70,3 @@ export function problemsIn({ fields }, form, isNew) {
   }
   return found;
 }
-
-/** The first step with one of these fields, or -1. */
-export const stepWith = (steps, errors) =>
-  steps.findIndex(({ fields }) => fields.some((name) => errors[name]));

@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { openApp, RAVI } from '../../test/openApp.jsx';
+import { pressNext } from '../../test/walk.js';
 
 const page = (data) => [200, { data, meta: { page: 1, hasMore: false } }];
 const EVENT = {
@@ -57,11 +58,14 @@ describe('events', () => {
       'POST /events': [201, { data: EVENT }],
     });
     await user.type(await screen.findByLabelText(/^Event name/), 'Coding Day');
+    await pressNext(user, 'Next: Date & Venue');
     fireEvent.change(screen.getByLabelText(/^Starts/), { target: { value: '2099-12-26T18:00' } });
     fireEvent.change(screen.getByLabelText(/^Ends/), { target: { value: '2099-12-26T21:00' } });
     await user.type(screen.getByLabelText(/^Venue/), 'Town Hall');
     await user.selectOptions(screen.getByLabelText(/^Locality/), 'Gandhi Chowk');
-    await user.click(screen.getByRole('button', { name: 'Send for approval' }));
+    await pressNext(user, 'Next: Entry');
+    await pressNext(user, 'Next: Photos');
+    await pressNext(user, 'Send for approval');
     await waitFor(() => expect(router.state.location.pathname).toBe('/events/e1'));
     const [body] = sent('POST', '/events');
     expect(body).toMatchObject({

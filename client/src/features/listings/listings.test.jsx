@@ -164,13 +164,9 @@ describe('the listing form', () => {
   it('shows each problem next to its field', async () => {
     const { user } = openApp('/listings/new?type=house', {
       ...signedIn,
-      'POST /listings': [
-        400,
-        { error: { message: 'Enter a price', details: [{ field: 'price', message: 'Enter a price' }] } },
-      ],
     });
-    await user.click(await screen.findByRole('button', { name: 'Publish' }));
-    expect(await screen.findByText('Enter a price')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Next: Home Details' }));
+    expect(await screen.findByText('Enter a price in whole rupees')).toBeInTheDocument();
     expect(screen.getByLabelText(/^Rent per month \(₹\)/)).toBeInvalid();
   });
 

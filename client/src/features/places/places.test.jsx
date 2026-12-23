@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { openApp, RAVI } from '../../test/openApp.jsx';
+import { pressNext } from '../../test/walk.js';
 
 const page = (data) => [200, { data, meta: { page: 1, hasMore: false } }];
 const VERSION = '2026-12-01T10:00:00.000Z';
@@ -126,12 +127,15 @@ describe('finding and adding places', () => {
     });
     await user.type(await screen.findByLabelText(/^Name/), 'Ravi Lodge');
     await user.type(screen.getByLabelText(/^Kind/), 'Lodge');
-    await user.selectOptions(screen.getByLabelText(/^Locality/), 'Kothapet');
+    await pressNext(user, 'Next: Rooms & Prices');
     await user.type(screen.getByLabelText(/^Rooms from, per night \(₹\)/), '900');
-    await user.type(screen.getByLabelText(/^Address/), 'Station Rd');
     await user.click(screen.getByRole('checkbox', { name: 'Wi-Fi' }));
     await user.click(screen.getByRole('checkbox', { name: 'Parking' }));
-    await user.click(screen.getByRole('button', { name: 'Send for approval' }));
+    await pressNext(user, 'Next: Location');
+    await user.selectOptions(screen.getByLabelText(/^Locality/), 'Kothapet');
+    await user.type(screen.getByLabelText(/^Address/), 'Station Rd');
+    await pressNext(user, 'Next: Photos');
+    await pressNext(user, 'Send for approval');
     await waitFor(() => expect(router.state.location.pathname).toBe('/submissions/place/f1'));
     expect(sent('POST', '/places')).toEqual([
       {

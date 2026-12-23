@@ -1,22 +1,15 @@
-import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { AskLabel } from '../../components/AskLabel.jsx';
 import { CheckGroup, Field, TextArea } from '../../components/Field.jsx';
+import { HeadPhoto } from '../../components/FeatureHead.jsx';
 import { LocalitySelect } from '../../components/LocalitySelect.jsx';
-import { PhotoPicker } from '../../components/PhotoPicker.jsx';
 import { TypeChoice } from '../../components/TypeChoice.jsx';
 import { PLACE_TYPES } from '../../config/placeTypes.js';
 import { SignedIn } from '../account/SignedIn.jsx';
-import { useAuthOptions } from '../auth/useAuth.js';
 import { CountedText, StepCard } from '../listings/StepParts.jsx';
+import { checkBy, PLACE_RULES } from '../review/formRules.js';
 import { KINDS } from '../review/kinds.js';
-import { EditReviewed, ReviewedForm } from '../review/ReviewedForm.jsx';
-import { useSaveReviewed } from '../review/useReviewed.js';
-import { afterSaving } from '../submissions/submission.js';
-
-/** The type's own fields that belong with its locality; the others are about what it offers. */
-const WHERE = ['address', 'phone'];
-const MARKS = { address: 'location_on', phone: 'call', knownFor: 'star' };
+import { EditReviewed, PhotosStep, ReviewedForm } from '../review/ReviewedForm.jsx';
 
 function toBody(form, typeKey, photos) {
   const data = new FormData(form);
@@ -28,66 +21,75 @@ function toBody(form, typeKey, photos) {
   return { ...body, type: typeKey, photoIds: photos.map((photo) => photo.id) };
 }
 
-function PlaceForm({ typeKey, place }) {
-  const type = PLACE_TYPES[typeKey];
-  const navigate = useNavigate();
-  const options = useAuthOptions();
-  const [photos, setPhotos] = useState(place?.photos ?? []);
-  const [isUploading, setUploading] = useState(false);
-  const save = useSaveReviewed(KINDS.place, place);
-  const errors = save.error?.fields ?? {};
-  const bound = (name) => ({ name, defaultValue: place?.[name] ?? undefined, error: errors[name] });
-
+/** The steps for one type: a shop or a worker has no prices to ask about. */
+function stepsOf(type, place) {
+  const bound = (name, errors) => ({
+    name,
+    defaultValue: place?.[name] ?? undefined,
+    error: errors[name],
+  });
+  const own = type.fields.filter(({ name }) => !['address', 'phone'].includes(name));
+  const labelOf = (wanted) => type.fields.find(({ name }) => name === wanted).label;
   /** One of the type's own fields. Every number among them is a price. */
-  function ask({ name, kind, isLong, label, ...field }) {
-    const words = <AskLabel>{label}</AskLabel>;
-    if (kind === 'many')
-      return <CheckGroup key={name} name={name} label={label} {...field} defaultValue={place?.[name]} />;
-    if (isLong) return <TextArea key={name} label={words} rows={6} {...field} {...bound(name)} />;
-    const mark = field.type === 'number' ? 'currency_rupee' : MARKS[name];
-    return <Field key={name} label={words} mark={mark} {...field} {...bound(name)} />;
-  }
+  const ask = (errors) =>
+    function OwnField({ name, kind, isLong, label, ...field }) {
+      const words = <AskLabel>{label}</AskLabel>;
+      if (kind === 'many')
+        return <CheckGroup key={name} name={name} label={label} {...field} defaultValue={place?.[name]} />;
+      if (isLong) return <TextArea key={name} label={words} rows={6} {...field} {...bound(name, errors)} />;
+      const mark = field.type === 'number' ? 'currency_rupee' : 'star';
+      return <Field key={name} label={words} mark={mark} {...field} {...bound(name, errors)} />;
+    };
+  const hours = (errors) => (
+    <Field
+      label={<AskLabel>Opening hours (optional)</AskLabel>}
+      mark="schedule"
+      maxLength={120}
+      hint="For example: 6 AM to 11 AM, closed on Sunday"
+      {...bound('hours', errors)}
+    />
+  );
 
-  function onSubmit(event) {
-    event.preventDefault();
-    save.mutate(toBody(event.currentTarget, typeKey, photos), {
-      onSuccess: ({ data }) => {
-        const [to, state] = afterSaving('place', data, !place);
-        navigate(to, { replace: true, state });
-      },
-    });
-  }
-
-  return (
-    <ReviewedForm save={save} isEditing={Boolean(place)} isUploading={isUploading} onSubmit={onSubmit}>
+  const basics = {
+    label: 'Basic Details',
+    next: type.details ? `Next: ${type.details}` : 'Next: Location',
+    fields: ['name', 'category', 'description', ...(type.details ? [] : ['hours'])],
+    draw: ({ errors }) => (
       <StepCard icon={type.icon} title="Basic Details">
-        <Field label={<AskLabel>Name</AskLabel>} maxLength={100} {...bound('name')} />
+        <Field label={<AskLabel>Name</AskLabel>} maxLength={100} {...bound('name', errors)} />
         <Field
           label={<AskLabel>Kind</AskLabel>}
           mark="category"
           maxLength={60}
           hint={type.categoryHint}
-          {...bound('category')}
+          {...bound('category', errors)}
         />
+        {!type.details && hours(errors)}
         <CountedText
           label={<AskLabel>About (optional)</AskLabel>}
-          name="description"
           maxLength={2000}
-          defaultValue={place?.description ?? undefined}
-          error={errors.description}
+          {...bound('description', errors)}
         />
       </StepCard>
-      <StepCard icon="description" title={type.details ?? 'Opening Hours'}>
-        {type.fields.filter(({ name }) => !WHERE.includes(name)).map(ask)}
-        <Field
-          label={<AskLabel>Opening hours (optional)</AskLabel>}
-          mark="schedule"
-          maxLength={120}
-          hint="For example: 6 AM to 11 AM, closed on Sunday"
-          {...bound('hours')}
-        />
+    ),
+  };
+  const details = type.details && {
+    label: type.details,
+    next: 'Next: Location',
+    fields: [...own.map(({ name }) => name), 'hours'],
+    draw: ({ errors }) => (
+      <StepCard icon="description" title={type.details}>
+        {own.map(ask(errors))}
+        {hours(errors)}
       </StepCard>
-      <StepCard icon="location_on" title="Location & Contact">
+    ),
+  };
+  const location = {
+    label: 'Location',
+    next: 'Next: Photos',
+    fields: ['locality', 'address'],
+    draw: ({ errors }) => (
+      <StepCard icon="location_on" title="Location">
         <LocalitySelect
           label={<AskLabel>Locality</AskLabel>}
           mark="location_on"
@@ -95,22 +97,45 @@ function PlaceForm({ typeKey, place }) {
           emptyLabel="Choose a locality"
           error={errors.locality}
         />
-        {type.fields.filter(({ name }) => WHERE.includes(name)).map(ask)}
+        <Field
+          label={<AskLabel>{labelOf('address')}</AskLabel>}
+          mark="location_on"
+          maxLength={160}
+          {...bound('address', errors)}
+        />
       </StepCard>
-      {options?.uploads && (
-        <StepCard icon="photo_camera" title="Photos">
-          <PhotoPicker
-            purpose="place"
-            galleryTitle="Photos"
-            hint="Add up to 8 clear photos."
-            max={8}
-            photos={photos}
-            onChange={setPhotos}
-            onBusy={setUploading}
-          />
-        </StepCard>
-      )}
-    </ReviewedForm>
+    ),
+  };
+  const photos = {
+    label: 'Photos & Contact',
+    fields: ['photoIds', 'phone'],
+    draw: (shared) => (
+      <PhotosStep
+        {...shared}
+        purpose="place"
+        title="Photos"
+        hint="Add up to 8 clear photos."
+        phone={place?.phone}
+        phoneLabel={labelOf('phone')}
+      />
+    ),
+  };
+  return [basics, details, location, photos].filter(Boolean);
+}
+
+function PlaceForm({ typeKey, place }) {
+  const type = PLACE_TYPES[typeKey];
+  return (
+    <ReviewedForm
+      kind={KINDS.place}
+      item={place}
+      toBody={(form, photos) => toBody(form, typeKey, photos)}
+      check={checkBy(PLACE_RULES, { type: typeKey })}
+      steps={stepsOf(type, place)}
+      title={type.action}
+      about="Help people in Tenali find you"
+      art={<HeadPhoto name={type.photo} />}
+    />
   );
 }
 
@@ -123,8 +148,9 @@ export function NewPlacePage() {
       title={type?.action ?? 'What would you like to add?'}
       icon={type?.icon ?? 'storefront'}
       reason="Sign in to add your place."
-      about={type ? 'Help people in Tenali find you' : 'Choose what fits best'}
-      photo={type?.photo ?? 'market'}
+      about={type ? undefined : 'Choose what fits best'}
+      photo="market"
+      hasOwnTop={Boolean(type)}
     >
       {() =>
         type ? (

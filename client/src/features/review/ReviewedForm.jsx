@@ -1,35 +1,85 @@
-import { useRef } from 'react';
-import { useParams } from 'react-router-dom';
-import { Button } from '../../components/Button.jsx';
+import { useNavigate, useParams } from 'react-router-dom';
+import { AskLabel } from '../../components/AskLabel.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
-import { Form, FormError } from '../../components/Field.jsx';
-import { Icon } from '../../components/Icon.jsx';
+import { Field } from '../../components/Field.jsx';
+import { PhotoPicker } from '../../components/PhotoPicker.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
-import { useFocusProblem } from '../../lib/useFocusProblem.js';
+import { Wizard } from '../../components/Wizard.jsx';
 import { SignedIn } from '../account/SignedIn.jsx';
-import { useReviewed } from './useReviewed.js';
+import { StepCard } from '../listings/StepParts.jsx';
+import { afterSaving } from '../submissions/submission.js';
+import { useReviewed, useSaveReviewed } from './useReviewed.js';
 
-/** The frame of every form whose content an admin checks: the notice, the fields and the send button. */
-export function ReviewedForm({ save, isEditing, isUploading, onSubmit, children }) {
-  const form = useRef(null);
-  useFocusProblem(form, save.error);
+/** The last step of every such form: its photos and a phone number everyone can call. */
+export const PhotosStep = ({
+  purpose,
+  title,
+  hint,
+  max = 8,
+  phone,
+  phoneLabel,
+  errors,
+  hasUploads,
+  photos,
+  onPhotos,
+  onBusy,
+}) => (
+  <>
+    {hasUploads && (
+      <StepCard icon="photo_camera" title={title}>
+        <PhotoPicker
+          purpose={purpose}
+          galleryTitle={title}
+          hint={hint}
+          max={max}
+          photos={photos}
+          onChange={onPhotos}
+          onBusy={onBusy}
+        />
+        {errors.photoIds && (
+          <p role="alert" className="text-small font-semibold text-coral-red">
+            {errors.photoIds}
+          </p>
+        )}
+      </StepCard>
+    )}
+    <StepCard icon="call" title="Contact Details">
+      <Field
+        label={<AskLabel>{phoneLabel}</AskLabel>}
+        name="phone"
+        mark="call"
+        type="tel"
+        maxLength={20}
+        hint="Everyone can see and call this number"
+        defaultValue={phone ?? undefined}
+        error={errors.phone}
+      />
+    </StepCard>
+  </>
+);
+
+/** Every form whose content an admin checks, step by step. `toBody(form, photos)` is what the API is sent. */
+export function ReviewedForm({ kind, item, toBody, ...wizard }) {
+  const navigate = useNavigate();
+  const save = useSaveReviewed(kind, item);
+  const send = (form, photos, onError) =>
+    save.mutate(toBody(form, photos), {
+      onError,
+      onSuccess: ({ data }) => {
+        const [to, state] = afterSaving(kind.key, data, !item);
+        navigate(to, { replace: true, state });
+      },
+    });
   return (
-    <Form ref={form} onSubmit={onSubmit} className="flex w-full max-w-form flex-col gap-4">
-      <p className="flex items-center gap-3 rounded-control bg-tile-green p-3 text-body text-ink">
-        <Icon name="info" size={22} className="text-brand-green" />
-        <span>
-          {isEditing
-            ? 'Your changes are checked first. Until then this is not shown to others.'
-            : 'We check everything before others can see it.'}
-        </span>
-      </p>
-      {children}
-      <FormError error={save.error} />
-      <Button type="submit" isBusy={save.isPending} disabled={isUploading} size="lg">
-        {save.isPending ? 'Sending…' : 'Send for approval'}
-        {!save.isPending && <Icon name="check" size={18} />}
-      </Button>
-    </Form>
+    <Wizard
+      {...wizard}
+      isNew={!item}
+      savedPhotos={item?.photos}
+      save={save}
+      send={send}
+      submit="Send for approval"
+      editNote="Your changes are checked first. Until then this is not shown to others."
+    />
   );
 }
 

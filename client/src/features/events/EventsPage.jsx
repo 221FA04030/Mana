@@ -5,6 +5,7 @@ import { Filters, ListHead } from '../../components/Filters.jsx';
 import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { PickRail } from '../../components/PickRail.jsx';
+import { PosterCardSkeleton } from '../../components/PosterCard.jsx';
 import { PostButton } from '../../components/PostButton.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
 import { CARD_GRID } from '../../components/surfaces.js';
@@ -63,6 +64,7 @@ export function EventsPage() {
       <PagedList
         pages={events}
         className={CARD_GRID}
+        Skeleton={PosterCardSkeleton}
         errorTitle="Events didn't load"
         empty={
           <StateCard

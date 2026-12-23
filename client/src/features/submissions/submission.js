@@ -32,6 +32,11 @@ const WORDS = {
     review: 'Our team will review your listing before it becomes visible to buyers.',
     another: { to: '/listings/new?type=product', label: 'Post Another Item' },
   },
+  house: {
+    title: 'Your property is submitted!',
+    review: 'Our team will review your listing before it becomes visible to tenants.',
+    another: { to: '/listings/new?type=house', label: 'Post Another Property' },
+  },
 };
 
 /** The same few facts about any kind, all from the API. */

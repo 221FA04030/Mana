@@ -404,18 +404,38 @@ const setDate = (page, name, days) =>
     new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10),
   );
 
+/** Presses each "Next: …" of a form in steps, then its last button. It ignores a press just after a step has changed. */
+async function sendForm(page, last) {
+  const nextOf = () =>
+    page.$$eval('main form button[type="submit"]', (all) => all[0]?.innerText.trim() ?? '');
+  for (let name = await nextOf(); name.startsWith('Next'); name = await nextOf()) {
+    await new Promise((done) => setTimeout(done, 600));
+    await press(page, name);
+    await page.waitForFunction(
+      (old) => document.querySelector('main form button[type="submit"]')?.innerText.trim() !== old,
+      { timeout: 5000 },
+      name,
+    );
+  }
+  await new Promise((done) => setTimeout(done, 600));
+  await press(page, last);
+}
+
 /** An owner adds a shop; an admin approves it; a visitor finds it. */
 async function checkApproval(browser) {
   const [owner, admin] = await Promise.all([
     signUp(browser, 'Meena'),
     openPage(browser, 390, { member: false }),
   ]);
+  /** Every step of a form is on the page from the start, so a field can be filled before its step shows. */
+  const fillHidden = (name, value) =>
+    owner.$eval(`input[name="${name}"]`, (box, v) => void (box.value = v), value);
   await owner.goto(`${URL_}/places/new?type=business`, { waitUntil: 'networkidle0' });
-  await owner.type('input[name="name"]', 'Meena Tailors');
-  await owner.type('input[name="category"]', 'Tailoring');
+  await fillHidden('name', 'Meena Tailors');
+  await fillHidden('category', 'Tailoring');
   await owner.select('select[name="locality"]', 'Kothapet');
-  await owner.type('input[name="address"]', 'Near the water tank');
-  await press(owner, 'Send for approval');
+  await fillHidden('address', 'Near the water tank');
+  await sendForm(owner, 'Send for approval');
   await see(owner, 'Waiting for approval');
   await owner.screenshot({ path: `${OUT}place-waiting.png`, fullPage: true });
 
@@ -448,11 +468,11 @@ async function checkApproval(browser) {
     'select[name="target"]',
     await owner.$eval('select[name="target"]', (s) => s.options[1].value),
   );
-  await owner.type('input[name="title"]', 'Blouse stitching from 250');
-  await owner.type('input[name="subtitle"]', 'This week at Meena Tailors');
+  await fillHidden('title', 'Blouse stitching from 250');
+  await fillHidden('subtitle', 'This week at Meena Tailors');
   await setDate(owner, 'endsAt', 7);
   await owner.screenshot({ path: `${OUT}offer-form.png`, fullPage: true });
-  await press(owner, 'Send for approval');
+  await sendForm(owner, 'Send for approval');
   await see(owner, 'Waiting for approval');
   await owner.screenshot({ path: `${OUT}banner-waiting.png`, fullPage: true });
   await admin.goto(owner.url(), { waitUntil: 'networkidle0' });
