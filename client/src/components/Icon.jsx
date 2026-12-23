@@ -22,8 +22,8 @@ import help from '@material-symbols/svg-400/outlined/help.svg?raw';
 import checkCircle from '@material-symbols/svg-400/outlined/check_circle.svg?raw';
 import error from '@material-symbols/svg-400/outlined/error.svg?raw';
 import hourglassTop from '@material-symbols/svg-400/outlined/hourglass_top.svg?raw';
-import addAPhoto from '@material-symbols/svg-400/outlined/add_a_photo.svg?raw';
 import send from '@material-symbols/svg-400/outlined/send.svg?raw';
+import image from '@material-symbols/svg-400/outlined/image.svg?raw';
 import info from '@material-symbols/svg-400/outlined/info.svg?raw';
 import moreVert from '@material-symbols/svg-400/outlined/more_vert.svg?raw';
 import kitchen from '@material-symbols/svg-400/outlined/kitchen.svg?raw';
@@ -160,7 +160,7 @@ const SOURCES = {
   health_and_safety: healthAndSafety,
   help,
   info,
-  add_a_photo: addAPhoto,
+  image,
   send,
   check_circle: checkCircle,
   error,

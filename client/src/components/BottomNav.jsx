@@ -2,10 +2,10 @@ import { Link, NavLink } from 'react-router-dom';
 import { Icon } from './Icon.jsx';
 import { BAR_AFTER, BAR_BEFORE, CREATE } from './navItems.js';
 
-const Destination = ({ to, label, icon }) => (
+const Destination = ({ to, label, icon, isSection = false }) => (
   <NavLink
     to={to}
-    end
+    end={!isSection}
     className={({ isActive }) =>
       `flex h-14 min-w-0 flex-1 flex-col max-xs:flex-auto items-center justify-center gap-0.5 rounded-full transition active:scale-95 ${isActive ? 'bg-brand-green text-surface' : 'text-ink-muted hover:text-ink'}`
     }

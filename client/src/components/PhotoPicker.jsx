@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { showError } from '../lib/toast.js';
 import { uploadPhoto } from '../lib/uploadPhoto.js';
 import { Button } from './Button.jsx';
+import { IconLabel } from './Field.jsx';
 import { Icon } from './Icon.jsx';
 import { Spinner } from './Spinner.jsx';
 
@@ -12,8 +13,10 @@ export const POSTER_HINT =
 /** One square for each photo there may be: the photo with its way off, one on its way, or room for another. */
 const PhotoSlots = ({ max, photos, uploading, onAdd, onRemove, children }) => (
   <fieldset className="flex flex-col gap-2">
-    <legend className="mb-1 text-body font-bold">
-      Photos <span className="font-normal text-ink-muted">(up to {max})</span>
+    <legend className="mb-2 text-body font-bold">
+      <IconLabel icon="image">
+        Photos <span className="font-normal text-ink-muted">(up to {max})</span>
+      </IconLabel>
     </legend>
     <ul className="grid grid-cols-4 gap-2">
       {Array.from({ length: max }, (_, i) => {
@@ -48,16 +51,24 @@ const PhotoSlots = ({ max, photos, uploading, onAdd, onRemove, children }) => (
                 <Spinner size="sm" />
               </span>
             )}
-            {!photo && !isComing && (
+            {i === photos.length + uploading && (
               <button
                 type="button"
                 disabled={uploading > 0}
-                aria-label={`Add photo ${i + 1}`}
                 onClick={onAdd}
-                className="flex h-full w-full items-center justify-center rounded-control border-2 border-dashed border-border-strong bg-surface-soft text-brand-green transition-colors hover:border-brand-green hover:bg-tile-green"
+                className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-control border-2 border-dashed border-brand-green bg-tile-green/50 px-1 text-caption leading-tight font-bold text-brand-green transition-colors hover:bg-tile-green"
               >
-                <Icon name="add_a_photo" size={24} />
+                <Icon name="add" size={24} />
+                Add Photos
               </button>
+            )}
+            {i > photos.length + uploading && (
+              <span
+                aria-hidden="true"
+                className="flex h-full w-full items-center justify-center rounded-control border border-border bg-surface-soft text-border-strong"
+              >
+                <Icon name="image" size={24} />
+              </span>
             )}
           </li>
         );

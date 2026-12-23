@@ -9,14 +9,24 @@ export const inputClass = `h-control ${boxClass}`;
 const largeClass =
   'h-control-lg w-full rounded-card border border-leaf-line bg-surface/90 pr-4 pl-14 text-input text-bark transition-colors placeholder:text-ink-muted hover:border-leaf focus-visible:border-leaf aria-invalid:border-coral-red';
 
+/** How a label reads when an icon stands beside it. */
+export const IconLabel = ({ icon, children }) => (
+  <span className="inline-flex items-center gap-2">
+    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-tile-green text-brand-green">
+      <Icon name={icon} size={18} />
+    </span>
+    <span>{children}</span>
+  </span>
+);
+
 /** A label, its control, and the hint or error under it. `children(props)` draws the control with `props`. */
-export function LabelledControl({ label, error, hint, size = 'md', children }) {
+export function LabelledControl({ label, error, hint, icon, size = 'md', children }) {
   const id = useId();
   const note = error ?? hint;
   return (
-    <div className={`flex min-w-0 flex-col ${size === 'lg' ? 'gap-1.5' : 'gap-1'}`}>
+    <div className={`flex min-w-0 flex-col ${size === 'lg' ? 'gap-1.5' : icon ? 'gap-2' : 'gap-1'}`}>
       <label htmlFor={id} className={size === 'lg' ? 'sr-only' : 'text-body font-bold'}>
-        {label}
+        {icon ? <IconLabel icon={icon}>{label}</IconLabel> : label}
       </label>
       {children({
         id,
@@ -42,16 +52,15 @@ export const Field = ({ label, error, hint, size, ...input }) => (
   </LabelledControl>
 );
 
-/** `icon` stands at the start of the first line. `count` is how much is written: it shows against `maxLength`. */
+/** `count` is how much is written: it shows against `maxLength`. */
 export const TextArea = ({ label, error, hint, icon, count, ...input }) => (
-  <LabelledControl label={label} error={error} hint={hint}>
+  <LabelledControl label={label} error={error} hint={hint} icon={icon}>
     {(props) => (
       <span className="relative block">
-        {icon && <Icon name={icon} size={20} className="absolute top-3 left-3 text-brand-green" />}
         <textarea
           rows={4}
           {...props}
-          className={`block py-2.5 ${boxClass} ${icon ? 'pl-10' : ''} ${count === undefined ? '' : 'pb-8'}`}
+          className={`block py-2.5 ${boxClass} ${count === undefined ? '' : 'resize-none pb-8 leading-relaxed'}`}
           {...input}
         />
         {count !== undefined && (
@@ -64,16 +73,16 @@ export const TextArea = ({ label, error, hint, icon, count, ...input }) => (
   </LabelledControl>
 );
 
-/** A labelled choice. `options` is { value: 'Label' }. With an `icon` it has its own arrow to match. */
-export const Select = ({ label, options, error, hint, icon, ...select }) => (
-  <LabelledControl label={label} error={error} hint={hint}>
+/**
+ * A labelled choice. `options` is { value: 'Label' }. With an `icon` beside its label it has an arrow to match, and
+ * `mark` is an icon inside the box.
+ */
+export const Select = ({ label, options, error, hint, icon, mark, ...select }) => (
+  <LabelledControl label={label} error={error} hint={hint} icon={icon}>
     {({ className, ...props }) => {
+      const own = icon ? `appearance-none pr-10 ${mark ? 'pl-10' : ''}` : '';
       const control = (
-        <select
-          {...props}
-          className={`${className} ${icon ? 'appearance-none pr-10 pl-10' : ''}`}
-          {...select}
-        >
+        <select {...props} className={`${className} ${own}`} {...select}>
           {Object.entries(options).map(([value, text]) => (
             <option key={value} value={value}>
               {text}
@@ -82,12 +91,12 @@ export const Select = ({ label, options, error, hint, icon, ...select }) => (
         </select>
       );
       if (!icon) return control;
-      const mark = 'pointer-events-none absolute top-1/2 -translate-y-1/2 text-brand-green';
+      const place = 'pointer-events-none absolute top-1/2 -translate-y-1/2 text-brand-green';
       return (
         <span className="relative block">
-          <Icon name={icon} size={20} className={`${mark} left-3`} />
+          {mark && <Icon name={mark} size={20} className={`${place} left-3`} />}
           {control}
-          <Icon name="keyboard_arrow_down" size={22} className={`${mark} right-3`} />
+          <Icon name="keyboard_arrow_down" size={22} className={`${place} right-3`} />
         </span>
       );
     }}

@@ -1,6 +1,7 @@
 const HOME = { to: '/', label: 'Home', icon: 'home' };
 const EXPLORE = { to: '/explore', label: 'Explore', icon: 'explore' };
-const COMMUNITY = { to: '/community', label: 'Community', icon: 'groups' };
+/** `isSection`: it stays lit on the pages under it, like Create Post. */
+const COMMUNITY = { to: '/community', label: 'Community', icon: 'groups', isSection: true };
 const PROFILE = { to: '/profile', label: 'Profile', icon: 'person' };
 
 export const ACTIVITY = { to: '/activity', label: 'Activity', icon: 'receipt_long' };
