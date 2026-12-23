@@ -101,15 +101,16 @@ export function ProductTile({ item, savedIds }) {
   );
 }
 
+/** Two stand side by side on phones too, so there the photo is on top. */
 export function RideTile({ item }) {
   const to = `/listings/${item.id}`;
   const isBooked = item.isAvailable === false;
   return (
-    <article className={sideways}>
+    <article className={`${sideways} max-md:flex-col max-md:gap-2`}>
       <Picture
         src={item.imageUrl}
         icon={item.type === 'car' ? 'directions_car' : 'two_wheeler'}
-        className="min-h-28 w-2/5 shrink-0 md:w-1/2"
+        className="shrink-0 max-md:aspect-4/3 md:min-h-28 md:w-1/2"
       >
         {isBooked && (
           <span className="absolute top-2 left-2 flex">
@@ -117,7 +118,7 @@ export function RideTile({ item }) {
           </span>
         )}
       </Picture>
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-1 py-1">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-1 max-md:px-1 max-md:pb-1 md:py-1">
         <Name to={to}>{item.name}</Name>
         <div className="rounded-control bg-tile-green px-2 py-1">
           <Price per="day">{formatPrice(item.pricePerDay)}</Price>

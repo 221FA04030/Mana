@@ -15,6 +15,14 @@ const inTurn = (a, b) =>
 
 /** How many cards a section shows, and how they stand. The rest are under See All. */
 const FOUR = { most: 4, className: 'grid-cols-2 md:grid-cols-4', skeleton: 'h-52' };
+/** One row on every screen: phones swipe it, and the next card always shows. */
+const ROW = {
+  most: 4,
+  className:
+    'no-scrollbar max-md:flex max-md:snap-x max-md:snap-proximity max-md:scroll-px-4 max-md:overflow-x-auto max-md:overscroll-x-contain max-md:pb-2 max-md:*:w-38 max-md:*:shrink-0 max-md:*:snap-start md:grid-cols-4',
+  skeleton: 'h-52',
+};
+const PAIR = { most: 2, className: 'grid-cols-2', skeleton: 'h-52 md:h-36' };
 const TWO = { most: 2, className: 'md:grid-cols-2', skeleton: 'h-36' };
 const ONE = { most: 1, className: '', skeleton: 'h-36' };
 
@@ -53,7 +61,7 @@ const CATEGORIES = [
     seeAll: '/marketplace',
     items: (home) => home.marketplace,
     empty: 'Nothing for sale yet.',
-    grid: FOUR,
+    grid: ROW,
     Tile: ProductTile,
   },
   {
@@ -69,7 +77,7 @@ const CATEGORIES = [
       return [free, booked].flatMap((list) => inTurn(ofType(list, 'bike'), ofType(list, 'car')));
     },
     empty: 'No bikes or cars to rent yet.',
-    grid: TWO,
+    grid: PAIR,
     Tile: RideTile,
   },
   {
