@@ -345,7 +345,7 @@ describe('Other pages', () => {
   });
 
   it.each([
-    ['/community', 'Community Around You'],
+    ['/community', 'Community'],
     ['/explore', 'Discover Tenali'],
     ['/photo-credits', 'Photo credits'],
     ['/activity', 'My Activity'],

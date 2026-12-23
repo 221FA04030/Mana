@@ -9,12 +9,16 @@ import { TOPICS } from '../../config/topics.js';
 import { joinParts, timeAgo } from '../../lib/format.js';
 import { LikeButton } from './LikeButton.jsx';
 
-export function FeedPost({ post }) {
+/** `isFeed` is for Community: the words come before the photo, and the place has a line of its own. */
+export function FeedPost({ post, isFeed = false }) {
   const to = `/posts/${post.id}`;
   return (
     <article className={`flex h-full flex-col overflow-hidden ${cardClass}`}>
       <div className="flex items-start justify-between gap-2 p-3">
-        <Author person={post.author} note={joinParts(post.locality, timeAgo(post.createdAt))} />
+        <Author
+          person={post.author}
+          note={isFeed ? timeAgo(post.createdAt) : joinParts(post.locality, timeAgo(post.createdAt))}
+        />
         {TOPICS[post.topic] && (
           <span className="shrink-0">
             <Badge tone="green">{TOPICS[post.topic]}</Badge>
@@ -23,7 +27,7 @@ export function FeedPost({ post }) {
       </div>
       <Link to={to} className="flex flex-1 flex-col gap-3 -outline-offset-2">
         {post.imageUrl && (
-          <span className="relative">
+          <span className={`relative ${isFeed ? 'order-1 mx-3 overflow-hidden rounded-control' : ''}`}>
             <Photo src={post.imageUrl} alt="" icon="forum_fill" tile="blue" className="h-56 w-full" />
             {post.photoCount > 1 && (
               <span className="absolute right-2 bottom-2">
@@ -36,6 +40,12 @@ export function FeedPost({ post }) {
           {post.text}
         </span>
       </Link>
+      {isFeed && post.locality && (
+        <p className="flex items-center gap-1 px-3 pt-2.5 text-small text-ink-muted">
+          <Icon name="location_on" size={16} className="text-brand-green" />
+          {post.locality}
+        </p>
+      )}
       <div className="mx-3 mt-2 flex items-center gap-5 border-t border-border py-1 text-small font-semibold text-ink-muted">
         <LikeButton post={post} />
         <Link to={to} className="inline-flex min-h-9 items-center gap-1 tabular-nums">

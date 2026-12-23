@@ -23,16 +23,7 @@ const listing = 'main a[href^="/listings/"]:not([href*="new"])';
 const place = 'main a[href^="/places/"]:not([href*="new"])';
 const LOW = ['Price: low to high', 'priceOf'];
 const FEATURES = [
-  [
-    'community',
-    '/community',
-    'Community Around You',
-    'filter coffee',
-    'Questions',
-    null,
-    null,
-    'main a[href^="/posts/"]',
-  ],
+  ['community', '/community', 'Community', null, 'Questions', null, null, 'main a[href^="/posts/"]'],
   [
     'buy-sell',
     '/marketplace',

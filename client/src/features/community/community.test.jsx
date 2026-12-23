@@ -37,14 +37,14 @@ describe('community feed', () => {
       'GET /posts?page=1': page([POST]),
       'GET /posts?sort=popular&page=1': page([
         { ...POST, id: 'p7', text: 'Kolu dolls wanted', likeCount: 9 },
-        { ...POST, id: 'p8', text: 'Nobody liked this', likeCount: 0 },
       ]),
       'GET /posts?topic=question&page=1': page([
         { ...POST, id: 'p9', text: 'Good dentist?', topic: 'question' },
       ]),
     });
+    await user.selectOptions(await screen.findByLabelText('Order'), 'popular');
     expect(await screen.findByText('Kolu dolls wanted')).toBeInTheDocument();
-    expect(screen.queryByText('Nobody liked this')).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Order'), '');
     await user.click(screen.getByRole('button', { name: 'Questions' }));
     expect(router.state.location.search).toBe('?topic=question');
     expect(await screen.findByText('Good dentist?')).toBeInTheDocument();

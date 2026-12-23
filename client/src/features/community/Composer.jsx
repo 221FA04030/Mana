@@ -1,25 +1,90 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Button } from '../../components/Button.jsx';
+import { FormError, inputClass } from '../../components/Field.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { Photo } from '../../components/Photo.jsx';
+import { PhotoPicker } from '../../components/PhotoPicker.jsx';
 import { cardClass } from '../../components/surfaces.js';
-import { useMe } from '../auth/useAuth.js';
+import { apiSend } from '../../lib/api.js';
+import { useAction, useAuthOptions, useGuard, useMe } from '../auth/useAuth.js';
 
-/** An invitation to write, looking like the box it opens. */
-export function Composer() {
+/** A short post, written on the spot under the topic that is open. Create Post has the full form. */
+export function Composer({ topic }) {
   const { user } = useMe();
+  const guard = useGuard();
+  const canUpload = useAuthOptions()?.uploads;
+  const [text, setText] = useState('');
+  const [photos, setPhotos] = useState([]);
+  const [hasPicker, setPicker] = useState(false);
+  const [isUploading, setUploading] = useState(false);
+  const create = useAction((body) => apiSend('POST', '/posts', body), { refresh: [['posts'], ['home']] });
+
+  function onSubmit(event) {
+    event.preventDefault();
+    if (!text.trim() || create.isPending || isUploading) return;
+    const body = {
+      text,
+      locality: user?.locality || undefined,
+      topic,
+      photoIds: photos.map(({ id }) => id),
+    };
+    guard(() =>
+      create.mutate(body, {
+        onSuccess: () => {
+          setText('');
+          setPhotos([]);
+          setPicker(false);
+        },
+      }),
+    );
+  }
+
   return (
-    <Link to="/community/new" className={`group flex items-center gap-3 p-3 ${cardClass}`}>
-      <Photo
-        src={user?.avatarUrl}
-        icon="person_fill"
-        iconSize={22}
-        tile="green"
-        className="h-10 w-10 rounded-full"
-      />
-      <span className="flex h-10 min-w-0 flex-1 items-center rounded-full bg-surface-soft px-4 text-body text-ink-muted">
-        <span className="truncate">What would you like to share or ask?</span>
-      </span>
-      <Icon name="photo_camera" size={22} className="text-brand-green" />
-    </Link>
+    <form onSubmit={onSubmit} aria-label="Write a post" className={`flex flex-col gap-3 p-3 ${cardClass}`}>
+      <div className="flex items-center gap-2.5">
+        <Photo
+          src={user?.avatarUrl}
+          icon="person_fill"
+          iconSize={22}
+          tile="green"
+          className="h-10 w-10 rounded-full"
+        />
+        <input
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          maxLength={1000}
+          autoComplete="off"
+          aria-label="Your post"
+          placeholder="Share or ask something…"
+          className={`${inputClass} min-w-0 flex-1 placeholder:text-ink-muted`}
+        />
+        {canUpload && (
+          <button
+            type="button"
+            aria-label="Add photos"
+            aria-expanded={hasPicker}
+            disabled={photos.length > 0 || isUploading}
+            onClick={() => setPicker(!hasPicker)}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-tile-green text-brand-green hover:bg-mint-hero"
+          >
+            <Icon name="photo_camera" size={22} />
+          </button>
+        )}
+      </div>
+      {hasPicker && (
+        <PhotoPicker purpose="post" max={4} photos={photos} onChange={setPhotos} onBusy={setUploading} />
+      )}
+      {(text.trim() || photos.length > 0) && (
+        <div className="flex items-center justify-between gap-3">
+          <p className="min-w-0 text-small text-ink-muted">
+            {user?.locality && `Shown with your locality, ${user.locality}`}
+          </p>
+          <Button type="submit" isBusy={create.isPending} disabled={!text.trim() || isUploading}>
+            Post
+          </Button>
+        </div>
+      )}
+      <FormError error={create.error} />
+    </form>
   );
 }
