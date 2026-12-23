@@ -16,6 +16,7 @@ import { Notification } from '../notifications/notification.model.js';
 import { Comment } from '../posts/comment.model.js';
 import { Post } from '../posts/post.model.js';
 import { PostLike } from '../posts/postLike.model.js';
+import { forgetCustomers } from '../providers/engagement.service.js';
 import { closeReports, Report } from '../reports/report.model.js';
 import { deletePhotos } from '../uploads/cloudinary.js';
 import { ROLES, User } from '../users/user.model.js';
@@ -294,6 +295,7 @@ export async function deleteUser(id, { email, note }, admin, config) {
     forgetContent(id),
   ]);
   await recount(new Set(touched.flat().map(String)));
+  await forgetCustomers([user._id]);
   await User.deleteOne({ _id: id }); // last, so a failure above can be tried again
   await deletePhotos(config, photos);
   await recordAudit(admin, { ...targetOf(user), action: 'user.delete', note });

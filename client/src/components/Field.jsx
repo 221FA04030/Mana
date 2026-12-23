@@ -19,13 +19,13 @@ export const IconLabel = ({ icon, children }) => (
   </span>
 );
 
-/** A label, its control, and the hint or error under it. `children(props)` draws the control with `props`. */
-export function LabelledControl({ label, error, hint, icon, size = 'md', children }) {
+/** A label, its control, and the hint or error under it. `children(props)` draws the control with `props`. A hidden label is still read out. */
+export function LabelledControl({ label, error, hint, icon, size = 'md', isLabelHidden = false, children }) {
   const id = useId();
   const note = error ?? hint;
   return (
     <div className={`flex min-w-0 flex-col ${size === 'lg' ? 'gap-1.5' : icon ? 'gap-2' : 'gap-1'}`}>
-      <label htmlFor={id} className={size === 'lg' ? 'sr-only' : 'text-body font-bold'}>
+      <label htmlFor={id} className={size === 'lg' || isLabelHidden ? 'sr-only' : 'text-body font-bold'}>
         {icon ? <IconLabel icon={icon}>{label}</IconLabel> : label}
       </label>
       {children({
@@ -71,8 +71,8 @@ export const Field = ({ label, error, hint, size, mark, ...input }) => (
 );
 
 /** `count` is how much is written: it shows against `maxLength`. */
-export const TextArea = ({ label, error, hint, icon, count, ...input }) => (
-  <LabelledControl label={label} error={error} hint={hint} icon={icon}>
+export const TextArea = ({ label, error, hint, icon, count, isLabelHidden, ...input }) => (
+  <LabelledControl label={label} error={error} hint={hint} icon={icon} isLabelHidden={isLabelHidden}>
     {(props) => (
       <span className="relative block">
         <textarea

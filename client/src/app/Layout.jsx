@@ -4,6 +4,7 @@ import { BottomNav } from '../components/BottomNav.jsx';
 import { Header } from '../components/Header.jsx';
 import { SampleNotice } from '../components/SampleNotice.jsx';
 import { Skeleton } from '../components/Skeleton.jsx';
+import { useIsProviderPage } from '../features/providers/useProvider.js';
 
 /** How far down each page of this visit was left, by its place in the history. */
 const leftAt = new Map();
@@ -27,9 +28,13 @@ function useScroll() {
  * What is at the top of a page, from its route's `handle.top`:
  * - 'site': the shared header with the menu, locality, news, profile and search. Only for routes that ask for it.
  * - 'bleed': the page's own picture, up to the very edge of the screen. It shows SampleNotice itself.
+ *   A service provider's page is one too, which only the place itself can tell.
  * - nothing said, as for every new route: the page's own heading, just below the phone's status bar.
  */
-const useTop = () => useMatches().findLast(({ handle }) => handle?.top)?.handle.top ?? 'page';
+function useTop() {
+  const asked = useMatches().findLast(({ handle }) => handle?.top)?.handle.top ?? 'page';
+  return useIsProviderPage() ? 'bleed' : asked;
+}
 
 /** Only for the first page of a visit: after that the page before stays until the next one is here. */
 const PageLoading = () => (

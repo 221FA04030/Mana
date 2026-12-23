@@ -33,6 +33,9 @@ export const formatShortDay = (iso) => eventDay.format(new Date(iso));
 export const formatDates = (startsAt, endsAt) =>
   [...new Set([startsAt, endsAt].filter(Boolean).map(formatShortDay))].join(' – ');
 
+/** "+919876543210" -> "+91 98765 43210"; a number of another shape stays as it is. */
+export const formatPhone = (phone) => phone.replace(/^\+91(\d{5})(\d{5})$/, '+91 $1 $2');
+
 /** Joins the parts that exist: missing details never leave a stray separator. */
 export const joinParts = (...parts) => parts.filter(Boolean).join(' · ');
 

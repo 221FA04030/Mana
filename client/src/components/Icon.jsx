@@ -142,6 +142,15 @@ import darkMode from '@material-symbols/svg-400/outlined/dark_mode.svg?raw';
 import eventAvailable from '@material-symbols/svg-400/outlined/event_available.svg?raw';
 import shieldLock from '@material-symbols/svg-400/outlined/shield_lock.svg?raw';
 import storefrontOutline from '@material-symbols/svg-400/outlined/storefront.svg?raw';
+import verifiedFill from '@material-symbols/svg-400/outlined/verified-fill.svg?raw';
+import work from '@material-symbols/svg-400/outlined/work.svg?raw';
+import plumbing from '@material-symbols/svg-400/outlined/plumbing.svg?raw';
+import carpenter from '@material-symbols/svg-400/outlined/carpenter-fill.svg?raw';
+import formatPaint from '@material-symbols/svg-400/outlined/format_paint-fill.svg?raw';
+import cleaningServices from '@material-symbols/svg-400/outlined/cleaning_services-fill.svg?raw';
+import contentCut from '@material-symbols/svg-400/outlined/content_cut.svg?raw';
+import localShipping from '@material-symbols/svg-400/outlined/local_shipping-fill.svg?raw';
+import boltFill from '@material-symbols/svg-400/outlined/bolt-fill.svg?raw';
 import translate from '@material-symbols/svg-400/outlined/translate.svg?raw';
 
 /** The reference design's icons and the admin pages', bundled as paths: no icon font to download. */
@@ -291,6 +300,15 @@ const SOURCES = {
   shield_lock: shieldLock,
   storefront_outline: storefrontOutline,
   translate,
+  verified_fill: verifiedFill,
+  work,
+  plumbing,
+  carpenter,
+  format_paint: formatPaint,
+  cleaning_services: cleaningServices,
+  content_cut: contentCut,
+  local_shipping: localShipping,
+  bolt_fill: boltFill,
 };
 const PATHS = Object.fromEntries(
   Object.entries(SOURCES).map(([name, svg]) => [name, svg.match(/ d="([^"]+)"/)[1]]),

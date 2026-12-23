@@ -10,7 +10,10 @@ export function searchRoutes({ config }) {
   const router = Router();
   router.get('/', validQuery(query), async (req, res) => {
     res.json({
-      data: await search(req.valid.query.q, config, { isShown: (key) => isOn(req.settings, key) }),
+      data: await search(req.valid.query.q, config, {
+        isShown: (key) => isOn(req.settings, key),
+        viewer: req.user,
+      }),
     });
   });
   return router;

@@ -14,6 +14,8 @@ import '../modules/posts/comment.model.js';
 import '../modules/posts/post.model.js';
 import '../modules/posts/postLike.model.js';
 import '../modules/promotions/promotion.model.js';
+import '../modules/providers/providerLike.model.js';
+import '../modules/providers/providerReview.model.js';
 import '../modules/reports/report.model.js';
 import '../modules/settings/settings.model.js';
 import '../modules/users/user.model.js';

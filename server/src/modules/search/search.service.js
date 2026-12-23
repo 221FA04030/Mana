@@ -1,6 +1,8 @@
 import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
 import { currentOnly, findDocs, KINDS } from '../content/kinds.js';
 import { withLiveTarget } from '../promotions/promotions.service.js';
+import { withLikes } from '../providers/engagement.service.js';
+import { findProviders } from '../providers/ranking.js';
 import { CATEGORIES } from './categories.js';
 
 /** Words that say nothing about what is wanted: "best street food in Tenali" means "street food". */
@@ -30,7 +32,7 @@ const NAMES = Object.fromEntries(CATEGORIES.map(({ key, words }) => [key, split(
 const namesCategory = (word, key) => word.length > 1 && NAMES[key].some((name) => name.startsWith(word));
 
 /** What is wanted beyond the category's own name. No words left means everything in the category. */
-async function searchCategory({ key, kind, filter }, words, config, now) {
+async function searchCategory({ key, kind, filter }, words, config, { now, viewer }) {
   const wanted = words.filter((word) => !namesCategory(word, key)).join(' ');
   const { Model, live, toCard } = KINDS[kind];
   const query = Model.find({
@@ -41,25 +43,30 @@ async function searchCategory({ key, kind, filter }, words, config, now) {
   })
     .sort(kind === 'event' ? { startsAt: 1 } : { createdAt: -1 })
     .limit(PER_CATEGORY + 1);
-  let docs = await findDocs(kind, query);
+  // Services come best first here too, as on their own page.
+  const isServices = key === 'services';
+  let docs = isServices
+    ? await findProviders({ q: wanted }, { limit: PER_CATEGORY + 1 })
+    : await findDocs(kind, query);
   if (kind === 'promotion') docs = await withLiveTarget(docs);
+  const cards = docs.slice(0, PER_CATEGORY).map((doc) => toCard(doc, config));
   return {
     category: key,
     kind,
     isNamed: words.every((word) => namesCategory(word, key)),
     wanted,
-    items: docs.slice(0, PER_CATEGORY).map((doc) => toCard(doc, config)),
+    items: isServices ? await withLikes(cards, viewer) : cards,
     hasMore: docs.length > PER_CATEGORY,
   };
 }
 
 /** Results by category: the ones the words name come first. */
-export async function search(q, config, { isShown = () => true, now = new Date() } = {}) {
+export async function search(q, config, { isShown = () => true, now = new Date(), viewer } = {}) {
   const words = toWords(q);
   if (!words.length) return [];
   const groups = await Promise.all(
     CATEGORIES.filter(({ key }) => isShown(key)).map((category) =>
-      searchCategory(category, words, config, now),
+      searchCategory(category, words, config, { now, viewer }),
     ),
   );
   return groups.filter(({ items, isNamed }) => items.length || isNamed).sort((a, b) => b.isNamed - a.isNamed);

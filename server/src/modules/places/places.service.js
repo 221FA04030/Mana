@@ -1,5 +1,8 @@
 import { REVIEW } from '../../db/fields.js';
+import { toPage } from '../../utils/pages.js';
 import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
+import { engagementOf, withLikes } from '../providers/engagement.service.js';
+import { findProviders } from '../providers/ranking.js';
 import { reviewedContent } from '../review/review.service.js';
 import { Place } from './place.model.js';
 import { NOT_ON_PLACE_CARDS, toPlace, toPlaceCard } from './place.view.js';
@@ -17,7 +20,10 @@ const content = reviewedContent({
   Model: Place,
   noun: 'place',
   toCard: toPlaceCard,
-  toView: toPlace,
+  toView: async (doc, config, { viewer }) => ({
+    ...toPlace(doc, config),
+    ...(doc.type === 'service' && (await engagementOf(doc, viewer, config))),
+  }),
   optional: [
     'description',
     'address',
@@ -28,12 +34,28 @@ const content = reviewedContent({
     'priceTo',
     'menu',
     'amenities',
+    'experienceYears',
   ],
 });
 
+/** Services have an order and filters of their own, built on what customers say about them. */
+async function listProviders({ page, ...query }, config, viewer) {
+  const { skip, limit, slice } = toPage(page);
+  const { docs, meta } = slice(await findProviders(query, { skip, limit }));
+  return {
+    data: await withLikes(
+      docs.map((doc) => toPlaceCard(doc, config)),
+      viewer,
+    ),
+    meta,
+  };
+}
+
 export const places = {
   ...content,
-  list({ page, type, q, locality, category, amenity, minPrice, maxPrice, sort }, config) {
+  list(query, config, viewer) {
+    if (query.type === 'service') return listProviders(query, config, viewer);
+    const { page, type, q, locality, category, amenity, minPrice, maxPrice, sort = 'newest' } = query;
     const words = wordFilter(q, WORD_FIELDS.place);
     const filter = { status: REVIEW.APPROVED, ...words };
     if (type) filter.type = type;
@@ -46,7 +68,13 @@ export const places = {
       ...(maxPrice !== undefined && { $lte: maxPrice }),
     };
     if (Object.keys(price).length) filter.priceFrom = price;
-    return content.cards(Place.find(filter).select(NOT_ON_PLACE_CARDS).sort(SORTS[sort]), page, config);
+    return content.cards(
+      Place.find(filter)
+        .select(NOT_ON_PLACE_CARDS)
+        .sort(SORTS[sort] ?? NEWEST),
+      page,
+      config,
+    );
   },
 
   /** The kinds approved places of a type really have, most common first: [{ name, count }]. */

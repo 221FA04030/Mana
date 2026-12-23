@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { ContactLinks } from '../../components/ContactLinks.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { FeatureHead } from '../../components/FeatureHead.jsx';
@@ -16,6 +16,7 @@ import { AMENITIES, PLACE_TYPES } from '../../config/placeTypes.js';
 import { formatPrice, joinParts } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { StepCard } from '../listings/StepParts.jsx';
+import { ProviderProfile, ProviderSkeleton } from '../providers/ProviderProfile.jsx';
 import { isLive, KINDS } from '../review/kinds.js';
 import { ReviewTools } from '../review/ReviewTools.jsx';
 import { useReviewed } from '../review/useReviewed.js';
@@ -103,7 +104,10 @@ function Place({ place }) {
 export function PlacePage() {
   const { id } = useParams();
   const place = useReviewed(KINDS.place, id);
+  const { state } = useLocation();
   usePageTitle(place.data?.name ?? 'Place');
+  if (place.data?.type === 'service') return <ProviderProfile key={id} provider={place.data} />;
+  if (place.isPending && state?.isProvider) return <ProviderSkeleton />;
   return (
     <Page>
       <FeatureHead

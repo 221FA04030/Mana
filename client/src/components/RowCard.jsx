@@ -40,7 +40,18 @@ export const CardHeart = ({ kind, item, savedIds, isFlat }) =>
  * Something in a list, its photo beside its facts. The name's link covers the card; the heart and `action` sit
  * above it. `eyebrow` says what kind of thing it is.
  */
-export function RowCard({ to, kind, item, savedIds, icon, look = 'photo', eyebrow, action, children }) {
+export function RowCard({
+  to,
+  state,
+  kind,
+  item,
+  savedIds,
+  icon,
+  look = 'photo',
+  eyebrow,
+  action,
+  children,
+}) {
   const { frame, media } = LOOKS[look];
   const isSmall = look === 'small';
   const heart = <CardHeart kind={kind} item={item} savedIds={savedIds} isFlat={isSmall} />;
@@ -68,7 +79,11 @@ export function RowCard({ to, kind, item, savedIds, icon, look = 'photo', eyebro
       <div className="flex min-w-0 flex-1 flex-col gap-1 py-0.5">
         {eyebrow && <p className="truncate text-caption font-bold text-brand-green">{eyebrow}</p>}
         <h3 className="line-clamp-2 text-reading leading-tight font-bold break-words text-ink">
-          <Link to={to} className="after:absolute after:inset-0 after:rounded-card after:content-['']">
+          <Link
+            to={to}
+            state={state}
+            className="after:absolute after:inset-0 after:rounded-card after:content-['']"
+          >
             {item.name ?? item.title}
           </Link>
         </h3>

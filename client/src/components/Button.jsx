@@ -11,6 +11,7 @@ const VARIANTS = {
   bright: 'bg-lime-banner text-brand-green-deep hover:bg-mint-hero',
   danger: 'bg-coral-red text-surface hover:bg-coral-deep',
   text: 'text-ink-muted hover:text-ink',
+  dangerText: 'text-coral-deep hover:underline',
   /** Profile: beside each other at the end of the page, and on its picture. */
   outline: 'border border-brand-green bg-surface text-brand-green hover:bg-tile-green',
   dangerSoft: 'bg-coral-flash text-coral-deep hover:bg-tile-red',
@@ -23,6 +24,8 @@ const SIZES = {
   sm: 'rounded-full px-3 py-1.5 text-small',
   md: 'rounded-full px-4 py-2 text-body',
   lg: 'rounded-full h-control px-4 text-body',
+  /** The one thing a service provider's page is for: Call Now. */
+  call: 'rounded-full h-control-lg w-full px-6 text-title shadow-leaf',
   /** Sign-in pages, beside `lg` fields. */
   xl: 'rounded-card h-control-lg px-5 text-input',
 };

@@ -9,6 +9,7 @@ import {
   rupees,
   text,
 } from '../../db/fields.js';
+import { STARS, starField } from '../providers/stats.js';
 
 export const PLACE_TYPES = Object.freeze(['street-food', 'restaurant', 'hotel', 'service', 'business']);
 
@@ -35,8 +36,15 @@ const placeSchema = new mongoose.Schema(
     priceFrom: rupees,
     priceTo: rupees,
     amenities: { type: [{ type: String, enum: AMENITIES }], default: undefined }, // hotels only
+    experienceYears: { type: Number, min: 0, max: 70 }, // a service only, as they say it
     ratingAverage: { type: Number, min: 1, max: 5 },
     ratingCount: { type: Number, default: 0, min: 0 },
+    /** A service's own numbers, from its reviews and likes; missing means none yet. providers/engagement.service.js keeps them. */
+    reviewCount: { type: Number, min: 0 },
+    reviewSum: { type: Number, min: 0 },
+    stars: Object.fromEntries(STARS.map((rating) => [starField(rating), { type: Number, min: 0 }])),
+    likeCount: { type: Number, min: 0 },
+    lastReviewAt: Date,
     photoIds,
     status: reviewStatus,
     ...reviewRecord,
@@ -48,6 +56,7 @@ const placeSchema = new mongoose.Schema(
 // Lists sort by createdAt, then _id. With both in the index MongoDB reads one page, not every match.
 placeSchema.index({ status: 1, type: 1, locality: 1, createdAt: -1, _id: -1 });
 placeSchema.index({ status: 1, type: 1, createdAt: -1, _id: -1 });
+placeSchema.index({ status: 1, type: 1, category: 1, locality: 1 }); // providers of one trade
 placeSchema.index({ status: 1, updatedAt: 1 }); // the review queue
 placeSchema.index({ ownerId: 1, createdAt: -1 });
 

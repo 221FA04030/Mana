@@ -9,6 +9,7 @@ import { useAction } from '../auth/useAuth.js';
 import { ReasonForm } from '../moderation/ReasonForm.jsx';
 import { trackPath } from '../submissions/submission.js';
 import { STATUS } from './kinds.js';
+import { listsOf, useDecision } from './useReviewed.js';
 
 const resubmit = 'Edit it to send it for another check.';
 const NOTES = {
@@ -17,14 +18,8 @@ const NOTES = {
   rejected: resubmit,
   hidden: resubmit,
 };
-const DECIDED = {
-  approved: 'Approved successfully!',
-  rejected: 'Sent back to its owner.',
-  hidden: 'Hidden successfully!',
-};
-const listsOf = (kind) => [[kind.list], ['promotions'], ['promotion'], ['home'], ['moderation']];
 
-function OwnerTools({ item, kind, warning }) {
+export function OwnerTools({ item, kind, warning }) {
   const navigate = useNavigate();
   const { status, note } = item.review;
   const remove = useAction(() => apiSend('DELETE', `${kind.api}/${item.id}`), {
@@ -60,15 +55,12 @@ function OwnerTools({ item, kind, warning }) {
 /** Approve, or send back or hide with a reason the owner can read. */
 function AdminTools({ item, kind }) {
   const [isRefusing, setRefusing] = useState(false);
-  const { status, version } = item.review;
+  const { status } = item.review;
   const refusal =
     status === 'approved'
       ? { decision: 'hidden', label: 'Hide it' }
       : { decision: 'rejected', label: 'Send back' };
-  const review = useAction(
-    (body) => apiSend('PATCH', `${kind.api}/${item.id}/review`, { ...body, version }),
-    { refresh: [[kind.key, item.id], ...listsOf(kind)], done: (_answer, { decision }) => DECIDED[decision] },
-  );
+  const review = useDecision(kind, item);
 
   return (
     <section aria-label="Review" className={toolsClass}>

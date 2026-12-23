@@ -10,6 +10,7 @@ import { Post } from '../posts/post.model.js';
 import { toPostCard } from '../posts/post.view.js';
 import { likedIds } from '../posts/posts.service.js';
 import { runningPromotions } from '../promotions/promotions.service.js';
+import { withLikes } from '../providers/engagement.service.js';
 
 const NEWEST = { createdAt: -1 };
 
@@ -92,7 +93,7 @@ export async function getHome({ locality }, viewer, config, { isShown = () => tr
     food: show(toPlaceCard, streetFood, restaurants),
     stays: show(toPlaceCard, hotels),
     events: show(toEventCard, events),
-    services: show(toPlaceCard, services),
+    services: await withLikes(show(toPlaceCard, services), viewer),
     businesses: show(toPlaceCard, businesses),
     offers,
   };

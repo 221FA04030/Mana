@@ -4,7 +4,7 @@ import { BusinessCard, FoodCard, ServiceRow, StayCard } from '../home/components
 
 const CARDS = { 'street-food': FoodCard, restaurant: FoodCard, hotel: StayCard, business: BusinessCard };
 
-/** Any place, opening its page. A service has its own Call link, so there only the name is the link. */
+/** Any place, opening its page. A service can be called and liked from its card, so there only the name is the link. */
 export function PlaceCard({ item }) {
   if (item.type === 'service') {
     return (

@@ -42,7 +42,7 @@ export function reviewedContent({ Model, noun, toCard, toView, optional, prepare
       canReview: canContent(viewer, 'approve', noun, doc),
     };
     return {
-      ...(await toView(doc, config, access)),
+      ...(await toView(doc, config, { ...access, viewer })),
       isMine: access.isMine,
       isSaved: await isSavedBy(viewer, id),
       review: access.isMine || access.isAdmin ? review : null,

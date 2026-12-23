@@ -1,0 +1,68 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Icon } from '../../components/Icon.jsx';
+import { apiSend } from '../../lib/api.js';
+import { useAction, useGuard } from '../auth/useAuth.js';
+
+const likes = (count) => (count === 1 ? 'like' : 'likes');
+
+/** Answers the tap at once, then settles on what the server says, or goes back if it fails. */
+function Like({ provider, isLong }) {
+  const { id, name } = provider;
+  const [shown, setShown] = useState({ liked: provider.likedByMe, count: provider.likeCount });
+  const guard = useGuard();
+  const client = useQueryClient();
+  const send = useAction((liked) => apiSend(liked ? 'PUT' : 'DELETE', `/places/${id}/like`));
+
+  function toggle() {
+    const before = shown;
+    const liked = !before.liked;
+    setShown({ liked, count: before.count + (liked ? 1 : -1) });
+    send.mutate(liked, {
+      onSuccess: ({ data }) => {
+        setShown({ liked: data.likedByMe, count: data.likeCount });
+        client.setQueryData(['place', id], (place) => place && { ...place, ...data });
+        // Lists keep their order under the finger, and catch up when they are next opened.
+        for (const key of ['places', 'search', 'home', 'saved'])
+          client.invalidateQueries({ queryKey: [key], refetchType: 'none' });
+      },
+      onError: () => setShown(before),
+    });
+  }
+
+  return (
+    <button
+      type="button"
+      aria-pressed={shown.liked}
+      aria-label={`Like ${name}, ${shown.count} so far`}
+      disabled={send.isPending}
+      onClick={() => guard(toggle)}
+      className="relative z-1 inline-flex min-h-9 min-w-9 items-center gap-1 text-small whitespace-nowrap tabular-nums"
+    >
+      <Icon
+        name={shown.liked ? 'favorite_fill' : 'favorite'}
+        size={18}
+        className={shown.liked ? 'text-coral-red' : 'text-ink-muted'}
+      />
+      <span className="font-bold text-ink">{shown.count}</span>
+      {isLong && <span className="text-ink-muted">{likes(shown.count)}</span>}
+    </button>
+  );
+}
+
+/**
+ * The heart on a provider's card and page. Fresh numbers from the server start it afresh. Their own profile, one
+ * that is not live, and lists that do not say whether you like them show only the number.
+ */
+export function ProviderLikeButton({ provider, isLong = false, isReadOnly = false }) {
+  const { id, likedByMe, likeCount } = provider;
+  if (!isReadOnly && likedByMe !== undefined)
+    return <Like key={`${id}-${likedByMe}-${likeCount}`} provider={provider} isLong={isLong} />;
+  return (
+    <span className="inline-flex min-h-9 items-center gap-1 text-small whitespace-nowrap tabular-nums">
+      <Icon name="favorite" size={18} className="text-ink-muted" />
+      <span className="font-bold text-ink">{likeCount}</span>
+      <span className={isLong ? 'text-ink-muted' : 'sr-only'}>{likes(likeCount)}</span>
+    </span>
+  );
+}

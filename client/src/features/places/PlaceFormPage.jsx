@@ -30,14 +30,14 @@ function stepsOf(type, place) {
   });
   const own = type.fields.filter(({ name }) => !['address', 'phone'].includes(name));
   const labelOf = (wanted) => type.fields.find(({ name }) => name === wanted).label;
-  /** One of the type's own fields. Every number among them is a price. */
+  /** One of the type's own fields. A number with no `mark` of its own is a price. */
   const ask = (errors) =>
-    function OwnField({ name, kind, isLong, label, ...field }) {
+    function OwnField({ name, kind, isLong, label, mark: ownMark, ...field }) {
       const words = <AskLabel>{label}</AskLabel>;
       if (kind === 'many')
         return <CheckGroup key={name} name={name} label={label} {...field} defaultValue={place?.[name]} />;
       if (isLong) return <TextArea key={name} label={words} rows={6} {...field} {...bound(name, errors)} />;
-      const mark = field.type === 'number' ? 'currency_rupee' : 'star';
+      const mark = ownMark ?? (field.type === 'number' ? 'currency_rupee' : 'star');
       return <Field key={name} label={words} mark={mark} {...field} {...bound(name, errors)} />;
     };
   const hours = (errors) => (
@@ -53,7 +53,12 @@ function stepsOf(type, place) {
   const basics = {
     label: 'Basic Details',
     next: type.details ? `Next: ${type.details}` : 'Next: Location',
-    fields: ['name', 'category', 'description', ...(type.details ? [] : ['hours'])],
+    fields: [
+      'name',
+      'category',
+      'description',
+      ...(type.details ? [] : [...own.map(({ name }) => name), 'hours']),
+    ],
     draw: ({ errors }) => (
       <StepCard icon={type.icon} title="Basic Details">
         <Field label={<AskLabel>Name</AskLabel>} maxLength={100} {...bound('name', errors)} />
@@ -64,6 +69,7 @@ function stepsOf(type, place) {
           hint={type.categoryHint}
           {...bound('category', errors)}
         />
+        {!type.details && own.map(ask(errors))}
         {!type.details && hours(errors)}
         <CountedText
           label={<AskLabel>About (optional)</AskLabel>}

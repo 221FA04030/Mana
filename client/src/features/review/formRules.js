@@ -7,6 +7,7 @@ const isWhole = (value) => /^\d+$/.test(value);
 const optionalRupees = (value) => !value || isWhole(value) || 'Use whole rupees';
 const locality = atLeast(1, 'Choose a locality');
 const isPast = (value) => new Date(value) <= new Date();
+const MOST_YEARS = 70;
 
 export const PLACE_RULES = {
   name: atLeast(2, 'Enter the name'),
@@ -18,6 +19,8 @@ export const PLACE_RULES = {
       : !value ||
         (priceFrom && Number(value) >= Number(priceFrom)) ||
         'Must not be lower than the starting price',
+  experienceYears: (value) =>
+    !value || (isWhole(value) && Number(value) <= MOST_YEARS) || `Use a whole number up to ${MOST_YEARS}`,
   locality,
   address: (value, { type }) => type === 'service' || value.length >= 3 || 'Enter the address',
   phone: (value, { type }) => (type === 'service' && !value ? 'Enter a 10-digit phone number' : phone(value)),

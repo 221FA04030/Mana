@@ -108,7 +108,22 @@ export const PLACE_TYPES = {
     about: 'Electricians, plumbers, tutors and more',
     photo: 'bose-road',
     noun: 'services',
-    popular: 'Top rated',
+    /** '' is what the API does by itself. */
+    sorts: {
+      '': 'Recommended',
+      rating: 'Highest rated',
+      reviews: 'Most reviewed',
+      likes: 'Most liked',
+      newest: 'Newest providers',
+    },
+    filters: [
+      {
+        name: 'minRating',
+        label: 'Rating',
+        options: { 4.5: '4.5+ stars', '4.0': '4.0+ stars', 3.5: '3.5+ stars' },
+      },
+      { name: 'newOnly', label: 'Show', options: { true: 'New providers' } },
+    ],
     action: 'Offer a service',
     icon: 'handyman',
     tile: 'blue',
@@ -117,6 +132,13 @@ export const PLACE_TYPES = {
     fields: [
       { ...ADDRESS, label: 'Address (optional)' },
       { ...PHONE, label: 'Phone number' },
+      {
+        name: 'experienceYears',
+        label: 'Years of experience (optional)',
+        type: 'number',
+        mark: 'work',
+        min: 0,
+      },
     ],
   },
   business: {

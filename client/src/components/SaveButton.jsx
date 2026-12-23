@@ -4,8 +4,8 @@ import { Button } from './Button.jsx';
 import { FormError } from './Field.jsx';
 import { Icon } from './Icon.jsx';
 
-/** Keeps a listing, place or event under Activity > Saved. `isIcon`: only the heart, on a card's photo; `isFlat`: beside words. */
-export function SaveButton({ kind, item, isIcon = false, isFlat = false }) {
+/** Keeps a listing, place or event under Activity > Saved. `isIcon`: only the heart, on a card's photo; `isFlat`: beside words; `isBookmark`: where a heart already means a like. */
+export function SaveButton({ kind, item, isIcon = false, isFlat = false, isBookmark = false }) {
   const guard = useGuard();
   const save = useAction((next) => apiSend(next ? 'PUT' : 'DELETE', `/saved/${kind}/${item.id}`), {
     refresh: [[kind, item.id], ['saved']],
@@ -38,7 +38,7 @@ export function SaveButton({ kind, item, isIcon = false, isFlat = false }) {
         onClick={toggle}
         variant={isSaved ? 'chosen' : 'quiet'}
       >
-        <Icon name={isSaved ? 'favorite_fill' : 'favorite'} size={16} />
+        <Icon name={isBookmark ? 'bookmark' : isSaved ? 'favorite_fill' : 'favorite'} size={16} />
         {isSaved ? 'Saved' : 'Save'}
       </Button>
       <FormError error={save.error} />

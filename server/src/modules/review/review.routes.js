@@ -22,7 +22,7 @@ const reviewBody = z
 
 /**
  * The routes every reviewed kind of content has. `content` comes from reviewedContent, plus its own
- * `list(query, config)`; `purpose` is the photo folder.
+ * `list(query, config, viewer)`; `purpose` is the photo folder.
  */
 export function reviewedRoutes({ config, limits }, { content, listQuery, body, purpose }) {
   const router = Router();
@@ -32,7 +32,7 @@ export function reviewedRoutes({ config, limits }, { content, listQuery, body, p
   const withBody = [requireUser, limits.write, validBody(body), ownPhotos(purpose)];
 
   router.get('/', validQuery(listQuery), async (req, res) => {
-    res.json(await content.list(req.valid.query, config));
+    res.json(await content.list(req.valid.query, config, req.user));
   });
   router.get('/mine', requireUser, page, async (req, res) => {
     res.json(await content.listMine(req.user, req.valid.query, config));

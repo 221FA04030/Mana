@@ -6,11 +6,13 @@ import { Icon } from '../../../components/Icon.jsx';
 import { NoPhoto } from '../../../components/NoPhoto.jsx';
 import { Photo } from '../../../components/Photo.jsx';
 import { Rating } from '../../../components/Rating.jsx';
+import { RatingCount } from '../../../components/Stars.jsx';
 import { cardClass } from '../../../components/surfaces.js';
 import { formatPrice, formatShortDay, formatTime, joinParts, timeAgo } from '../../../lib/format.js';
 import { FUELS, FURNISHING, GEARBOXES } from '../../../config/listingTypes.js';
 import { AMENITIES } from '../../../config/placeTypes.js';
 import { LikeButton } from '../../community/LikeButton.jsx';
+import { ProviderLikeButton } from '../../providers/ProviderLikeButton.jsx';
 
 const card = `overflow-hidden ${cardClass}`;
 const topPhoto = 'aspect-4/3 w-full';
@@ -318,33 +320,58 @@ export function EventCard({ item }) {
   );
 }
 
+/** A service provider: who they are, what customers say, and the way to call or like them. */
 export function ServiceRow({ item }) {
   return (
-    <div className="relative flex items-center justify-between gap-2 p-3">
-      <div className="min-w-0">
-        <span className={`${eyebrow} text-brand-green`}>{item.trade}</span>
-        <h3 className={`${heading} truncate`}>
-          {/* The link covers the row; the Call button sits above it. */}
-          <Link to={`/places/${item.id}`} className="after:absolute after:inset-0 after:content-['']">
-            {item.name}
-          </Link>
-        </h3>
-        <p className={`${small} flex items-center gap-1.5`}>
-          {item.locality}
-          {item.rating && <Rating value={item.rating} />}
-        </p>
+    <div className="relative flex h-full flex-col gap-2 p-3">
+      <div className="flex items-center gap-3">
+        <Photo
+          src={item.imageUrl}
+          alt=""
+          icon="person_fill"
+          iconSize={28}
+          tile="green"
+          className="h-14 w-14 rounded-control"
+        />
+        <div className="min-w-0 flex-1">
+          <span className={`${eyebrow} truncate text-brand-green`}>{item.trade}</span>
+          <h3 className={`${heading} truncate`}>
+            {/* The link covers the card; the heart and the Call button sit above it. */}
+            <Link
+              to={`/places/${item.id}`}
+              state={{ isProvider: true }}
+              className="after:absolute after:inset-0 after:content-['']"
+            >
+              {item.name}
+            </Link>
+          </h3>
+          {item.locality && <Meta icon="location_on">{item.locality}</Meta>}
+        </div>
       </div>
-      {item.phone && (
-        <Button
-          href={`tel:${item.phone}`}
-          aria-label={`Call ${item.name}`}
-          variant="soft"
-          size="sm"
-          className="relative z-1"
-        >
-          Call
-        </Button>
+      {item.isTopRated && (
+        <span className="flex">
+          <Badge tone="amber">Top rated</Badge>
+        </span>
       )}
+      <div className="mt-auto flex min-h-9 items-center gap-3">
+        {item.rating ? (
+          <RatingCount rating={item.rating} count={item.ratingCount} />
+        ) : (
+          <span className={small}>No reviews yet</span>
+        )}
+        {item.likeCount !== undefined && <ProviderLikeButton provider={item} />}
+        {item.phone && (
+          <Button
+            href={`tel:${item.phone}`}
+            aria-label={`Call ${item.name}`}
+            variant="soft"
+            size="sm"
+            className="relative z-1 ml-auto"
+          >
+            Call
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

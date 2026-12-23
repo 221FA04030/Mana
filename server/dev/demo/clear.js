@@ -11,6 +11,9 @@ import { Comment } from '../../src/modules/posts/comment.model.js';
 import { Post } from '../../src/modules/posts/post.model.js';
 import { PostLike } from '../../src/modules/posts/postLike.model.js';
 import { Promotion } from '../../src/modules/promotions/promotion.model.js';
+import { forgetCustomers } from '../../src/modules/providers/engagement.service.js';
+import { ProviderLike } from '../../src/modules/providers/providerLike.model.js';
+import { ProviderReview } from '../../src/modules/providers/providerReview.model.js';
 import { Report } from '../../src/modules/reports/report.model.js';
 import { User } from '../../src/modules/users/user.model.js';
 import { assertDemoDatabase } from './database.js';
@@ -53,6 +56,9 @@ export async function clearDemo() {
   await remove(Notification, { $or: [{ targetId: gone }, { userId: byThem }, { actorIds: byThem }] });
   await remove(Report, { $or: [{ targetId: gone }, { reporterId: byThem }] });
   await remove(ModerationNote, { $or: [{ targetId: gone }, { authorId: byThem }] });
+  await remove(ProviderLike, { providerId: gone });
+  await remove(ProviderReview, { providerId: gone });
+  await forgetCustomers(people);
   await remove(ActiveDay, { userId: byThem });
   await remove(Session, { userId: byThem });
   // Last: if anything above stops half way, the demo accounts still mark this as the demo database.

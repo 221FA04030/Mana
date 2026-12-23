@@ -8,7 +8,7 @@ export const HeadingMark = () => (
   />
 );
 
-/** The one h1 of a page. `lg` is for the sign-in pages, which have no header above them. */
+/** The one h1 of a page. `lg` is for the sign-in pages and a service provider's name, which have no header above them. */
 export const PageHeading = ({ size = 'md', children }) => (
   <h1 className={`min-w-0 ${SIZES[size]} leading-tight font-extrabold text-balance break-words`}>
     {children}

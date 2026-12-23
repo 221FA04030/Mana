@@ -67,7 +67,7 @@ In `client/src/components`. Use these; do not redraw them on a page.
 | Icons                                    | `Icon` only (Material Symbols). No typed symbols                                                                   |
 
 The sign-in, sign-up and password pages stand outside the main layout (`AuthLayout`) and use one size up:
-`<PageHeading size="lg">`, `AuthInput`, `<Button variant="leaf" size="xl">`. Nothing else does. They carry the ManaTenali
+`<PageHeading size="lg">`, `AuthInput`, `<Button variant="leaf" size="xl">`. Nothing else does, but for the name on a service provider's page. They carry the ManaTenali
 brand (`AuthBranding`) and artwork in layers (`AuthBackground`, files in `client/src/assets/auth`): sky, leaves, clock tower
 and trees, a white wave, and the town along the foot. The artwork is decoration, sized from the screen by the `auth-*`
 utilities, and never covers the form. The 👋 in the heading is the one emoji.
@@ -88,6 +88,13 @@ Every other feature follows Rentals and Buy & Sell: `FeatureHead`, the search wi
 `RowCard` (its `small` look for shops and workers) or, for events, a banner card. An item's page is its gallery beside a
 `SummaryCard` and `StepCard` sections. Homes and events use `PosterCard`.
 Every form that adds something is a `Wizard` of three or four steps, each a `StepCard`, its labels through `AskLabel`.
+
+A service provider's page (`features/providers`, drawn from `Docs/service_refrence_image.png`) is a `'bleed'` page that only
+the place itself can tell apart, so `Layout` asks `useIsProviderPage`. Its top is `ProviderBackdrop`, with leaves cut from the
+reference, the `meadow` colours and `rounded-portrait`. The `call` button size, `dangerText`, the floating round buttons
+(`isFloating`) and `<PageHeading size="lg">` are for this page. `Stars`, `RatingCount` and `StarPicker` show and take ratings;
+stars are `warning`, never text. On providers a heart is a like, so saving is a bookmark. Ratings, likes and the Top rated label
+come from the API alone, and a provider nobody has reviewed says "No reviews yet".
 
 One primary button per view. A submit button is `lg`. A new variant goes into the component, never onto a page.
 

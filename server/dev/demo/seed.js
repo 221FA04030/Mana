@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { Comment } from '../../src/modules/posts/comment.model.js';
 import { Post } from '../../src/modules/posts/post.model.js';
 import { PostLike } from '../../src/modules/posts/postLike.model.js';
+import { recountAll } from '../../src/modules/providers/engagement.service.js';
 import { assertDemoDatabase } from './database.js';
 
 /** Checks a record against its model, then gives the plain document to store. */
@@ -58,5 +59,6 @@ export async function seedDemo(records) {
     };
   }
   await recount();
+  await recountAll();
   return summary;
 }

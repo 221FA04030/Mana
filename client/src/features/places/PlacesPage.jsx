@@ -20,7 +20,17 @@ import { useSavedIds } from '../listings/useSavedIds.js';
 import { PlaceCard } from './PlaceCard.jsx';
 import { PlaceListCard } from './PlaceListCard.jsx';
 
-const FILTERS = ['q', 'locality', 'category', 'amenity', 'minPrice', 'maxPrice', 'sort'];
+const FILTERS = [
+  'q',
+  'locality',
+  'category',
+  'amenity',
+  'minPrice',
+  'maxPrice',
+  'minRating',
+  'newOnly',
+  'sort',
+];
 const FOOD_TABS = { '/street-food': 'Street Food', '/restaurants': 'Restaurants' };
 const SORTS = { '': 'Newest first', rating: 'Best rated' };
 const PRICED_SORTS = { ...SORTS, price_low: 'Price: low to high', price_high: 'Price: high to low' };
@@ -92,9 +102,20 @@ export function PlacesPage({ typeKey }) {
           {(item) => <PlaceCard item={item} />}
         </PickRail>
       )}
+      {!isFiltered && typeKey === 'service' && rated.length > 0 && (
+        <PickRail
+          title="New providers"
+          icon="person_add"
+          queryKey={['places']}
+          path="/places"
+          query={{ type: typeKey, newOnly: 'true', sort: 'newest' }}
+        >
+          {(item) => <PlaceCard item={item} />}
+        </PickRail>
+      )}
       <ListHead
         title={category ?? `All ${type.noun}`}
-        sorts={type.price ? PRICED_SORTS : SORTS}
+        sorts={type.sorts ?? (type.price ? PRICED_SORTS : SORTS)}
         values={values}
         onApply={apply}
         isRound

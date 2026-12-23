@@ -3,10 +3,24 @@ import { apiGet, apiSend } from '../../lib/api.js';
 import { savedOrWaiting } from '../../lib/toast.js';
 import { useAction } from '../auth/useAuth.js';
 
-export const useReviewed = (kind, id) =>
-  useQuery({
-    queryKey: [kind.key, id],
-    queryFn: async ({ signal }) => (await apiGet(`${kind.api}/${id}`, { signal })).data,
+export const reviewedQuery = (kind, id) => ({
+  queryKey: [kind.key, id],
+  queryFn: async ({ signal }) => (await apiGet(`${kind.api}/${id}`, { signal })).data,
+});
+export const useReviewed = (kind, id) => useQuery(reviewedQuery(kind, id));
+
+export const listsOf = (kind) => [[kind.list], ['promotions'], ['promotion'], ['home'], ['moderation']];
+
+const DECIDED = {
+  approved: 'Approved successfully!',
+  rejected: 'Sent back to its owner.',
+  hidden: 'Hidden successfully!',
+};
+/** An admin's answer to one item: { decision, note }. */
+export const useDecision = (kind, { id, review: { version } }) =>
+  useAction((body) => apiSend('PATCH', `${kind.api}/${id}/review`, { ...body, version }), {
+    refresh: [[kind.key, id], ...listsOf(kind)],
+    done: (_answer, { decision }) => DECIDED[decision],
   });
 
 /** Adds a new item, or saves `item`. */

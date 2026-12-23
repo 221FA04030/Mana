@@ -60,6 +60,7 @@ const ACTIONS = {
   'content.reopen': 'Listed again',
   'content.restore': 'Brought back',
   'content.unavailable': 'Marked not available',
+  'review.delete': 'Deleted a customer review of',
   'content.unfeature': 'No longer featured',
   'content.update': 'Edited',
   'report.rejected': 'Rejected a report',

@@ -1,3 +1,5 @@
+import { REVIEW } from '../../db/fields.js';
+import { toStats, toSummary } from '../providers/stats.js';
 import { largePhotos, photoUrl } from '../uploads/cloudinary.js';
 
 const joined = (...parts) => parts.filter(Boolean).join(' · ');
@@ -25,7 +27,7 @@ const cardFields = {
     rating: rating(d),
     amenities: d.amenities ?? [],
   }),
-  service: (d) => ({ trade: d.category, locality: d.locality, rating: rating(d), phone: d.phone }),
+  service: (d) => ({ trade: d.category, locality: d.locality, phone: d.phone, ...toStats(d) }),
   business: (d) => ({ category: d.category, address: joined(d.address, d.locality) }),
 };
 const HAS_SQUARE_PHOTO = new Set(['service', 'business']);
@@ -61,4 +63,9 @@ export const toPlace = (d, config) => ({
   rating: rating(d),
   ratingCount: d.ratingCount,
   photos: largePhotos(config, d.photoIds),
+  ...(d.type === 'service' && {
+    ...toSummary(d),
+    experienceYears: d.experienceYears ?? null,
+    isVerified: d.status === REVIEW.APPROVED, // an administrator has checked it
+  }),
 });

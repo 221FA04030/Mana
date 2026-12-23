@@ -58,6 +58,7 @@ const RULES = {
       'priceTo',
       'menu',
       'amenities',
+      'experienceYears',
     ],
     remove: places.remove,
   },
@@ -76,7 +77,7 @@ const EDITABLE = {
       ' ',
     ),
   place:
-    'name category knownFor description locality address hours phone priceFrom priceTo menu amenities'.split(
+    'name category knownFor description locality address hours phone priceFrom priceTo menu amenities experienceYears'.split(
       ' ',
     ),
   event:
