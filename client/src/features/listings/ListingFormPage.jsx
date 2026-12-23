@@ -14,6 +14,7 @@ import { apiGet, apiSend } from '../../lib/api.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useAction, useAuthOptions } from '../auth/useAuth.js';
 import { savedOrWaiting } from '../../lib/toast.js';
+import { afterSaving } from '../submissions/submission.js';
 
 /** Form boxes hold text; an empty number box means "not given", never zero. */
 const READ = {
@@ -96,7 +97,10 @@ function ListingForm({ typeKey, listing, user }) {
   function onSubmit(event) {
     event.preventDefault();
     save.mutate(toBody(event.currentTarget, typeKey, photos), {
-      onSuccess: ({ data }) => navigate(`/listings/${data.id}`, { replace: true }),
+      onSuccess: ({ data }) => {
+        const [to, state] = afterSaving('listing', data, !listing);
+        navigate(to, { replace: true, state });
+      },
     });
   }
 

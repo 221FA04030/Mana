@@ -6,6 +6,7 @@ import { Icon } from '../../components/Icon.jsx';
 import { toolsClass } from '../../components/surfaces.js';
 import { isRental } from '../../config/rentals.js';
 import { apiSend } from '../../lib/api.js';
+import { trackPath } from '../submissions/submission.js';
 import { useAction, useGuard } from '../auth/useAuth.js';
 
 /** The seller's number, asked for one listing at a time by signed-in people. */
@@ -89,6 +90,9 @@ export function OwnerTools({ listing, type }) {
       </p>
       {listing.reviewNote && <p className="text-body break-words">Reason: {listing.reviewNote}</p>}
       <div className="flex flex-wrap items-center gap-2">
+        <Button to={trackPath('listing', listing.id)} variant="soft">
+          Track status
+        </Button>
         <Button to={`/listings/${listing.id}/edit`} variant="quiet">
           Edit
         </Button>

@@ -118,6 +118,9 @@
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
   --animate-rise: rise 300ms cubic-bezier(0.2, 0, 0, 1) backwards;
+  --animate-pop: pop 450ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  --animate-draw: draw 350ms 350ms ease-out backwards;
+  --animate-halo: halo 900ms 250ms ease-out backwards;
   --animate-toast-in: toast 250ms cubic-bezier(0.2, 0, 0, 1) backwards;
   --animate-toast-out: toast-out 200ms ease-in forwards;
 }
@@ -208,6 +211,32 @@
   @media (width >= 64rem) {
     width: 42%;
     margin-left: auto;
+  }
+}
+
+/* The success screen: the circle springs in, the tick is drawn, and a ring spreads behind them. */
+@utility tick-line {
+  stroke-dasharray: 1;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes halo {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
   }
 }
 

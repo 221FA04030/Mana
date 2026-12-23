@@ -7,6 +7,7 @@ import { CONTENT } from '../../config/content.js';
 import { apiSend } from '../../lib/api.js';
 import { timeAgo } from '../../lib/format.js';
 import { usePages } from '../../lib/usePages.js';
+import { SUBMITTED, trackPath } from '../submissions/submission.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useAction } from '../auth/useAuth.js';
 
@@ -54,8 +55,11 @@ function News({ item }) {
       </span>
     </>
   );
+  // An admin's decision opens the whole story: the reason, and what to do next.
+  const isDecision = type === 'decision' && Object.hasOwn(SUBMITTED, kind);
+  const to = isDecision ? trackPath(kind, targetId) : canOpen && `${CONTENT[kind].page}/${targetId}`;
   return canOpen ? (
-    <Link to={`${CONTENT[kind].page}/${targetId}`} className={box}>
+    <Link to={to} className={box}>
       {content}
     </Link>
   ) : (

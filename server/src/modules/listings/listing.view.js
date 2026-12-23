@@ -71,6 +71,9 @@ export const toListing = (d, config, { isMine, isSaved }) => ({
   owner: toProfile(d.ownerId, config),
   phone: isMine ? d.phone : undefined,
   reviewNote: isMine ? (d.reviewNote ?? null) : undefined,
+  /** For the owner's timeline. An edit sends it in again, so while it waits the last change is when. */
+  submittedAt: isMine ? (d.status === 'pending' ? d.updatedAt : d.createdAt) : undefined,
+  reviewedAt: isMine ? (d.reviewedAt ?? null) : undefined,
   isMine,
   isSaved,
 });

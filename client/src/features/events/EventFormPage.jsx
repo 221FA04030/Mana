@@ -10,6 +10,7 @@ import { useAuthOptions } from '../auth/useAuth.js';
 import { KINDS } from '../review/kinds.js';
 import { EditReviewed, ReviewedForm } from '../review/ReviewedForm.jsx';
 import { useSaveReviewed } from '../review/useReviewed.js';
+import { afterSaving } from '../submissions/submission.js';
 
 function EventForm({ event }) {
   const navigate = useNavigate();
@@ -31,7 +32,12 @@ function EventForm({ event }) {
       price: raw.price === '' ? undefined : Number(raw.price),
       photoIds: photos.map((photo) => photo.id),
     };
-    save.mutate(body, { onSuccess: ({ data }) => navigate(`/events/${data.id}`, { replace: true }) });
+    save.mutate(body, {
+      onSuccess: ({ data }) => {
+        const [to, state] = afterSaving('event', data, !event);
+        navigate(to, { replace: true, state });
+      },
+    });
   }
 
   return (

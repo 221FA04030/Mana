@@ -10,6 +10,7 @@ import { useAuthOptions } from '../auth/useAuth.js';
 import { KINDS } from '../review/kinds.js';
 import { EditReviewed, ReviewedForm } from '../review/ReviewedForm.jsx';
 import { useSaveReviewed } from '../review/useReviewed.js';
+import { afterSaving } from '../submissions/submission.js';
 
 function toBody(form, typeKey, photos) {
   const data = new FormData(form);
@@ -34,7 +35,10 @@ function PlaceForm({ typeKey, place }) {
   function onSubmit(event) {
     event.preventDefault();
     save.mutate(toBody(event.currentTarget, typeKey, photos), {
-      onSuccess: ({ data }) => navigate(`/places/${data.id}`, { replace: true }),
+      onSuccess: ({ data }) => {
+        const [to, state] = afterSaving('place', data, !place);
+        navigate(to, { replace: true, state });
+      },
     });
   }
 

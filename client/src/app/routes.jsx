@@ -41,6 +41,7 @@ import { PlacesPage } from '../features/places/PlacesPage.jsx';
 import { CreatePromotionPage } from '../features/promotions/CreatePromotionPage.jsx';
 import { PromotionsPage } from '../features/promotions/PromotionsPage.jsx';
 import { SearchPage } from '../features/search/SearchPage.jsx';
+import { SubmissionPage } from '../features/submissions/SubmissionPage.jsx';
 import { CrashPage, NotFoundPage } from './ErrorPages.jsx';
 import { Layout } from './Layout.jsx';
 
@@ -105,6 +106,7 @@ const memberPages = [
   { path: 'notifications', element: <NotificationsPage /> },
   { path: 'explore', element: <ExplorePage /> },
   { path: 'search', element: <SearchPage /> },
+  { path: 'submissions/:kind/:id', element: <SubmissionPage /> },
   { path: 'activity', element: <ActivityPage /> },
   { path: 'profile', element: <ProfilePage /> },
   { path: 'profile/edit', element: <EditProfilePage /> },

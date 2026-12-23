@@ -7,6 +7,7 @@ import { toolsClass } from '../../components/surfaces.js';
 import { apiSend } from '../../lib/api.js';
 import { useAction } from '../auth/useAuth.js';
 import { ReasonForm } from '../moderation/ReasonForm.jsx';
+import { trackPath } from '../submissions/submission.js';
 import { STATUS } from './kinds.js';
 
 const resubmit = 'Edit it to send it for another check.';
@@ -38,6 +39,9 @@ function OwnerTools({ item, kind, warning }) {
       {note && <p className="text-body break-words">Reason: {note}</p>}
       <p className="text-small text-ink-muted">{(status === 'approved' && warning) || NOTES[status]}</p>
       <div className="flex flex-wrap items-center gap-2">
+        <Button to={trackPath(kind.key, item.id)} variant="soft">
+          Track status
+        </Button>
         <Button to={`${kind.page}/${item.id}/edit`} variant="quiet">
           Edit
         </Button>

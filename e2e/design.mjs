@@ -125,6 +125,7 @@ async function routes() {
     notifications: ['/notifications'],
     explore: ['/explore'],
     search: ['/search?q=biryani', '/search?q=bike', '/search?q=zzz', '/search'],
+    'submissions/:kind/:id': [`/submissions/listing/${listing.id}`, `/submissions/place/${place.id}`],
     activity: ['/activity', '/activity?tab=places', '/activity?tab=saved'],
     profile: ['/profile'],
     'profile/edit': ['/profile/edit'],

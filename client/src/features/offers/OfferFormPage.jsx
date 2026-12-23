@@ -13,6 +13,7 @@ import { useAuthOptions } from '../auth/useAuth.js';
 import { KINDS } from '../review/kinds.js';
 import { EditReviewed, ReviewedForm } from '../review/ReviewedForm.jsx';
 import { useSaveReviewed } from '../review/useReviewed.js';
+import { afterSaving } from '../submissions/submission.js';
 
 const TONES = { mint: 'Green', blue: 'Blue', coral: 'Pink', amber: 'Yellow' };
 const NOTHING = { '': 'Nothing in particular' };
@@ -71,7 +72,12 @@ function PromotionForm({ placement, offer, targets }) {
         ...(target && { targetType, targetId }),
         photoIds: photos.map((photo) => photo.id),
       },
-      { onSuccess: ({ data }) => navigate(`/offers/${data.id}`, { replace: true }) },
+      {
+        onSuccess: ({ data }) => {
+          const [to, state] = afterSaving('promotion', data, !offer);
+          navigate(to, { replace: true, state });
+        },
+      },
     );
   }
 

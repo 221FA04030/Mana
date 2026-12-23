@@ -11,11 +11,12 @@ import { cardClass } from '../../components/surfaces.js';
 import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { apiSend } from '../../lib/api.js';
 import { formatDay, formatPrice, joinParts } from '../../lib/format.js';
+import { trackPath } from '../submissions/submission.js';
 import { useAction } from '../auth/useAuth.js';
 import { KINDS, STATUS } from '../review/kinds.js';
 
 /** What the owner can do with it. `toggle` is there only for a listing that is live or closed. */
-function ManageDialog({ title, page, api, lists, toggle, onClose }) {
+function ManageDialog({ title, page, track, api, lists, toggle, onClose }) {
   const refresh = [...lists, ['home'], ['moderation']];
   const setStatus = useAction((status) => apiSend('PATCH', `${api}/status`, { status }), {
     refresh: [['listing'], ...refresh],
@@ -28,6 +29,9 @@ function ManageDialog({ title, page, api, lists, toggle, onClose }) {
       <div className="flex flex-col gap-2">
         <Button to={page} variant="quiet" size="lg">
           View
+        </Button>
+        <Button to={track} variant="quiet" size="lg">
+          Track Status
         </Button>
         <Button to={`${page}/edit`} variant="quiet" size="lg">
           Edit
@@ -117,6 +121,7 @@ export function ListingRow({ item }) {
       isLive={isActive}
       date={formatDay(item.createdAt)}
       page={`/listings/${item.id}`}
+      track={trackPath('listing', item.id)}
       api={`/listings/${item.id}`}
       lists={[['listings']]}
       toggle={
@@ -140,6 +145,7 @@ function ReviewedRow({ item, kind, ...rest }) {
       status={isLive ? 'Active' : isOver ? 'Ended' : STATUS[item.status]}
       isLive={isLive}
       page={`${kind.page}/${item.id}`}
+      track={trackPath(kind.key, item.id)}
       api={`${kind.api}/${item.id}`}
       lists={[[kind.list], ['promotions'], ['promotion']]}
       {...rest}

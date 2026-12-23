@@ -36,6 +36,9 @@ export function reviewedContent({ Model, noun, toCard, toView, optional, prepare
       status: doc.status,
       note: doc.reviewNote ?? null,
       version: doc.updatedAt,
+      /** An edit sends it in again, so while it waits the last change is when. */
+      submittedAt: doc.status === REVIEW.PENDING ? doc.updatedAt : doc.createdAt,
+      reviewedAt: doc.reviewedAt ?? null,
       canReview: canContent(viewer, 'approve', noun, doc),
     };
     return {

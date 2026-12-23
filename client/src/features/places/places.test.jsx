@@ -132,7 +132,7 @@ describe('finding and adding places', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Wi-Fi' }));
     await user.click(screen.getByRole('checkbox', { name: 'Parking' }));
     await user.click(screen.getByRole('button', { name: 'Send for approval' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/places/f1'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/submissions/place/f1'));
     expect(sent('POST', '/places')).toEqual([
       {
         type: 'hotel',
