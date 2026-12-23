@@ -91,6 +91,12 @@ describe('finding and adding places', () => {
     openApp('/services', { 'GET /places?type=service&page=1': page([item]) });
     expect(await screen.findByRole('link', { name: 'Srinivas' })).toHaveAttribute('href', '/places/s1');
     expect(screen.getByRole('link', { name: 'Call Srinivas' })).toHaveAttribute('href', 'tel:+919876543210');
+    expect(screen.getByRole('link', { name: 'Message Srinivas on WhatsApp' }).href).toContain(
+      'https://wa.me/919876543210?text=',
+    );
+    expect(screen.getByText('No reviews yet')).toBeInTheDocument();
+    expect(screen.queryByText(/experience/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Specializations' })).not.toBeInTheDocument();
   });
 
   it('offers the kinds people have added, and filters by one', async () => {

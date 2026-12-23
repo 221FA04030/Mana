@@ -13,9 +13,11 @@ export const Stars = ({ value, size = 16 }) => (
   </span>
 );
 
-/** "4.8 (126)" on a card, "4.8 (126 reviews)" with `isLong`. */
-export const RatingCount = ({ rating, count, isLong = false }) => (
-  <span className="inline-flex items-center gap-1 text-small whitespace-nowrap tabular-nums">
+/** "4.8 (126)" on a card, "4.8 (126 reviews)" with `isLong`; `isSmall` where it shares a narrow line. */
+export const RatingCount = ({ rating, count, isLong = false, isSmall = false }) => (
+  <span
+    className={`inline-flex items-center gap-1 whitespace-nowrap tabular-nums ${isSmall ? 'text-caption' : 'text-small'}`}
+  >
     <Icon name="star_fill" size={16} className="text-warning" />
     <span className="sr-only">Rated </span>
     <span className="font-bold text-ink">{rating.toFixed(1)}</span>

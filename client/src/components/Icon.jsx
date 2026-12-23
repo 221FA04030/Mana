@@ -151,6 +151,10 @@ import cleaningServices from '@material-symbols/svg-400/outlined/cleaning_servic
 import contentCut from '@material-symbols/svg-400/outlined/content_cut.svg?raw';
 import localShipping from '@material-symbols/svg-400/outlined/local_shipping-fill.svg?raw';
 import boltFill from '@material-symbols/svg-400/outlined/bolt-fill.svg?raw';
+import callFill from '@material-symbols/svg-400/outlined/call-fill.svg?raw';
+import chat from '@material-symbols/svg-400/outlined/chat.svg?raw';
+import electricalServices from '@material-symbols/svg-400/outlined/electrical_services.svg?raw';
+import lightbulbFill from '@material-symbols/svg-400/outlined/lightbulb-fill.svg?raw';
 import translate from '@material-symbols/svg-400/outlined/translate.svg?raw';
 
 /** The reference design's icons and the admin pages', bundled as paths: no icon font to download. */
@@ -309,6 +313,10 @@ const SOURCES = {
   content_cut: contentCut,
   local_shipping: localShipping,
   bolt_fill: boltFill,
+  call_fill: callFill,
+  chat,
+  electrical_services: electricalServices,
+  lightbulb_fill: lightbulbFill,
 };
 const PATHS = Object.fromEntries(
   Object.entries(SOURCES).map(([name, svg]) => [name, svg.match(/ d="([^"]+)"/)[1]]),

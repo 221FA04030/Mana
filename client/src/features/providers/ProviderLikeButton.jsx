@@ -7,7 +7,7 @@ import { useAction, useGuard } from '../auth/useAuth.js';
 const likes = (count) => (count === 1 ? 'like' : 'likes');
 
 /** Answers the tap at once, then settles on what the server says, or goes back if it fails. */
-function Like({ provider, isLong }) {
+function Like({ provider, isLong, isIconOnly }) {
   const { id, name } = provider;
   const [shown, setShown] = useState({ liked: provider.likedByMe, count: provider.likeCount });
   const guard = useGuard();
@@ -30,6 +30,9 @@ function Like({ provider, isLong }) {
     });
   }
 
+  const [on, off] = isIconOnly
+    ? ['text-brand-green', 'text-brand-green-dark']
+    : ['text-coral-red', 'text-ink-muted'];
   return (
     <button
       type="button"
@@ -37,14 +40,14 @@ function Like({ provider, isLong }) {
       aria-label={`Like ${name}, ${shown.count} so far`}
       disabled={send.isPending}
       onClick={() => guard(toggle)}
-      className="relative z-1 inline-flex min-h-9 min-w-9 items-center gap-1 text-small whitespace-nowrap tabular-nums"
+      className={`relative z-1 inline-flex items-center gap-1 text-small whitespace-nowrap tabular-nums ${isIconOnly ? 'h-11 w-11 justify-center' : 'min-h-9 min-w-9'}`}
     >
       <Icon
         name={shown.liked ? 'favorite_fill' : 'favorite'}
-        size={18}
-        className={shown.liked ? 'text-coral-red' : 'text-ink-muted'}
+        size={isIconOnly ? 26 : 18}
+        className={shown.liked ? on : off}
       />
-      <span className="font-bold text-ink">{shown.count}</span>
+      {!isIconOnly && <span className="font-bold text-ink">{shown.count}</span>}
       {isLong && <span className="text-ink-muted">{likes(shown.count)}</span>}
     </button>
   );
@@ -52,12 +55,20 @@ function Like({ provider, isLong }) {
 
 /**
  * The heart on a provider's card and page. Fresh numbers from the server start it afresh. Their own profile, one
- * that is not live, and lists that do not say whether you like them show only the number.
+ * that is not live, and lists that do not say whether you like them show only the number. `isIconOnly` is the green
+ * heart of the Local Services card, which reads its number out instead of showing it.
  */
-export function ProviderLikeButton({ provider, isLong = false, isReadOnly = false }) {
+export function ProviderLikeButton({ provider, isLong = false, isReadOnly = false, isIconOnly = false }) {
   const { id, likedByMe, likeCount } = provider;
   if (!isReadOnly && likedByMe !== undefined)
-    return <Like key={`${id}-${likedByMe}-${likeCount}`} provider={provider} isLong={isLong} />;
+    return (
+      <Like
+        key={`${id}-${likedByMe}-${likeCount}`}
+        provider={provider}
+        isLong={isLong}
+        isIconOnly={isIconOnly}
+      />
+    );
   return (
     <span className="inline-flex min-h-9 items-center gap-1 text-small whitespace-nowrap tabular-nums">
       <Icon name="favorite" size={18} className="text-ink-muted" />

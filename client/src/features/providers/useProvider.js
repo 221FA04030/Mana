@@ -39,3 +39,16 @@ const TRADES = [
 
 /** People name their own trade, so its picture is found from the words; anything else gets the toolbox. */
 export const tradeIcon = (trade) => TRADES.find(([words]) => words.test(trade))?.[1] ?? 'handyman';
+
+const SKILLS = [
+  [/wiring|electric|inverter|power/i, { icon: 'bolt_fill', tone: 'text-warning' }],
+  [/install|light|fitting/i, { icon: 'lightbulb_fill', tone: 'text-warning' }],
+  [/repair|service|maint/i, { icon: 'electrical_services', tone: 'text-brand-green-dark' }],
+];
+
+/** The picture and its colour for one thing a provider does, found from its words like a trade's. */
+export const skillIcon = (skill) =>
+  SKILLS.find(([words]) => words.test(skill))?.[1] ?? {
+    icon: tradeIcon(skill),
+    tone: 'text-brand-green-dark',
+  };

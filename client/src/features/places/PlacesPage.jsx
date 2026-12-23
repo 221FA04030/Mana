@@ -19,6 +19,7 @@ import { usePageTitle } from '../../lib/usePageTitle.js';
 import { useSavedIds } from '../listings/useSavedIds.js';
 import { PlaceCard } from './PlaceCard.jsx';
 import { PlaceListCard } from './PlaceListCard.jsx';
+import { ProviderCardSkeleton } from '../providers/ProviderCard.jsx';
 
 const FILTERS = [
   'q',
@@ -35,6 +36,7 @@ const FOOD_TABS = { '/street-food': 'Street Food', '/restaurants': 'Restaurants'
 const SORTS = { '': 'Newest first', rating: 'Best rated' };
 const PRICED_SORTS = { ...SORTS, price_low: 'Price: low to high', price_high: 'Price: high to low' };
 const ENOUGH_RATED = 2;
+const SKELETONS = { service: ProviderCardSkeleton, business: SmallCardSkeleton };
 
 /** The kinds people have really added, so a chip never leads to an empty list. */
 function CategoryChips({ typeKey, value, onPick }) {
@@ -123,7 +125,7 @@ export function PlacesPage({ typeKey }) {
       <PagedList
         pages={places}
         className={WIDE_GRID}
-        Skeleton={['service', 'business'].includes(typeKey) ? SmallCardSkeleton : RowCardSkeleton}
+        Skeleton={SKELETONS[typeKey] ?? RowCardSkeleton}
         errorTitle="Places didn't load"
         empty={
           <StateCard
