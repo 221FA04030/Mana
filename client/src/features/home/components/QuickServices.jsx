@@ -32,7 +32,7 @@ const LucideIcon = ({ svg }) => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    className="h-6 w-6 shrink-0 text-brand-green md:h-7 md:w-7"
+    className="h-6 w-6 shrink-0 text-brand-green lg:h-8 lg:w-8"
     dangerouslySetInnerHTML={{
       __html: svg.slice(svg.indexOf('>', svg.indexOf('<svg')) + 1, svg.lastIndexOf('</svg>')),
     }}
@@ -40,8 +40,8 @@ const LucideIcon = ({ svg }) => (
 );
 
 /**
- * One panel of eight tiles, two rows of four on every screen. Every label has room for two lines, so a long one
- * never moves the icon above it. Every category is under More.
+ * One row of round buttons, from Docs/quick_service_refrence_image.png: phones swipe it, wider screens show them all.
+ * Every label has room for two lines, so a long one never moves the icon above it. Every category is under More.
  */
 export function QuickServices() {
   const off = useSwitchedOff();
@@ -50,15 +50,15 @@ export function QuickServices() {
   );
   return (
     <Section id="sec-services" title="Quick Services" seeAll="/explore" seeAllLabel="View All">
-      <ul className="mx-4 grid grid-cols-4 gap-2 rounded-card border border-leaf-fresh/30 bg-mint-top p-2 text-center md:gap-3 md:p-3">
+      <ul className="no-scrollbar relative flex gap-2 overflow-x-auto overscroll-x-contain px-4 pt-0.5 pb-3 text-center md:justify-between">
         {shown.map(({ to, label, icon }) => (
-          <li key={label}>
+          <li key={label} className="shrink-0">
             <Link
               to={to}
-              className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-control border border-border bg-surface px-0.5 pt-1 shadow-card md:pt-0 transition hover:border-border-strong active:scale-95 max-xs:tracking-tighter md:aspect-auto md:min-h-22"
+              className="flex h-20 w-20 flex-col items-center justify-center gap-0.5 rounded-full border border-brand-green bg-mint-top px-2.5 shadow-card transition hover:bg-mint-hero active:scale-95 lg:h-28 lg:w-28 lg:gap-1"
             >
               <LucideIcon svg={icon} />
-              <span className="flex h-6 items-start justify-center text-micro leading-tight font-semibold text-balance text-ink md:h-auto md:text-body">
+              <span className="flex h-6 items-start justify-center text-micro leading-tight font-bold text-balance text-ink lg:h-8 lg:text-small">
                 {label}
               </span>
             </Link>
