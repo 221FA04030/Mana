@@ -21,7 +21,7 @@ export function Contact({ listing }) {
           disabled={contact.isPending}
           onClick={() => guard(() => contact.mutate())}
           size="lg"
-          className="w-full"
+          className="w-fit"
         >
           <Icon name="call" size={18} />
           Show phone number
@@ -33,7 +33,8 @@ export function Contact({ listing }) {
   const text = encodeURIComponent(`Hi, I saw "${listing.title}" on Mana Tenali. Is it still available?`);
   return (
     <div className="flex flex-wrap gap-2">
-      <Button href={`tel:${phone}`} size="lg" className="flex-1 whitespace-nowrap">
+      <Button href={`tel:${phone}`} size="lg" className="whitespace-nowrap">
+        <Icon name="call" size={18} />
         Call {phone}
       </Button>
       <Button
