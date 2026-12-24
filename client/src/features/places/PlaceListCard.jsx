@@ -3,7 +3,6 @@ import { AMENITIES, PLACE_TYPES } from '../../config/placeTypes.js';
 import { formatPrice } from '../../lib/format.js';
 import { ProviderCard } from '../providers/ProviderCard.jsx';
 
-const MOST_AMENITIES = 3;
 const costOf = ({ priceFrom, priceTo }) =>
   priceFrom && [priceFrom, priceTo].filter(Boolean).map(formatPrice).join('–');
 
@@ -11,7 +10,13 @@ const costOf = ({ priceFrom, priceTo }) =>
 function food({ detail, hours }) {
   const parts = (detail ?? '').split(' · ').filter(Boolean);
   const place = parts.pop();
-  return { about: parts.join(', '), place, facts: [{ icon: 'schedule', text: hours }] };
+  return {
+    place,
+    facts: [
+      { icon: 'restaurant', text: parts.join(', ') },
+      { icon: 'schedule', text: hours },
+    ],
+  };
 }
 
 const FACTS = {
@@ -21,7 +26,6 @@ const FACTS = {
     place: address,
     facts: amenities
       .filter((key) => AMENITIES[key])
-      .slice(0, MOST_AMENITIES)
       .map((key) => ({ icon: AMENITIES[key].icon, text: AMENITIES[key].label })),
   }),
   business: ({ address }) => ({ place: address }),

@@ -1,6 +1,6 @@
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { Filters, ListHead, PRICE_SORTS } from '../../components/Filters.jsx';
-import { VehicleCardSkeleton } from '../../components/GridCard.jsx';
+import { GridCardSkeleton } from '../../components/GridCard.jsx';
 import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { SampleNotice } from '../../components/SampleNotice.jsx';
@@ -111,7 +111,7 @@ export function RentalsPage() {
         pages={rentals}
         className={COMPACT_GRID}
         errorTitle="Rentals didn't load"
-        Skeleton={VehicleCardSkeleton}
+        Skeleton={GridCardSkeleton}
         empty={
           <NoVehicles
             onRefresh={() => rentals.refetch()}

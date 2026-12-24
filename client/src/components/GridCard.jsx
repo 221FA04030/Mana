@@ -8,10 +8,10 @@ import { pulseClass } from './Skeleton.jsx';
 import { cardClass } from './surfaces.js';
 
 const frameOf = (isWide) => `relative flex h-full p-1.5 ${isWide ? 'gap-1.5' : 'flex-col'} ${cardClass}`;
-const mediaOf = (isWide, isLandscape) => {
-  const shape = isLandscape ? 'aspect-7/4' : 'aspect-3/2';
-  return `relative shrink-0 overflow-hidden rounded-control ${isWide ? 'min-h-32 w-2/5' : shape}`;
-};
+const mediaOf = (isWide) =>
+  `relative shrink-0 overflow-hidden rounded-control ${isWide ? 'min-h-32 w-2/5' : 'aspect-7/4'}`;
+/** So cards side by side keep one shape. */
+const MOST_FACTS = 2;
 
 const Fact = ({ icon, className = '', children }) => (
   <span className={`flex min-w-0 items-center gap-1 ${className}`}>
@@ -45,9 +45,9 @@ const PhotoCount = ({ count }) => (
 );
 
 /**
- * Something in a list, two to a row on phones, from Docs/dobule_column_Refrence.png. Every feature gives its own facts,
- * and what is missing leaves no gap. The name's link covers the card; the heart and `action` sit above it.
- * `isLandscape` is a wider photo, for vehicles. `isWide` puts the photo beside the facts, for lists with one to a row on phones.
+ * Something in a list, two to a row on phones, from Docs/rental_refrence_image.png: a wide photo, the name, price and
+ * badge, two facts, then place and time. Every feature gives its own facts, and what is missing leaves no gap. The name's link covers the card; the heart and `action` sit above it.
+ * `isWide` puts the photo beside the facts, for lists with one to a row on phones.
  * `corner` and `sign` lie over the photo, `per` says what the price is for, `place` and `time` close the card.
  */
 export function GridCard({
@@ -71,12 +71,11 @@ export function GridCard({
   action,
   children,
   isWide = false,
-  isLandscape = false,
 }) {
-  const known = facts.filter(({ text }) => text);
+  const known = facts.filter(({ text }) => text).slice(0, isWide ? undefined : MOST_FACTS);
   return (
     <article className={`group ${frameOf(isWide)}`}>
-      <div className={mediaOf(isWide, isLandscape)}>
+      <div className={mediaOf(isWide)}>
         {item.imageUrl ? (
           <Photo
             src={atCardSize(item.imageUrl)}
@@ -132,7 +131,11 @@ export function GridCard({
           </div>
         )}
         {children}
-        {about && <p className="line-clamp-2 text-small break-words text-ink-muted">{about}</p>}
+        {about && (
+          <p className={`${isWide ? 'line-clamp-2' : 'line-clamp-1'} text-small break-words text-ink-muted`}>
+            {about}
+          </p>
+        )}
         {known.length > 0 && (
           <ul className="flex flex-wrap gap-x-2.5 gap-y-1 text-caption text-ink-muted">
             {known.map((fact) => (
@@ -159,9 +162,9 @@ export function GridCard({
 }
 
 /** What stands for these cards while they load. */
-export const GridCardSkeleton = ({ isWide = false, isLandscape = false }) => (
+export const GridCardSkeleton = ({ isWide = false }) => (
   <div className={frameOf(isWide)}>
-    <div className={`${mediaOf(isWide, isLandscape)} bg-tile-gray motion-safe:animate-pulse`} />
+    <div className={`${mediaOf(isWide)} bg-tile-gray motion-safe:animate-pulse`} />
     <div className="flex flex-1 flex-col gap-2 px-1.5 pt-2 pb-1">
       <div className={`h-4 w-3/4 ${pulseClass}`} />
       <div className={`h-5 w-1/2 ${pulseClass}`} />
@@ -171,4 +174,3 @@ export const GridCardSkeleton = ({ isWide = false, isLandscape = false }) => (
 );
 
 export const WideCardSkeleton = () => <GridCardSkeleton isWide />;
-export const VehicleCardSkeleton = () => <GridCardSkeleton isLandscape />;

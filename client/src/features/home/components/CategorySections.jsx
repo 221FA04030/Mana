@@ -1,8 +1,10 @@
 import { CardLink } from '../../../components/CardLink.jsx';
 import { useSwitchedOff } from '../../auth/useModules.js';
+import { RentalCard } from '../../listings/RentalCard.jsx';
 import { useSavedIds } from '../../listings/useSavedIds.js';
+import { PlaceListCard } from '../../places/PlaceListCard.jsx';
 import { BusinessCard, PostCard } from './cards.jsx';
-import { EventTile, FoodTile, HouseTile, ProductTile, RideTile } from './FeatureCards.jsx';
+import { EventTile, HouseTile, ProductTile } from './FeatureCards.jsx';
 import { Rail, Section, TileGrid } from './Section.jsx';
 
 const WIDE = 'w-64 md:w-72';
@@ -22,7 +24,12 @@ const ROW = {
     'no-scrollbar max-md:flex max-md:snap-x max-md:snap-proximity max-md:scroll-px-4 max-md:overflow-x-auto max-md:overscroll-x-contain max-md:pb-2 max-md:*:w-38 max-md:*:shrink-0 max-md:*:snap-start md:grid-cols-4',
   skeleton: 'h-52',
 };
-const PAIR = { most: 2, className: 'grid-cols-2', skeleton: 'h-52 md:h-36' };
+/** One row on every screen without swiping: two on phones, four where there is room. */
+const PAIR = {
+  most: 4,
+  className: 'grid-cols-2 md:grid-cols-4 max-md:*:nth-3:hidden max-md:*:nth-4:hidden',
+  skeleton: 'h-52',
+};
 const TWO = { most: 2, className: 'md:grid-cols-2', skeleton: 'h-36' };
 const ONE = { most: 1, className: '', skeleton: 'h-36' };
 
@@ -78,7 +85,7 @@ const CATEGORIES = [
     },
     empty: 'No bikes or cars to rent yet.',
     grid: PAIR,
-    Tile: RideTile,
+    Tile: RentalCard,
   },
   {
     id: 'sec-houses',
@@ -102,7 +109,7 @@ const CATEGORIES = [
     items: ({ food = [] }) => inTurn(ofType(food, 'restaurant'), ofType(food, 'street-food')),
     empty: 'No places to eat yet.',
     grid: FOUR,
-    Tile: FoodTile,
+    Tile: PlaceListCard,
   },
   {
     id: 'sec-events',

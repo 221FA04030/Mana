@@ -10,7 +10,7 @@ import { CONDITIONS, LISTING_TYPES } from '../../../config/listingTypes.js';
 import { formatPrice, formatTime, joinParts } from '../../../lib/format.js';
 import { DateBlock } from './cards.jsx';
 
-/** Home's cards below Community, from Docs/manatenali_homepage_Refrence.png. Each name's link covers its card. */
+/** Home's cards of its own, from Docs/manatenali_homepage_Refrence.png. What stands two to a row uses the lists' cards instead. Each name's link covers its card. */
 const Name = ({ to, children }) => (
   <h3 className="line-clamp-2 text-body leading-tight font-bold break-words text-ink md:text-reading">
     <Link to={to} className="after:absolute after:inset-0 after:rounded-card after:content-['']">
@@ -101,40 +101,6 @@ export function ProductTile({ item, savedIds }) {
   );
 }
 
-/** Two stand side by side on phones too, so there the photo is on top. */
-export function RideTile({ item }) {
-  const to = `/listings/${item.id}`;
-  const isBooked = item.isAvailable === false;
-  return (
-    <article className={`${sideways} max-md:flex-col max-md:gap-2`}>
-      <Picture
-        src={item.imageUrl}
-        icon={item.type === 'car' ? 'directions_car' : 'two_wheeler'}
-        className="shrink-0 max-md:aspect-4/3 md:min-h-28 md:w-1/2"
-      >
-        {isBooked && (
-          <span className="absolute top-2 left-2 flex">
-            <Badge tone="dark">Booked</Badge>
-          </span>
-        )}
-      </Picture>
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-1 max-md:px-1 max-md:pb-1 md:py-1">
-        <Name to={to}>{item.name}</Name>
-        <div className="rounded-control bg-tile-green px-2 py-1">
-          <Price per="day">{formatPrice(item.pricePerDay)}</Price>
-        </div>
-        {item.seats && <Fact icon="airline_seat_recline_normal">{item.seats} Seats</Fact>}
-        {item.locality && <Fact icon="location_on">{item.locality}</Fact>}
-        <div className="mt-auto self-end pt-1">
-          <Go to={to} name={item.name}>
-            {isBooked ? 'View Details' : 'Rent Now'}
-          </Go>
-        </div>
-      </div>
-    </article>
-  );
-}
-
 export function HouseTile({ item }) {
   const to = `/listings/${item.id}`;
   const kind = LISTING_TYPES.house.chips.options[item.kind];
@@ -152,33 +118,6 @@ export function HouseTile({ item }) {
             View Details
           </Go>
         </div>
-      </div>
-    </article>
-  );
-}
-
-export function FoodTile({ item }) {
-  return (
-    <article className={upright}>
-      <Picture
-        src={item.imageUrl}
-        icon={item.type === 'street-food' ? 'ramen_dining' : 'restaurant'}
-        className="aspect-video"
-      >
-        {item.rating && (
-          <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-0.5 rounded-full bg-surface px-2 py-1 text-caption leading-none font-bold text-ink tabular-nums shadow-card">
-            <Icon name="star_fill" size={14} className="text-star" />
-            <span className="sr-only">Rated </span>
-            {item.rating.toFixed(1)}
-          </span>
-        )}
-      </Picture>
-      <div className="flex flex-1 items-end justify-between gap-1 px-1 pb-1">
-        <div className="flex min-w-0 flex-col gap-0.5 self-start">
-          <Name to={`/places/${item.id}`}>{item.name}</Name>
-          <p className="truncate text-caption text-ink-muted md:text-small">{item.label}</p>
-        </div>
-        <Arrow />
       </div>
     </article>
   );

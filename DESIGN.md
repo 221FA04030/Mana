@@ -7,7 +7,7 @@ The look comes from `Docs/home_page_refrence.png`: a light green ground (`page`)
 and a pale landmark behind, white cards, green line icons, Plus Jakarta Sans, and the round MT mark with `ManaTenali`.
 
 Home follows `manatenali_homepage_Refrence.png`: header, hero, Quick Services, Community, then Buy & Sell, Bike & Car Rentals,
-House Rentals, Food & Restaurants and Events, each a `TileGrid` of the tiles in `FeatureCards.jsx`; What's Happening and local
+House Rentals, Food & Restaurants and Events, each a `TileGrid`: rentals and food, two to a row on phones, are the lists' own `GridCard`s, the rest are the tiles in `FeatureCards.jsx`; What's Happening and local
 businesses come last. Its
 pictures are in `client/public/images/home` and are shown through `HomePicture`. They are decoration: one stands in for a
 missing photo only when the item's own words name it (`features/home/happenings.js`), and nothing is ever made up.
@@ -86,7 +86,7 @@ Vehicle, and exactly two categories, Bikes and Cars. Its parts are in `RentalPar
 filter asks for booked ones, and a card shows only facts its owner gave.
 
 Every other feature's list follows Buy & Sell: `FeatureHead`, an `isRound` search with the page's main button always beside it
-in the same row, `compact` chips, a round order, then `GridCard` in a `COMPACT_GRID` (`dobule_column_Refrence.png`): two to a row on phones, three from `md`, four from `lg`. The photo is on top under the heart, then name, price and badge, the feature's own facts, place and time. Local Services (`ProviderCard`, `local_service_card_reference.png`) and Events (`isWide`) stand one to a row on phones, in a `WIDE_GRID`. Each feature's card only says which facts go in; Search, Saved and a person's page use the same cards through `ContentCard`. An item's page is `PageTop`
+in the same row, `compact` chips, a round order, then `GridCard` in a `COMPACT_GRID` (its look is that of Rentals, `rental_refrence_image.png`): two to a row on phones, three from `md`, four from `lg`. The photo is on top under the heart, then name, price and badge, at most two facts, place and time. Local Services (`ProviderCard`, `local_service_card_reference.png`) and Events (`isWide`) stand one to a row on phones, in a `WIDE_GRID`. Each feature's card only says which facts go in; Search, Saved and a person's page use the same cards through `ContentCard`. An item's page is `PageTop`
 with `ItemActions`, a `hasDots` gallery and the cards of `DetailCards`: `Highlights`, `MapCard`, `FactGrid`, `IconGrid`.
 These cards are `panelClass`. What nobody gave is left out: owners of homes are not asked for bathrooms, area or amenities,
 and opening hours are free text, so no card says open or closed.
