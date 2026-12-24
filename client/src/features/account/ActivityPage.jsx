@@ -5,11 +5,10 @@ import { ContentCard, isWideCard } from '../../components/ContentCard.jsx';
 import { SectionHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
-import { cardClass, COMPACT_GRID, WIDE_GRID } from '../../components/surfaces.js';
+import { cardClass, COMPACT_GRID } from '../../components/surfaces.js';
 import { usePages } from '../../lib/usePages.js';
-import { FeedPost } from '../community/FeedPost.jsx';
 import { KINDS } from '../review/kinds.js';
-import { EventRow, ListingRow, PlaceRow, PromotionRow } from './ActivityRow.jsx';
+import { EventRow, ListingRow, PlaceRow, PostRow, PromotionRow } from './ActivityRow.jsx';
 import { SignedIn } from './SignedIn.jsx';
 
 /** Its heart is filled, and pressing it takes the item off this list. Only what is saved is here. */
@@ -24,9 +23,8 @@ const TABS = {
     label: 'Posts',
     icon: 'article',
     title: 'Your Posts',
-    list: (user) => [['posts'], '/posts', { author: user.id }],
-    className: WIDE_GRID,
-    render: (post) => <FeedPost post={post} />,
+    list: () => [['posts', 'mine'], '/posts/mine'],
+    render: (item) => <PostRow item={item} />,
     empty: "You haven't posted yet",
     about: 'Ask a question or share what is happening near you.',
     action: { to: '/community/new', label: 'Create Post', icon: 'add' },
@@ -161,8 +159,8 @@ const Empty = ({ tab }) => (
 );
 
 /** The heading counts what has loaded; "20+" says there is more to show. */
-function Items({ tab, user }) {
-  const pages = usePages(...tab.list(user));
+function Items({ tab }) {
+  const pages = usePages(...tab.list());
   const count = pages.items.length;
   return (
     <>
@@ -197,11 +195,11 @@ export function ActivityPage() {
       icon="receipt_long"
       reason="Sign in to see your posts, listings, rentals and saved items."
     >
-      {(user) => (
+      {() => (
         <>
           <Categories current={current} />
           {tab.list ? (
-            <Items key={current} tab={tab} user={user} />
+            <Items key={current} tab={tab} />
           ) : (
             <>
               <SectionHeading>{tab.title}</SectionHeading>

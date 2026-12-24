@@ -6,6 +6,7 @@ import { contentPermission, MODULES, moduleOf } from '../access/permissions.js';
 import { DayCount } from '../analytics/analytics.model.js';
 import { recordAudit } from '../audit/audit.js';
 import { KINDS } from '../content/kinds.js';
+import { dropPhotos } from '../content/photos.js';
 import { Event } from '../events/event.model.js';
 import { eventBody } from '../events/event.schema.js';
 import { events } from '../events/events.service.js';
@@ -24,7 +25,7 @@ import { promotionBody } from '../promotions/promotion.schema.js';
 import { preparePromotion, PROMOTION_OPTIONAL, promotions } from '../promotions/promotions.service.js';
 import { Report, UNSETTLED } from '../reports/report.model.js';
 import { getHistory } from '../reports/cases.service.js';
-import { deletePhotos, largePhotos, ownsPhoto, photoUrl } from '../uploads/cloudinary.js';
+import { largePhotos, ownsPhoto, photoUrl } from '../uploads/cloudinary.js';
 import { User } from '../users/user.model.js';
 import { toPage } from '../../utils/pages.js';
 import { getTablePage } from './adminPages.js';
@@ -367,7 +368,7 @@ export async function updateContent(module, id, { version, item }, admin, config
     doc.status = 'pending';
   }
   await doc.save();
-  await deletePhotos(config, dropped);
+  await dropPhotos(config, dropped);
   await recordAudit(admin, { ...audited(kind, doc), action: 'content.update', detail: { changed } });
 }
 

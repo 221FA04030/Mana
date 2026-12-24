@@ -2,9 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Author } from '../../components/Author.jsx';
 import { Badge } from '../../components/Badge.jsx';
-import { Button } from '../../components/Button.jsx';
-import { ConfirmButton } from '../../components/ConfirmButton.jsx';
+import { DeleteButton } from '../../components/DeleteButton.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
+import { EditButton } from '../../components/EditButton.jsx';
 import { FormError } from '../../components/Field.jsx';
 import { Description, Page } from '../../components/Page.jsx';
 import { PageTop } from '../../components/PageTop.jsx';
@@ -12,23 +12,18 @@ import { ReportButton } from '../../components/ReportButton.jsx';
 import { ShareButton } from '../../components/ShareButton.jsx';
 import { cardClass } from '../../components/surfaces.js';
 import { TOPICS } from '../../config/topics.js';
-import { apiGet, apiSend } from '../../lib/api.js';
+import { apiGet } from '../../lib/api.js';
 import { joinParts, timeAgo } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { useAction } from '../auth/useAuth.js';
 import { ModerationTools } from '../moderation/ModerationTools.jsx';
+import { useDelete } from '../submissions/useDelete.js';
 import { Comments } from './Comments.jsx';
-import { useJustShared } from './justShared.js';
 import { LikeButton } from './LikeButton.jsx';
 import { PostShared } from './PostShared.jsx';
 
 function Post({ post }) {
-  const { shared, clear } = useJustShared();
   const navigate = useNavigate();
-  const remove = useAction(() => apiSend('DELETE', `/posts/${post.id}`), {
-    refresh: [['posts'], ['home']],
-    done: 'Post deleted successfully!',
-  });
+  const remove = useDelete('post', post.id);
   return (
     <>
       <article className={`flex flex-col gap-3 p-4 ${cardClass}`}>
@@ -52,23 +47,13 @@ function Post({ post }) {
         <div className="flex flex-wrap items-center gap-3 border-y border-border py-2 text-body font-semibold text-ink-muted">
           {!post.isHidden && <LikeButton post={post} />}
           <ShareButton title={`${post.author.name} on Mana Tenali`} path={`/posts/${post.id}`} />
-          {post.canEdit && !post.isHidden && (
-            <Button to={`/posts/${post.id}/edit`} variant="quiet">
-              Edit
-            </Button>
-          )}
+          {post.canEdit && !post.isHidden && <EditButton to={`/posts/${post.id}/edit`} />}
           {post.canDelete ? (
-            <ConfirmButton
-              label="Delete"
-              question="Delete this post?"
-              disabled={remove.isPending}
+            <DeleteButton
+              what="this post"
+              isBusy={remove.isPending}
               onConfirm={() =>
-                remove.mutate(undefined, {
-                  onSuccess: () => {
-                    if (shared?.id === post.id) clear();
-                    navigate('/community', { replace: true });
-                  },
-                })
+                remove.mutate(undefined, { onSuccess: () => navigate('/community', { replace: true }) })
               }
             />
           ) : (

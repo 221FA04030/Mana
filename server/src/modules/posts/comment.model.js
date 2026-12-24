@@ -6,6 +6,7 @@ const commentSchema = new mongoose.Schema(
     postId: { type: mongoose.Schema.Types.ObjectId, ref: 'Post', required: true },
     authorId: person,
     text: required(500),
+    editedAt: Date, // when its writer last changed it
   },
   { timestamps: true },
 );

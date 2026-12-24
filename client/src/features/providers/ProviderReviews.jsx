@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Author } from '../../components/Author.jsx';
 import { Button } from '../../components/Button.jsx';
-import { ConfirmButton } from '../../components/ConfirmButton.jsx';
+import { DeleteButton } from '../../components/DeleteButton.jsx';
+import { EditButton } from '../../components/EditButton.jsx';
 import { EmptyNote } from '../../components/EmptyNote.jsx';
 import { FormError, TextArea } from '../../components/Field.jsx';
 import { SectionHeading } from '../../components/Heading.jsx';
@@ -116,16 +117,11 @@ function ReviewCard({ providerId, review, title, onEdit }) {
       )}
       {review.canDelete && (
         <div className="flex flex-wrap items-center gap-2">
-          {onEdit && (
-            <Button onClick={onEdit} variant="quiet" size="sm">
-              Edit
-            </Button>
-          )}
-          <ConfirmButton
-            label="Delete"
-            question="Delete this review?"
+          {onEdit && <EditButton onClick={onEdit} size="sm" />}
+          <DeleteButton
+            what="this review"
             size="sm"
-            disabled={remove.isPending}
+            isBusy={remove.isPending}
             onConfirm={() => remove.mutate()}
           />
         </div>

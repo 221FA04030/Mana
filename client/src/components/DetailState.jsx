@@ -5,7 +5,8 @@ import { LoadError, StateCard } from './StateCard.jsx';
 /** One item's page: loading, gone, failed, or the item itself. */
 export function DetailState({ query, icon, missing, back, children }) {
   const { data, isPending, error, refetch } = query;
-  if (data) return children(data);
+  // What was here a moment ago may have been deleted since: then the page says so.
+  if (data && error?.status !== 404) return children(data);
   if (isPending) {
     return <Skeleton className="h-72" />;
   }

@@ -1,12 +1,14 @@
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/Button.jsx';
-import { ConfirmButton } from '../../components/ConfirmButton.jsx';
+import { DeleteButton } from '../../components/DeleteButton.jsx';
+import { EditButton } from '../../components/EditButton.jsx';
 import { FormError } from '../../components/Field.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { toolsClass } from '../../components/surfaces.js';
 import { isRental } from '../../config/rentals.js';
 import { apiSend } from '../../lib/api.js';
 import { trackPath } from '../submissions/submission.js';
+import { useDelete } from '../submissions/useDelete.js';
 import { useAction, useGuard } from '../auth/useAuth.js';
 
 /** The seller's number, asked for one listing at a time by signed-in people. */
@@ -61,16 +63,13 @@ const NOTES = {
 
 function DeleteListing({ listing, next, disabled }) {
   const navigate = useNavigate();
-  const remove = useAction(() => apiSend('DELETE', `/listings/${listing.id}`), {
-    refresh: [['listings'], ['home'], ['moderation']],
-    done: 'Listing deleted successfully!',
-  });
+  const remove = useDelete('listing', listing.id);
   return (
     <>
-      <ConfirmButton
-        label="Delete"
-        question="Delete this listing?"
-        disabled={disabled || remove.isPending}
+      <DeleteButton
+        what="this listing"
+        isBusy={remove.isPending}
+        disabled={disabled}
         onConfirm={() => remove.mutate(undefined, { onSuccess: () => navigate(next, { replace: true }) })}
       />
       <FormError error={remove.error} />
@@ -81,7 +80,7 @@ function DeleteListing({ listing, next, disabled }) {
 export function OwnerTools({ listing, type }) {
   const isActive = listing.status === 'active';
   const setStatus = useAction((status) => apiSend('PATCH', `/listings/${listing.id}/status`, { status }), {
-    refresh: [['listing'], ['listings'], ['home']],
+    refresh: [['listing'], ['listings'], ['home'], ['search'], ['saved']],
     done: 'Listing updated successfully!',
   });
   return (
@@ -94,9 +93,7 @@ export function OwnerTools({ listing, type }) {
         <Button to={trackPath('listing', listing.id)} variant="soft">
           Track status
         </Button>
-        <Button to={`/listings/${listing.id}/edit`} variant="quiet">
-          Edit
-        </Button>
+        <EditButton to={`/listings/${listing.id}/edit`} />
         {['active', 'closed'].includes(listing.status) && (
           <Button
             disabled={setStatus.isPending}
@@ -106,7 +103,11 @@ export function OwnerTools({ listing, type }) {
             {isActive ? `Mark as ${type.closed.toLowerCase()}` : 'Show it again'}
           </Button>
         )}
-        <DeleteListing listing={listing} next="/activity" disabled={setStatus.isPending} />
+        <DeleteListing
+          listing={listing}
+          next={`/activity?tab=${listing.type === 'product' ? 'listings' : 'rentals'}`}
+          disabled={setStatus.isPending}
+        />
       </div>
       <FormError error={setStatus.error} />
     </div>

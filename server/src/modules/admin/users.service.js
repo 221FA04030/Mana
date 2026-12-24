@@ -10,6 +10,7 @@ import { hashPassword } from '../auth/password.js';
 import { Session } from '../auth/session.model.js';
 import { endAllSessions } from '../auth/sessions.js';
 import { forgetContent } from '../content/forget.js';
+import { dropPhotos } from '../content/photos.js';
 import { KIND_NAMES, KINDS } from '../content/kinds.js';
 import { Favourite } from '../favourites/favourite.model.js';
 import { Notification } from '../notifications/notification.model.js';
@@ -264,7 +265,7 @@ export async function deleteUser(id, { email, note }, admin, config) {
   );
   await endAllSessions(id);
 
-  const photos = [user.avatarId];
+  const photos = [];
   for (const kind of KIND_NAMES) {
     const { Model, owner } = KINDS[kind];
     for await (const doc of Model.find({ [owner]: id })
@@ -297,6 +298,7 @@ export async function deleteUser(id, { email, note }, admin, config) {
   await recount(new Set(touched.flat().map(String)));
   await forgetCustomers([user._id]);
   await User.deleteOne({ _id: id }); // last, so a failure above can be tried again
-  await deletePhotos(config, photos);
+  await deletePhotos(config, [user.avatarId]);
+  await dropPhotos(config, photos);
   await recordAudit(admin, { ...targetOf(user), action: 'user.delete', note });
 }

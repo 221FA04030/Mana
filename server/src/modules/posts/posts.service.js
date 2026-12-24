@@ -5,8 +5,9 @@ import { assertMayRemove, isOwner, mayRemove } from '../../utils/owner.js';
 import { getPage } from '../../utils/pages.js';
 import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
 import { forgetContent } from '../content/forget.js';
+import { dropPhotos } from '../content/photos.js';
 import { notifyActivity } from '../notifications/notify.js';
-import { deletePhotos, ownsPhoto } from '../uploads/cloudinary.js';
+import { assertMayUsePhotos } from '../uploads/ownPhotos.js';
 import { Comment } from './comment.model.js';
 import { Post } from './post.model.js';
 import { toComment, toPost } from './post.view.js';
@@ -56,6 +57,12 @@ export async function listPosts({ page, q, locality, author, topic, sort }, view
   return { data: await present(withAuthor, viewer, config), meta };
 }
 
+/** The person's own, with any a moderator hid: that one has no page any more, but can still be deleted. */
+export async function listMine(user, { page }, config) {
+  const { docs, meta } = await getPage(Post.find({ authorId: user._id }).sort(NEWEST).populate(AUTHOR), page);
+  return { data: await present(docs, user, config), meta };
+}
+
 export async function getPost(id, viewer, config) {
   const post = await Post.findOne({ _id: id, ...(!canContent(viewer, 'view', 'post') && LIVE) })
     .populate(AUTHOR)
@@ -74,13 +81,12 @@ export async function updatePost(id, input, user, config) {
   const post = await Post.findOne({ _id: id, ...LIVE });
   if (!post) throw gone();
   if (!isOwner(user, post.authorId)) throw AppError.forbidden();
-  const mayUse = (photo) => post.photoIds.includes(photo) || ownsPhoto(photo, 'post', user._id);
-  if (!input.photoIds.every(mayUse)) throw AppError.invalid('Choose photos you uploaded.');
+  assertMayUsePhotos(input.photoIds, { kept: post.photoIds, purpose: 'post', user });
   const dropped = post.photoIds.filter((photo) => !input.photoIds.includes(photo));
   post.set({ locality: undefined, topic: undefined, ...input });
   if (post.isModified()) post.editedAt = new Date();
   await post.save();
-  await deletePhotos(config, dropped);
+  await dropPhotos(config, dropped);
   return getPost(id, user, config);
 }
 
@@ -94,7 +100,7 @@ export async function deletePost(id, user, config) {
     Comment.deleteMany({ postId: id }),
     forgetContent(id),
   ]);
-  await deletePhotos(config, post.photoIds);
+  await dropPhotos(config, post.photoIds);
   if (!isOwner(user, post.authorId)) {
     const target = { targetKind: 'post', targetId: post._id, targetName: post.text };
     await recordAudit(user, { action: 'content.delete', ...target, targetUserId: post.authorId });
@@ -154,7 +160,10 @@ export async function listComments(postId, { page }, viewer, config) {
   const data = docs
     .filter((comment) => comment.authorId)
     .map((comment) =>
-      toComment(comment, config, { canDelete: mayRemove(viewer, comment.authorId._id, 'post') }),
+      toComment(comment, config, {
+        canEdit: isOwner(viewer, comment.authorId._id),
+        canDelete: mayRemove(viewer, comment.authorId._id, 'post'),
+      }),
     );
   return { data, meta };
 }
@@ -170,7 +179,7 @@ export async function listAllComments({ page, q, post }, config) {
   const data = docs
     .filter((comment) => comment.authorId && comment.postId)
     .map((comment) => ({
-      ...toComment(comment, config, { canDelete: true }),
+      ...toComment(comment, config, { canEdit: false, canDelete: true }),
       post: { id: String(comment.postId._id), text: comment.postId.text.slice(0, 120) },
     }));
   return { data, meta };
@@ -181,7 +190,19 @@ export async function addComment(postId, text, author, config) {
   const comment = await Comment.create({ postId, text, authorId: author._id });
   await addToCount(postId, 'commentCount', 1);
   await tellAuthor('comment', post, author);
-  return toComment({ ...comment.toObject(), authorId: author }, config, { canDelete: true });
+  return toComment({ ...comment.toObject(), authorId: author }, config, { canEdit: true, canDelete: true });
+}
+
+/** Only its writer changes a comment; staff may delete one. */
+export async function updateComment(postId, commentId, text, user, config) {
+  await findLive(postId);
+  const comment = await Comment.findOne({ _id: commentId, postId });
+  if (!comment) throw AppError.notFound('This comment is no longer here.');
+  if (!isOwner(user, comment.authorId)) throw AppError.forbidden();
+  comment.text = text;
+  if (comment.isModified()) comment.editedAt = new Date();
+  await comment.save();
+  return toComment({ ...comment.toObject(), authorId: user }, config, { canEdit: true, canDelete: true });
 }
 
 export async function deleteComment(postId, commentId, user) {

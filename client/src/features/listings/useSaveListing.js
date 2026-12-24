@@ -34,7 +34,7 @@ export function useSaveListing(typeKey, listing) {
     (body) =>
       listing ? apiSend('PUT', `/listings/${listing.id}`, body) : apiSend('POST', '/listings', body),
     {
-      refresh: [['listings'], ['listing'], ['home']],
+      refresh: [['listings'], ['listing'], ['home'], ['search'], ['saved']],
       done: savedOrWaiting(
         'listing',
         listing

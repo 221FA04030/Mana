@@ -5,8 +5,9 @@ import { assertMayRemove, isOwner } from '../../utils/owner.js';
 import { getPage } from '../../utils/pages.js';
 import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
 import { forgetContent } from '../content/forget.js';
+import { dropPhotos } from '../content/photos.js';
 import { isSavedBy } from '../favourites/favourite.model.js';
-import { deletePhotos, ownsPhoto } from '../uploads/cloudinary.js';
+import { assertMayUsePhotos } from '../uploads/ownPhotos.js';
 import { Listing } from './listing.model.js';
 import { NOT_ON_LISTING_CARDS, toListing, toListingCard } from './listing.view.js';
 import { rentalTypesOn } from './rentals.service.js';
@@ -111,8 +112,7 @@ function sendToReview(listing, { reviewListings }) {
 export async function updateListing(id, input, user, config, settings) {
   const listing = await findMine(id, user);
   if (input.type !== listing.type) throw AppError.invalid('A listing cannot change its type.');
-  const mayUse = (photo) => listing.photoIds.includes(photo) || ownsPhoto(photo, 'listing', user._id);
-  if (!input.photoIds.every(mayUse)) throw AppError.invalid('Choose photos you uploaded.');
+  assertMayUsePhotos(input.photoIds, { kept: listing.photoIds, purpose: 'listing', user });
   const dropped = listing.photoIds.filter((photo) => !input.photoIds.includes(photo));
   const { type, ...fields } = input;
   const cleared = {
@@ -133,7 +133,7 @@ export async function updateListing(id, input, user, config, settings) {
   listing.set({ ...cleared, ...fields });
   sendToReview(listing, settings);
   await listing.save();
-  await deletePhotos(config, dropped);
+  await dropPhotos(config, dropped);
   return getListing(id, user, config);
 }
 
@@ -153,7 +153,7 @@ export async function deleteListing(id, user, config) {
   assertMayRemove(user, listing.ownerId, 'listing', listing);
   await Listing.deleteOne({ _id: id });
   await forgetContent(id);
-  await deletePhotos(config, listing.photoIds);
+  await dropPhotos(config, listing.photoIds);
   if (!isOwner(user, listing.ownerId)) {
     const target = { targetKind: 'listing', targetId: listing._id, targetName: listing.title };
     await recordAudit(user, { action: 'content.delete', ...target, targetUserId: listing.ownerId });

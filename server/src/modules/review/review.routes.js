@@ -29,7 +29,7 @@ export function reviewedRoutes({ config, limits }, { content, listQuery, body, p
   const page = validQuery(z.object(pageField));
   const withId = validIds('id');
   const id = (req) => req.valid.params.id;
-  const withBody = [requireUser, limits.write, validBody(body), ownPhotos(purpose)];
+  const withBody = [requireUser, limits.write, validBody(body)];
 
   router.get('/', validQuery(listQuery), async (req, res) => {
     res.json(await content.list(req.valid.query, config, req.user));
@@ -40,7 +40,7 @@ export function reviewedRoutes({ config, limits }, { content, listQuery, body, p
   router.get('/waiting', requireStaff, page, async (req, res) => {
     res.json(await content.listWaiting(req.user, req.valid.query, config));
   });
-  router.post('/', withBody, async (req, res) => {
+  router.post('/', withBody, ownPhotos(purpose), async (req, res) => {
     res.status(201).json({ data: await content.create(req.valid.body, req.user, config) });
   });
   router.get('/:id', withId, async (req, res) => {

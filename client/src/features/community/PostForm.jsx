@@ -26,7 +26,7 @@ export function PostForm({ user, post }) {
   const save = useAction(
     (body) => (post ? apiSend('PUT', `/posts/${post.id}`, body) : apiSend('POST', '/posts', body)),
     {
-      refresh: [['posts'], ['home'], ...(post ? [['post', post.id]] : [])],
+      refresh: [['posts'], ['home'], ['search'], ...(post ? [['post', post.id]] : [])],
       done: post && 'Post updated successfully!',
     },
   );

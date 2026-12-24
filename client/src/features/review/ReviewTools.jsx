@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/Button.jsx';
-import { ConfirmButton } from '../../components/ConfirmButton.jsx';
+import { DeleteButton } from '../../components/DeleteButton.jsx';
+import { EditButton } from '../../components/EditButton.jsx';
 import { FormError } from '../../components/Field.jsx';
 import { toolsClass } from '../../components/surfaces.js';
-import { apiSend } from '../../lib/api.js';
-import { useAction } from '../auth/useAuth.js';
 import { ReasonForm } from '../moderation/ReasonForm.jsx';
 import { trackPath } from '../submissions/submission.js';
+import { useDelete } from '../submissions/useDelete.js';
 import { STATUS } from './kinds.js';
-import { listsOf, useDecision } from './useReviewed.js';
+import { useDecision } from './useReviewed.js';
 
 const resubmit = 'Edit it to send it for another check.';
 const NOTES = {
@@ -22,11 +22,7 @@ const NOTES = {
 export function OwnerTools({ item, kind, warning }) {
   const navigate = useNavigate();
   const { status, note } = item.review;
-  const remove = useAction(() => apiSend('DELETE', `${kind.api}/${item.id}`), {
-    // Not this item's own page: it would ask for something that is gone.
-    refresh: listsOf(kind).filter(([key]) => key !== kind.key),
-    done: 'Deleted successfully!',
-  });
+  const remove = useDelete(kind.key, item.id);
   const leave = () => navigate(`/activity?tab=${kind.list}`, { replace: true });
   return (
     <section aria-label={`Your ${kind.noun}`} className={toolsClass}>
@@ -37,13 +33,10 @@ export function OwnerTools({ item, kind, warning }) {
         <Button to={trackPath(kind.key, item.id)} variant="soft">
           Track status
         </Button>
-        <Button to={`${kind.page}/${item.id}/edit`} variant="quiet">
-          Edit
-        </Button>
-        <ConfirmButton
-          label="Delete"
-          question={`Delete this ${kind.noun}?`}
-          disabled={remove.isPending}
+        <EditButton to={`${kind.page}/${item.id}/edit`} />
+        <DeleteButton
+          what={`this ${kind.noun}`}
+          isBusy={remove.isPending}
           onConfirm={() => remove.mutate(undefined, { onSuccess: leave })}
         />
       </div>

@@ -25,10 +25,12 @@ export const toPost = (post, config, { likedByMe, canEdit, canDelete }) => ({
   isHidden: post.status === 'hidden',
 });
 
-export const toComment = (comment, config, { canDelete }) => ({
+export const toComment = (comment, config, { canEdit, canDelete }) => ({
   id: String(comment._id),
   author: toAuthor(comment.authorId, config),
   createdAt: comment.createdAt,
+  isEdited: Boolean(comment.editedAt),
   text: comment.text,
+  canEdit,
   canDelete,
 });

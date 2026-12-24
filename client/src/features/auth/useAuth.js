@@ -92,15 +92,19 @@ export function useSignOut(path) {
 
 /**
  * Any other change. `refresh` names the lists it affects: [['posts'], ['home']]. `done` is what to say when it
- * worked (lib/toast.js); a failure is always told, unless it `isQuiet`.
+ * worked (lib/toast.js); a failure is always told, unless it `isQuiet`. `gone` names what a delete removed: its page is
+ * asked for again only when it is next opened.
  */
-export function useAction(send, { refresh = [], done, isQuiet } = {}) {
+export function useAction(send, { refresh = [], gone, done, isQuiet } = {}) {
   const client = useQueryClient();
   const isSending = useRef(false);
   const action = useMutation({
     mutationFn: send,
     meta: { done, isQuiet },
-    onSuccess: () => Promise.all(refresh.map((queryKey) => client.invalidateQueries({ queryKey }))),
+    onSuccess: () => {
+      if (gone) client.invalidateQueries({ queryKey: gone, refetchType: 'none' });
+      return Promise.all(refresh.map((queryKey) => client.invalidateQueries({ queryKey })));
+    },
     onError: (error) => noticeSignOut(client, error),
     onSettled: () => {
       isSending.current = false;

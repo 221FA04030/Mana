@@ -8,15 +8,16 @@ import { getPage } from '../../utils/pages.js';
 import { forgetContent } from '../content/forget.js';
 import { isSavedBy } from '../favourites/favourite.model.js';
 import { KINDS } from '../content/kinds.js';
+import { dropPhotos } from '../content/photos.js';
 import { decide } from '../moderation/decide.js';
-import { deletePhotos } from '../uploads/cloudinary.js';
+import { assertMayUsePhotos } from '../uploads/ownPhotos.js';
 
 const NEWEST = { createdAt: -1, _id: -1 };
 const LONGEST_WAITING = { updatedAt: 1, _id: 1 };
 
 /**
  * Content an admin approves before anyone else sees it: places, events and promotions.
- * `noun` is also its name in content/kinds.js.
+ * `noun` is also its name in content/kinds.js, and its photo folder.
  * `toCard(doc, config)` and `toView(doc, config, access)` shape the answers; `optional` names what an
  * edit clears when the form leaves it empty; `prepare(input, user)` may check or complete the input.
  */
@@ -53,7 +54,11 @@ export function reviewedContent({ Model, noun, toCard, toView, optional, prepare
     cards,
     get,
 
-    listMine: (user, { page }, config) => cards(Model.find({ ownerId: user._id }).sort(NEWEST), page, config),
+    /** With when each was added, which public cards do not say. */
+    async listMine(user, { page }, config) {
+      const { docs, meta } = await getPage(Model.find({ ownerId: user._id }).sort(NEWEST), page);
+      return { data: docs.map((doc) => ({ ...toCard(doc, config), createdAt: doc.createdAt })), meta };
+    },
 
     /** Only what this person may decide about. */
     listWaiting(admin, { page }, config) {
@@ -77,12 +82,13 @@ export function reviewedContent({ Model, noun, toCard, toView, optional, prepare
       if (!doc) throw gone();
       if (!isOwner(user, doc.ownerId)) throw AppError.forbidden();
       if (input.type !== doc.type) throw AppError.invalid(`A ${noun} cannot change its type.`);
+      assertMayUsePhotos(input.photoIds, { kept: doc.photoIds, purpose: noun, user });
       const fields = await prepare(input, user);
       const dropped = doc.photoIds.filter((photo) => !fields.photoIds.includes(photo));
       const cleared = Object.fromEntries(optional.map((name) => [name, undefined]));
       doc.set({ ...cleared, ...fields, status: REVIEW.PENDING, reviewNote: undefined });
       await doc.save();
-      await deletePhotos(config, dropped);
+      await dropPhotos(config, dropped);
       return get(id, user, config);
     },
 
@@ -97,7 +103,7 @@ export function reviewedContent({ Model, noun, toCard, toView, optional, prepare
       assertMayRemove(user, doc.ownerId, noun, doc);
       await Model.deleteOne({ _id: id });
       await forgetContent(id);
-      await deletePhotos(config, doc.photoIds);
+      await dropPhotos(config, doc.photoIds);
       if (!isOwner(user, doc.ownerId)) {
         const target = { targetKind: noun, targetId: doc._id, targetName: KINDS[noun].name(doc) };
         await recordAudit(user, { action: 'content.delete', ...target, targetUserId: doc.ownerId });

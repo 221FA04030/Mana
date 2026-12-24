@@ -66,6 +66,7 @@ In `client/src/components`. Use these; do not redraw them on a page.
 | An item's photos; no photo               | `Gallery`; `NoPhoto`, which is plainly a sign and never a stock picture                                            |
 | Loading, empty page, empty part, failure | `Skeleton`, `Spinner`, `StateCard`, `EmptyNote`, `LoadError`                                                       |
 | Card columns                             | `CARD_GRID`, `WIDE_GRID`, `COMPACT_GRID`                                                                           |
+| Changing or deleting one's own           | `EditButton` beside `DeleteButton`, which asks first; `useDelete` for anything published                           |
 | Icons                                    | `Icon` only (Material Symbols). No typed symbols                                                                   |
 
 The sign-in, sign-up and password pages stand outside the main layout (`AuthLayout`) and use one size up:

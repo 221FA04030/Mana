@@ -29,7 +29,7 @@ export const useSaveReviewed = (kind, item) =>
     (body) => (item ? apiSend('PUT', `${kind.api}/${item.id}`, body) : apiSend('POST', kind.api, body)),
     // A promotion shows only while its place or event does, so it goes stale with them.
     {
-      refresh: [[kind.list], [kind.key], ['promotions'], ['promotion'], ['home']],
+      refresh: [[kind.list], [kind.key], ['promotions'], ['promotion'], ['home'], ['search'], ['saved']],
       done: savedOrWaiting(kind.noun, 'Saved successfully!'),
     },
   );

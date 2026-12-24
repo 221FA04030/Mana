@@ -27,6 +27,9 @@ export function postsRoutes({ config, limits }) {
   router.get('/', validQuery(listQuery), async (req, res) => {
     res.json(await posts.listPosts(req.valid.query, req.user, config));
   });
+  router.get('/mine', requireUser, validQuery(z.object(pageField)), async (req, res) => {
+    res.json(await posts.listMine(req.user, req.valid.query, config));
+  });
   router.post('/', write, validBody(postBody), ownPhotos('post'), async (req, res) => {
     res.status(201).json({ data: await posts.createPost(req.valid.body, req.user, config) });
   });
@@ -55,6 +58,17 @@ export function postsRoutes({ config, limits }) {
     const comment = await posts.addComment(id(req), req.valid.body.text, req.user, config);
     res.status(201).json({ data: comment });
   });
+  router.put(
+    '/:id/comments/:commentId',
+    write,
+    validIds('id', 'commentId'),
+    validBody(commentBody),
+    async (req, res) => {
+      const { commentId } = req.valid.params;
+      const comment = await posts.updateComment(id(req), commentId, req.valid.body.text, req.user, config);
+      res.json({ data: comment });
+    },
+  );
   router.delete('/:id/comments/:commentId', requireUser, validIds('id', 'commentId'), async (req, res) => {
     await posts.deleteComment(id(req), req.valid.params.commentId, req.user);
     res.status(204).end();

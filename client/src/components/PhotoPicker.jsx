@@ -10,8 +10,11 @@ import { Spinner } from './Spinner.jsx';
 export const POSTER_HINT =
   'Add a wide poster or photo to appear at the top of Home. Without one it is only in the lists.';
 
-/** A photo that fills its square, with its way off. */
-const Shot = ({ photo, number, isBusy, onRemove }) => (
+const shotButton =
+  'absolute -right-1.5 inline-flex h-7 w-7 items-center justify-center rounded-full shadow-card before:absolute before:-inset-1.5';
+
+/** A photo that fills its square, with its way off and a way to put another in its place. */
+const ShotPhoto = ({ photo, number, isBusy, onRemove, onReplace }) => (
   <>
     <img
       src={photo.url}
@@ -23,9 +26,18 @@ const Shot = ({ photo, number, isBusy, onRemove }) => (
       disabled={isBusy}
       aria-label={`Remove photo ${number}`}
       onClick={() => onRemove(photo.id)}
-      className="absolute -top-1.5 -right-1.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-ink text-surface shadow-card before:absolute before:-inset-1.5"
+      className={`-top-1.5 bg-ink text-surface ${shotButton}`}
     >
       <Icon name="close" size={16} />
+    </button>
+    <button
+      type="button"
+      disabled={isBusy}
+      aria-label={`Replace photo ${number}`}
+      onClick={() => onReplace(photo.id)}
+      className={`-bottom-1.5 bg-surface text-brand-green ${shotButton}`}
+    >
+      <Icon name="edit" size={16} />
     </button>
   </>
 );
@@ -41,11 +53,14 @@ const Coming = () => (
   </span>
 );
 
+/** While another photo is on its way to its place, that shows instead. */
+const Shot = ({ replacing, ...shot }) => (replacing === shot.photo.id ? <Coming /> : <ShotPhoto {...shot} />);
+
 const addClass =
   'flex w-full flex-col items-center justify-center rounded-control border-2 border-dashed border-brand-green bg-tile-green/50 text-brand-green transition-colors hover:bg-tile-green';
 
 /** A wide place to add the first photos, then the photos three to a row with room for the next. */
-const PhotoGallery = ({ title, hint, max, photos, uploading, onAdd, onRemove, children }) => (
+const PhotoGallery = ({ title, hint, max, photos, uploading, onAdd, children, ...shot }) => (
   <fieldset className="flex flex-col gap-3">
     <legend className="sr-only">{title}</legend>
     <div className="flex items-center justify-between gap-3">
@@ -64,7 +79,7 @@ const PhotoGallery = ({ title, hint, max, photos, uploading, onAdd, onRemove, ch
       <ul className="grid grid-cols-3 gap-2.5">
         {photos.map((photo, i) => (
           <li key={photo.id} className="relative aspect-square">
-            <Shot photo={photo} number={i + 1} isBusy={uploading > 0} onRemove={onRemove} />
+            <Shot photo={photo} number={i + 1} isBusy={uploading > 0 || Boolean(shot.replacing)} {...shot} />
           </li>
         ))}
         {Array.from({ length: uploading }, (_, i) => (
@@ -76,7 +91,7 @@ const PhotoGallery = ({ title, hint, max, photos, uploading, onAdd, onRemove, ch
           <li className="aspect-square">
             <button
               type="button"
-              disabled={uploading > 0}
+              disabled={uploading > 0 || Boolean(shot.replacing)}
               onClick={onAdd}
               className={`h-full gap-1 text-small font-bold ${addClass}`}
             >
@@ -92,7 +107,7 @@ const PhotoGallery = ({ title, hint, max, photos, uploading, onAdd, onRemove, ch
 );
 
 /** One square for each photo there may be: the photo with its way off, one on its way, or room for another. */
-const PhotoSlots = ({ max, photos, uploading, onAdd, onRemove, children }) => (
+const PhotoSlots = ({ max, photos, uploading, onAdd, children, ...shot }) => (
   <fieldset className="flex flex-col gap-2">
     <legend className="mb-2 text-body font-bold">
       <IconLabel icon="image">
@@ -105,12 +120,19 @@ const PhotoSlots = ({ max, photos, uploading, onAdd, onRemove, children }) => (
         const isComing = !photo && i < photos.length + uploading;
         return (
           <li key={photo?.id ?? i} className="relative aspect-square">
-            {photo && <Shot photo={photo} number={i + 1} isBusy={uploading > 0} onRemove={onRemove} />}
+            {photo && (
+              <Shot
+                photo={photo}
+                number={i + 1}
+                isBusy={uploading > 0 || Boolean(shot.replacing)}
+                {...shot}
+              />
+            )}
             {isComing && <Coming />}
             {i === photos.length + uploading && (
               <button
                 type="button"
-                disabled={uploading > 0}
+                disabled={uploading > 0 || Boolean(shot.replacing)}
                 onClick={onAdd}
                 className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-control border-2 border-dashed border-brand-green bg-tile-green/50 px-1 text-caption leading-tight font-bold text-brand-green transition-colors hover:bg-tile-green"
               >
@@ -150,6 +172,9 @@ export function PhotoPicker({
   galleryTitle,
 }) {
   const input = useRef(null);
+  const other = useRef(null); // chooses the one photo that takes another's place
+  const [replacing, setReplacing] = useState(null); // the id of the photo that is being replaced
+  const toReplace = useRef(null);
   const [uploading, setUploading] = useState(0);
   const [error, setError] = useState(null);
 
@@ -172,16 +197,55 @@ export function PhotoPicker({
     onBusy(false);
   }
 
+  /** The old photo stays where it is if the new one does not arrive. */
+  async function replace(event) {
+    const [file] = event.target.files;
+    event.target.value = '';
+    if (!file) return;
+    const old = toReplace.current;
+    setError(null);
+    setReplacing(old);
+    onBusy(true);
+    try {
+      const id = await uploadPhoto(file, purpose);
+      const url = URL.createObjectURL(file);
+      onChange(photos.map((photo) => (photo.id === old ? { id, url } : photo)));
+    } catch (failure) {
+      setError(failure);
+      showError(failure);
+    }
+    setReplacing(null);
+    onBusy(false);
+  }
+
+  const shot = {
+    replacing,
+    onRemove: (id) => onChange(photos.filter((photo) => photo.id !== id)),
+    onReplace: (id) => {
+      toReplace.current = id;
+      other.current.click();
+    },
+  };
   const file = (
-    <input
-      ref={input}
-      type="file"
-      accept="image/*"
-      multiple
-      hidden
-      aria-label="Choose photos"
-      onChange={add}
-    />
+    <>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        aria-label="Choose photos"
+        onChange={add}
+      />
+      <input
+        ref={other}
+        type="file"
+        accept="image/*"
+        hidden
+        aria-label="Choose another photo"
+        onChange={replace}
+      />
+    </>
   );
   const problem = error && (
     <p role="alert" className="text-small font-semibold text-coral-red">
@@ -198,7 +262,7 @@ export function PhotoPicker({
         photos={photos}
         uploading={uploading}
         onAdd={() => input.current.click()}
-        onRemove={(id) => onChange(photos.filter((photo) => photo.id !== id))}
+        {...shot}
       >
         {file}
         {problem}
@@ -214,25 +278,16 @@ export function PhotoPicker({
       {hint && <p className="text-small text-ink-muted">{hint}</p>}
       {photos.length > 0 && (
         <ul className="flex flex-wrap gap-2">
-          {photos.map(({ id, url }, i) => (
-            <li key={id} className="relative">
-              <img src={url} alt={`Photo ${i + 1}`} className="h-20 w-20 rounded-control object-cover" />
-              <button
-                type="button"
-                disabled={uploading > 0}
-                aria-label={`Remove photo ${i + 1}`}
-                onClick={() => onChange(photos.filter((photo) => photo.id !== id))}
-                className="absolute -top-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-ink text-surface"
-              >
-                <Icon name="close" size={16} />
-              </button>
+          {photos.map((photo, i) => (
+            <li key={photo.id} className="relative h-20 w-20">
+              <Shot photo={photo} number={i + 1} isBusy={uploading > 0 || Boolean(replacing)} {...shot} />
             </li>
           ))}
         </ul>
       )}
       {file}
       <Button
-        disabled={uploading > 0 || photos.length >= max}
+        disabled={uploading > 0 || Boolean(replacing) || photos.length >= max}
         onClick={() => input.current.click()}
         variant="quiet"
         className="self-start"
