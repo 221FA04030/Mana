@@ -133,6 +133,31 @@ describe('a post', () => {
     expect(sent('POST', '/posts/p1/comments')).toEqual([{ text: 'Count me in' }]);
   });
 
+  it('edits one, starting from what it says now', async () => {
+    const mine = { ...POST, topic: 'question', canEdit: true, canDelete: true };
+    const { user, router, sent } = openApp('/posts/p1', {
+      ...signedIn,
+      ...postPage,
+      'GET /posts/p1': [200, { data: mine }],
+      'PUT /posts/p1': [200, { data: { ...mine, isEdited: true } }],
+    });
+    await user.click(await screen.findByRole('link', { name: 'Edit' }));
+    const text = await screen.findByLabelText("What's happening?");
+    expect(text).toHaveValue('Badminton on Sunday?');
+    await user.clear(text);
+    await user.type(text, 'Badminton on Monday?');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/posts/p1'));
+    expect(sent('PUT', '/posts/p1')).toEqual([
+      { text: 'Badminton on Monday?', locality: 'Kothapet', topic: 'question', photoIds: [] },
+    ]);
+  });
+
+  it('gives nobody else the form to edit it', async () => {
+    openApp('/posts/p1/edit', { ...signedIn, ...postPage });
+    expect(await screen.findByText('Only its author can edit this post')).toBeInTheDocument();
+  });
+
   it('asks before deleting', async () => {
     const { user, router, sent } = openApp('/posts/p1', {
       ...signedIn,

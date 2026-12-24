@@ -48,6 +48,7 @@ export const toListingCard = (d, config) => ({
   status: d.status,
   createdAt: d.createdAt,
   imageUrl: photoUrl(config, d.photoIds[0], { width: 560, height: 400 }),
+  photoCount: d.photoIds.length,
   /** Only where the list asked for it, with `ownerId` populated. */
   seller: d.ownerId?.name ? toAuthor(d.ownerId, config) : null,
   ...cardFields[d.type](d),

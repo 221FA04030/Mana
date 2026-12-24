@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Author } from '../../components/Author.jsx';
 import { Badge } from '../../components/Badge.jsx';
+import { Button } from '../../components/Button.jsx';
 import { ConfirmButton } from '../../components/ConfirmButton.jsx';
 import { DetailState } from '../../components/DetailState.jsx';
 import { FormError } from '../../components/Field.jsx';
@@ -32,7 +33,10 @@ function Post({ post }) {
     <>
       <article className={`flex flex-col gap-3 p-4 ${cardClass}`}>
         <div className="flex items-start justify-between gap-2">
-          <Author person={post.author} note={joinParts(post.locality, timeAgo(post.createdAt))} />
+          <Author
+            person={post.author}
+            note={joinParts(post.locality, timeAgo(post.createdAt), post.isEdited && 'Edited')}
+          />
           {TOPICS[post.topic] && <Badge tone="green">{TOPICS[post.topic]}</Badge>}
         </div>
         <Description>{post.text}</Description>
@@ -48,6 +52,11 @@ function Post({ post }) {
         <div className="flex flex-wrap items-center gap-3 border-y border-border py-2 text-body font-semibold text-ink-muted">
           {!post.isHidden && <LikeButton post={post} />}
           <ShareButton title={`${post.author.name} on Mana Tenali`} path={`/posts/${post.id}`} />
+          {post.canEdit && !post.isHidden && (
+            <Button to={`/posts/${post.id}/edit`} variant="quiet">
+              Edit
+            </Button>
+          )}
           {post.canDelete ? (
             <ConfirmButton
               label="Delete"

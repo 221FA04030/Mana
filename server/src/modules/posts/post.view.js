@@ -8,6 +8,7 @@ export const toPostCard = (post, config) => ({
   locality: post.locality,
   topic: post.topic ?? null,
   createdAt: post.createdAt,
+  isEdited: Boolean(post.editedAt),
   text: post.text,
   imageUrl: photoUrl(config, post.photoIds[0], { width: 720, height: 480 }),
   photoCount: post.photoIds.length,
@@ -15,10 +16,11 @@ export const toPostCard = (post, config) => ({
   commentCount: post.commentCount,
 });
 
-export const toPost = (post, config, { likedByMe, canDelete }) => ({
+export const toPost = (post, config, { likedByMe, canEdit, canDelete }) => ({
   ...toPostCard(post, config),
   photos: largePhotos(config, post.photoIds),
   likedByMe,
+  canEdit,
   canDelete,
   isHidden: post.status === 'hidden',
 });

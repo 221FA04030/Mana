@@ -6,7 +6,7 @@ import { getPage } from '../../utils/pages.js';
 import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
 import { forgetContent } from '../content/forget.js';
 import { notifyActivity } from '../notifications/notify.js';
-import { deletePhotos } from '../uploads/cloudinary.js';
+import { deletePhotos, ownsPhoto } from '../uploads/cloudinary.js';
 import { Comment } from './comment.model.js';
 import { Post } from './post.model.js';
 import { toComment, toPost } from './post.view.js';
@@ -33,6 +33,7 @@ async function present(posts, viewer, config) {
   return posts.map((post) =>
     toPost(post, config, {
       likedByMe: liked.has(String(post._id)),
+      canEdit: isOwner(viewer, post.authorId._id),
       canDelete: mayRemove(viewer, post.authorId._id, 'post'),
     }),
   );
@@ -66,6 +67,21 @@ export async function getPost(id, viewer, config) {
 export async function createPost(input, author, config) {
   const post = await Post.create({ ...input, authorId: author._id });
   return getPost(post._id, author, config);
+}
+
+/** Only its author changes a post; staff hide or delete one. Replaces every field, so an optional one can be cleared. */
+export async function updatePost(id, input, user, config) {
+  const post = await Post.findOne({ _id: id, ...LIVE });
+  if (!post) throw gone();
+  if (!isOwner(user, post.authorId)) throw AppError.forbidden();
+  const mayUse = (photo) => post.photoIds.includes(photo) || ownsPhoto(photo, 'post', user._id);
+  if (!input.photoIds.every(mayUse)) throw AppError.invalid('Choose photos you uploaded.');
+  const dropped = post.photoIds.filter((photo) => !input.photoIds.includes(photo));
+  post.set({ locality: undefined, topic: undefined, ...input });
+  if (post.isModified()) post.editedAt = new Date();
+  await post.save();
+  await deletePhotos(config, dropped);
+  return getPost(id, user, config);
 }
 
 export async function deletePost(id, user, config) {

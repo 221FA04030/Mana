@@ -48,6 +48,39 @@ describe('browsing', () => {
   });
 });
 
+describe('homes', () => {
+  const FLAT = { id: 'h1', type: 'house', title: 'Bright flat', kind: 'flat', rentPerMonth: 9000 };
+
+  it('narrows to who a home suits, and lets that go again', async () => {
+    const { user, router } = openApp('/houses', {
+      'GET /listings?type=house&page=1': page([FLAT]),
+      'GET /listings?type=house&suits=bachelors&page=1': page([]),
+    });
+    await screen.findByText('Bright flat');
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+    await user.selectOptions(screen.getByLabelText('Suits'), 'Bachelors');
+    await user.click(screen.getByRole('button', { name: 'Show results' }));
+    expect(await screen.findByText('Nothing matches these filters')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?suits=bachelors');
+    await user.click(screen.getByRole('button', { name: /Remove.*Bachelors/ }));
+    expect(await screen.findByText('Bright flat')).toBeInTheDocument();
+  });
+
+  it('counts the photos on a card only when there are more than the one shown', async () => {
+    const photo = { imageUrl: 'https://res.cloudinary.com/mana/one.jpg' };
+    openApp('/houses', {
+      'GET /listings?type=house&page=1': page([
+        { ...FLAT, ...photo, photoCount: 4 },
+        { ...FLAT, ...photo, id: 'h2', title: 'Small flat', photoCount: 1 },
+      ]),
+    });
+    await screen.findByText('Small flat');
+    expect(screen.getAllByText('photos').map((label) => label.parentElement.textContent)).toEqual([
+      expect.stringMatching(/4 photos$/),
+    ]);
+  });
+});
+
 describe('choosing at a glance', () => {
   it('narrows to a category and puts the cheapest first', async () => {
     const { user, router } = openApp('/marketplace', {
@@ -159,6 +192,34 @@ describe('the listing form', () => {
         photoIds: [],
       },
     ]);
+  });
+
+  it.each(['active', 'pending'])('posts an item without promising a review (%s)', async (status) => {
+    const { user, sent } = openApp('/listings/new?type=product', {
+      ...detail({ status, isMine: true }),
+      'POST /listings': [201, { data: { ...DETAIL, status, isMine: true } }],
+    });
+    const next = async (name) => {
+      await waitFor(async () => {
+        await user.click(screen.getByRole('button', { name }));
+        expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+      });
+    };
+    await user.type(await screen.findByLabelText(/^Listing Title/), 'Teak table');
+    await user.type(screen.getByLabelText(/^Price/), '3500');
+    await user.selectOptions(screen.getByLabelText(/^Category/), 'Furniture');
+    await next('Next: Item Details');
+    await user.click(await screen.findByLabelText('Good'));
+    await next('Next: Location');
+    await user.selectOptions(screen.getByLabelText(/^Locality/), 'Kothapet');
+    await next('Next: Photos');
+    await user.type(screen.getByLabelText(/^Your phone number/), '9876543210');
+    const submit = await screen.findByRole('button', { name: 'Post item' });
+    expect(screen.queryByRole('button', { name: /review|approval/i })).not.toBeInTheDocument();
+    await waitFor(async () => {
+      if (submit.isConnected) await user.click(submit);
+      expect(sent('POST', '/listings')).toHaveLength(1);
+    });
   });
 
   it('shows each problem next to its field', async () => {

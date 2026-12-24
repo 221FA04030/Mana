@@ -18,7 +18,11 @@ export const FeedPost = memo(function FeedPost({ post, isFeed = false }) {
       <div className="flex items-start justify-between gap-2 p-3">
         <Author
           person={post.author}
-          note={isFeed ? timeAgo(post.createdAt) : joinParts(post.locality, timeAgo(post.createdAt))}
+          note={
+            isFeed
+              ? joinParts(timeAgo(post.createdAt), post.isEdited && 'Edited')
+              : joinParts(post.locality, timeAgo(post.createdAt), post.isEdited && 'Edited')
+          }
         />
         {TOPICS[post.topic] && (
           <span className="shrink-0">

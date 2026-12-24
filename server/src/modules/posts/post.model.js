@@ -21,6 +21,7 @@ const postSchema = new mongoose.Schema(
     likeCount: { type: Number, default: 0, min: 0 },
     commentCount: { type: Number, default: 0, min: 0 },
     status: { type: String, enum: ['published', 'hidden'], default: 'published' },
+    editedAt: Date, // when its author last changed it
     isSample,
   },
   { timestamps: true },

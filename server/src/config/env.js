@@ -15,6 +15,9 @@ const schema = z
     TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
     /** "false" when another host (Vercel) serves the website and this server is only the API. */
     SERVE_CLIENT: z.enum(['true', 'false']).default('true'),
+    /** Render sets the first itself. "false" lets a free service sleep when nobody visits. */
+    RENDER_EXTERNAL_URL: z.preprocess((value) => (value === '' ? undefined : value), z.url().optional()),
+    KEEP_AWAKE: z.enum(['true', 'false']).default('true'),
     GOOGLE_CLIENT_ID: optional,
     CLOUDINARY_CLOUD_NAME: optional,
     CLOUDINARY_API_KEY: optional,
@@ -51,6 +54,7 @@ export function loadEnv(source = process.env) {
     appOrigin: new URL(env.APP_ORIGIN).origin,
     mongoUri: env.MONGODB_URI,
     trustProxy: env.TRUST_PROXY,
+    keepAwakeUrl: env.KEEP_AWAKE === 'true' ? env.RENDER_EXTERNAL_URL : undefined,
     googleClientId: env.GOOGLE_CLIENT_ID,
     cloudinary: env.CLOUDINARY_CLOUD_NAME && {
       cloudName: env.CLOUDINARY_CLOUD_NAME,

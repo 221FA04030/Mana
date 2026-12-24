@@ -211,6 +211,7 @@ export const LISTING_TYPES = {
         options: { 1: '1 or more', 2: '2 or more', 3: '3 or more', 4: '4 or more' },
       },
       { name: 'furnishing', label: 'Furnishing', options: FURNISHING },
+      { name: 'suits', label: 'Suits', options: { family: 'Family', bachelors: 'Bachelors' } },
     ],
     fields: [
       { name: 'kind', label: 'Type', options: HOUSE_KINDS, initial: 'flat' },

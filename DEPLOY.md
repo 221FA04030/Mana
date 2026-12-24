@@ -16,6 +16,12 @@ The browser still sees one address: Vercel serves the website and passes `/api/*
    do), then import the repository with Root Directory `client`. Vercel needs no environment variables.
 4. Google sign-in, if used: add the Vercel address under "Authorised JavaScript origins".
 
+**Staying awake.** A free Render service sleeps after 15 minutes without a visit, and the next visitor waits while it
+starts. The server prevents that by visiting its own public address every 10 minutes (`server/src/keepAwake.js`). It
+then uses up to 744 of the 750 free hours a workspace gets each month, so keep it the only free web service there: when
+the hours run out, Render stops all of them until the next month. `KEEP_AWAKE=false` switches this off. A paid plan
+never sleeps.
+
 `client/vercel.json` sends the same security headers as the server; a test keeps the two in step.
 
 ## What you need

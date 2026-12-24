@@ -16,7 +16,10 @@ import { usePageTitle } from '../../lib/usePageTitle.js';
 import { HomeCard } from './HomeCard.jsx';
 import { useSavedIds } from './useSavedIds.js';
 
-const FILTERS = ['q', 'locality', 'kind', 'minBedrooms', 'furnishing', 'minPrice', 'maxPrice', 'sort'];
+const FILTERS = [
+  ...['q', 'locality', 'kind', 'minBedrooms', 'furnishing', 'suits'],
+  ...['minPrice', 'maxPrice', 'sort'],
+];
 const type = LISTING_TYPES.house;
 const NEW_HOME = '/listings/new?type=house';
 

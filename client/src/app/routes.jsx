@@ -30,6 +30,7 @@ const ResetPasswordPage = lazyPage(
 const LoginPage = lazyPage(() => import('../features/auth/LoginPage.jsx'), 'LoginPage');
 const RegisterPage = lazyPage(() => import('../features/auth/RegisterPage.jsx'), 'RegisterPage');
 const NewPostPage = lazyPage(() => import('../features/community/NewPostPage.jsx'), 'NewPostPage');
+const EditPostPage = lazyPage(() => import('../features/community/EditPostPage.jsx'), 'EditPostPage');
 const PostPage = lazyPage(() => import('../features/community/PostPage.jsx'), 'PostPage');
 const PhotoCreditsPage = lazyPage(
   () => import('../features/credits/PhotoCreditsPage.jsx'),
@@ -98,6 +99,7 @@ const memberPages = [
   { path: 'community', element: <CommunityPage /> },
   { path: 'community/new', element: <NewPostPage /> },
   { path: 'posts/:id', element: <PostPage /> },
+  { path: 'posts/:id/edit', element: <EditPostPage /> },
   { path: 'people/:id', element: <PersonPage /> },
   ...Object.entries(LISTING_TYPES)
     .filter(([key]) => !isRental(key))

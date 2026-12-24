@@ -93,6 +93,8 @@ export const listQuery = z.object({
   condition: z.enum(CONDITIONS).optional(),
   category: z.enum(PRODUCT_CATEGORIES).optional(),
   furnishing: z.enum(FURNISHING).optional(),
+  /** Homes for these people, and those for anyone. */
+  suits: z.enum(['family', 'bachelors']).optional(),
   fuel: z.enum(FUELS).optional(),
   gearbox: z.enum(GEARBOXES).optional(),
   minBedrooms: z.coerce.number().int().min(1).max(20).optional(),

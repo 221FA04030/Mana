@@ -108,6 +108,6 @@ export const ItemForm = (props) => (
     title={LISTING_TYPES.product.action}
     about="List your item and find a buyer in Tenali."
     art={<ParcelArt />}
-    submit="Submit for review"
+    submit="Post item"
   />
 );

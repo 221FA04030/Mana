@@ -98,6 +98,49 @@ describe('posts', () => {
     expect((await get(client, id)).commentCount).toBe(0);
   });
 
+  it('lets only its author edit a post, keeping its likes and comments', async () => {
+    const { client, id: userId } = await signUp();
+    const { client: sita } = await signUp('Sita Devi');
+    const [kept, dropped, added] = ['one', 'two', 'three'].map((name) => `mana/post/${userId}/${name}`);
+    const { id, isEdited } = await create(client, {
+      locality: 'Morrispet',
+      topic: 'question',
+      photoIds: [kept, dropped],
+    });
+    expect(isEdited).toBe(false);
+    await sita.put(`${POSTS}/${id}/like`).expect(200);
+    await sita.post(`${POSTS}/${id}/comments`).send({ text: 'Hi' }).expect(201);
+
+    const cloud = vi.fn(async () => new Response('{}'));
+    vi.stubGlobal('fetch', cloud);
+    const change = { text: 'Hello again', photoIds: [kept, added] };
+    await browser().put(`${POSTS}/${id}`).send(change).expect(401);
+    await sita.put(`${POSTS}/${id}`).send(change).expect(403);
+    await User.updateOne({ name: 'Sita Devi' }, { role: 'admin' });
+    await sita.put(`${POSTS}/${id}`).send(change).expect(403);
+    await client.put(`${POSTS}/${id}`).send({ text: ' ' }).expect(400);
+    await client
+      .put(`${POSTS}/${id}`)
+      .send({ text: 'Hi', photoIds: ['mana/post/other/x'] })
+      .expect(400);
+    expect(cloud).not.toHaveBeenCalled();
+
+    const { body } = await client.put(`${POSTS}/${id}`).send(change).expect(200);
+    expect(body.data).toMatchObject({ text: 'Hello again', topic: null, isEdited: true, canEdit: true });
+    expect(body.data.locality).toBeUndefined();
+    expect(body.data).toMatchObject({ likeCount: 1, commentCount: 1 });
+    expect(body.data.photos.map((photo) => photo.id)).toEqual([kept, added]);
+    expect(cloud.mock.calls.map(([, request]) => request.body.get('public_id'))).toEqual([dropped]);
+    expect(await get(sita, id)).toMatchObject({ text: 'Hello again', canEdit: false });
+  });
+
+  it('does not let the author change a post a moderator hid', async () => {
+    const { client } = await signUp();
+    const { id } = await create(client);
+    await Post.updateOne({ _id: id }, { status: 'hidden' });
+    await client.put(`${POSTS}/${id}`).send({ text: 'Back again' }).expect(404);
+  });
+
   it('deletes a post with its likes, comments and photos', async () => {
     const { client, id: userId } = await signUp();
     const { client: sita } = await signUp('Sita Devi');

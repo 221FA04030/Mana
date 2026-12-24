@@ -33,6 +33,9 @@ export function postsRoutes({ config, limits }) {
   router.get('/:id', validIds('id'), async (req, res) => {
     res.json({ data: await posts.getPost(id(req), req.user, config) });
   });
+  router.put('/:id', validIds('id'), write, validBody(postBody), async (req, res) => {
+    res.json({ data: await posts.updatePost(id(req), req.valid.body, req.user, config) });
+  });
   router.delete('/:id', requireUser, validIds('id'), async (req, res) => {
     await posts.deletePost(id(req), req.user, config);
     res.status(204).end();

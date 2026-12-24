@@ -364,7 +364,7 @@ async function checkPostsAndListings(browser) {
   await seller.select('select[name="locality"]', 'Morrispet');
   await next('Next: Photos');
   await seller.type('input[name="phone"]', '98765 43210');
-  await next('Submit for review');
+  await next('Post item');
   await see(seller, 'Your item is submitted!');
   await seller.goto(seller.url().replace('/submissions/listing/', '/listings/'), {
     waitUntil: 'networkidle0',

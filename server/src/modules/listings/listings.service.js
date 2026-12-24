@@ -28,6 +28,7 @@ function toFilter({ types, owner, q, group, minPrice, maxPrice, duration, ...que
   const { minSeats, minBedrooms, available } = query;
   const filter = { status: 'active', ...wordFilter(q, WORD_FIELDS.listing) };
   for (const field of SAME) if (query[field]) filter[field] = query[field];
+  if (query.suits) filter.suits = { $in: [query.suits, 'anyone'] };
   if (owner) filter.ownerId = owner;
   if (group && !query.type) filter.type = { $in: types };
   if (available) filter.available = true;

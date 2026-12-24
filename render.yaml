@@ -5,7 +5,7 @@ services:
   - type: web
     name: mana-api
     runtime: node
-    plan: free # sleeps after 15 idle minutes; a paid plan keeps it awake
+    plan: free # would sleep after 15 idle minutes: server/src/keepAwake.js visits it every 10
     region: singapore # nearest to Tenali
     branch: main
     autoDeploy: true
@@ -23,6 +23,10 @@ services:
       # Render's own 10.x addresses are not counted (server/src/middleware/trustProxies.js).
       - key: TRUST_PROXY
         value: '2'
+      # Awake all month is up to 744 of the 750 free hours a Render workspace gets. With another free service in the
+      # same workspace, set this to 'false' or move to a paid plan: when the hours run out, Render stops them all.
+      - key: KEEP_AWAKE
+        value: 'true'
       - key: APP_ORIGIN # the Vercel address, e.g. https://mana.vercel.app (https, no path, no trailing slash)
         sync: false
       - key: MONGODB_URI
