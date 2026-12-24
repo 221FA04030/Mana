@@ -9,6 +9,8 @@ import { cardClass } from '../../../components/surfaces.js';
 import { CONDITIONS, LISTING_TYPES } from '../../../config/listingTypes.js';
 import { formatPrice, formatTime, joinParts } from '../../../lib/format.js';
 import { DateBlock } from './cards.jsx';
+import { t } from '../../../i18n/t.js';
+import { localityName } from '../../../config/localities.js';
 
 /** Home's cards of its own, from Docs/manatenali_homepage_Refrence.png. What stands two to a row uses the lists' cards instead. Each name's link covers its card. */
 const Name = ({ to, children }) => (
@@ -37,7 +39,7 @@ const Fact = ({ icon, children }) => (
 const Arrow = () => (
   <span
     aria-hidden="true"
-    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-green text-surface transition-colors group-hover:bg-brand-green-dark"
+    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-green text-on-color transition-colors group-hover:bg-brand-green-dark"
   >
     <Icon name="arrow_forward" size={18} />
   </span>
@@ -92,7 +94,7 @@ export function ProductTile({ item, savedIds }) {
         <div className="mt-auto flex items-end justify-between gap-1">
           <div className="flex min-w-0 flex-col gap-1">
             <Price>{formatPrice(item.price)}</Price>
-            {item.locality && <Fact icon="location_on">{item.locality}</Fact>}
+            {item.locality && <Fact icon="location_on">{localityName(item.locality)}</Fact>}
           </div>
           <Arrow />
         </div>
@@ -110,12 +112,12 @@ export function HouseTile({ item }) {
       <Picture src={item.imageUrl} icon="home_work" className="min-h-28 w-2/5 shrink-0 md:w-1/2" />
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1 py-1">
         <Name to={to}>{item.title}</Name>
-        <Price per="month">{formatPrice(item.rentPerMonth)}</Price>
+        <Price per={t('home.month')}>{formatPrice(item.rentPerMonth)}</Price>
         {size && <Fact icon="bed">{size}</Fact>}
-        <Fact icon="location_on">{item.locality ?? item.address}</Fact>
+        <Fact icon="location_on">{localityName(item.locality) ?? item.address}</Fact>
         <div className="mt-auto self-end pt-1">
           <Go to={to} name={item.title}>
-            View Details
+            {t('common.viewDetails')}
           </Go>
         </div>
       </div>
@@ -136,11 +138,11 @@ export function EventTile({ item, savedIds }) {
       </Picture>
       <div className="flex min-w-0 flex-1 flex-col gap-1 py-1 md:justify-center md:gap-2 md:px-3">
         <Name to={to}>{item.name}</Name>
-        <Fact icon="schedule">{isOn ? 'On now' : formatTime(item.startsAt)}</Fact>
-        <Fact icon="location_on">{joinParts(item.venue, item.locality)}</Fact>
+        <Fact icon="schedule">{isOn ? t('common.onNow') : formatTime(item.startsAt)}</Fact>
+        <Fact icon="location_on">{joinParts(item.venue, localityName(item.locality))}</Fact>
         <div className="mt-auto self-end pt-1 md:mt-0">
           <Go to={to} name={item.name}>
-            View Event
+            {t('home.viewEvent')}
           </Go>
         </div>
       </div>

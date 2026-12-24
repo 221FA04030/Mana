@@ -1,112 +1,159 @@
-/** What the API's names are called on the admin pages. */
-export const STATUS = {
-  published: ['Live', 'green'],
-  active: ['Live', 'green'],
-  approved: ['Live', 'green'],
-  closed: ['Sold or rented', 'gray'],
-  ended: ['Ended', 'gray'],
-  pending: ['Waiting', 'amber'],
-  rejected: ['Needs changes', 'red'],
-  hidden: ['Hidden', 'gray'],
-  suspended: ['Suspended', 'red'],
-};
-export const USER_STATUS = { active: ['Active', 'green'], suspended: ['Suspended', 'red'] };
-export const DRAFTS = {
-  draft: ['Draft', 'gray'],
-  sending: ['Sending', 'amber'],
-  sent: ['Sent', 'green'],
-  withdrawn: ['Withdrawn', 'red'],
-};
-export const RESULTS = {
-  success: ['Done', 'green'],
-  denied: ['Refused', 'red'],
-  failed: ['Failed', 'amber'],
-};
-export const CASES = {
-  new: ['New', 'red'],
-  reviewing: ['Under review', 'amber'],
-  resolved: ['Resolved', 'green'],
-  rejected: ['Rejected', 'gray'],
-};
-export const KIND_NOUN = {
-  post: 'Post',
-  listing: 'Listing',
-  place: 'Place',
-  event: 'Event',
-  promotion: 'Offer',
-  comment: 'Comment',
-  user: 'Person',
-};
+import { counted, words } from '../../i18n/t.js';
+import { inLanguage } from '../../lib/locale.js';
 
-const ACTIONS = {
-  'access.denied': 'Tried something not allowed',
-  'account.password': 'Changed their own password',
-  'analytics.export': 'Downloaded analytics',
-  'announcement.create': 'Wrote an announcement',
-  'announcement.delete': 'Deleted an announcement draft',
-  'announcement.send': 'Sent an announcement',
-  'announcement.withdraw': 'Withdrew an announcement',
-  'audit.export': 'Downloaded the audit log',
-  'comment.delete': 'Deleted a comment',
-  'content.approve': 'Approved',
-  'content.available': 'Marked available',
-  'content.carousel': 'Changed its place in the carousel',
-  'content.close': 'Marked sold or rented',
-  'content.create': 'Added',
-  'content.delete': 'Deleted',
-  'content.feature': 'Featured',
-  'content.hide': 'Hid',
-  'content.reject': 'Sent back',
-  'content.reopen': 'Listed again',
-  'content.restore': 'Brought back',
-  'content.unavailable': 'Marked not available',
-  'review.delete': 'Deleted a customer review of',
-  'content.unfeature': 'No longer featured',
-  'content.update': 'Edited',
-  'report.rejected': 'Rejected a report',
-  'report.resolved': 'Resolved a report',
-  'report.reviewing': 'Started reviewing a report',
-  'role.assign': 'Changed a role',
-  'role.create': 'Created a role',
-  'role.delete': 'Deleted a role',
-  'role.update': 'Changed what a role may do',
-  'settings.update': 'Changed settings',
-  'user.assign': 'Tried to change a role',
-  'user.create': 'Created an account',
-  'user.delete': 'Deleted an account',
-  'user.reactivate': 'Reactivated an account',
-  'user.sign_out': 'Signed someone out',
-  'user.suspend': 'Suspended an account',
-  'user.unverify': 'Removed verification',
-  'user.update': 'Edited an account',
-  'user.verify': 'Verified an account',
-};
+/** What the API's names are called on the admin pages. */
+export const STATUS = words({
+  published: ['common.live', 'green'],
+  active: ['common.live', 'green'],
+  approved: ['common.live', 'green'],
+  closed: ['admin.soldOrRented', 'gray'],
+  ended: ['common.ended', 'gray'],
+  pending: ['admin.waiting2', 'amber'],
+  rejected: ['common.needsChanges', 'red'],
+  hidden: ['common.hidden', 'gray'],
+  suspended: ['admin.suspended', 'red'],
+});
+export const USER_STATUS = words({
+  active: ['common.active', 'green'],
+  suspended: ['admin.suspended', 'red'],
+});
+export const DRAFTS = words({
+  draft: ['admin.draft', 'gray'],
+  sending: ['admin.sending', 'amber'],
+  sent: ['admin.sent', 'green'],
+  withdrawn: ['admin.withdrawn', 'red'],
+});
+export const RESULTS = words({
+  success: ['admin.done', 'green'],
+  denied: ['admin.refused', 'red'],
+  failed: ['admin.failed', 'amber'],
+});
+export const CASES = words({
+  new: ['common.new', 'red'],
+  reviewing: ['admin.underReview', 'amber'],
+  resolved: ['admin.resolved', 'green'],
+  rejected: ['common.rejected', 'gray'],
+});
+export const KIND_NOUN = words({
+  post: 'common.post',
+  listing: 'common.listing2',
+  place: 'common.place2',
+  event: 'common.event2',
+  promotion: 'common.offer',
+  comment: 'admin.comment',
+  user: 'admin.person',
+});
+
+const ACTIONS = words({
+  'access.denied': 'admin.triedSomethingNotAllowed',
+  'account.password': 'admin.changedTheirOwnPassword',
+  'analytics.export': 'admin.downloadedAnalytics',
+  'announcement.create': 'admin.wroteAnAnnouncement',
+  'announcement.delete': 'admin.deletedAnAnnouncementDraft',
+  'announcement.send': 'admin.sentAnAnnouncement',
+  'announcement.withdraw': 'admin.withdrewAnAnnouncement',
+  'audit.export': 'admin.downloadedTheAuditLog',
+  'comment.delete': 'admin.deletedAComment',
+  'content.approve': 'common.approved',
+  'content.available': 'admin.markedAvailable',
+  'content.carousel': 'admin.changedItsPlaceInThe',
+  'content.close': 'admin.markedSoldOrRented',
+  'content.create': 'admin.added',
+  'content.delete': 'admin.deleted',
+  'content.feature': 'admin.featured',
+  'content.hide': 'admin.hid',
+  'content.reject': 'admin.sentBack',
+  'content.reopen': 'admin.listedAgain',
+  'content.restore': 'admin.broughtBack',
+  'content.unavailable': 'admin.markedNotAvailable',
+  'review.delete': 'admin.deletedACustomerReviewOf',
+  'content.unfeature': 'admin.noLongerFeatured',
+  'content.update': 'common.edited',
+  'report.rejected': 'admin.rejectedAReport',
+  'report.resolved': 'admin.resolvedAReport',
+  'report.reviewing': 'admin.startedReviewingAReport',
+  'role.assign': 'admin.changedARole',
+  'role.create': 'admin.createdARole',
+  'role.delete': 'admin.deletedARole',
+  'role.update': 'admin.changedWhatARoleMay',
+  'settings.update': 'admin.changedSettings',
+  'user.assign': 'admin.triedToChangeARole',
+  'user.create': 'admin.createdAnAccount',
+  'user.delete': 'admin.deletedAnAccount',
+  'user.reactivate': 'admin.reactivatedAnAccount',
+  'user.sign_out': 'admin.signedSomeoneOut',
+  'user.suspend': 'admin.suspendedAnAccount',
+  'user.unverify': 'admin.removedVerification',
+  'user.update': 'admin.editedAnAccount',
+  'user.verify': 'admin.verifiedAnAccount',
+});
 /** An action nobody has named here still reads: "role.copy" is "Role copy". */
 export const actionName = (action) =>
   ACTIONS[action] ?? (action.charAt(0).toUpperCase() + action.slice(1)).replace(/[._]/g, ' ');
 
-export const AUDIT_GROUPS = {
-  '': 'Everything',
-  user: 'Accounts',
-  role: 'Roles',
-  content: 'Content',
-  comment: 'Comments',
-  report: 'Reports',
-  announcement: 'Announcements',
-  settings: 'Settings',
-  access: 'Refused attempts',
-};
+export const AUDIT_GROUPS = words({
+  '': 'admin.everything',
+  user: 'admin.accounts',
+  role: 'admin.roles',
+  content: 'admin.content',
+  comment: 'common.comments2',
+  report: 'admin.reports',
+  announcement: 'admin.announcements',
+  settings: 'settings.title',
+  access: 'admin.refusedAttempts',
+});
 
-const number = new Intl.NumberFormat('en-IN');
-export const formatNumber = (value) => (value === null || value === undefined ? '-' : number.format(value));
+const number = inLanguage(Intl.NumberFormat, 'en-IN');
+export const formatNumber = (value) => (value === null || value === undefined ? '-' : number(value));
 
 /** 5400000 -> "1.5 hours", the way people say how long something took. */
 export function formatDuration(ms) {
   const hours = ms / 3_600_000;
-  if (hours < 1) return `${Math.max(1, Math.round(ms / 60_000))} min`;
-  const [value, unit] = hours < 48 ? [hours, 'hour'] : [hours / 24, 'day'];
-  const rounded = Math.round(value * 10) / 10;
-  return `${rounded} ${unit}${rounded === 1 ? '' : 's'}`;
+  if (hours < 1) return counted(0, 'minutes', 'minutes', Math.max(1, Math.round(ms / 60_000)));
+  const isDays = hours >= 48;
+  const rounded = Math.round((isDays ? hours / 24 : hours) * 10) / 10;
+  return isDays ? counted(rounded, 'day', 'days') : counted(rounded, 'hour', 'hours');
 }
 
 export { formatMoment } from '../../lib/format.js';
+
+/** What a permission lets someone do: the part after the dot in "users.view". */
+export const ACTION_NAMES = words({
+  view: 'common.view',
+  create: 'admin.add',
+  update: 'admin.edit',
+  edit: 'admin.edit',
+  delete: 'common.delete',
+  approve: 'admin.approveAndHide',
+  moderate: 'admin.hideAndBringBack',
+  verify: 'admin.verify',
+  suspend: 'admin.suspend',
+  investigate: 'admin.investigate',
+  resolve: 'admin.resolve',
+  send: 'common.send',
+  export: 'admin.download',
+  assign: 'admin.giveToPeople',
+});
+
+/** The part of the site or the admin a permission is about: the part before the dot. */
+export const GROUP_NAMES = words({
+  users: 'admin.users',
+  community: 'navigation.community',
+  marketplace: 'common.buyAndSell',
+  bikes: 'common.bikeRentals',
+  cars: 'common.carRentals',
+  houses: 'common.houseRentals',
+  restaurants: 'common.restaurants',
+  streetfood: 'common.streetFood',
+  hotels: 'common.hotels',
+  services: 'common.services',
+  businesses: 'common.businesses',
+  events: 'common.events',
+  offers: 'admin.offersAndAds',
+  reports: 'admin.reports',
+  announcements: 'admin.announcements',
+  analytics: 'admin.analytics',
+  roles: 'admin.roles',
+  settings: 'settings.title',
+  audit: 'admin.auditLogs',
+});

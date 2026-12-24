@@ -10,13 +10,14 @@ import { usePages } from '../../lib/usePages.js';
 import { SUBMITTED, trackPath } from '../submissions/submission.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useAction } from '../auth/useAuth.js';
+import { t, words } from '../../i18n/t.js';
 
-const OUTCOMES = {
-  approved: 'was approved and is live',
-  rejected: 'needs changes before it can go live',
-  hidden: 'was hidden by an admin',
-  restored: 'is visible again',
-};
+const OUTCOMES = words({
+  approved: 'notifications.wasApprovedAndIsLive',
+  rejected: 'notifications.needsChangesBeforeItCan',
+  hidden: 'notifications.wasHiddenByAnAdmin',
+  restored: 'notifications.isVisibleAgain',
+});
 const ICONS = {
   like: 'favorite_fill',
   comment: 'chat_bubble',
@@ -27,10 +28,14 @@ const ICONS = {
 function sentence({ type, targetName, kind, actor, others, outcome }) {
   if (type === 'announcement') return targetName;
   const { noun } = CONTENT[kind];
-  if (type === 'decision') return `Your ${noun} ${OUTCOMES[outcome]}`;
-  const more = others && ` and ${others} ${others === 1 ? 'other' : 'others'}`;
-  const who = `${actor?.name ?? 'Someone'}${more || ''}`;
-  return `${who} ${type === 'like' ? 'liked' : 'commented on'} your ${noun}`;
+  if (type === 'decision') return t('notifications.yourNounOutcome', { noun, outcome: OUTCOMES[outcome] });
+  let who = actor?.name ?? t('notifications.someone');
+  if (others)
+    who = t(others === 1 ? 'notifications.andOneOther' : 'notifications.andOthers', { who, others });
+  return t(type === 'like' ? 'notifications.whoLikedYourNoun' : 'notifications.whoCommentedOnYourNoun', {
+    who,
+    noun,
+  });
 }
 
 function News({ item }) {
@@ -41,13 +46,13 @@ function News({ item }) {
       <Icon name={ICONS[type]} size={20} className="mt-0.5 shrink-0 text-brand-green" />
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="text-reading font-bold break-words">
-          {isNew && <span className="sr-only">New: </span>}
+          {isNew && <span className="sr-only">{t('notifications.new')} </span>}
           {sentence(item)}
         </span>
         {type !== 'announcement' && <span className="truncate text-body">{targetName}</span>}
         {note && (
           <span className="text-body break-words">
-            {type !== 'announcement' && 'Reason: '}
+            {type !== 'announcement' && t('notifications.reason') + ' '}
             {note}
           </span>
         )}
@@ -83,10 +88,10 @@ export function NotificationList() {
     <PagedList
       pages={news}
       className="flex flex-col gap-2"
-      errorTitle="Notifications didn't load"
+      errorTitle={t('notifications.notificationsDidntLoad')}
       empty={
-        <StateCard icon="notifications" title="Nothing new yet">
-          Likes, comments and decisions about what you publish show up here.
+        <StateCard icon="notifications" title={t('notifications.nothingNewYet')}>
+          {t('notifications.likesCommentsAndDecisionsAbout')}
         </StateCard>
       }
     >
@@ -97,9 +102,9 @@ export function NotificationList() {
 
 export const NotificationsPage = () => (
   <SignedIn
-    title="Notifications"
+    title={t('navigation.notifications')}
     icon="notifications"
-    reason="Sign in to see likes, comments and decisions about what you publish."
+    reason={t('notifications.signInToSeeLikes')}
   >
     {() => <NotificationList />}
   </SignedIn>

@@ -6,8 +6,13 @@ import { canContent, moduleOf } from '../../lib/access.js';
 import { useMe } from '../auth/useAuth.js';
 import { ReasonForm } from './ReasonForm.jsx';
 import { useModeration } from './useModeration.js';
+import { t, words } from '../../i18n/t.js';
 
-const WAITS = { pending: 'Waiting for approval', rejected: 'Needs changes', closed: 'Closed' };
+const WAITS = words({
+  pending: 'common.waitingForApproval',
+  rejected: 'common.needsChanges',
+  closed: 'moderation.closed',
+});
 
 /** For staff, on posts and listings: those go live unchecked, so they can be hidden and brought back. */
 export function ModerationTools({ kind, item, isHidden }) {
@@ -24,13 +29,13 @@ export function ModerationTools({ kind, item, isHidden }) {
         variant="quiet"
         className="self-start"
       >
-        Bring it back
+        {t('common.bringItBack')}
       </Button>
     );
   } else if (isHiding) {
     tools = (
       <ReasonForm
-        label="Hide it"
+        label={t('common.hideIt')}
         action={action}
         onSend={(note) => action.mutate({ step: 'hide', note }, { onSuccess: () => setHiding(false) })}
         onCancel={() => setHiding(false)}
@@ -39,16 +44,20 @@ export function ModerationTools({ kind, item, isHidden }) {
   } else {
     tools = (
       <Button onClick={() => setHiding(true)} variant="quiet" className="self-start">
-        Hide it
+        {t('common.hideIt')}
       </Button>
     );
   }
   return (
-    <section aria-label="Moderation" className={toolsClass}>
-      <p className="text-body font-bold">Admin: {isHidden ? 'Hidden' : (WAITS[item.status] ?? 'Live')}</p>
+    <section aria-label={t('common.moderation')} className={toolsClass}>
+      <p className="text-body font-bold">
+        {t('moderation.adminIshidden', {
+          isHidden: isHidden ? t('common.hidden') : (WAITS[item.status] ?? t('common.live')),
+        })}
+      </p>
       {tools}
       <Button to={`/admin/${moduleOf(kind, item.type)}/${item.id}`} variant="quiet" className="self-start">
-        Open in the dashboard
+        {t('moderation.openInTheDashboard')}
       </Button>
       <FormError error={action.error} />
     </section>

@@ -1,6 +1,7 @@
 import { SectionHeading } from './Heading.jsx';
 import { Skeleton } from './Skeleton.jsx';
 import { LoadError } from './StateCard.jsx';
+import { t } from '../i18n/t.js';
 
 /** A white card with a heading: the block admin and account pages are made of. */
 export const Panel = ({ title, about, action, className = '', children }) => (
@@ -22,8 +23,10 @@ export const Panel = ({ title, about, action, className = '', children }) => (
 );
 
 /** The result of a query whose body is `{ data }`: loading, failed, or `children(data, body)`. */
-export function Loaded({ query, title = 'This page', height = 'h-72', children }) {
+export function Loaded({ query, title = t('common.thisPage'), height = 'h-72', children }) {
   if (query.data) return children(query.data.data, query.data);
   if (query.isPending) return <Skeleton className={height} />;
-  return <LoadError title={`${title} didn't load`} error={query.error} onRetry={query.refetch} />;
+  return (
+    <LoadError title={t('common.titleDidntLoad', { title })} error={query.error} onRetry={query.refetch} />
+  );
 }

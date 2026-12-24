@@ -14,17 +14,34 @@ import { EventListCard } from '../events/EventListCard.jsx';
 import { useSavedIds } from '../listings/useSavedIds.js';
 import { PromotionCard } from '../offers/PromotionCard.jsx';
 import { PromotionTabs } from './PromotionTabs.jsx';
+import { t } from '../../i18n/t.js';
 
 const FEW = 3;
 const LISTS = {
-  events: { api: '/events', key: ['events'], Card: EventListCard, empty: 'No events coming up yet.' },
-  offers: { api: '/promotions', key: ['promotions'], Card: PromotionCard, empty: 'No offers right now.' },
+  events: {
+    api: '/events',
+    key: ['events'],
+    Card: EventListCard,
+    get empty() {
+      return t('common.noEventsComingUpYet');
+    },
+  },
+  offers: {
+    api: '/promotions',
+    key: ['promotions'],
+    Card: PromotionCard,
+    get empty() {
+      return t('promotions.noOffersRightNow');
+    },
+  },
   ads: {
     api: '/promotions',
     key: ['promotions'],
     query: { placement: 'banner' },
     Card: PromotionCard,
-    empty: 'No advertisements right now.',
+    get empty() {
+      return t('promotions.noAdvertisementsRightNow');
+    },
   },
 };
 
@@ -34,7 +51,13 @@ function Part({ kind: { key, label, path }, savedIds }) {
   let content;
   if (list.isPending) content = <Skeleton className="h-card-offer" />;
   else if (list.isError)
-    content = <LoadError title={`${label} didn't load`} error={list.error} onRetry={list.refetch} />;
+    content = (
+      <LoadError
+        title={t('promotions.labelDidntLoad', { label })}
+        error={list.error}
+        onRetry={list.refetch}
+      />
+    );
   else if (!list.items.length) content = <EmptyNote>{empty}</EmptyNote>;
   else
     content = (
@@ -51,8 +74,8 @@ function Part({ kind: { key, label, path }, savedIds }) {
       <div className="flex items-center justify-between gap-3">
         <SectionHeading>{label}</SectionHeading>
         <span className="shrink-0 text-body">
-          <TextLink to={path} aria-label={`See all ${label.toLowerCase()}`}>
-            See All
+          <TextLink to={path} aria-label={t('promotions.seeAllLabel', { label: label.toLowerCase() })}>
+            {t('common.seeAll')}
           </TextLink>
         </span>
       </div>
@@ -63,18 +86,18 @@ function Part({ kind: { key, label, path }, savedIds }) {
 
 /** Events, offers and advertisements in one place. */
 export function PromotionsPage() {
-  usePageTitle('Events & Promotions');
+  usePageTitle(t('common.eventsAndPromotions'));
   const savedIds = useSavedIds();
   return (
     <Page>
       <FeatureHead
         photo="municipality"
-        title="Events & Promotions"
-        about="What is on, and what shops are offering"
+        title={t('common.eventsAndPromotions')}
+        about={t('promotions.whatIsOnAndWhat')}
       />
       <Button to="/promotions/new" size="lg" className="self-start shadow-card">
         <Icon name="add" size={20} />
-        Create Promotion
+        {t('common.createPromotion')}
       </Button>
       <PromotionTabs />
       {PROMOTION_KINDS.map((kind) => (

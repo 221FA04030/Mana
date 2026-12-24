@@ -8,11 +8,20 @@ import { Photo } from '../../../components/Photo.jsx';
 import { Rating } from '../../../components/Rating.jsx';
 import { RatingCount } from '../../../components/Stars.jsx';
 import { cardClass } from '../../../components/surfaces.js';
-import { formatPrice, formatShortDay, formatTime, joinParts, timeAgo } from '../../../lib/format.js';
+import {
+  dayAndMonth,
+  formatPrice,
+  formatShortDay,
+  formatTime,
+  joinParts,
+  timeAgo,
+} from '../../../lib/format.js';
 import { FUELS, FURNISHING, GEARBOXES } from '../../../config/listingTypes.js';
 import { AMENITIES } from '../../../config/placeTypes.js';
 import { LikeButton } from '../../community/LikeButton.jsx';
 import { ProviderLikeButton } from '../../providers/ProviderLikeButton.jsx';
+import { fromServer, t } from '../../../i18n/t.js';
+import { localityName } from '../../../config/localities.js';
 
 const card = `overflow-hidden ${cardClass}`;
 const topPhoto = 'aspect-4/3 w-full';
@@ -23,10 +32,30 @@ const small = 'text-caption text-ink-muted';
 const price = 'font-extrabold text-brand-green tabular-nums';
 
 const CONDITIONS = {
-  new: { label: 'New', tone: 'green' },
-  like_new: { label: 'Like New', tone: 'green' },
-  good: { label: 'Good', tone: 'blue' },
-  fair: { label: 'Fair', tone: 'amber' },
+  new: {
+    get label() {
+      return t('common.new');
+    },
+    tone: 'green',
+  },
+  like_new: {
+    get label() {
+      return t('common.likeNew');
+    },
+    tone: 'green',
+  },
+  good: {
+    get label() {
+      return t('common.good');
+    },
+    tone: 'blue',
+  },
+  fair: {
+    get label() {
+      return t('common.fair');
+    },
+    tone: 'amber',
+  },
 };
 
 /** A card's photo with short labels laid over its corners. */
@@ -87,7 +116,9 @@ export function PostCard({ post }) {
           />
           <div className="min-w-0">
             <h3 className="truncate text-body leading-tight font-bold text-ink">{post.author.name}</h3>
-            <p className={`${small} truncate`}>{joinParts(post.locality, timeAgo(post.createdAt))}</p>
+            <p className={`${small} truncate`}>
+              {joinParts(localityName(post.locality), timeAgo(post.createdAt))}
+            </p>
           </div>
         </div>
         <div className="mt-2.5 flex flex-1 items-start gap-3">
@@ -103,13 +134,13 @@ export function PostCard({ post }) {
         </div>
         <div className="mt-2 flex min-h-9 items-center gap-5 text-small font-semibold text-ink-muted tabular-nums">
           {post.likedByMe === undefined ? (
-            <Count icon="favorite" value={post.likeCount} label="likes" />
+            <Count icon="favorite" value={post.likeCount} label={t('common.likes')} />
           ) : (
             <span className="relative z-1 inline-flex">
               <LikeButton post={post} />
             </span>
           )}
-          <Count icon="chat_bubble" value={post.commentCount} label="comments" />
+          <Count icon="chat_bubble" value={post.commentCount} label={t('common.comments')} />
         </div>
       </article>
     </div>
@@ -144,7 +175,7 @@ function ProductCard({ item }) {
         <h3 className={`${heading} line-clamp-2 leading-tight`}>{item.title}</h3>
         <div className="mt-auto pt-1.5">
           <Meta icon="location_on">
-            {joinParts(item.locality, item.createdAt && timeAgo(item.createdAt))}
+            {joinParts(localityName(item.locality), item.createdAt && timeAgo(item.createdAt))}
           </Meta>
           {item.seller && <Meta icon="person">{item.seller.name}</Meta>}
         </div>
@@ -165,24 +196,30 @@ function RideCard({ item, rentedBy }) {
         alt={item.name}
         icon={isCar ? 'directions_car' : 'two_wheeler'}
         tile="green"
-        corner={<Badge tone={isBooked ? 'dark' : 'leaf'}>{isBooked ? 'Booked' : 'Available'}</Badge>}
+        corner={
+          <Badge tone={isBooked ? 'dark' : 'leaf'}>
+            {isBooked ? t('common.booked') : t('common.available')}
+          </Badge>
+        }
       />
       <div className="flex flex-1 flex-col gap-0.5 p-3">
         <h3 className={`${heading} line-clamp-2 leading-tight`}>{item.name}</h3>
         <p className={`text-lead ${price}`}>
-          {other ? `${formatPrice(other)}/${rentedBy}` : `${formatPrice(item.pricePerDay)}/day`}
+          {other
+            ? `${formatPrice(other)}/${t(`listings.${rentedBy}`)}`
+            : `${formatPrice(item.pricePerDay)}${t('common.perDay')}`}
         </p>
         {!other && item.pricePerHour && (
           <p className="text-small font-semibold text-ink tabular-nums">
-            {formatPrice(item.pricePerHour)}/hour
+            {t('home.priceperhourHour', { pricePerHour: formatPrice(item.pricePerHour) })}
           </p>
         )}
         <div className="mt-auto flex flex-col gap-0.5 pt-1.5">
-          {isCar && !isBooked && <Meta icon="airline_seat_recline_normal">{item.label}</Meta>}
+          {isCar && !isBooked && <Meta icon="airline_seat_recline_normal">{fromServer(item.label)}</Meta>}
           {(item.fuel || item.gearbox) && (
             <Meta icon="local_gas_station">{joinParts(FUELS[item.fuel], GEARBOXES[item.gearbox])}</Meta>
           )}
-          <Meta icon={isCar ? 'person' : 'location_on'}>{item.note}</Meta>
+          <Meta icon={isCar ? 'person' : 'location_on'}>{localityName(fromServer(item.note))}</Meta>
         </div>
       </div>
     </article>
@@ -198,12 +235,12 @@ function HomeRentalCard({ item }) {
         icon="home_work"
         tile="green"
         className={widePhoto}
-        corner={item.tag && <Badge tone="leaf">{item.tag}</Badge>}
+        corner={item.tag && <Badge tone="leaf">{fromServer(item.tag)}</Badge>}
       />
       <div className="flex flex-1 flex-col gap-1 p-3">
         <p className={`text-title ${price}`}>
           {formatPrice(item.rentPerMonth)}
-          <span className="text-small font-semibold text-ink-muted"> / month</span>
+          <span className="text-small font-semibold text-ink-muted"> {t('home.month2')}</span>
         </p>
         <h3 className="line-clamp-2 text-reading leading-tight font-bold text-ink">{item.title}</h3>
         <div className="mt-auto flex flex-wrap gap-x-3 gap-y-0.5 pt-1">
@@ -236,7 +273,7 @@ export function FoodCard({ item }) {
         <h3 className="text-reading leading-tight font-bold text-ink">{item.name}</h3>
         <p className={`${small} line-clamp-2`}>{item.detail}</p>
         <div className="mt-auto flex flex-wrap gap-x-3 gap-y-0.5 pt-1.5">
-          {cost && <Meta icon="currency_rupee">{cost} for one</Meta>}
+          {cost && <Meta icon="currency_rupee">{t('home.costForOne', { cost })}</Meta>}
           {item.hours && <Meta icon="schedule">{item.hours}</Meta>}
         </div>
       </div>
@@ -257,11 +294,13 @@ export function StayCard({ item }) {
         foot={item.rating && <Stars value={item.rating} />}
       />
       <div className="flex flex-1 flex-col gap-0.5 p-3">
-        <span className={`${eyebrow} truncate text-brand-green`}>{item.category ?? 'Stay in Tenali'}</span>
+        <span className={`${eyebrow} truncate text-brand-green`}>
+          {fromServer(item.category) ?? t('home.stayInTenali')}
+        </span>
         <h3 className="text-reading leading-tight font-bold text-ink">{item.name}</h3>
         <Meta icon="location_on">{item.address}</Meta>
         {item.amenities?.length > 0 && (
-          <ul aria-label="What it has" className="mt-1.5 flex flex-wrap gap-1.5">
+          <ul aria-label={t('common.whatItHas')} className="mt-1.5 flex flex-wrap gap-1.5">
             {item.amenities.slice(0, 4).map((key) => (
               <li key={key}>
                 <Badge tone="green">{AMENITIES[key]?.label ?? key}</Badge>
@@ -272,7 +311,7 @@ export function StayCard({ item }) {
         {cost && (
           <p className={`mt-auto pt-2 text-lead ${price}`}>
             {cost}
-            <span className="text-small font-semibold text-ink-muted"> a night</span>
+            <span className="text-small font-semibold text-ink-muted"> {t('common.aNight')}</span>
           </p>
         )}
       </div>
@@ -282,7 +321,7 @@ export function StayCard({ item }) {
 
 /** The day an event starts, the way a wall calendar shows it. */
 export function DateBlock({ iso }) {
-  const [month, day] = formatShortDay(iso).split(' ');
+  const { month, day } = dayAndMonth(iso);
   return (
     <time
       dateTime={iso}
@@ -295,7 +334,7 @@ export function DateBlock({ iso }) {
 }
 
 export function EventCard({ item }) {
-  const entry = item.price === 0 ? 'Free' : item.price && formatPrice(item.price);
+  const entry = item.price === 0 ? t('common.free') : item.price && formatPrice(item.price);
   const isOn = new Date(item.startsAt) <= new Date() && new Date(item.endsAt) > new Date();
   return (
     <CardLink to={`/events/${item.id}`}>
@@ -311,8 +350,8 @@ export function EventCard({ item }) {
         />
         <div className="flex flex-1 flex-col gap-1 p-3">
           <h3 className="line-clamp-2 text-reading leading-tight font-bold text-ink">{item.name}</h3>
-          <Meta icon="schedule">{isOn ? 'On now' : formatTime(item.startsAt)}</Meta>
-          <Meta icon="location_on">{joinParts(item.venue, item.locality)}</Meta>
+          <Meta icon="schedule">{isOn ? t('common.onNow') : formatTime(item.startsAt)}</Meta>
+          <Meta icon="location_on">{joinParts(item.venue, localityName(item.locality))}</Meta>
         </div>
       </article>
     </CardLink>
@@ -333,7 +372,7 @@ export function ServiceRow({ item }) {
           className="h-14 w-14 rounded-control"
         />
         <div className="min-w-0 flex-1">
-          <span className={`${eyebrow} truncate text-brand-green`}>{item.trade}</span>
+          <span className={`${eyebrow} truncate text-brand-green`}>{fromServer(item.trade)}</span>
           <h3 className={`${heading} truncate`}>
             {/* The link covers the card; the heart and the Call button sit above it. */}
             <Link
@@ -344,30 +383,30 @@ export function ServiceRow({ item }) {
               {item.name}
             </Link>
           </h3>
-          {item.locality && <Meta icon="location_on">{item.locality}</Meta>}
+          {item.locality && <Meta icon="location_on">{localityName(item.locality)}</Meta>}
         </div>
       </div>
       {item.isTopRated && (
         <span className="flex">
-          <Badge tone="amber">Top rated</Badge>
+          <Badge tone="amber">{t('common.topRated')}</Badge>
         </span>
       )}
       <div className="mt-auto flex min-h-9 items-center gap-3">
         {item.rating ? (
           <RatingCount rating={item.rating} count={item.ratingCount} />
         ) : (
-          <span className={small}>No reviews yet</span>
+          <span className={small}>{t('common.noReviewsYet')}</span>
         )}
         {item.likeCount !== undefined && <ProviderLikeButton provider={item} />}
         {item.phone && (
           <Button
             href={`tel:${item.phone}`}
-            aria-label={`Call ${item.name}`}
+            aria-label={t('common.callName', { name: item.name })}
             variant="soft"
             size="sm"
             className="relative z-1 ml-auto"
           >
-            Call
+            {t('common.call')}
           </Button>
         )}
       </div>
@@ -386,7 +425,7 @@ export function BusinessCard({ item }) {
         className="h-16 w-16 rounded-control"
       />
       <div className="min-w-0 flex-1">
-        <span className={`${eyebrow} text-ink-muted`}>{item.category}</span>
+        <span className={`${eyebrow} text-ink-muted`}>{fromServer(item.category)}</span>
         <h3 className={`${heading} truncate`}>{item.name}</h3>
         <p className={small}>{item.address}</p>
       </div>
@@ -401,14 +440,14 @@ export function OfferPrice({ item }) {
   if (!now && now !== 0 && !discountPercent) return null;
   return (
     <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-body font-bold text-brand-green-deep">
-      {(now || now === 0) && <span>{now === 0 ? 'Free' : formatPrice(now)}</span>}
+      {(now || now === 0) && <span>{now === 0 ? t('common.free') : formatPrice(now)}</span>}
       {offerPrice != null && originalPrice != null && (
         <s className="text-small font-medium text-ink-muted">
-          <span className="sr-only">Was </span>
+          <span className="sr-only">{t('common.was')} </span>
           {formatPrice(originalPrice)}
         </s>
       )}
-      {discountPercent && <span>{discountPercent}% off</span>}
+      {discountPercent && <span>{t('common.discountpercentOff', { discountPercent })}</span>}
     </p>
   );
 }
@@ -428,14 +467,16 @@ export function OfferCard({ item }) {
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1 p-3">
-        {item.sponsored && <Badge caps>Sponsored</Badge>}
+        {item.sponsored && <Badge caps>{t('common.sponsored')}</Badge>}
         <h3 className="line-clamp-2 text-lead leading-tight font-extrabold text-brand-green-deep">
           {item.title}
         </h3>
         <p className="line-clamp-2 text-small text-ink-muted">{item.subtitle}</p>
         <OfferPrice item={item} />
         <div className="mt-auto flex w-full flex-wrap items-center justify-between gap-2 pt-1.5">
-          {item.endsAt && <Meta icon="schedule">Until {formatShortDay(item.endsAt)}</Meta>}
+          {item.endsAt && (
+            <Meta icon="schedule">{t('common.untilEndsat', { endsAt: formatShortDay(item.endsAt) })}</Meta>
+          )}
           {item.code && (
             <span className="rounded-control border border-dashed border-brand-green bg-tile-green px-2 py-1 font-mono text-caption font-bold text-brand-green-deep">
               {item.code}

@@ -15,6 +15,8 @@ import { formatPrice, timeAgo } from '../../lib/format.js';
 import { ModerationTools } from '../moderation/ModerationTools.jsx';
 import { HomeContact } from './HomeContact.jsx';
 import { OwnerTools } from './ListingActions.jsx';
+import { t } from '../../i18n/t.js';
+import { localityName } from '../../config/localities.js';
 
 const type = LISTING_TYPES.house;
 const { options: KINDS, icons: KIND_ICONS } = type.chips;
@@ -23,10 +25,10 @@ const { options: SUITS } = type.fields.find(({ name }) => name === 'suits');
 /** What is known about the home, for the highlights and the details below them. Nobody's guess fills a gap. */
 function factsOf({ kind, bedrooms, furnishing, suits }) {
   return [
-    { label: 'Type', icon: KIND_ICONS[kind], value: KINDS[kind] },
-    { label: 'Bedrooms', icon: 'bed', value: bedrooms, short: `${bedrooms} BHK` },
-    { label: 'Furnishing', icon: 'weekend', value: FURNISHING[furnishing] },
-    { label: 'Suitable for', icon: 'group', value: SUITS[suits] },
+    { label: t('common.type'), icon: KIND_ICONS[kind], value: KINDS[kind] },
+    { label: t('common.bedrooms'), icon: 'bed', value: bedrooms, short: `${bedrooms} BHK` },
+    { label: t('common.furnishing'), icon: 'weekend', value: FURNISHING[furnishing] },
+    { label: t('listings.suitableFor'), icon: 'group', value: SUITS[suits] },
   ];
 }
 
@@ -43,9 +45,11 @@ const Owner = ({ owner }) => (
       className="h-14 w-14 rounded-full"
     />
     <span className="min-w-0 flex-1">
-      <span className="block text-small text-ink-muted">Owner</span>
+      <span className="block text-small text-ink-muted">{t('common.owner')}</span>
       <span className="block truncate text-lead leading-tight font-bold">{owner.name}</span>
-      {owner.locality && <span className="block truncate text-small text-ink-muted">{owner.locality}</span>}
+      {owner.locality && (
+        <span className="block truncate text-small text-ink-muted">{localityName(owner.locality)}</span>
+      )}
     </span>
     <Icon name="chevron_right" size={22} className="text-ink-muted" />
   </Link>
@@ -53,16 +57,21 @@ const Owner = ({ owner }) => (
 
 /** "2 BHK Flat for Rent": what it is, beside the owner's own title at the top of the page. */
 const nameOf = ({ bedrooms, kind }) =>
-  [bedrooms && `${bedrooms} BHK`, KINDS[kind] ?? 'Home', 'for Rent'].filter(Boolean).join(' ');
+  t('listings.kindForRent', {
+    kind: [bedrooms && `${bedrooms} BHK`, KINDS[kind] ?? t('listings.home2')].filter(Boolean).join(' '),
+  });
 
-const STATES = { active: ['green', 'Available'], closed: ['gray', type.closed] };
+const STATES = {
+  active: () => ['green', t('common.available')],
+  closed: () => ['gray', type.closed],
+};
 
 /** A home for rent on its own page, drawn from Docs/home_rental_refrence.png. */
 export function HomeDetails({ listing }) {
   const { isMine, details, status } = listing;
   const isOpen = !isMine && status === 'active';
   const facts = factsOf(details);
-  const [tone, state] = STATES[status] ?? [];
+  const [tone, state] = STATES[status]?.() ?? [];
   return (
     <DetailLayout media={<Gallery photos={listing.photos} name={listing.title} type={type} hasDots />}>
       {isMine && <OwnerTools listing={listing} type={type} />}
@@ -70,8 +79,10 @@ export function HomeDetails({ listing }) {
       <div className="flex items-end justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <SectionHeading>{nameOf(details)}</SectionHeading>
-          <LeadPrice per="/ month">{formatPrice(listing.price)}</LeadPrice>
-          <p className="text-small text-ink-muted">Listed: {timeAgo(listing.createdAt)}</p>
+          <LeadPrice per={t('listings.perMonth')}>{formatPrice(listing.price)}</LeadPrice>
+          <p className="text-small text-ink-muted">
+            {t('listings.listedCreatedat', { createdAt: timeAgo(listing.createdAt) })}
+          </p>
         </div>
         {state && (
           <Badge tone={tone} isLarge>
@@ -82,20 +93,16 @@ export function HomeDetails({ listing }) {
       <Highlights facts={facts} />
       <MapCard where={[listing.address, listing.locality]} />
       {listing.description && (
-        <Part title="About this home">
+        <Part title={t('listings.aboutThisHome')}>
           <Description>{listing.description}</Description>
         </Part>
       )}
-      <Part title="Property details">
+      <Part title={t('listings.propertyDetails')}>
         <FactGrid facts={facts} />
       </Part>
       <Owner owner={listing.owner} />
       {isOpen && <HomeContact listing={listing} />}
-      {!isMine && (
-        <Notice tone="green">
-          Visit the home and meet the owner before you pay. Never send money in advance.
-        </Notice>
-      )}
+      {!isMine && <Notice tone="green">{t('listings.visitTheHomeAndMeet')}</Notice>}
       {isOpen && (
         <div className="flex">
           <ReportButton kind="listing" targetId={listing.id} />

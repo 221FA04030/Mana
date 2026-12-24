@@ -9,6 +9,7 @@ import { SignedIn } from '../account/SignedIn.jsx';
 import { HomeForm } from './HomeForm.jsx';
 import { ItemForm } from './ItemForm.jsx';
 import { RentalForm } from './RentalForm.jsx';
+import { t } from '../../i18n/t.js';
 
 const FORMS = { product: ItemForm, bike: RentalForm, car: RentalForm, house: HomeForm };
 function AnyForm(props) {
@@ -19,7 +20,14 @@ function AnyForm(props) {
 const { product, house } = LISTING_TYPES;
 const CHOICES = {
   product,
-  rental: { action: 'Rent out a bike or car', icon: 'car_rental', tile: 'green', to: '/rentals/new' },
+  rental: {
+    get action() {
+      return t('listings.rentOutABikeOr');
+    },
+    icon: 'car_rental',
+    tile: 'green',
+    to: '/rentals/new',
+  },
   house,
 };
 
@@ -29,10 +37,10 @@ export function NewListingPage() {
   const type = Object.hasOwn(LISTING_TYPES, typeKey) ? LISTING_TYPES[typeKey] : null;
   return (
     <SignedIn
-      title={type?.action ?? 'What would you like to list?'}
+      title={type?.action ?? t('listings.whatWouldYouLikeTo')}
       icon={type?.icon ?? 'sell'}
-      reason="Sign in to add your listing."
-      about={type ? undefined : 'Choose what fits best'}
+      reason={t('listings.signInToAddYour')}
+      about={type ? undefined : t('common.chooseWhatFitsBest')}
       hasOwnTop={Boolean(type)}
     >
       {(user) =>
@@ -55,14 +63,14 @@ function EditForm({ id, user }) {
     <DetailState
       query={listing}
       icon="sell"
-      missing="This listing is no longer here"
-      back={{ to: '/activity', label: 'Your listings' }}
+      missing={t('listings.thisListingIsNoLonger')}
+      back={{ to: '/activity', label: t('listings.yourListings') }}
     >
       {(data) =>
         data.isMine || (user.role === 'admin' && data.review) ? (
           <AnyForm key={data.id} typeKey={data.type} listing={data} user={user} />
         ) : (
-          <StateCard icon="sell" title="Only its owner can edit this listing" />
+          <StateCard icon="sell" title={t('listings.onlyItsOwnerCanEdit')} />
         )
       }
     </DetailState>
@@ -72,7 +80,7 @@ function EditForm({ id, user }) {
 export function EditListingPage() {
   const { id } = useParams();
   return (
-    <SignedIn title="Edit listing" icon="sell" reason="Sign in to edit your listing.">
+    <SignedIn title={t('listings.editListing')} icon="sell" reason={t('listings.signInToEditYour')}>
       {(user) => <EditForm id={id} user={user} />}
     </SignedIn>
   );

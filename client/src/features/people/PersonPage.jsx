@@ -18,8 +18,11 @@ import { usePageTitle } from '../../lib/usePageTitle.js';
 import { useMe } from '../auth/useAuth.js';
 import { FeedPost } from '../community/FeedPost.jsx';
 import { useSavedIds } from '../listings/useSavedIds.js';
+import { t } from '../../i18n/t.js';
+import { localityName } from '../../config/localities.js';
+import { inLanguage } from '../../lib/locale.js';
 
-const monthAndYear = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric' });
+const monthAndYear = inLanguage(Intl.DateTimeFormat, 'en-IN', { month: 'long', year: 'numeric' });
 
 function Person({ person }) {
   const listings = usePages(['listings'], '/listings', { owner: person.id });
@@ -32,7 +35,10 @@ function Person({ person }) {
         <Photo src={person.avatarUrl} icon="person_fill" tile="green" className="h-16 w-16 rounded-full" />
         <div className="min-w-0">
           <p className="text-small text-ink-muted">
-            {joinParts(person.locality, `Joined ${monthAndYear.format(new Date(person.joinedAt))}`)}
+            {joinParts(
+              localityName(person.locality),
+              t('people.joinedValue', { value: monthAndYear(new Date(person.joinedAt)) }),
+            )}
           </p>
         </div>
       </div>
@@ -41,22 +47,22 @@ function Person({ person }) {
           <ReportButton kind="user" targetId={person.id} />
         </div>
       )}
-      <SectionHeading>Listings</SectionHeading>
+      <SectionHeading>{t('common.listings')}</SectionHeading>
       <PagedList
         pages={listings}
         className={COMPACT_GRID}
         Skeleton={GridCardSkeleton}
-        errorTitle="Listings didn't load"
-        empty={<EmptyNote>No listings right now.</EmptyNote>}
+        errorTitle={t('common.listingsDidntLoad')}
+        empty={<EmptyNote>{t('people.noListingsRightNow')}</EmptyNote>}
       >
         {(item) => <ListingCard item={item} savedIds={savedIds} />}
       </PagedList>
-      <SectionHeading>Posts</SectionHeading>
+      <SectionHeading>{t('common.posts')}</SectionHeading>
       <PagedList
         pages={posts}
         className={WIDE_GRID}
-        errorTitle="Posts didn't load"
-        empty={<EmptyNote>No posts yet.</EmptyNote>}
+        errorTitle={t('common.postsDidntLoad')}
+        empty={<EmptyNote>{t('common.noPostsYet')}</EmptyNote>}
       >
         {(post) => <FeedPost post={post} />}
       </PagedList>
@@ -70,15 +76,15 @@ export function PersonPage() {
     queryKey: ['person', id],
     queryFn: async ({ signal }) => (await apiGet(`/users/${id}`, { signal })).data,
   });
-  usePageTitle(person.data?.name ?? 'Profile');
+  usePageTitle(person.data?.name ?? t('navigation.profile'));
   return (
     <Page>
-      <PageTop title={person.isPending ? '' : (person.data?.name ?? 'Profile')} />
+      <PageTop title={person.isPending ? '' : (person.data?.name ?? t('navigation.profile'))} />
       <DetailState
         query={person}
         icon="person"
-        missing="We couldn't find this person"
-        back={{ to: '/community', label: 'Go to Community' }}
+        missing={t('people.weCouldntFindThisPerson')}
+        back={{ to: '/community', label: t('common.goToCommunity') }}
       >
         {(data) => <Person key={data.id} person={data} />}
       </DetailState>

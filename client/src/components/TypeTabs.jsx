@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom';
 
 /** How a tab looks, for tabs that are not whole pages too. */
 export const tabClass = (isActive) =>
-  `inline-flex min-h-10 items-center justify-center rounded-full px-3 text-body sm:px-4 font-bold transition-colors ${isActive ? 'bg-brand-green text-surface' : 'text-ink hover:bg-tile-green'}`;
+  `inline-flex min-h-10 items-center justify-center rounded-full px-3 text-body sm:px-4 font-bold transition-colors ${isActive ? 'bg-brand-green text-on-color' : 'text-ink hover:bg-tile-green'}`;
 
 /**
  * Switches between closely related pages: { '/bikes': 'Bikes', '/cars': 'Cars' }. `current` names the open one

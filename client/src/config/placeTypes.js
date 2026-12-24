@@ -1,39 +1,114 @@
+import { t, withWords, words } from '../i18n/t.js';
+
 /** Places people can find or add: each type's pages, words and extra fields. The API checks the same rules. */
-const ADDRESS = { name: 'address', label: 'Address', maxLength: 160 };
+const ADDRESS = {
+  name: 'address',
+  get label() {
+    return t('options.address');
+  },
+  maxLength: 160,
+};
 const PHONE = {
   name: 'phone',
-  label: 'Phone number (optional)',
+  get label() {
+    return t('common.phoneNumberOptional');
+  },
   type: 'tel',
   maxLength: 20,
-  hint: 'Everyone can see and call this number',
+  get hint() {
+    return t('common.everyoneCanSeeAndCall');
+  },
 };
 const KNOWN_FOR = {
   name: 'knownFor',
-  label: 'Known for (optional)',
+  get label() {
+    return t('options.knownForOptional');
+  },
   maxLength: 80,
-  hint: 'For example: Punugulu',
+  get hint() {
+    return t('options.forExamplePunugulu');
+  },
 };
 
 export const AMENITIES = {
-  wifi: { label: 'Wi-Fi', icon: 'wifi' },
+  wifi: {
+    get label() {
+      return t('options.wiFi');
+    },
+    icon: 'wifi',
+  },
   ac: { label: 'AC', icon: 'ac_unit' },
-  parking: { label: 'Parking', icon: 'local_parking' },
-  hot_water: { label: 'Hot water', icon: 'shower' },
+  parking: {
+    get label() {
+      return t('options.parking');
+    },
+    icon: 'local_parking',
+  },
+  hot_water: {
+    get label() {
+      return t('options.hotWater');
+    },
+    icon: 'shower',
+  },
   tv: { label: 'TV', icon: 'tv' },
-  restaurant: { label: 'Restaurant', icon: 'restaurant' },
-  breakfast: { label: 'Breakfast', icon: 'local_cafe' },
-  power_backup: { label: 'Power backup', icon: 'bolt' },
-  lift: { label: 'Lift', icon: 'elevator' },
+  restaurant: {
+    get label() {
+      return t('options.restaurant');
+    },
+    icon: 'restaurant',
+  },
+  breakfast: {
+    get label() {
+      return t('options.breakfast');
+    },
+    icon: 'local_cafe',
+  },
+  power_backup: {
+    get label() {
+      return t('options.powerBackup');
+    },
+    icon: 'bolt',
+  },
+  lift: {
+    get label() {
+      return t('options.lift');
+    },
+    icon: 'elevator',
+  },
 };
-const AMENITY_NAMES = Object.fromEntries(Object.entries(AMENITIES).map(([key, { label }]) => [key, label]));
+const AMENITY_NAMES = Object.defineProperties(
+  {},
+  Object.fromEntries(
+    Object.entries(AMENITIES).map(([key, amenity]) => [
+      key,
+      { get: () => amenity.label, enumerable: true, configurable: true },
+    ]),
+  ),
+);
 const PER_PERSON = [
-  { name: 'priceFrom', label: 'Cost for one from (₹, optional)', type: 'number' },
-  { name: 'priceTo', label: 'Up to, for one (₹, optional)', type: 'number' },
+  {
+    name: 'priceFrom',
+    get label() {
+      return t('options.costForOneFromOptional');
+    },
+    type: 'number',
+  },
+  {
+    name: 'priceTo',
+    get label() {
+      return t('options.upToForOneOptional');
+    },
+    type: 'number',
+  },
 ];
 const MENU = {
   name: 'menu',
-  label: 'Menu (optional)',
-  hint: 'One dish to a line. For example: Idli, 3 pieces ₹30',
+  get label() {
+    return t('options.menuOptional');
+  },
+  get hint() {
+    return t('options.oneDishToALine');
+  },
   isLong: true,
   maxLength: 1500,
 };
@@ -41,107 +116,254 @@ const MENU = {
 export const PLACE_TYPES = {
   'street-food': {
     path: '/street-food',
-    title: 'Street Food in Tenali',
-    name: 'Street Food',
-    add: 'Add Stall',
-    about: 'Punugulu, chaat and local favourites',
+    get title() {
+      return t('options.streetFoodInTenali');
+    },
+    get name() {
+      return t('common.streetFood');
+    },
+    get add() {
+      return t('options.addStall');
+    },
+    get about() {
+      return t('options.punuguluChaatAndLocalFavourites');
+    },
     photo: 'pani-puri',
-    noun: 'street food',
-    all: 'All Street Food',
-    placeholder: 'Search food, stalls…',
-    popular: 'Popular street food',
-    price: 'for one',
-    action: 'Add a food stall',
+    get noun() {
+      return t('options.streetFood');
+    },
+    get all() {
+      return t('options.allStreetFood');
+    },
+    get placeholder() {
+      return t('options.searchFoodStalls');
+    },
+    get popular() {
+      return t('options.popularStreetFood');
+    },
+    get price() {
+      return t('options.forOne');
+    },
+    get action() {
+      return t('options.addAFoodStall');
+    },
     icon: 'ramen_dining',
     tile: 'red',
-    categoryHint: 'For example: Tiffins, Chaat, Bajji stall',
-    empty: 'No street food here yet',
-    details: 'Food & Prices',
+    get categoryHint() {
+      return t('options.forExampleTiffinsChaatBajji');
+    },
+    get empty() {
+      return t('options.noStreetFoodHereYet');
+    },
+    get details() {
+      return t('options.foodAndPrices');
+    },
     fields: [KNOWN_FOR, ...PER_PERSON, MENU, ADDRESS, PHONE],
   },
   restaurant: {
     path: '/restaurants',
-    title: 'Restaurants in Tenali',
-    name: 'Restaurants',
-    add: 'Add Place',
-    about: 'Meals, biryani, tiffins and bakeries',
+    get title() {
+      return t('options.restaurantsInTenali');
+    },
+    get name() {
+      return t('common.restaurants');
+    },
+    get add() {
+      return t('options.addPlace');
+    },
+    get about() {
+      return t('options.mealsBiryaniTiffinsAndBakeries');
+    },
     photo: 'meals',
-    noun: 'restaurants',
-    all: 'All Restaurants',
-    placeholder: 'Search restaurants, dishes…',
-    popular: 'Top rated restaurants',
-    price: 'for one',
-    action: 'Add a restaurant',
+    get noun() {
+      return t('options.restaurants');
+    },
+    get all() {
+      return t('options.allRestaurants');
+    },
+    get placeholder() {
+      return t('options.searchRestaurantsDishes');
+    },
+    get popular() {
+      return t('options.topRatedRestaurants');
+    },
+    get price() {
+      return t('options.forOne');
+    },
+    get action() {
+      return t('options.addARestaurant');
+    },
     icon: 'restaurant',
     tile: 'red',
-    categoryHint: 'For example: Andhra Dining, Bakery',
-    empty: 'No restaurants here yet',
-    details: 'Food & Prices',
+    get categoryHint() {
+      return t('options.forExampleAndhraDiningBakery');
+    },
+    get empty() {
+      return t('options.noRestaurantsHereYet');
+    },
+    get details() {
+      return t('options.foodAndPrices');
+    },
     fields: [KNOWN_FOR, ...PER_PERSON, MENU, ADDRESS, PHONE],
   },
   hotel: {
     path: '/hotels',
-    title: 'Hotels in Tenali',
-    name: 'Hotels',
-    add: 'Add Hotel',
-    about: 'Hotels, lodges and guest houses',
+    get title() {
+      return t('options.hotelsInTenali');
+    },
+    get name() {
+      return t('common.hotels');
+    },
+    get add() {
+      return t('options.addHotel');
+    },
+    get about() {
+      return t('options.hotelsLodgesAndGuestHouses');
+    },
     photo: 'hotel-lobby',
-    noun: 'hotels',
-    all: 'All Hotels',
-    placeholder: 'Search hotels, lodges…',
-    popular: 'Guests like these',
-    price: 'a night',
-    filters: [{ name: 'amenity', label: 'Must have', options: AMENITY_NAMES }],
-    action: 'Add a hotel',
+    get noun() {
+      return t('options.hotels');
+    },
+    get all() {
+      return t('options.allHotels');
+    },
+    get placeholder() {
+      return t('options.searchHotelsLodges');
+    },
+    get popular() {
+      return t('options.guestsLikeThese');
+    },
+    get price() {
+      return t('common.aNight');
+    },
+    filters: [
+      {
+        name: 'amenity',
+        get label() {
+          return t('options.mustHave');
+        },
+        options: AMENITY_NAMES,
+      },
+    ],
+    get action() {
+      return t('options.addAHotel');
+    },
     icon: 'hotel',
     tile: 'blue',
-    categoryHint: 'For example: Hotel, Lodge, Guest house',
-    empty: 'No hotels here yet',
-    details: 'Rooms & Prices',
+    get categoryHint() {
+      return t('options.forExampleHotelLodgeGuest');
+    },
+    get empty() {
+      return t('options.noHotelsHereYet');
+    },
+    get details() {
+      return t('options.roomsAndPrices');
+    },
     fields: [
-      { name: 'priceFrom', label: 'Rooms from, per night (₹, optional)', type: 'number' },
-      { name: 'priceTo', label: 'Up to, per night (₹, optional)', type: 'number' },
-      { name: 'amenities', label: 'What it has', options: AMENITY_NAMES, kind: 'many' },
+      {
+        name: 'priceFrom',
+        get label() {
+          return t('options.roomsFromPerNightOptional');
+        },
+        type: 'number',
+      },
+      {
+        name: 'priceTo',
+        get label() {
+          return t('options.upToPerNightOptional');
+        },
+        type: 'number',
+      },
+      {
+        name: 'amenities',
+        get label() {
+          return t('common.whatItHas');
+        },
+        options: AMENITY_NAMES,
+        kind: 'many',
+      },
       ADDRESS,
       PHONE,
     ],
   },
   service: {
     path: '/services',
-    title: 'Services in Tenali',
-    name: 'Local Services',
-    add: 'Add Service',
-    about: 'Electricians, plumbers, tutors and more',
-    photo: 'bose-road',
-    noun: 'services',
-    all: 'All Services',
-    placeholder: 'Search services (e.g., electrician)',
-    /** '' is what the API does by itself. */
-    sorts: {
-      '': 'Recommended',
-      rating: 'Highest Rated',
-      reviews: 'Most Reviewed',
-      newest: 'Recently Added',
+    get title() {
+      return t('options.servicesInTenali');
     },
+    get name() {
+      return t('options.localServices');
+    },
+    get add() {
+      return t('options.addService');
+    },
+    get about() {
+      return t('options.electriciansPlumbersTutorsAndMore');
+    },
+    photo: 'bose-road',
+    get noun() {
+      return t('options.services');
+    },
+    get all() {
+      return t('options.allServices');
+    },
+    get placeholder() {
+      return t('options.searchServicesEGElectrician');
+    },
+    /** '' is what the API does by itself. */
+    sorts: words({
+      '': 'options.recommended',
+      rating: 'options.highestRated',
+      reviews: 'options.mostReviewed',
+      newest: 'options.recentlyAdded',
+    }),
     filters: [
       {
         name: 'minRating',
-        label: 'Rating',
-        options: { 4.5: '4.5+ stars', '4.0': '4.0+ stars', 3.5: '3.5+ stars' },
+        get label() {
+          return t('options.rating');
+        },
+        options: words({ 4.5: 'options.n45Stars', '4.0': 'options.n40Stars', 3.5: 'options.n35Stars' }),
       },
-      { name: 'newOnly', label: 'Show', options: { true: 'New providers' } },
+      {
+        name: 'newOnly',
+        get label() {
+          return t('common.show');
+        },
+        options: {
+          get true() {
+            return t('common.newProviders');
+          },
+        },
+      },
     ],
-    action: 'Offer a service',
+    get action() {
+      return t('options.offerAService');
+    },
     icon: 'handyman',
     tile: 'blue',
-    categoryHint: 'For example: Electrician, Tutor',
-    empty: 'No services here yet',
+    get categoryHint() {
+      return t('options.forExampleElectricianTutor');
+    },
+    get empty() {
+      return t('options.noServicesHereYet');
+    },
     fields: [
-      { ...ADDRESS, label: 'Address (optional)' },
-      { ...PHONE, label: 'Phone number' },
+      withWords(ADDRESS, {
+        get label() {
+          return t('common.addressOptional');
+        },
+      }),
+      withWords(PHONE, {
+        get label() {
+          return t('common.phoneNumber');
+        },
+      }),
       {
         name: 'experienceYears',
-        label: 'Years of experience (optional)',
+        get label() {
+          return t('options.yearsOfExperienceOptional');
+        },
         type: 'number',
         mark: 'work',
         min: 0,
@@ -150,20 +372,42 @@ export const PLACE_TYPES = {
   },
   business: {
     path: '/businesses',
-    title: 'Businesses in Tenali',
-    name: 'Local Businesses',
-    add: 'Add Shop',
-    about: 'Shops and businesses around town',
+    get title() {
+      return t('options.businessesInTenali');
+    },
+    get name() {
+      return t('navigation.localBusinesses');
+    },
+    get add() {
+      return t('options.addShop');
+    },
+    get about() {
+      return t('common.shopsAndBusinessesAroundTown');
+    },
     photo: 'market',
-    noun: 'businesses',
-    all: 'All Businesses',
-    placeholder: 'Search shops, businesses…',
-    popular: 'Top rated',
-    action: 'Add a business',
+    get noun() {
+      return t('options.businesses');
+    },
+    get all() {
+      return t('options.allBusinesses');
+    },
+    get placeholder() {
+      return t('options.searchShopsBusinesses');
+    },
+    get popular() {
+      return t('common.topRated');
+    },
+    get action() {
+      return t('options.addABusiness');
+    },
     icon: 'storefront',
     tile: 'green',
-    categoryHint: 'For example: Textiles, Medical shop',
-    empty: 'No businesses here yet',
+    get categoryHint() {
+      return t('options.forExampleTextilesMedicalShop');
+    },
+    get empty() {
+      return t('options.noBusinessesHereYet');
+    },
     fields: [ADDRESS, PHONE],
   },
 };

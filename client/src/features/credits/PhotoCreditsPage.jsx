@@ -3,6 +3,7 @@ import { PageTop } from '../../components/PageTop.jsx';
 import { SitePhoto } from '../../components/SitePhoto.jsx';
 import { HOME_PHOTOS, PHOTOS } from '../../config/photos.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
+import { t } from '../../i18n/t.js';
 
 const link = 'font-bold text-brand-green underline';
 
@@ -15,7 +16,7 @@ const Credit = ({ title, by, source, license, licenseUrl, children }) => (
       <a href={source} className={link}>
         {title}
       </a>{' '}
-      {by && `by ${by}`}
+      {by && t('credits.byName', { name: by })}
       {', '}
       <a href={licenseUrl} rel="license" className={link}>
         {license}
@@ -25,14 +26,12 @@ const Credit = ({ title, by, source, license, licenseUrl, children }) => (
 );
 
 export function PhotoCreditsPage() {
-  usePageTitle('Photo credits');
+  usePageTitle(t('credits.photoCredits'));
   return (
     <Page>
-      <PageTop title="Photo credits" />
+      <PageTop title={t('credits.photoCredits')} />
       <p className="max-w-prose text-reading text-ink-muted">
-        These photographs come from Wikimedia Commons. We cropped, resized and lightly colour-corrected them.
-        Photos on businesses, listings, events and posts were added by the people who published those. The
-        clock tower, fair and shop pictures on Home are illustrations made for this site.
+        {t('credits.thesePhotographsComeFromWikimedia')}
       </p>
       <ul className="divide-y divide-border border-y border-border">
         {Object.entries(PHOTOS).map(([name, credit]) => (

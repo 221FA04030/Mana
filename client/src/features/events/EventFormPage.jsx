@@ -2,7 +2,7 @@ import { AskLabel } from '../../components/AskLabel.jsx';
 import { Field, Select } from '../../components/Field.jsx';
 import { HeadPhoto } from '../../components/FeatureHead.jsx';
 import { LocalitySelect } from '../../components/LocalitySelect.jsx';
-import { POSTER_HINT } from '../../components/PhotoPicker.jsx';
+import { posterHint } from '../../components/PhotoPicker.jsx';
 import { EVENT_CATEGORIES } from '../../config/events.js';
 import { fromTimeBox, toTimeBox } from '../../lib/tenaliTime.js';
 import { SignedIn } from '../account/SignedIn.jsx';
@@ -10,6 +10,7 @@ import { CountedText, StepCard } from '../listings/StepParts.jsx';
 import { checkBy, EVENT_RULES } from '../review/formRules.js';
 import { KINDS } from '../review/kinds.js';
 import { EditReviewed, PhotosStep, ReviewedForm } from '../review/ReviewedForm.jsx';
+import { t } from '../../i18n/t.js';
 
 function toBody(form, photos) {
   const raw = Object.fromEntries(new FormData(form));
@@ -31,28 +32,32 @@ function stepsOf(event) {
   });
   return [
     {
-      label: 'Event Details',
-      next: 'Next: Date & Venue',
+      label: t('events.eventDetails'),
+      next: t('events.nextDateAndVenue'),
       fields: ['name', 'category', 'organizer', 'description'],
       draw: ({ errors }) => (
-        <StepCard icon="celebration" title="Event Details">
-          <Field label={<AskLabel>Event name</AskLabel>} maxLength={100} {...bound(errors, 'name')} />
+        <StepCard icon="celebration" title={t('events.eventDetails')}>
+          <Field
+            label={<AskLabel>{t('events.eventName')}</AskLabel>}
+            maxLength={100}
+            {...bound(errors, 'name')}
+          />
           <Select
-            label={<AskLabel>Kind of event (optional)</AskLabel>}
+            label={<AskLabel>{t('common.kindOfEventOptional')}</AskLabel>}
             mark="category"
-            options={{ '': 'Choose', ...EVENT_CATEGORIES }}
+            options={{ '': t('common.choose'), ...EVENT_CATEGORIES }}
             {...bound(errors, 'category')}
             defaultValue={event?.category ?? ''}
           />
           <Field
-            label={<AskLabel>Organizer (optional)</AskLabel>}
+            label={<AskLabel>{t('common.organizerOptional')}</AskLabel>}
             mark="group"
             maxLength={80}
-            hint="For example: Town youth club"
+            hint={t('events.forExampleTownYouthClub')}
             {...bound(errors, 'organizer')}
           />
           <CountedText
-            label={<AskLabel>About (optional)</AskLabel>}
+            label={<AskLabel>{t('common.aboutOptional')}</AskLabel>}
             name="description"
             maxLength={2000}
             defaultValue={event?.description ?? undefined}
@@ -62,77 +67,77 @@ function stepsOf(event) {
       ),
     },
     {
-      label: 'Date & Venue',
-      next: 'Next: Entry',
+      label: t('events.dateAndVenue'),
+      next: t('events.nextEntry'),
       fields: ['startsAt', 'endsAt', 'venue', 'locality'],
       draw: ({ errors }) => (
-        <StepCard icon="calendar_month" title="Date & Venue">
+        <StepCard icon="calendar_month" title={t('events.dateAndVenue')}>
           <Field
-            label={<AskLabel>Starts</AskLabel>}
+            label={<AskLabel>{t('common.starts')}</AskLabel>}
             type="datetime-local"
             {...bound(errors, 'startsAt')}
             defaultValue={toTimeBox(event?.startsAt)}
           />
           <Field
-            label={<AskLabel>Ends</AskLabel>}
+            label={<AskLabel>{t('common.ends')}</AskLabel>}
             type="datetime-local"
             {...bound(errors, 'endsAt')}
             defaultValue={toTimeBox(event?.endsAt)}
           />
           <Field
-            label={<AskLabel>Venue</AskLabel>}
+            label={<AskLabel>{t('common.venue')}</AskLabel>}
             mark="location_on"
             maxLength={120}
-            hint="For example: Kaviraja Park"
+            hint={t('events.forExampleKavirajaPark')}
             {...bound(errors, 'venue')}
           />
           <LocalitySelect
-            label={<AskLabel>Locality</AskLabel>}
+            label={<AskLabel>{t('common.locality')}</AskLabel>}
             mark="location_on"
             defaultValue={event?.locality}
-            emptyLabel="Choose a locality"
+            emptyLabel={t('common.chooseALocality')}
             error={errors.locality}
           />
         </StepCard>
       ),
     },
     {
-      label: 'Entry',
-      next: 'Next: Photos',
+      label: t('common.entry'),
+      next: t('common.nextPhotos'),
       fields: ['price', 'registrationUrl'],
       draw: ({ errors }) => (
-        <StepCard icon="confirmation_number" title="Entry">
+        <StepCard icon="confirmation_number" title={t('common.entry')}>
           <Field
-            label={<AskLabel>Entry fee (₹, optional)</AskLabel>}
+            label={<AskLabel>{t('common.entryFeeOptional')}</AskLabel>}
             mark="currency_rupee"
             type="number"
             inputMode="numeric"
             min={0}
-            hint="0 means free. Leave it empty if it isn't decided."
+            hint={t('events.n0MeansFreeLeaveIt')}
             {...bound(errors, 'price')}
           />
           <Field
-            label={<AskLabel>Registration page (optional)</AskLabel>}
+            label={<AskLabel>{t('common.registrationPageOptional')}</AskLabel>}
             type="url"
             inputMode="url"
             maxLength={500}
-            hint="For example: https://forms.gle/…"
+            hint={t('events.forExampleHttpsFormsGle')}
             {...bound(errors, 'registrationUrl')}
           />
         </StepCard>
       ),
     },
     {
-      label: 'Photos & Contact',
+      label: t('common.photosAndContact'),
       fields: ['photoIds', 'phone'],
       draw: (shared) => (
         <PhotosStep
           {...shared}
           purpose="event"
-          title="Event Photos"
-          hint={POSTER_HINT}
+          title={t('events.eventPhotos')}
+          hint={posterHint()}
           phone={event?.phone}
-          phoneLabel="Phone number (optional)"
+          phoneLabel={t('common.phoneNumberOptional')}
         />
       ),
     },
@@ -146,14 +151,14 @@ const EventForm = ({ event }) => (
     toBody={toBody}
     check={checkBy(EVENT_RULES)}
     steps={stepsOf(event)}
-    title="Add an event"
-    about="Invite people in Tenali"
+    title={t('events.addAnEvent')}
+    about={t('events.invitePeopleInTenali')}
     art={<HeadPhoto name="kuchipudi" />}
   />
 );
 
 export const NewEventPage = () => (
-  <SignedIn title="Add an event" icon="celebration" reason="Sign in to add your event." hasOwnTop>
+  <SignedIn title={t('events.addAnEvent')} icon="celebration" reason={t('events.signInToAddYour')} hasOwnTop>
     {() => <EventForm />}
   </SignedIn>
 );

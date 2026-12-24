@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { clearToasts, dismissToast, useToasts } from '../lib/toast.js';
 import { Icon } from './Icon.jsx';
 import { Tick } from './Tick.jsx';
+import { t } from '../i18n/t.js';
 
 const TONES = {
   success: { stays: 4500 }, // with the drawn tick
@@ -38,7 +39,7 @@ function Toast({ id, tone, text, about }) {
       </div>
       <button
         type="button"
-        aria-label="Dismiss"
+        aria-label={t('common.dismiss')}
         onClick={() => setLeaving(true)}
         className="inline-flex h-10 w-10 shrink-0 items-center justify-center self-start rounded-full text-ink-muted hover:bg-surface-soft"
       >

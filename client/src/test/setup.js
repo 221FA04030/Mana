@@ -1,13 +1,17 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
+import { setLanguage } from '../i18n/t.js';
+import { setTheme } from '../lib/theme.js';
 
 configure({ asyncUtilTimeout: 5000 }); // a page's file loads when a test first opens it
 
 window.scrollTo = vi.fn(async () => {});
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  await setLanguage('en');
+  setTheme('system');
   localStorage.clear();
   vi.unstubAllGlobals();
 });

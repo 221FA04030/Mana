@@ -4,6 +4,7 @@ import { apiSend } from '../../lib/api.js';
 import { savedOrWaiting } from '../../lib/toast.js';
 import { useAction } from '../auth/useAuth.js';
 import { afterSaving } from '../submissions/submission.js';
+import { t } from '../../i18n/t.js';
 
 /** Form boxes hold text; an empty number box means "not given", never zero. */
 const READ = {
@@ -36,10 +37,10 @@ export function useSaveListing(typeKey, listing) {
     {
       refresh: [['listings'], ['listing'], ['home'], ['search'], ['saved']],
       done: savedOrWaiting(
-        'listing',
+        t('common.listing'),
         listing
-          ? 'Listing updated successfully!'
-          : ['success', 'Listing published successfully!', 'It is now visible to everyone in Tenali.'],
+          ? t('common.listingUpdatedSuccessfully')
+          : ['success', t('listings.listingPublishedSuccessfully'), t('listings.itIsNowVisibleTo')],
       ),
     },
   );

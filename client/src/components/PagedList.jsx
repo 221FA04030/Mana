@@ -2,6 +2,7 @@ import { Button } from './Button.jsx';
 import { pulseClass } from './Skeleton.jsx';
 import { cardClass } from './surfaces.js';
 import { LoadError } from './StateCard.jsx';
+import { t } from '../i18n/t.js';
 
 /** The shape of a card with a photo, so little moves when the real ones come. */
 const CardSkeleton = () => (
@@ -31,7 +32,7 @@ export function PagedList({
   if (isPending) {
     const isGrid = className.includes('grid');
     return (
-      <div role="status" aria-label="Loading" className={className}>
+      <div role="status" aria-label={t('common.loading')} className={className}>
         {[0, 1, 2, 3].map((n) =>
           isGrid ? <Skeleton key={n} /> : <div key={n} className={`h-20 ${pulseClass}`} />,
         )}
@@ -61,7 +62,7 @@ export function PagedList({
           variant="quiet"
           className="self-center"
         >
-          {isFetchingNextPage ? 'Loading…' : 'Show more'}
+          {isFetchingNextPage ? t('common.loading2') : t('common.showMore')}
         </Button>
       )}
     </>

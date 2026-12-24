@@ -2,6 +2,8 @@ import { Icon } from './Icon.jsx';
 import { SaveButton } from './SaveButton.jsx';
 import { ShareButton } from './ShareButton.jsx';
 import { panelClass } from './surfaces.js';
+import { t } from '../i18n/t.js';
+import { localityName } from '../config/localities.js';
 
 /** The white cards an item's page is made of: a home, a place, an event, an offer. Facts nobody gave are left out. */
 const known = (facts) => facts.filter(({ value }) => value);
@@ -19,7 +21,7 @@ export function Highlights({ facts }) {
   const shown = known(facts);
   if (shown.length < 2) return null;
   return (
-    <ul aria-label="Highlights" className={`flex justify-around gap-2 px-2 py-4 ${panelClass}`}>
+    <ul aria-label={t('common.highlights')} className={`flex justify-around gap-2 px-2 py-4 ${panelClass}`}>
       {shown.map(({ label, icon, value, short = value }) => (
         <li
           key={label}
@@ -37,13 +39,14 @@ export function Highlights({ facts }) {
 export function MapCard({ name, where }) {
   const place = where.filter(Boolean).join(', ');
   if (!place) return null;
-  const full = /tenali/i.test(place) ? place : `${place}, Tenali`;
-  const query = [name, full, 'Andhra Pradesh'].filter(Boolean).join(', ');
+  const isTold = /tenali/i.test(place);
+  const query = [name, place, !isTold && 'Tenali', 'Andhra Pradesh'].filter(Boolean).join(', ');
+  const shown = where.filter(Boolean).map(localityName).join(', ');
   return (
     <div className={`flex min-h-14 flex-wrap items-center gap-x-3 px-4 py-1 ${panelClass}`}>
       <p className="flex min-w-0 flex-1 basis-40 items-center gap-2 text-body break-words">
         <Icon name="location_on" size={22} className="text-brand-green" />
-        <span className="min-w-0">{full}</span>
+        <span className="min-w-0">{isTold ? shown : t('localities.placeInTenali', { place: shown })}</span>
       </p>
       <a
         href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`}
@@ -51,7 +54,7 @@ export function MapCard({ name, where }) {
         rel="noreferrer"
         className="inline-flex min-h-control items-center gap-1 text-body font-bold whitespace-nowrap text-brand-green hover:underline"
       >
-        View on Map
+        {t('common.viewOnMap')}
         <Icon name="arrow_forward" size={20} />
       </a>
     </div>

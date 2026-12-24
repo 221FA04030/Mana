@@ -8,12 +8,13 @@ import { useAccountChange, useAuthOptions } from '../auth/useAuth.js';
 import { AccountFrame } from './AccountFrame.jsx';
 import { AvatarPicker } from './AvatarPicker.jsx';
 import { saveProfile, useAvatarChange } from './useProfile.js';
+import { t } from '../../i18n/t.js';
 
 function PhotoPanel({ user }) {
   const canUpload = useAuthOptions()?.uploads;
   const change = useAvatarChange();
   return (
-    <Panel title="Your photo">
+    <Panel title={t('account.yourPhoto')}>
       <div className="flex items-center gap-4">
         <Photo
           src={user.avatarUrl}
@@ -25,16 +26,16 @@ function PhotoPanel({ user }) {
         {canUpload ? (
           <div className="flex flex-wrap gap-2">
             <AvatarPicker as={Button} variant="quiet" isBusy={change.isPending} onChoose={change.mutate}>
-              {change.isPending ? 'Saving…' : 'Change photo'}
+              {change.isPending ? t('common.saving') : t('account.changePhoto')}
             </AvatarPicker>
             {user.avatarUrl && (
               <Button variant="quiet" disabled={change.isPending} onClick={() => change.mutate(null)}>
-                Remove photo
+                {t('account.removePhoto')}
               </Button>
             )}
           </div>
         ) : (
-          <p className="text-body text-ink-muted">Photos can&apos;t be changed right now.</p>
+          <p className="text-body text-ink-muted">{t('account.photosCantBeChangedRight')}</p>
         )}
       </div>
       <FormError error={change.error} />
@@ -44,7 +45,7 @@ function PhotoPanel({ user }) {
 
 function DetailsPanel({ user }) {
   const { choose } = useLocality();
-  const change = useAccountChange(saveProfile, 'Profile updated successfully!');
+  const change = useAccountChange(saveProfile, t('account.profileUpdatedSuccessfully'));
 
   function onSubmit(event) {
     event.preventDefault();
@@ -57,10 +58,10 @@ function DetailsPanel({ user }) {
   }
 
   return (
-    <Panel title="Your details">
+    <Panel title={t('common.yourDetails')}>
       <Form onSubmit={onSubmit}>
         <Field
-          label="Your name"
+          label={t('account.yourName')}
           name="name"
           autoComplete="name"
           maxLength={60}
@@ -68,20 +69,22 @@ function DetailsPanel({ user }) {
           error={change.error?.fields?.name}
         />
         <div className="text-body">
-          <p className="font-bold">Email</p>
+          <p className="font-bold">{t('common.email')}</p>
           <p className="break-words">{user.email}</p>
-          <p className="text-small text-ink-muted">
-            You sign in with this email. It can&apos;t be changed here.
-          </p>
+          <p className="text-small text-ink-muted">{t('account.youSignInWithThis')}</p>
         </div>
-        <LocalitySelect label="Your locality" defaultValue={user.locality} emptyLabel="Not set" />
+        <LocalitySelect
+          label={t('account.yourLocality')}
+          defaultValue={user.locality}
+          emptyLabel={t('common.notSet')}
+        />
         <FormError error={change.error} />
         <div className="flex items-center gap-3">
           <Button type="submit" size="lg" isBusy={change.isPending}>
-            {change.isPending ? 'Saving…' : 'Save'}
+            {change.isPending ? t('common.saving') : t('common.save')}
           </Button>
           <span role="status" className="text-small font-semibold text-brand-green-dark">
-            {change.isSuccess && 'Saved'}
+            {change.isSuccess && t('common.saved')}
           </span>
         </div>
       </Form>
@@ -90,7 +93,7 @@ function DetailsPanel({ user }) {
 }
 
 export const EditProfilePage = () => (
-  <AccountFrame title="Personal Information">
+  <AccountFrame title={t('account.personalInformation')}>
     {(user) => (
       <div className="flex max-w-form flex-col gap-4">
         <PhotoPanel user={user} />

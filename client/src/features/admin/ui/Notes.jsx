@@ -4,12 +4,13 @@ import { apiSend } from '../../../lib/api.js';
 import { useAdminAction } from '../useAdmin.jsx';
 import { actionName, formatMoment } from '../words.js';
 import { Panel, Timeline } from './parts.jsx';
+import { t } from '../../../i18n/t.js';
 
 /** What staff tell each other about an item. The owner never sees these. */
 export function Notes({ notes, path, mayAdd }) {
   const add = useAdminAction(
     (text) => apiSend('POST', `/admin${path}/notes`, { text }),
-    'Note added successfully!',
+    t('admin.noteAddedSuccessfully'),
   );
   function onSubmit(event) {
     event.preventDefault();
@@ -18,15 +19,15 @@ export function Notes({ notes, path, mayAdd }) {
     if (text) add.mutate(text, { onSuccess: () => form.reset() });
   }
   return (
-    <Panel title="Internal notes" about="Only staff see these.">
+    <Panel title={t('admin.internalNotes')} about={t('admin.onlyStaffSeeThese')}>
       <Timeline
-        empty="No notes yet."
+        empty={t('admin.noNotesYet')}
         items={notes.map(({ id, by, text, at }) => ({ id, title: text, when: `${by}, ${formatMoment(at)}` }))}
       />
       {mayAdd && (
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-2">
           <TextArea
-            label="Add a note"
+            label={t('admin.addANote')}
             name="text"
             rows={3}
             maxLength={1000}
@@ -34,7 +35,7 @@ export function Notes({ notes, path, mayAdd }) {
           />
           <FormError error={add.error} />
           <Button type="submit" variant="soft" isBusy={add.isPending} className="self-start">
-            Save note
+            {t('admin.saveNote')}
           </Button>
         </form>
       )}
@@ -43,9 +44,9 @@ export function Notes({ notes, path, mayAdd }) {
 }
 
 export const History = ({ history }) => (
-  <Panel title="Decision history">
+  <Panel title={t('admin.decisionHistory')}>
     <Timeline
-      empty="Nothing has been decided here yet."
+      empty={t('admin.nothingHasBeenDecidedHere')}
       items={history.map(({ id, by, action, note, at }) => ({
         id,
         title: actionName(action),

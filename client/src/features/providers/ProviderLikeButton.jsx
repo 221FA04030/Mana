@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { Icon } from '../../components/Icon.jsx';
 import { apiSend } from '../../lib/api.js';
 import { useAction, useGuard } from '../auth/useAuth.js';
+import { t } from '../../i18n/t.js';
 
-const likes = (count) => (count === 1 ? 'like' : 'likes');
+const likes = (count) => t(count === 1 ? 'counts.like' : 'counts.likes');
 
 /** Answers the tap at once, then settles on what the server says, or goes back if it fails. */
 function Like({ provider, isLong, isIconOnly }) {
@@ -37,7 +38,7 @@ function Like({ provider, isLong, isIconOnly }) {
     <button
       type="button"
       aria-pressed={shown.liked}
-      aria-label={`Like ${name}, ${shown.count} so far`}
+      aria-label={t('providers.likeNameCountSoFar', { name, count: shown.count })}
       disabled={send.isPending}
       onClick={() => guard(toggle)}
       className={`relative z-1 inline-flex items-center gap-1 text-small whitespace-nowrap tabular-nums ${isIconOnly ? 'h-11 w-11 justify-center' : 'min-h-9 min-w-9'}`}

@@ -8,10 +8,11 @@ import { AuthHeading, Or, WithGoogle } from './AuthParts.jsx';
 import { PasswordField } from './PasswordField.jsx';
 import { useAuthOptions, useMe } from './useAuth.js';
 import { useAuthForm } from './useAuthForm.js';
+import { t } from '../../i18n/t.js';
 
 /** Signing in: the first page anyone not signed in sees. */
 export function LoginPage() {
-  usePageTitle('Sign in');
+  usePageTitle(t('common.signIn'));
   const { user } = useMe();
   const options = useAuthOptions();
   const { next, keepNext, problems, error, isSending, isBusy, form, onGoogle } = useAuthForm({
@@ -28,11 +29,11 @@ export function LoginPage() {
       <AuthHeading
         title={
           <>
-            Welcome Back <span aria-hidden="true">👋</span>
+            {t('auth.welcomeBack')} <span aria-hidden="true">👋</span>
           </>
         }
       >
-        Sign in to continue to ManaTenali.
+        {t('auth.signInToContinueTo')}
       </AuthHeading>
 
       <FormError error={error} />
@@ -49,10 +50,10 @@ export function LoginPage() {
         <div className="-my-1 flex flex-wrap items-center justify-between gap-x-3 text-reading">
           <label className="flex min-h-control items-center gap-2.5 font-semibold">
             <input name="remember" type="checkbox" defaultChecked className="h-5 w-5 accent-leaf" />
-            Remember me
+            {t('auth.rememberMe')}
           </label>
           <TextLink isTall isLeaf to="/forgot-password">
-            Forgot Password?
+            {t('auth.forgotPassword2')}
           </TextLink>
         </div>
         <Button
@@ -63,7 +64,7 @@ export function LoginPage() {
           disabled={isBusy}
           className="w-full"
         >
-          {isSending ? 'Signing in…' : 'Sign In'}
+          {isSending ? t('auth.signingIn') : t('auth.signIn')}
           {!isSending && <Icon name="arrow_forward" />}
         </Button>
       </Form>
@@ -73,7 +74,7 @@ export function LoginPage() {
         {options?.registration !== false && (
           <Button to={`/signup${keepNext}`} variant="leafQuiet" size="xl" className="w-full">
             <Icon name="person_add" />
-            Create a New Account
+            {t('auth.createANewAccount')}
           </Button>
         )}
         <WithGoogle options={options} onCredential={onGoogle} />

@@ -1,0 +1,9 @@
+{
+  "tryASimplerWordLike": "Try a simpler word, like \"bike\" or \"biryani\".",
+  "nothingFoundForQuery": "Nothing found for \"{query}\"",
+  "seeAllInLabel": "See all in {label}",
+  "searchQuery": "Search: {query}",
+  "typeWhatYoureLookingFor": "Type what you're looking for above",
+  "searchIsntAvailable": "Search isn't available",
+  "resultsForQuery": "Results for \"{query}\""
+}

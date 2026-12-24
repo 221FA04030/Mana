@@ -6,17 +6,18 @@ import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { HOME_STEPS } from './listingSteps.js';
 import { StepForm } from './StepForm.jsx';
 import { CountedText, PhotosContactStep, StepCard } from './StepParts.jsx';
+import { t } from '../../i18n/t.js';
 
 const type = LISTING_TYPES.house;
 const MARKS = { kind: 'home_work', bedrooms: 'bed', furnishing: 'weekend', suits: 'group' };
 
 const BasicDetails = ({ listing, errors }) => (
-  <StepCard icon="description" title="Basic Details">
+  <StepCard icon="description" title={t('common.basicDetails')}>
     <Field
-      label={<AskLabel>Title</AskLabel>}
+      label={<AskLabel>{t('common.title')}</AskLabel>}
       name="title"
       maxLength={100}
-      placeholder="Bright 2BHK flat"
+      placeholder={t('listings.bright2bhkFlat')}
       defaultValue={listing?.title}
       error={errors.title}
     />
@@ -63,15 +64,15 @@ function Detail({ field: { name, label, options, initial }, listing, error }) {
 }
 
 const HomeDetails = ({ listing, errors }) => (
-  <StepCard icon="home_work" title="Home Details">
+  <StepCard icon="home_work" title={t('listings.homeDetails')}>
     {type.fields.map((field) => (
       <Detail key={field.name} field={field} listing={listing} error={errors[field.name]} />
     ))}
     <CountedText
-      label={<AskLabel>Description (optional)</AskLabel>}
+      label={<AskLabel>{t('common.descriptionOptional')}</AskLabel>}
       name="description"
       maxLength={2000}
-      placeholder="Floor, water, parking, deposit, and anything a tenant should know."
+      placeholder={t('listings.floorWaterParkingDepositAnd')}
       defaultValue={listing?.description}
       error={errors.description}
     />
@@ -79,20 +80,20 @@ const HomeDetails = ({ listing, errors }) => (
 );
 
 const Location = ({ listing, errors, user }) => (
-  <StepCard icon="location_on" title="Location">
+  <StepCard icon="location_on" title={t('common.location')}>
     <LocalitySelect
-      label={<AskLabel>Locality</AskLabel>}
+      label={<AskLabel>{t('common.locality')}</AskLabel>}
       mark="location_on"
       defaultValue={listing?.locality ?? user.locality}
-      emptyLabel="Choose a locality"
+      emptyLabel={t('common.chooseALocality')}
       error={errors.locality}
     />
     <Field
-      label={<AskLabel>Address or landmark (optional)</AskLabel>}
+      label={<AskLabel>{t('listings.addressOrLandmarkOptional')}</AskLabel>}
       name="address"
       mark="location_on"
       maxLength={160}
-      hint="Everyone can see this"
+      hint={t('listings.everyoneCanSeeThis')}
       defaultValue={listing?.address}
       error={errors.address}
     />
@@ -101,9 +102,9 @@ const Location = ({ listing, errors, user }) => (
 
 const PhotosContact = (props) => (
   <PhotosContactStep
-    title="Home Photos"
-    noun="home"
-    phoneHint="Shown only to signed-in people who ask for it"
+    title={t('listings.homePhotos')}
+    noun={t('listings.home')}
+    phoneHint={t('listings.shownOnlyToSignedIn')}
     {...props}
   />
 );
@@ -116,9 +117,9 @@ export const HomeForm = (props) => (
     {...props}
     steps={HOME_STEPS}
     parts={PARTS}
-    title="Post Your Property"
-    about="Find a tenant in Tenali"
+    title={t('listings.postYourProperty')}
+    about={t('listings.findATenantInTenali')}
     art={<HeadPhoto name={type.photo} />}
-    submit="Publish"
+    submit={t('listings.publish')}
   />
 );

@@ -7,6 +7,8 @@ import { Button } from '../../components/Button.jsx';
 import { PageHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { cardClass } from '../../components/surfaces.js';
+import { t } from '../../i18n/t.js';
+import { VehicleArt } from './VehicleArt.jsx';
 
 const ARTWORK = '/images/rentals/hero.webp';
 
@@ -24,8 +26,8 @@ export const RentalHero = () => (
     <div className="flex items-center gap-1 px-4 pt-9">
       <BackButton />
       <div className="shrink-0">
-        <PageHeading>Bike &amp; Car Rentals</PageHeading>
-        <p className="text-small font-medium text-ink-muted">Rent reliable vehicles in Tenali</p>
+        <PageHeading>{t('common.bikeAndCarRentals')}</PageHeading>
+        <p className="text-small font-medium text-ink-muted">{t('listings.rentReliableVehiclesInTenali')}</p>
       </div>
       <img
         src={vehicles}
@@ -33,8 +35,12 @@ export const RentalHero = () => (
         width={280}
         height={126}
         fetchPriority="high"
-        className="ml-auto h-auto max-w-64 min-w-0 flex-1 mix-blend-multiply"
+        className="ml-auto h-auto max-w-64 min-w-0 flex-1 mix-blend-multiply dark:hidden"
       />
+      {/* The picture is drawn on white, which only a light page can take in. */}
+      <span className="ml-auto hidden sm:dark:block">
+        <VehicleArt type="car" />
+      </span>
     </div>
   </header>
 );
@@ -43,18 +49,28 @@ export const RentalHero = () => (
 export const PostVehicle = ({ to }) => (
   <Button to={to} size="sm" className="h-control shrink-0 whitespace-nowrap shadow-card sm:px-6">
     <Icon name="add" size={18} />
-    Post Vehicle
+    {t('listings.postVehicle')}
   </Button>
 );
 
 const CATEGORIES = {
-  bike: { label: 'Bikes', icon: 'two_wheeler' },
-  car: { label: 'Cars', icon: 'directions_car' },
+  bike: {
+    get label() {
+      return t('common.bikes');
+    },
+    icon: 'two_wheeler',
+  },
+  car: {
+    get label() {
+      return t('common.cars');
+    },
+    icon: 'directions_car',
+  },
 };
 
 /** Bikes and Cars, side by side. Pressing the chosen one shows both again. */
 export const Categories = ({ types, current, linkTo }) => (
-  <nav aria-label="Rental categories" className="flex gap-3">
+  <nav aria-label={t('listings.rentalCategories')} className="flex gap-3">
     {types.map((type) => {
       const { label, icon } = CATEGORIES[type];
       const isOn = type === current;
@@ -85,15 +101,15 @@ export const NoVehicles = ({ onRefresh, isRefreshing, onClear }) => (
       loading="lazy"
       className="h-28 w-auto rounded-control"
     />
-    <p className="text-lead font-extrabold text-ink">No vehicles found</p>
-    <p className="text-small text-ink-muted">Try changing filters or check again later.</p>
+    <p className="text-lead font-extrabold text-ink">{t('listings.noVehiclesFound')}</p>
+    <p className="text-small text-ink-muted">{t('listings.tryChangingFiltersOrCheck')}</p>
     <div className="mt-1 flex flex-wrap justify-center gap-2">
       <Button onClick={onRefresh} isBusy={isRefreshing}>
-        Refresh
+        {t('listings.refresh')}
       </Button>
       {onClear && (
         <Button onClick={onClear} variant="quiet">
-          Show everything
+          {t('common.showEverything')}
         </Button>
       )}
     </div>

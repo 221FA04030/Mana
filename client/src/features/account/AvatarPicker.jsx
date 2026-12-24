@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { t } from '../../i18n/t.js';
 
 /** The button that chooses a profile photo: `as` draws it, with everything else it is given. */
 export function AvatarPicker({ as: Trigger = 'button', onChoose, ...button }) {
@@ -10,7 +11,14 @@ export function AvatarPicker({ as: Trigger = 'button', onChoose, ...button }) {
   }
   return (
     <>
-      <input ref={input} type="file" accept="image/*" hidden aria-label="Profile photo" onChange={onChange} />
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        hidden
+        aria-label={t('account.profilePhoto')}
+        onChange={onChange}
+      />
       <Trigger type="button" onClick={() => input.current.click()} {...button} />
     </>
   );

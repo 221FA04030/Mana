@@ -1,5 +1,6 @@
 import { PageHeading } from '../../components/Heading.jsx';
 import { GoogleButton } from './GoogleButton.jsx';
+import { t } from '../../i18n/t.js';
 
 export const AuthHeading = ({ title, children }) => (
   <div className="flex flex-col items-center gap-1 text-center text-leaf-deep">
@@ -10,7 +11,7 @@ export const AuthHeading = ({ title, children }) => (
 
 export const Or = () => (
   <p className="flex items-center gap-4 px-6 text-reading before:h-px before:flex-1 before:bg-leaf-line after:h-px after:flex-1 after:bg-leaf-line">
-    or
+    {t('auth.or')}
   </p>
 );
 

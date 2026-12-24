@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { t, words } from '../i18n/t.js';
 
-const PROBLEMS = {
-  'not-allowed': 'Allow the microphone for this site to search by voice.',
-  'service-not-allowed': "Voice search isn't available here. Type instead.",
-  'audio-capture': 'No microphone was found.',
-  'no-speech': "We didn't hear anything. Try again.",
-};
+const PROBLEMS = words({
+  'not-allowed': 'common.allowTheMicrophoneForThis',
+  'service-not-allowed': 'common.voiceSearchIsntAvailableHere',
+  'audio-capture': 'common.noMicrophoneWasFound',
+  'no-speech': 'common.weDidntHearAnythingTry',
+});
 
 /**
  * One spoken search, heard by the browser's own speech service: `onHeard` gets the words. Browsers without
@@ -28,7 +29,7 @@ export function useVoice(onHeard) {
     listener.lang = 'en-IN';
     listener.onresult = ({ results }) => onHeard(results[0][0].transcript.replace(/[.?!]+$/, ''));
     listener.onerror = ({ error }) => {
-      if (error !== 'aborted') setProblem(PROBLEMS[error] ?? "Voice search didn't work. Type instead.");
+      if (error !== 'aborted') setProblem(PROBLEMS[error] ?? t('common.voiceSearchDidntWorkType'));
     };
     listener.onend = () => setListening(false);
     session.current = listener;

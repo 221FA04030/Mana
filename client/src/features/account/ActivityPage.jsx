@@ -10,6 +10,7 @@ import { usePages } from '../../lib/usePages.js';
 import { KINDS } from '../review/kinds.js';
 import { EventRow, ListingRow, PlaceRow, PostRow, PromotionRow } from './ActivityRow.jsx';
 import { SignedIn } from './SignedIn.jsx';
+import { t } from '../../i18n/t.js';
 
 /** Its heart is filled, and pressing it takes the item off this list. Only what is saved is here. */
 const SavedCard = ({ kind, item }) => <ContentCard kind={kind} item={item} savedIds={[item.id]} />;
@@ -20,91 +21,200 @@ const mine = (kind) => () => [[kind.list, 'mine'], `${kind.api}/mine`];
 /** Each category: its card, its heading, where its items come from, and the one thing to do about it. */
 const TABS = {
   posts: {
-    label: 'Posts',
+    get label() {
+      return t('common.posts');
+    },
     icon: 'article',
-    title: 'Your Posts',
+    get title() {
+      return t('account.yourPosts');
+    },
     list: () => [['posts', 'mine'], '/posts/mine'],
     render: (item) => <PostRow item={item} />,
-    empty: "You haven't posted yet",
-    about: 'Ask a question or share what is happening near you.',
-    action: { to: '/community/new', label: 'Create Post', icon: 'add' },
+    get empty() {
+      return t('account.youHaventPostedYet');
+    },
+    get about() {
+      return t('account.askAQuestionOrShare');
+    },
+    action: {
+      to: '/community/new',
+      get label() {
+        return t('common.createPost');
+      },
+      icon: 'add',
+    },
   },
   listings: {
-    label: 'For Sale',
+    get label() {
+      return t('account.forSale');
+    },
     icon: 'sell',
-    title: 'Items for Sale',
+    get title() {
+      return t('account.itemsForSale');
+    },
     list: () => [['listings', 'mine'], '/listings/mine', { group: 'sale' }],
     render: (item) => <ListingRow item={item} />,
-    empty: "You aren't selling anything yet",
-    about: 'Someone in Tenali may be looking for what you no longer use.',
-    action: { to: '/listings/new?type=product', label: 'Sell an Item', icon: 'add' },
+    get empty() {
+      return t('account.youArentSellingAnythingYet');
+    },
+    get about() {
+      return t('account.someoneInTenaliMayBe');
+    },
+    action: {
+      to: '/listings/new?type=product',
+      get label() {
+        return t('account.sellAnItem');
+      },
+      icon: 'add',
+    },
   },
   rentals: {
-    label: 'Rentals',
+    get label() {
+      return t('common.rentals');
+    },
     icon: 'car_rental',
-    title: 'Your Rentals',
+    get title() {
+      return t('account.yourRentals');
+    },
     list: () => [['listings', 'mine'], '/listings/mine', { group: 'rental' }],
     render: (item) => <ListingRow item={item} />,
-    empty: "You haven't listed a rental yet",
-    about: 'Rent out your bike, car or home to people in town.',
-    action: { to: '/listings/new', label: 'List a Rental', icon: 'add' },
+    get empty() {
+      return t('account.youHaventListedARental');
+    },
+    get about() {
+      return t('account.rentOutYourBikeCar');
+    },
+    action: {
+      to: '/listings/new',
+      get label() {
+        return t('account.listARental');
+      },
+      icon: 'add',
+    },
   },
   /** No `list`: ManaTenali takes no bookings, they are agreed by phone. */
   bookings: {
-    label: 'Bookings',
+    get label() {
+      return t('account.bookings');
+    },
     icon: 'event_available',
-    title: 'Bookings',
-    empty: 'No bookings here',
-    about:
-      'Bikes, cars, homes and hotels are booked by calling the owner, so ManaTenali has no record of them.',
-    action: { to: '/rentals', label: 'Browse Rentals' },
+    get title() {
+      return t('account.bookings');
+    },
+    get empty() {
+      return t('account.noBookingsHere');
+    },
+    get about() {
+      return t('account.bikesCarsHomesAndHotels');
+    },
+    action: {
+      to: '/rentals',
+      get label() {
+        return t('account.browseRentals');
+      },
+    },
   },
   places: {
-    label: 'Businesses',
+    get label() {
+      return t('common.businesses');
+    },
     icon: 'storefront',
-    title: 'Your Businesses',
+    get title() {
+      return t('account.yourBusinesses');
+    },
     list: mine(KINDS.place),
     render: (item) => <PlaceRow item={item} />,
-    empty: "You haven't added a business yet",
-    about: 'Add your shop, restaurant or service so people can find it.',
-    action: { to: '/places/new', label: 'Add Business', icon: 'add' },
+    get empty() {
+      return t('account.youHaventAddedABusiness');
+    },
+    get about() {
+      return t('account.addYourShopRestaurantOr');
+    },
+    action: {
+      to: '/places/new',
+      get label() {
+        return t('account.addBusiness');
+      },
+      icon: 'add',
+    },
   },
   promotions: {
-    label: 'Offers',
+    get label() {
+      return t('common.offers');
+    },
     icon: 'campaign',
-    title: 'Your Offers',
+    get title() {
+      return t('account.yourOffers');
+    },
     list: mine(KINDS.promotion),
     render: (item) => <PromotionRow item={item} />,
-    empty: "You haven't promoted anything yet",
-    about: 'Tell the town about a discount or something new.',
-    action: { to: '/promotions/new', label: 'Create Offer', icon: 'add' },
+    get empty() {
+      return t('account.youHaventPromotedAnythingYet');
+    },
+    get about() {
+      return t('account.tellTheTownAboutA');
+    },
+    action: {
+      to: '/promotions/new',
+      get label() {
+        return t('account.createOffer');
+      },
+      icon: 'add',
+    },
   },
   events: {
-    label: 'Events',
+    get label() {
+      return t('common.events');
+    },
     icon: 'celebration',
-    title: 'Your Events',
+    get title() {
+      return t('account.yourEvents');
+    },
     list: mine(KINDS.event),
     render: (item) => <EventRow item={item} />,
-    empty: "You haven't added an event yet",
-    about: 'Invite people to a festival, class or get-together.',
-    action: { to: '/events/new', label: 'Add Event', icon: 'add' },
+    get empty() {
+      return t('account.youHaventAddedAnEvent');
+    },
+    get about() {
+      return t('common.invitePeopleToAFestival');
+    },
+    action: {
+      to: '/events/new',
+      get label() {
+        return t('common.addEvent');
+      },
+      icon: 'add',
+    },
   },
   saved: {
-    label: 'Saved',
+    get label() {
+      return t('common.saved');
+    },
     icon: 'bookmark',
-    title: 'Saved Items',
+    get title() {
+      return t('account.savedItems');
+    },
     list: () => [['saved'], '/saved'],
     className: COMPACT_GRID,
     isWide: ({ kind, card }) => isWideCard(kind, card),
     render: ({ kind, card }) => <SavedCard kind={kind} item={card} />,
-    empty: 'Nothing saved yet',
-    about: 'Save things you like and find them here later.',
-    action: { to: '/explore', label: 'Explore Tenali' },
+    get empty() {
+      return t('account.nothingSavedYet');
+    },
+    get about() {
+      return t('account.saveThingsYouLikeAnd');
+    },
+    action: {
+      to: '/explore',
+      get label() {
+        return t('common.exploreTenali');
+      },
+    },
   },
 };
 
 const categoryClass = (isOn) =>
-  `flex h-20 w-20 flex-col items-center justify-center gap-1.5 rounded-card border text-small font-bold shadow-card transition-colors ${isOn ? 'border-brand-green bg-brand-green text-surface' : 'border-border bg-surface text-ink hover:border-border-strong'}`;
+  `flex h-20 w-20 flex-col items-center justify-center gap-1.5 rounded-card border text-small font-bold shadow-card transition-colors ${isOn ? 'border-brand-green bg-brand-green text-on-color' : 'border-border bg-surface text-ink hover:border-border-strong'}`;
 
 /** Every category in one sideways row, with the chosen one in sight. */
 function Categories({ current }) {
@@ -114,7 +224,7 @@ function Categories({ current }) {
     row.current.scrollLeft = chosen.offsetLeft - (row.current.clientWidth - chosen.offsetWidth) / 2;
   }, [current]);
   return (
-    <nav aria-label="Your activity">
+    <nav aria-label={t('navigation.yourActivity')}>
       <ul
         ref={row}
         className="no-scrollbar relative -mx-4 flex gap-2.5 overflow-x-auto overscroll-x-contain px-4 pt-0.5 pb-2"
@@ -175,7 +285,7 @@ function Items({ tab }) {
         pages={pages}
         className={tab.className ?? ROWS}
         isWide={tab.isWide}
-        errorTitle="This didn't load"
+        errorTitle={t('account.thisDidntLoad')}
         empty={<Empty tab={tab} />}
       >
         {tab.render}
@@ -190,11 +300,7 @@ export function ActivityPage() {
   const current = Object.hasOwn(TABS, asked) ? asked : 'listings';
   const tab = TABS[current];
   return (
-    <SignedIn
-      title="My Activity"
-      icon="receipt_long"
-      reason="Sign in to see your posts, listings, rentals and saved items."
-    >
+    <SignedIn title={t('navigation.myActivity')} icon="receipt_long" reason={t('account.signInToSeeYour2')}>
       {() => (
         <>
           <Categories current={current} />

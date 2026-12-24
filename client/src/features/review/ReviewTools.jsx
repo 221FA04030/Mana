@@ -10,14 +10,14 @@ import { trackPath } from '../submissions/submission.js';
 import { useDelete } from '../submissions/useDelete.js';
 import { STATUS } from './kinds.js';
 import { useDecision } from './useReviewed.js';
+import { t, words } from '../../i18n/t.js';
 
-const resubmit = 'Edit it to send it for another check.';
-const NOTES = {
-  pending: 'We check everything new or changed before others can see it.',
-  approved: 'Everyone can see it. If you edit it, it is checked again before it reappears.',
-  rejected: resubmit,
-  hidden: resubmit,
-};
+const NOTES = words({
+  pending: 'review.weCheckEverythingNewOr',
+  approved: 'review.everyoneCanSeeItIf',
+  rejected: 'common.editItToSendIt',
+  hidden: 'common.editItToSendIt',
+});
 
 export function OwnerTools({ item, kind, warning }) {
   const navigate = useNavigate();
@@ -25,17 +25,17 @@ export function OwnerTools({ item, kind, warning }) {
   const remove = useDelete(kind.key, item.id);
   const leave = () => navigate(`/activity?tab=${kind.list}`, { replace: true });
   return (
-    <section aria-label={`Your ${kind.noun}`} className={toolsClass}>
+    <section aria-label={t('review.yourNoun', { noun: kind.noun })} className={toolsClass}>
       <p className="text-body font-bold">{STATUS[status]}</p>
-      {note && <p className="text-body break-words">Reason: {note}</p>}
+      {note && <p className="text-body break-words">{t('review.reasonNote', { note })}</p>}
       <p className="text-small text-ink-muted">{(status === 'approved' && warning) || NOTES[status]}</p>
       <div className="flex flex-wrap items-center gap-2">
         <Button to={trackPath(kind.key, item.id)} variant="soft">
-          Track status
+          {t('common.trackStatus')}
         </Button>
         <EditButton to={`${kind.page}/${item.id}/edit`} />
         <DeleteButton
-          what={`this ${kind.noun}`}
+          what={t('common.thisNoun', { noun: kind.noun })}
           isBusy={remove.isPending}
           onConfirm={() => remove.mutate(undefined, { onSuccess: leave })}
         />
@@ -51,13 +51,13 @@ function AdminTools({ item, kind }) {
   const { status } = item.review;
   const refusal =
     status === 'approved'
-      ? { decision: 'hidden', label: 'Hide it' }
-      : { decision: 'rejected', label: 'Send back' };
+      ? { decision: 'hidden', label: t('common.hideIt') }
+      : { decision: 'rejected', label: t('common.sendBack') };
   const review = useDecision(kind, item);
 
   return (
-    <section aria-label="Review" className={toolsClass}>
-      <p className="text-body font-bold">Admin: {STATUS[status]}</p>
+    <section aria-label={t('common.review')} className={toolsClass}>
+      <p className="text-body font-bold">{t('review.adminStatus', { status: STATUS[status] })}</p>
       {isRefusing ? (
         <ReasonForm
           label={refusal.label}
@@ -69,7 +69,7 @@ function AdminTools({ item, kind }) {
         <div className="flex flex-wrap gap-2">
           {status !== 'approved' && (
             <Button disabled={review.isPending} onClick={() => review.mutate({ decision: 'approved' })}>
-              Approve
+              {t('common.approve')}
             </Button>
           )}
           {(status === 'approved' || status === 'pending') && (

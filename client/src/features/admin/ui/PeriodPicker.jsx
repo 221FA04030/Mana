@@ -2,21 +2,22 @@ import { useState } from 'react';
 import { Button } from '../../../components/Button.jsx';
 import { Field, Select } from '../../../components/Field.jsx';
 import { todayInTenali } from '../../../lib/tenaliTime.js';
+import { t, words } from '../../../i18n/t.js';
 
-export const RANGES = {
-  today: 'Today',
-  '7d': 'Last 7 days',
-  '30d': 'Last 30 days',
-  '90d': 'Last 90 days',
-  custom: 'Choose days',
-};
-const VERSUS = {
-  today: 'vs yesterday',
-  '7d': 'vs 7 days before',
-  '30d': 'vs 30 days before',
-  '90d': 'vs 90 days before',
-  custom: 'vs the same time before',
-};
+export const RANGES = words({
+  today: 'common.today',
+  '7d': 'admin.last7Days',
+  '30d': 'admin.last30Days',
+  '90d': 'admin.last90Days',
+  custom: 'admin.chooseDays',
+});
+const VERSUS = words({
+  today: 'admin.vsYesterday',
+  '7d': 'admin.vs7DaysBefore',
+  '30d': 'admin.vs30DaysBefore',
+  '90d': 'admin.vs90DaysBefore',
+  custom: 'admin.vsTheSameTimeBefore',
+});
 export const PERIOD = ['range', 'from', 'to'];
 export const versusOf = ({ range = '30d' }) => VERSUS[range];
 
@@ -34,7 +35,7 @@ export function PeriodPicker({ values, onChange }) {
     <div className="flex flex-wrap items-end gap-2">
       <span className="w-40">
         <Select
-          label="Show"
+          label={t('common.show')}
           options={RANGES}
           value={isCustom ? 'custom' : range}
           onChange={({ target }) => {
@@ -49,10 +50,16 @@ export function PeriodPicker({ values, onChange }) {
           onSubmit={onSubmit}
           className="flex flex-wrap items-end gap-2"
         >
-          <Field label="From" name="from" type="date" max={todayInTenali()} defaultValue={values.from} />
-          <Field label="To" name="to" type="date" max={todayInTenali()} defaultValue={values.to} />
+          <Field
+            label={t('common.from2')}
+            name="from"
+            type="date"
+            max={todayInTenali()}
+            defaultValue={values.from}
+          />
+          <Field label={t('admin.to')} name="to" type="date" max={todayInTenali()} defaultValue={values.to} />
           <Button type="submit" variant="soft" size="lg">
-            Show
+            {t('common.show')}
           </Button>
         </form>
       )}

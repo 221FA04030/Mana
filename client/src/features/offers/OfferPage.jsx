@@ -18,12 +18,14 @@ import { KINDS } from '../review/kinds.js';
 import { ReviewTools } from '../review/ReviewTools.jsx';
 import { useReviewed } from '../review/useReviewed.js';
 import { targetPath } from './targets.js';
+import { t } from '../../i18n/t.js';
 
 /** Approved is not enough to be on show: the place or event must be too, and the first day must come. */
 function whyNotShown({ target, targetName, startsAt, endsAt }) {
-  if (new Date(endsAt) <= new Date()) return 'It has ended, so it is no longer shown.';
-  if (target && !targetName) return 'It is not shown now, because the place or event it is for is not live.';
-  if (new Date(startsAt) > new Date()) return `Approved. It will show from ${formatDay(startsAt)}.`;
+  if (new Date(endsAt) <= new Date()) return t('offers.itHasEndedSoIt');
+  if (target && !targetName) return t('offers.itIsNotShownNow');
+  if (new Date(startsAt) > new Date())
+    return t('offers.approvedItWillShowFrom', { startsAt: formatDay(startsAt) });
   return null;
 }
 
@@ -34,14 +36,20 @@ function Offer({ offer }) {
   const module = moduleOf(offer.module);
   const lines = offer.link || offer.phone || offer.address || offer.locality;
   const open = offer.targetName
-    ? { to: targetPath(offer), label: `See ${offer.targetName}` }
-    : !offer.target && !lines && module && { to: module.path, label: `See ${module.label}` };
+    ? { to: targetPath(offer), label: t('offers.seeTargetname', { targetName: offer.targetName }) }
+    : !offer.target &&
+      !lines &&
+      module && { to: module.path, label: t('offers.seeLabel', { label: module.label }) };
   const facts = [
-    { icon: 'storefront', label: 'From', value: offer.businessName ?? offer.targetName },
-    { icon: 'confirmation_number', label: 'Code', value: offer.code },
-    { icon: 'call', label: 'Phone', value: offer.phone && formatPhone(offer.phone) },
-    { icon: 'today', label: isAd ? 'First day' : 'Valid from', value: formatDay(offer.startsAt) },
-    { icon: 'event', label: 'Last day', value: formatDay(offer.endsAt) },
+    { icon: 'storefront', label: t('common.from2'), value: offer.businessName ?? offer.targetName },
+    { icon: 'confirmation_number', label: t('offers.code'), value: offer.code },
+    { icon: 'call', label: t('common.phone'), value: offer.phone && formatPhone(offer.phone) },
+    {
+      icon: 'today',
+      label: isAd ? t('common.firstDay') : t('offers.validFrom'),
+      value: formatDay(offer.startsAt),
+    },
+    { icon: 'event', label: t('common.lastDay'), value: formatDay(offer.endsAt) },
   ];
   return (
     <article className="flex flex-col gap-4">
@@ -57,7 +65,7 @@ function Offer({ offer }) {
       <ReviewTools item={offer} kind={KINDS.promotion} warning={whyNotShown(offer)} />
       {offer.placement === 'banner' && offer.review && (
         <div>
-          <p className="mb-1.5 text-body font-bold">How its card looks</p>
+          <p className="mb-1.5 text-body font-bold">{t('offers.howItsCardLooks')}</p>
           <div inert className="overflow-hidden">
             <BannerCard banner={offer} />
           </div>
@@ -66,20 +74,20 @@ function Offer({ offer }) {
       <div>
         <span className="flex flex-wrap gap-1.5">
           <Badge tone="green" caps>
-            {isAd ? 'Ad' : 'Offer'}
+            {isAd ? t('common.ad') : t('common.offer')}
           </Badge>
-          {offer.sponsored && <Badge caps>Sponsored</Badge>}
+          {offer.sponsored && <Badge caps>{t('common.sponsored')}</Badge>}
         </span>
         <p className="mt-2 text-title leading-snug font-extrabold break-words">{offer.subtitle}</p>
         <OfferPrice item={offer} />
       </div>
       <MapCard where={[offer.address, offer.locality]} />
       {offer.description && (
-        <Part title={isAd ? 'About' : 'About this offer'}>
+        <Part title={isAd ? t('common.about') : t('offers.aboutThisOffer')}>
           <Description>{offer.description}</Description>
         </Part>
       )}
-      <Part title="Details">
+      <Part title={t('common.details')}>
         <FactGrid facts={facts} />
       </Part>
       {offer.link && !hasEnded && (
@@ -91,9 +99,11 @@ function Offer({ offer }) {
             size="lg"
             className="w-full"
           >
-            {offer.ctaText ?? 'Learn more'}
+            {offer.ctaText ?? t('offers.learnMore')}
           </Button>
-          <p className="mt-1 text-center text-small text-ink-muted">Opens {new URL(offer.link).hostname}</p>
+          <p className="mt-1 text-center text-small text-ink-muted">
+            {t('common.opensHostname', { hostname: new URL(offer.link).hostname })}
+          </p>
         </div>
       )}
       {!hasEnded && (offer.phone || offer.address) && (
@@ -121,19 +131,19 @@ function Offer({ offer }) {
 export function OfferPage() {
   const { id } = useParams();
   const offer = useReviewed(KINDS.promotion, id);
-  usePageTitle(offer.data?.title ?? 'Offer');
+  usePageTitle(offer.data?.title ?? t('common.offer'));
   return (
     <Page width="reading">
       <LeafyTop />
       <PageTop
-        title={offer.isPending ? '' : (offer.data?.title ?? 'Offer')}
+        title={offer.isPending ? '' : (offer.data?.title ?? t('common.offer'))}
         actions={offer.data && <ItemActions item={offer.data} path={`/offers/${id}`} />}
       />
       <DetailState
         query={offer}
         icon="campaign"
-        missing="This offer is no longer here"
-        back={{ to: '/promotions', label: 'See Events & Promotions' }}
+        missing={t('offers.thisOfferIsNoLonger')}
+        back={{ to: '/promotions', label: t('offers.seeEventsAndPromotions') }}
       >
         {(data) => <Offer key={data.id} offer={data} />}
       </DetailState>

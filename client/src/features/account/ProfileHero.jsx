@@ -7,6 +7,9 @@ import { useAuthOptions } from '../auth/useAuth.js';
 import { HomePicture } from '../home/components/HomePicture.jsx';
 import { AvatarPicker } from './AvatarPicker.jsx';
 import { useActivityCounts, useAvatarChange } from './useProfile.js';
+import { t } from '../../i18n/t.js';
+import { inLanguage } from '../../lib/locale.js';
+import { localityName } from '../../config/localities.js';
 
 /** The clock tower on the right, fading into green under the words, with leaves over the corner. */
 const Scenery = () => (
@@ -36,7 +39,7 @@ function Avatar({ user, change }) {
       {canUpload && (
         <AvatarPicker
           onChoose={change.mutate}
-          aria-label={change.isPending ? 'Saving your photo' : 'Change photo'}
+          aria-label={change.isPending ? t('account.savingYourPhoto') : t('account.changePhoto')}
           disabled={change.isPending}
           className="absolute -right-1.5 -bottom-1 inline-flex h-8 w-8 items-center justify-center rounded-full bg-surface text-brand-green shadow-card before:absolute before:-inset-1.5 hover:bg-tile-green"
         >
@@ -48,19 +51,43 @@ function Avatar({ user, change }) {
 }
 
 const COUNTS = [
-  { key: 'posts', label: 'Posts', icon: 'article' },
-  { key: 'likes', label: 'Likes', icon: 'favorite' },
-  { key: 'saved', label: 'Saved', icon: 'bookmark' },
-  { key: 'comments', label: 'Comments', icon: 'comment' },
+  {
+    key: 'posts',
+    get label() {
+      return t('common.posts');
+    },
+    icon: 'article',
+  },
+  {
+    key: 'likes',
+    get label() {
+      return t('common.likes2');
+    },
+    icon: 'favorite',
+  },
+  {
+    key: 'saved',
+    get label() {
+      return t('common.saved');
+    },
+    icon: 'bookmark',
+  },
+  {
+    key: 'comments',
+    get label() {
+      return t('common.comments2');
+    },
+    icon: 'comment',
+  },
 ];
-const compact = new Intl.NumberFormat('en-IN', { notation: 'compact', maximumFractionDigits: 1 });
+const compact = inLanguage(Intl.NumberFormat, 'en-IN', { notation: 'compact', maximumFractionDigits: 1 });
 
 /** What the person has done. Until the numbers are known there is a dash, never a made-up zero. */
 function Counts() {
   const { data } = useActivityCounts();
   return (
     <dl
-      aria-label="Your activity in numbers"
+      aria-label={t('account.yourActivityInNumbers')}
       className="relative grid grid-cols-4 divide-x divide-border rounded-panel bg-surface py-3"
     >
       {COUNTS.map(({ key, label, icon }) => (
@@ -68,7 +95,7 @@ function Counts() {
           <dt className="text-caption text-ink-muted xs:text-small">{label}</dt>
           <dd className="flex items-center gap-1.5 text-title leading-tight font-extrabold tabular-nums">
             <Icon name={icon} size={20} className="text-brand-green" />
-            {data ? compact.format(data[key]) : '–'}
+            {data ? compact(data[key]) : '–'}
           </dd>
         </div>
       ))}
@@ -81,15 +108,15 @@ export function ProfileHero({ user }) {
   return (
     <>
       <section
-        aria-label="About you"
+        aria-label={t('account.aboutYou')}
         className="relative overflow-hidden rounded-t-card rounded-b-panel bg-surface shadow-card"
       >
         {/* It goes on under the numbers, to show behind their round corners. */}
-        <div className="relative -mb-6 flex min-h-46 flex-col overflow-hidden bg-brand-green-deep p-3 pb-10 text-surface md:min-h-58 md:p-5 md:pb-11">
+        <div className="relative -mb-6 flex min-h-46 flex-col overflow-hidden bg-brand-green-deep p-3 pb-10 text-on-color md:min-h-58 md:p-5 md:pb-11">
           <Scenery />
           <Button to="/profile/edit" variant="onPhoto" className="relative self-end">
             <Icon name="edit" size={18} />
-            Edit Profile
+            {t('account.editProfile')}
           </Button>
           <div className="relative mt-auto flex items-center gap-4 pl-1 md:gap-5">
             <Avatar user={user} change={change} />
@@ -100,7 +127,9 @@ export function ProfileHero({ user }) {
               <p className="text-small break-words md:text-reading">{user.email}</p>
               <p className="flex items-center gap-1 text-small md:text-reading">
                 <Icon name="location_on" size={16} className="text-lime-banner" />
-                {user.locality ? `${user.locality}, Tenali` : 'Tenali, Andhra Pradesh'}
+                {user.locality
+                  ? t('localities.placeInTenali', { place: localityName(user.locality) })
+                  : t('common.tenaliAndhraPradesh')}
               </p>
             </div>
           </div>

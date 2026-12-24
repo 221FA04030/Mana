@@ -10,24 +10,8 @@ import { apiSend } from '../../../lib/api.js';
 import { useMe } from '../../auth/useAuth.js';
 import { AdminHead, ConfirmDialog, Loaded, Panel } from '../ui/parts.jsx';
 import { useAdmin, useAdminAction } from '../useAdmin.jsx';
-import { formatNumber } from '../words.js';
-
-const ACTION_NAMES = {
-  view: 'View',
-  create: 'Add',
-  update: 'Edit',
-  edit: 'Edit',
-  delete: 'Delete',
-  approve: 'Approve and hide',
-  moderate: 'Hide and bring back',
-  verify: 'Verify',
-  suspend: 'Suspend',
-  investigate: 'Investigate',
-  resolve: 'Resolve',
-  send: 'Send',
-  export: 'Download',
-  assign: 'Give to people',
-};
+import { ACTION_NAMES, formatNumber } from '../words.js';
+import { counted, fromServer, t } from '../../../i18n/t.js';
 
 /** What the API will accept: not one's own role, not Super Admin, and nothing beyond one's own access. */
 const mayChange = (user, role) =>
@@ -41,45 +25,42 @@ export function RolesPage() {
   const query = useAdmin('/roles');
   return (
     <>
-      <AdminHead
-        title="Roles & Permissions"
-        about="What each role may do. Everyone else is an ordinary user."
-      >
-        {can(user, 'roles.create') && <Button to="/admin/roles/new">New role</Button>}
+      <AdminHead title={t('admin.rolesAndPermissions')} about={t('admin.whatEachRoleMayDo')}>
+        {can(user, 'roles.create') && <Button to="/admin/roles/new">{t('admin.newRole')}</Button>}
       </AdminHead>
-      <Loaded query={query} title="The roles">
+      <Loaded query={query} title={t('admin.theRoles')}>
         {({ roles, groups }) => {
           const total = Object.values(groups).reduce((sum, { actions }) => sum + actions.length, 0);
           return (
             <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {roles.map((role) => (
                 <li key={role.key} className="min-w-0">
-                  <Panel title={role.name} className="h-full">
-                    <p className="text-body text-ink-muted">{role.description}</p>
+                  <Panel title={fromServer(role.name)} className="h-full">
+                    <p className="text-body text-ink-muted">{fromServer(role.description)}</p>
                     <p className="flex flex-wrap gap-2">
-                      <Badge>{role.isBuiltIn ? 'Built in' : 'Custom'}</Badge>
+                      <Badge>{role.isBuiltIn ? t('admin.builtIn') : t('admin.custom')}</Badge>
                       <Badge tone="green">
-                        {role.permissions.length} of {total} permissions
+                        {t('admin.countOfTotalPermissions', { count: role.permissions.length, total })}
                       </Badge>
                       <Badge tone="blue">
-                        {formatNumber(role.userCount)} {role.userCount === 1 ? 'person' : 'people'}
+                        {counted(role.userCount, 'person', 'people', formatNumber(role.userCount))}
                       </Badge>
                     </p>
                     <span className="mt-auto flex flex-wrap gap-2">
                       <Button
                         to={`/admin/roles/${role.key}`}
                         variant="quiet"
-                        aria-label={`Open ${role.name}`}
+                        aria-label={t('admin.openName', { name: fromServer(role.name) })}
                       >
-                        {mayChange(user, role) ? 'Edit' : 'View'}
+                        {mayChange(user, role) ? t('admin.edit') : t('common.view')}
                       </Button>
                       {can(user, 'users.view') && (
                         <Button
                           to={`/admin/users?role=${role.key}`}
                           variant="text"
-                          aria-label={`People with ${role.name}`}
+                          aria-label={t('admin.peopleWithName', { name: fromServer(role.name) })}
                         >
-                          Who has it
+                          {t('admin.whoHasIt')}
                         </Button>
                       )}
                     </span>
@@ -105,7 +86,7 @@ function RoleForm({ role, groups }) {
   );
   const remove = useAdminAction(
     () => apiSend('DELETE', `/admin/roles/${role.key}`),
-    'Role deleted successfully!',
+    t('admin.roleDeletedSuccessfully'),
   );
   const errors = save.error?.fields ?? {};
   const leave = () => navigate('/admin/roles');
@@ -132,31 +113,29 @@ function RoleForm({ role, groups }) {
   return (
     <>
       <AdminHead
-        title={role?.name ?? 'New role'}
-        about={role ? undefined : 'Choose a name and what it may do.'}
+        title={role?.name ?? t('admin.newRole')}
+        about={role ? undefined : t('admin.chooseANameAndWhat')}
       />
       {isLocked && (
         <Notice>
-          {role.key === 'super_admin'
-            ? 'A Super Admin may do everything. This role cannot be changed.'
-            : 'You can look at this role but not change it.'}
+          {role.key === 'super_admin' ? t('admin.aSuperAdminMayDo') : t('admin.youCanLookAtThis')}
         </Notice>
       )}
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
         {!isLocked && (
-          <Panel title="About this role">
+          <Panel title={t('admin.aboutThisRole')}>
             <div className="flex max-w-form flex-col gap-3">
               <Field
-                label="Name"
+                label={t('common.name')}
                 name="name"
                 maxLength={40}
                 disabled={role?.isBuiltIn}
-                hint={role?.isBuiltIn ? 'Built-in roles keep their name.' : undefined}
+                hint={role?.isBuiltIn ? t('admin.builtInRolesKeepTheir') : undefined}
                 defaultValue={role?.name}
                 error={errors.name}
               />
               <TextArea
-                label="Description (optional)"
+                label={t('common.descriptionOptional')}
                 name="description"
                 rows={3}
                 maxLength={200}
@@ -166,11 +145,11 @@ function RoleForm({ role, groups }) {
             </div>
           </Panel>
         )}
-        <Panel title="Permissions" about={`${chosen.size} chosen`}>
+        <Panel title={t('admin.permissions')} about={t('admin.sizeChosen', { size: chosen.size })}>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {Object.entries(groups).map(([group, { label, actions }]) => (
               <fieldset key={group} className="min-w-0 rounded-control border border-border px-3 pb-2">
-                <legend className="px-1 text-body font-bold">{label}</legend>
+                <legend className="px-1 text-body font-bold">{fromServer(label)}</legend>
                 {actions.map((action) => {
                   const name = `${group}.${action}`;
                   return (
@@ -178,7 +157,7 @@ function RoleForm({ role, groups }) {
                       <input
                         type="checkbox"
                         className="h-5 w-5 shrink-0 accent-brand-green"
-                        aria-label={`${label}: ${ACTION_NAMES[action] ?? action}`}
+                        aria-label={`${fromServer(label)}: ${ACTION_NAMES[action] ?? action}`}
                         checked={chosen.has(name)}
                         disabled={isLocked || !can(user, name)}
                         onChange={() => toggle(group, action)}
@@ -196,14 +175,14 @@ function RoleForm({ role, groups }) {
         {!isLocked && (
           <div className="flex flex-wrap gap-2">
             <Button type="submit" size="lg" isBusy={save.isPending}>
-              {role ? 'Save role' : 'Create role'}
+              {role ? t('admin.saveRole') : t('admin.createRole')}
             </Button>
             <Button variant="quiet" size="lg" onClick={leave}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             {role && !role.isBuiltIn && can(user, 'roles.delete') && (
               <Button variant="danger" size="lg" className="ml-auto" onClick={() => setDeleting(true)}>
-                Delete role
+                {t('admin.deleteRole')}
               </Button>
             )}
           </div>
@@ -211,14 +190,14 @@ function RoleForm({ role, groups }) {
       </form>
       {isDeleting && (
         <ConfirmDialog
-          title={`Delete ${role.name}?`}
-          confirm="Delete role"
+          title={t('admin.deleteName', { name: fromServer(role.name) })}
+          confirm={t('admin.deleteRole')}
           isDanger
           action={remove}
           onClose={() => setDeleting(false)}
           onConfirm={() => remove.mutate(undefined, { onSuccess: leave })}
         >
-          <p>This works only when nobody has the role any more.</p>
+          <p>{t('admin.thisWorksOnlyWhenNobody')}</p>
         </ConfirmDialog>
       )}
     </>
@@ -230,11 +209,11 @@ export function RolePage() {
   const { key } = useParams();
   const query = useAdmin('/roles');
   return (
-    <Loaded query={query} title="This role">
+    <Loaded query={query} title={t('admin.thisRole')}>
       {({ roles, groups }) => {
         const role = roles.find((one) => one.key === key);
         if (key && !role)
-          return <StateCard isPage icon="shield_person" title="This role is no longer here" />;
+          return <StateCard isPage icon="shield_person" title={t('admin.thisRoleIsNoLonger')} />;
         return <RoleForm key={key ?? 'new'} role={role} groups={groups} />;
       }}
     </Loaded>

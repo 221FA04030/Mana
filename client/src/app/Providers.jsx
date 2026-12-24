@@ -1,7 +1,8 @@
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState } from 'react';
+import { Fragment, useState, useSyncExternalStore } from 'react';
 import { noticeSignOut } from '../features/auth/useAuth.js';
 import { Toaster } from '../components/Toaster.jsx';
+import { getLanguage, subscribe } from '../i18n/t.js';
 import { showDone, showError } from '../lib/toast.js';
 import { LocalityProvider } from './LocalityContext.jsx';
 
@@ -23,9 +24,13 @@ export function Providers({ children }) {
     });
     return client;
   });
+  // Words are read while drawing, so a new language draws every page again. What was loaded stays.
+  const language = useSyncExternalStore(subscribe, getLanguage);
   return (
     <QueryClientProvider client={client}>
-      <LocalityProvider>{children}</LocalityProvider>
+      <LocalityProvider>
+        <Fragment key={language}>{children}</Fragment>
+      </LocalityProvider>
       <Toaster />
     </QueryClientProvider>
   );

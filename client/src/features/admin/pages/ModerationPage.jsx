@@ -9,23 +9,24 @@ import { mayOpen, SECTIONS } from '../nav.js';
 import { DataTable } from '../ui/DataTable.jsx';
 import { AdminHead, ConfirmDialog, FilterBar, Loaded, Pager, Panel } from '../ui/parts.jsx';
 import { useAdmin, useAdminAction, useListQuery } from '../useAdmin.jsx';
+import { t } from '../../../i18n/t.js';
 
 function DeleteComment({ comment, onClose }) {
   const remove = useAdminAction(
     () => apiSend('DELETE', `/admin/comments/${comment.post.id}/${comment.id}`),
-    'Comment deleted successfully!',
+    t('common.commentDeletedSuccessfully'),
   );
   return (
     <ConfirmDialog
-      title="Delete this comment for good?"
-      confirm="Delete"
+      title={t('admin.deleteThisCommentForGood')}
+      confirm={t('common.delete')}
       isDanger
       action={remove}
       onClose={onClose}
       onConfirm={() => remove.mutate(undefined, { onSuccess: onClose })}
     >
       <p className="break-words text-ink">“{comment.text}”</p>
-      <p>By {comment.author.name}. This cannot be undone.</p>
+      <p>{t('admin.byNameThisCannotBe', { name: comment.author.name })}</p>
     </ConfirmDialog>
   );
 }
@@ -38,12 +39,12 @@ export function ModerationPage() {
   const [deleting, setDeleting] = useState(null);
   const columns = [
     {
-      label: 'Comment',
+      label: t('admin.comment'),
       isMain: true,
       cell: (row) => <span className="font-semibold break-words">{row.text}</span>,
     },
     {
-      label: 'By',
+      label: t('admin.by'),
       cell: (row) =>
         can(user, 'users.view') ? (
           <TextLink to={`/admin/users/${row.author.id}`}>{row.author.name}</TextLink>
@@ -52,42 +53,42 @@ export function ModerationPage() {
         ),
     },
     {
-      label: 'On the post',
+      label: t('admin.onThePost'),
       cell: (row) => (
         <TextLink to={`/admin/community/${row.post.id}`}>
           <span className="line-clamp-2">{row.post.text}</span>
         </TextLink>
       ),
     },
-    { label: 'Written', cell: (row) => timeAgo(row.createdAt) },
+    { label: t('admin.written'), cell: (row) => timeAgo(row.createdAt) },
   ];
   return (
     <>
-      <AdminHead title="Content Moderation" about="Comments, and everything reported or hidden" />
-      <Panel title="Reported and hidden content">
+      <AdminHead title={t('admin.contentModeration')} about={t('admin.moderationAbout')} />
+      <Panel title={t('admin.reportedAndHidden')}>
         <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
           {SECTIONS.filter((section) => mayOpen(user, section)).map(({ key, label, to }) => (
             <li key={key} className="flex min-h-10 items-center justify-between gap-3 text-body">
               <span className="font-semibold">{label}</span>
               <span className="flex gap-3">
-                <TextLink to={`${to}?status=reported`} aria-label={`${label}, reported`}>
-                  Reported
+                <TextLink to={`${to}?status=reported`} aria-label={t('admin.labelReported', { label })}>
+                  {t('admin.reported')}
                 </TextLink>
-                <TextLink to={`${to}?status=hidden`} aria-label={`${label}, hidden`}>
-                  Hidden
+                <TextLink to={`${to}?status=hidden`} aria-label={t('admin.labelHidden', { label })}>
+                  {t('common.hidden')}
                 </TextLink>
               </span>
             </li>
           ))}
         </ul>
       </Panel>
-      <FilterBar values={values} onChange={set} searchLabel="Search comments" />
-      <Loaded query={query} title="The comments">
+      <FilterBar values={values} onChange={set} searchLabel={t('admin.searchComments')} />
+      <Loaded query={query} title={t('admin.theComments')}>
         {(data, { meta }) => (
           <>
             {data.length ? (
               <DataTable
-                label="Comments"
+                label={t('common.comments2')}
                 columns={columns}
                 rows={data}
                 actions={
@@ -96,17 +97,17 @@ export function ModerationPage() {
                         <Button
                           size="sm"
                           variant="quiet"
-                          aria-label={`Delete the comment by ${row.author.name}`}
+                          aria-label={t('admin.deleteTheCommentByName', { name: row.author.name })}
                           onClick={() => setDeleting(row)}
                         >
-                          Delete
+                          {t('common.delete')}
                         </Button>
                       )
                     : undefined
                 }
               />
             ) : (
-              <StateCard icon="comment" title="No comments match this" />
+              <StateCard icon="comment" title={t('admin.noCommentsMatchThis')} />
             )}
             <Pager meta={meta} onPage={(page) => set({ page })} />
           </>

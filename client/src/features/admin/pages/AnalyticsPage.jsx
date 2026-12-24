@@ -10,34 +10,40 @@ import { AdminHead, Loaded, Panel } from '../ui/parts.jsx';
 import { PERIOD, PeriodPicker } from '../ui/PeriodPicker.jsx';
 import { useAdmin, useListQuery } from '../useAdmin.jsx';
 import { Since } from './OverviewPage.jsx';
+import { say, t } from '../../../i18n/t.js';
 
 /** [title, what it shows, [name, the API's series]...] */
 const CHARTS = [
-  ['Registrations', 'Accounts created each day', ['New users', 'registrations']],
-  ['Daily active users', 'Different people who used the site each day', ['Active users', 'active']],
-  ['Sign-ins', 'Successful sign-ins each day', ['Sign-ins', 'logins']],
+  ['admin.registrations', 'admin.accountsCreatedEachDay', ['admin.newUsers', 'registrations']],
+  ['admin.dailyActiveUsers', 'admin.differentPeopleWhoUsedThe', ['admin.activeUsers', 'active']],
+  ['admin.signIns', 'admin.successfulSignInsEachDay', ['admin.signIns', 'logins']],
   [
-    'Views and searches',
-    'Items opened and searches made; never who, or the words',
-    ['Views', 'views'],
-    ['Searches', 'searches'],
+    'admin.viewsAndSearches',
+    'admin.itemsOpenedAndSearchesMade',
+    ['admin.views', 'views'],
+    ['admin.searches', 'searches'],
   ],
-  ['Community', 'Posts and comments each day', ['Posts', 'posts'], ['Comments', 'comments']],
-  ['Listings', 'Buy & Sell and rentals added each day', ['Listings', 'listings']],
-  ['Business registrations', 'Places added each day: shops, food, hotels and services', ['Places', 'places']],
-  ['Events and offers', 'Added each day', ['Events', 'events'], ['Offers', 'offers']],
   [
-    'Reports and moderation',
-    'Reports made, and what staff did',
-    ['Reports', 'reports'],
-    ['Staff actions', 'moderation'],
+    'navigation.community',
+    'admin.postsAndCommentsEachDay',
+    ['common.posts', 'posts'],
+    ['common.comments2', 'comments'],
+  ],
+  ['common.listings', 'admin.buyAndSellAndRentals', ['common.listings', 'listings']],
+  ['admin.businessRegistrations', 'admin.placesAddedEachDayShops', ['admin.places', 'places']],
+  ['admin.eventsAndOffers', 'admin.addedEachDay', ['common.events', 'events'], ['common.offers', 'offers']],
+  [
+    'admin.reportsAndModeration',
+    'admin.reportsMadeAndWhatStaff',
+    ['admin.reports', 'reports'],
+    ['admin.staffActions', 'moderation'],
   ],
 ];
 
 const modulesOf = (rows) =>
   rows.map(({ module, count }) => ({
     key: module,
-    name: module === 'home' ? 'Home page' : (SECTION[module]?.label ?? module),
+    name: module === 'home' ? t('admin.homePage') : (SECTION[module]?.label ?? module),
     count,
   }));
 const linked = (rows, to) =>
@@ -55,19 +61,21 @@ export function AnalyticsPage() {
   const mayExport = can(user, 'analytics.export');
   return (
     <>
-      <AdminHead title="Analytics" about="How Mana Tenali is used, day by day">
+      <AdminHead title={t('admin.analytics')} about={t('admin.howManaTenaliIsUsed')}>
         {mayExport && <DownloadButton path="/admin/analytics/export" query={period} />}
       </AdminHead>
       <PeriodPicker values={period} onChange={setPeriod} />
-      <Loaded query={query} title="Analytics">
+      <Loaded query={query} title={t('admin.analytics')}>
         {({ labels, series, months, rankings, first, last, trackedSince }) => (
           <>
             <p className="text-body font-semibold">
-              {first === last ? formatDay(first) : `${formatDay(first)} to ${formatDay(last)}`}
+              {first === last
+                ? formatDay(first)
+                : t('common.fromTo', { from: formatDay(first), to: formatDay(last) })}
             </p>
             <Since day={trackedSince} />
             <div className="grid gap-4 xl:grid-cols-2">
-              {CHARTS.map(([title, about, ...lines]) => (
+              {say(CHARTS).map(([title, about, ...lines]) => (
                 <Panel key={title} title={title} about={about}>
                   <TimeChart
                     title={title}
@@ -76,54 +84,54 @@ export function AnalyticsPage() {
                   />
                 </Panel>
               ))}
-              <Panel title="Monthly active users" about="Different people each month, up to the last year">
+              <Panel title={t('admin.monthlyActiveUsers')} about={t('admin.differentPeopleEachMonthUp')}>
                 <TimeChart
-                  title="Monthly active users"
+                  title={t('admin.monthlyActiveUsers')}
                   isBars
                   labels={months.map(({ label }) => label)}
-                  series={[{ name: 'Active users', values: months.map(({ count }) => count) }]}
+                  series={[{ name: t('admin.activeUsers2'), values: months.map(({ count }) => count) }]}
                 />
               </Panel>
-              <Panel title="Most used features" about="How often each list was opened">
+              <Panel title={t('admin.mostUsedFeatures')} about={t('admin.howOftenEachListWas')}>
                 <BarList
                   items={modulesOf(rankings.features)}
-                  unit="times opened"
-                  empty="Nothing was counted in these days."
+                  unit={t('admin.timesOpened')}
+                  empty={t('admin.nothingWasCountedInThese')}
                 />
               </Panel>
-              <Panel title="Popular categories" about="What people added">
+              <Panel title={t('admin.popularCategories')} about={t('admin.whatPeopleAdded')}>
                 <BarList
                   items={modulesOf(rankings.added)}
-                  unit="added"
-                  empty="Nothing was added in these days."
+                  unit={t('counts.added')}
+                  empty={t('admin.nothingWasAddedInThese')}
                 />
               </Panel>
-              <Panel title="Most viewed businesses" about="Shops, food, hotels and services">
+              <Panel title={t('admin.mostViewedBusinesses')} about={t('admin.shopsFoodHotelsAndServices')}>
                 <BarList
                   items={linked(
                     rankings.businesses,
                     ({ id, type }) => `/admin/${moduleOf('place', type)}/${id}`,
                   )}
-                  unit="views"
-                  empty="No views were counted in these days."
+                  unit={t('counts.views')}
+                  empty={t('admin.noViewsWereCountedIn')}
                 />
               </Panel>
-              <Panel title="Most viewed listings">
+              <Panel title={t('admin.mostViewedListings')}>
                 <BarList
                   items={linked(
                     rankings.listings,
                     ({ id, type }) => `/admin/${moduleOf('listing', type)}/${id}`,
                   )}
-                  unit="views"
-                  empty="No views were counted in these days."
+                  unit={t('counts.views')}
+                  empty={t('admin.noViewsWereCountedIn')}
                 />
               </Panel>
               {rankings.people && (
-                <Panel title="Most active users" about="By posts, comments and listings added">
+                <Panel title={t('admin.mostActiveUsers')} about={t('admin.byPostsCommentsAndListings')}>
                   <BarList
                     items={linked(rankings.people, ({ id }) => `/admin/users/${id}`)}
-                    unit="added"
-                    empty="Nobody added anything in these days."
+                    unit={t('counts.added')}
+                    empty={t('admin.nobodyAddedAnythingInThese')}
                   />
                 </Panel>
               )}

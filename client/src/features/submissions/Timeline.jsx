@@ -1,21 +1,35 @@
 import { Icon } from '../../components/Icon.jsx';
 import { formatMoment } from '../../lib/format.js';
+import { t } from '../../i18n/t.js';
 
 const LOOKS = {
-  done: { icon: 'check', dot: 'bg-brand-green text-surface', title: 'text-brand-green-dark' },
+  done: { icon: 'check', dot: 'bg-brand-green text-on-color', title: 'text-brand-green-dark' },
   now: {
     icon: 'hourglass_top',
-    dot: 'bg-warning text-surface ring-4 ring-tile-amber',
+    dot: 'bg-warning text-on-color ring-4 ring-tile-amber',
     title: 'text-gold-ink',
   },
   failed: {
     icon: 'close',
-    dot: 'bg-coral-red text-surface ring-4 ring-coral-flash',
+    dot: 'bg-coral-red text-on-color ring-4 ring-coral-flash',
     title: 'text-coral-deep',
   },
   next: { icon: null, dot: 'border-2 border-border-strong bg-surface', title: 'text-ink-muted' },
 };
-const SAID = { done: 'Done: ', now: 'Now: ', failed: 'Stopped: ', next: 'Still to come: ' };
+const SAID = {
+  get done() {
+    return t('common.done') + ' ';
+  },
+  get now() {
+    return t('submissions.now') + ' ';
+  },
+  get failed() {
+    return t('submissions.stopped') + ' ';
+  },
+  get next() {
+    return t('submissions.stillToCome') + ' ';
+  },
+};
 
 /** Steps from top to bottom, joined by a line that is green as far as things have got. */
 export function Timeline({ steps }) {
@@ -24,7 +38,7 @@ export function Timeline({ steps }) {
   const waiting = steps.findIndex(({ state }) => state === 'now' || state === 'failed');
   const current = waiting === -1 ? last : waiting;
   return (
-    <ol aria-label="Progress">
+    <ol aria-label={t('submissions.progress')}>
       {steps.map(({ key, title, text, state, at }, i) => {
         const { icon, dot, title: words } = LOOKS[state];
         const isReached = steps[i + 1] && steps[i + 1].state !== 'next';

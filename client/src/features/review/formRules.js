@@ -1,40 +1,42 @@
+import { t } from '../../i18n/t.js';
+
 /** What each reviewed form must have before its next step. The API checks everything again when it is sent. */
-const atLeast = (length, message) => (value) => value.length >= length || message;
+const atLeast = (length, key) => (value) => value.length >= length || t(key);
 const isPhone = (value) =>
   /^[1-9]\d{9}$/.test(value.replace(/[\s()-]/g, '').replace(/^(\+?91|0)(?=\d{10}$)/, ''));
-const phone = (value) => !value || isPhone(value) || 'Enter a 10-digit phone number';
+const phone = (value) => !value || isPhone(value) || t('review.enterA10DigitPhone');
 const isWhole = (value) => /^\d+$/.test(value);
-const optionalRupees = (value) => !value || isWhole(value) || 'Use whole rupees';
-const locality = atLeast(1, 'Choose a locality');
+const optionalRupees = (value) => !value || isWhole(value) || t('common.useWholeRupees');
+const locality = atLeast(1, 'common.chooseALocality');
 const isPast = (value) => new Date(value) <= new Date();
 const MOST_YEARS = 70;
 
 export const PLACE_RULES = {
-  name: atLeast(2, 'Enter the name'),
-  category: atLeast(2, 'Say what kind it is'),
+  name: atLeast(2, 'review.enterTheName'),
+  category: atLeast(2, 'review.sayWhatKindItIs'),
   priceFrom: optionalRupees,
   priceTo: (value, { priceFrom }) =>
     optionalRupees(value) !== true
-      ? 'Use whole rupees'
-      : !value ||
-        (priceFrom && Number(value) >= Number(priceFrom)) ||
-        'Must not be lower than the starting price',
+      ? t('common.useWholeRupees')
+      : !value || (priceFrom && Number(value) >= Number(priceFrom)) || t('review.mustNotBeLowerThan'),
   experienceYears: (value) =>
-    !value || (isWhole(value) && Number(value) <= MOST_YEARS) || `Use a whole number up to ${MOST_YEARS}`,
+    !value ||
+    (isWhole(value) && Number(value) <= MOST_YEARS) ||
+    t('review.useAWholeNumberUp', { most_years: MOST_YEARS }),
   locality,
-  address: (value, { type }) => type === 'service' || value.length >= 3 || 'Enter the address',
-  phone: (value, { type }) => (type === 'service' && !value ? 'Enter a 10-digit phone number' : phone(value)),
+  address: (value, { type }) => type === 'service' || value.length >= 3 || t('review.enterTheAddress'),
+  phone: (value, { type }) => (type === 'service' && !value ? t('review.enterA10DigitPhone') : phone(value)),
 };
 
 export const EVENT_RULES = {
-  name: atLeast(3, 'Enter the name'),
-  startsAt: atLeast(1, 'Choose when it starts'),
+  name: atLeast(3, 'review.enterTheName'),
+  startsAt: atLeast(1, 'review.chooseWhenItStarts'),
   endsAt: (value, { startsAt }) => {
-    if (!value) return 'Choose when it ends';
-    if (startsAt && value <= startsAt) return 'It must end after it starts';
-    return !isPast(`${value}:00+05:30`) || 'This time has already passed';
+    if (!value) return t('review.chooseWhenItEnds');
+    if (startsAt && value <= startsAt) return t('review.itMustEndAfterIt');
+    return !isPast(`${value}:00+05:30`) || t('review.thisTimeHasAlreadyPassed');
   },
-  venue: atLeast(2, 'Enter the venue'),
+  venue: atLeast(2, 'review.enterTheVenue'),
   locality,
   price: optionalRupees,
   phone,
@@ -42,26 +44,23 @@ export const EVENT_RULES = {
 
 /** An offer for one of the person's own places or events already says who and where. */
 export const PROMOTION_RULES = {
-  title: atLeast(3, 'Give it a title'),
-  subtitle: atLeast(3, 'Say what people get'),
+  title: atLeast(3, 'common.giveItATitle'),
+  subtitle: atLeast(3, 'review.sayWhatPeopleGet'),
   originalPrice: optionalRupees,
   offerPrice: (value, { originalPrice }) =>
     optionalRupees(value) !== true
-      ? 'Use whole rupees'
-      : !value ||
-        !originalPrice ||
-        Number(value) < Number(originalPrice) ||
-        'It must be lower than the original price',
-  startsAt: atLeast(1, 'Choose the first day'),
+      ? t('common.useWholeRupees')
+      : !value || !originalPrice || Number(value) < Number(originalPrice) || t('review.itMustBeLowerThan'),
+  startsAt: atLeast(1, 'review.chooseTheFirstDay'),
   endsAt: (value, { startsAt }) => {
-    if (!value) return 'Choose the last day';
-    if (startsAt && value < startsAt) return 'The last day must not be before the first';
-    return !isPast(`${value}T23:59:59+05:30`) || 'This day has already passed';
+    if (!value) return t('review.chooseTheLastDay');
+    if (startsAt && value < startsAt) return t('review.theLastDayMustNot');
+    return !isPast(`${value}T23:59:59+05:30`) || t('review.thisDayHasAlreadyPassed');
   },
-  businessName: (value, { target }) => Boolean(target || value) || 'Enter the business name',
-  locality: (value, { target }) => Boolean(target || value) || 'Choose a locality',
+  businessName: (value, { target }) => Boolean(target || value) || t('review.enterTheBusinessName'),
+  locality: (value, { target }) => Boolean(target || value) || t('common.chooseALocality'),
   phone: (value, { target, placement }) =>
-    placement === 'offer' && !target && !value ? 'Enter a phone number' : phone(value),
+    placement === 'offer' && !target && !value ? t('review.enterAPhoneNumber') : phone(value),
 };
 
 /** Checks a step against `rules`. `known` is what the page knows better than the form: { type: 'hotel' }. */

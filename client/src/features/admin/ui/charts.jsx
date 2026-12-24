@@ -1,21 +1,27 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { EmptyNote } from '../../../components/EmptyNote.jsx';
 import { formatNumber } from '../words.js';
+import { t } from '../../../i18n/t.js';
+import { inLanguage } from '../../../lib/locale.js';
 
 const HEIGHT = 208; // --spacing-chart
 const PAD = { top: 12, right: 12, bottom: 24, left: 40 };
 /** In this order, always: a series keeps its colour whatever else is shown. */
 const TONES = [
-  { stroke: 'stroke-brand-green', fill: 'fill-brand-green', swatch: 'bg-brand-green' },
+  { stroke: 'stroke-chart-1', fill: 'fill-chart-1', swatch: 'bg-chart-1' },
   { stroke: 'stroke-chart-2', fill: 'fill-chart-2', swatch: 'bg-chart-2' },
   { stroke: 'stroke-chart-3', fill: 'fill-chart-3', swatch: 'bg-chart-3' },
 ];
 
-const dayName = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' });
-const monthName = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', month: 'short', year: 'numeric' });
+const dayName = inLanguage(Intl.DateTimeFormat, 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+const monthName = inLanguage(Intl.DateTimeFormat, 'en-GB', {
+  timeZone: 'UTC',
+  month: 'short',
+  year: 'numeric',
+});
 /** "2026-12-22" -> "22 Dec"; "2026-12" -> "Dec 2026". */
 const labelOf = (label) =>
-  label.length === 7 ? monthName.format(new Date(`${label}-01`)) : dayName.format(new Date(label));
+  label.length === 7 ? monthName(new Date(`${label}-01`)) : dayName(new Date(label));
 
 /** The box's width, followed as it changes, so text and lines keep their size on every screen. */
 function useWidth() {
@@ -72,13 +78,13 @@ const Legend = ({ series }) => (
 
 const AsTable = ({ labels, series }) => (
   <details className="text-small">
-    <summary className="cursor-pointer font-semibold text-ink-muted">Show the numbers</summary>
+    <summary className="cursor-pointer font-semibold text-ink-muted">{t('admin.showTheNumbers')}</summary>
     <div className="mt-2 max-h-60 overflow-auto rounded-control border border-border">
       <table className="w-full text-left">
         <thead className="bg-surface-soft">
           <tr>
             <th scope="col" className="px-3 py-1.5">
-              Day
+              {t('admin.day')}
             </th>
             {series.map(({ name }) => (
               <th key={name} scope="col" className="px-3 py-1.5 text-right">
@@ -118,7 +124,7 @@ function Tooltip({ x, width, label, series, index }) {
           <span aria-hidden="true" className={`h-2 w-2 rounded-full ${TONES[i].swatch}`} />
           {name}:{' '}
           <span className="font-bold">
-            {values[index] === null ? 'not counted' : formatNumber(values[index])}
+            {values[index] === null ? t('admin.notCounted') : formatNumber(values[index])}
           </span>
         </p>
       ))}
@@ -135,7 +141,7 @@ export function TimeChart({ title, labels, series, isBars = false }) {
   const [index, setIndex] = useState(null);
   const id = useId();
   const all = series.flatMap(({ values }) => values).filter((value) => value !== null);
-  if (!all.length) return <EmptyNote>Nothing was counted in this period.</EmptyNote>;
+  if (!all.length) return <EmptyNote>{t('admin.nothingWasCountedInThis')}</EmptyNote>;
 
   const { top, ticks } = scaleFor(all);
   const inner = { width: width - PAD.left - PAD.right, height: HEIGHT - PAD.top - PAD.bottom };
@@ -167,7 +173,7 @@ export function TimeChart({ title, labels, series, isBars = false }) {
         ref={box}
         tabIndex={0}
         role="group"
-        aria-label={`${title}. Use the left and right arrow keys to read each day.`}
+        aria-label={t('admin.chartKeys', { title })}
         aria-describedby={`${id}-now`}
         onPointerMove={(event) => setIndex(nearest(event))}
         onPointerDown={(event) => setIndex(nearest(event))}
@@ -266,7 +272,7 @@ export function TimeChart({ title, labels, series, isBars = false }) {
         )}
         <p id={`${id}-now`} aria-live="polite" className="sr-only">
           {index !== null &&
-            `${labelOf(labels[index])}: ${series.map(({ name, values }) => `${name} ${values[index] ?? 'not counted'}`).join(', ')}`}
+            `${labelOf(labels[index])}: ${series.map(({ name, values }) => `${name} ${values[index] ?? t('admin.notCounted')}`).join(', ')}`}
         </p>
       </div>
       <AsTable labels={labels} series={series} />

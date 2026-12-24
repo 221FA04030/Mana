@@ -1,6 +1,7 @@
 import { Button } from './Button.jsx';
 import { Skeleton } from './Skeleton.jsx';
 import { LoadError, StateCard } from './StateCard.jsx';
+import { t } from '../i18n/t.js';
 
 /** One item's page: loading, gone, failed, or the item itself. */
 export function DetailState({ query, icon, missing, back, children }) {
@@ -11,7 +12,7 @@ export function DetailState({ query, icon, missing, back, children }) {
     return <Skeleton className="h-72" />;
   }
   if (error.status !== 404)
-    return <LoadError title="This page didn't load" error={error} onRetry={refetch} />;
+    return <LoadError title={t('common.thisPageDidntLoad')} error={error} onRetry={refetch} />;
   const goBack = <Button to={back.to}>{back.label}</Button>;
   return <StateCard icon={icon} title={missing} action={goBack} />;
 }

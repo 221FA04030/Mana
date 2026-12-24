@@ -1,5 +1,6 @@
 import { SignedIn } from '../account/SignedIn.jsx';
 import { PostForm } from './PostForm.jsx';
+import { t } from '../../i18n/t.js';
 
 /** A photo on its way up, beside the page's first words. */
 const Illustration = () => (
@@ -33,7 +34,7 @@ const Illustration = () => (
       strokeWidth="3"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="stroke-surface"
+      className="stroke-on-color"
     />
     <path d="M14 34C6 32 4 26 5 20C12 20 16 26 14 34z" className="fill-leaf" />
   </svg>
@@ -41,13 +42,11 @@ const Illustration = () => (
 
 export function NewPostPage() {
   return (
-    <SignedIn title="Create Post" icon="forum" reason="Sign in to post in the community.">
+    <SignedIn title={t('common.createPost')} icon="forum" reason={t('community.signInToPostIn')}>
       {(user) => (
         <>
           <div className="-mt-2 flex items-center justify-between gap-3 sm:max-w-form">
-            <p className="text-body leading-snug text-ink-muted">
-              Share updates, news, events or anything with the ManaTenali community.
-            </p>
+            <p className="text-body leading-snug text-ink-muted">{t('community.shareUpdatesNewsEventsOr')}</p>
             <Illustration />
           </div>
           <PostForm user={user} />

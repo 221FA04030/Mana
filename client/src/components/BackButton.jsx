@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from './Icon.jsx';
 import { floatingButtonClass } from './surfaces.js';
+import { t } from '../i18n/t.js';
 
 /** Whether this visit has an earlier page. The browser's router numbers its pages; elsewhere the first has no key. */
 const hasPrevious = (key) => {
@@ -13,11 +14,11 @@ export function BackButton({ isOnPhoto = false, isFloating = false, onBack }) {
   const navigate = useNavigate();
   const { key } = useLocation();
   const leave = () => (hasPrevious(key) ? navigate(-1) : navigate('/', { replace: true }));
-  const look = `-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${isOnPhoto ? 'text-surface hover:bg-forest-mid' : 'text-brand-green-dark hover:bg-tile-green'}`;
+  const look = `-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${isOnPhoto ? 'text-on-color hover:bg-forest-mid' : 'text-brand-green-dark hover:bg-tile-green'}`;
   return (
     <button
       type="button"
-      aria-label="Back"
+      aria-label={t('common.back')}
       onClick={onBack ?? leave}
       className={isFloating ? floatingButtonClass : look}
     >

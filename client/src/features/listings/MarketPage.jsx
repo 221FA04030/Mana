@@ -12,7 +12,7 @@ import { PagedList } from '../../components/PagedList.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
 import { COMPACT_GRID } from '../../components/surfaces.js';
 import { LISTING_TYPES, PRODUCT_CATEGORIES } from '../../config/listingTypes.js';
-import { ALL_TENALI, LOCALITIES } from '../../config/localities.js';
+import { ALL_TENALI, LOCALITIES, localityName } from '../../config/localities.js';
 import { useFilters, withFilter } from '../../lib/useFilters.js';
 import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
@@ -20,23 +20,29 @@ import { useMe } from '../auth/useAuth.js';
 import { BagArt } from './ItemArt.jsx';
 import { ItemCard } from './ItemCard.jsx';
 import { useSavedIds } from './useSavedIds.js';
+import { t, words } from '../../i18n/t.js';
 
 const type = LISTING_TYPES.product;
 const NEW_ITEM = '/listings/new?type=product';
 const FILTERS = ['view', 'q', 'locality', 'category', 'condition', 'minPrice', 'maxPrice', 'sort'];
-const VIEWS = { '': 'All Listings', nearby: 'Nearby', latest: 'Latest' };
+const VIEWS = words({ '': 'listings.allListings', nearby: 'listings.nearby', latest: 'common.latest' });
 
+const ALL_CHIPS = toChips(PRODUCT_CATEGORIES);
 /** The categories most people look for; "More" shows the rest. */
 const FIRST = ['mobiles', 'electronics', 'vehicles', 'furniture', 'appliances'];
 const FIRST_CHIPS = [
-  ...toChips(Object.fromEntries(FIRST.map((key) => [key, PRODUCT_CATEGORIES[key]]))),
-  { value: 'more', label: 'More' },
+  ...ALL_CHIPS.filter(({ value }) => !value || FIRST.includes(value)),
+  {
+    value: 'more',
+    get label() {
+      return t('common.more');
+    },
+  },
 ];
-const ALL_CHIPS = toChips(PRODUCT_CATEGORIES);
 
 function Views({ current, onPick }) {
   return (
-    <div role="group" aria-label="Listings" className="grid grid-cols-3 border-b border-border">
+    <div role="group" aria-label={t('common.listings')} className="grid grid-cols-3 border-b border-border">
       {Object.entries(VIEWS).map(([view, label]) => {
         const isOn = view === current;
         return (
@@ -83,14 +89,14 @@ export function MarketPage() {
       <header className="flex items-center gap-1">
         <BackButton />
         <div className="min-w-0 flex-1">
-          <PageHeading>Buy &amp; Sell</PageHeading>
-          <p className="text-body text-ink-muted">Buy and sell anything in Tenali</p>
+          <PageHeading>{t('common.buyAndSell')}</PageHeading>
+          <p className="text-body text-ink-muted">{t('listings.buyAndSellAnythingIn')}</p>
         </div>
         <BagArt />
       </header>
       <Filters
         noun={type.noun}
-        placeholder="Search items, brands, categories..."
+        placeholder={t('listings.searchItemsBrandsCategories')}
         filters={type.filters}
         values={values}
         onApply={apply}
@@ -101,7 +107,7 @@ export function MarketPage() {
         action={
           <Button to={NEW_ITEM} size="lg" className="shrink-0 whitespace-nowrap shadow-card">
             <Icon name="add" size={20} />
-            Post Item
+            {t('listings.postItem2')}
           </Button>
         }
       />
@@ -115,12 +121,12 @@ export function MarketPage() {
       <Views current={view} onPick={(next) => apply(withFilter(values, 'view', next))} />
       {needsPlace ? (
         <div className="flex flex-col gap-3">
-          <p className="text-body font-bold">Choose your locality to see what is near you</p>
+          <p className="text-body font-bold">{t('listings.chooseYourLocalityToSee')}</p>
           <Chips
-            label="Localities"
+            label={t('listings.localities')}
             options={LOCALITIES.filter((name) => name !== ALL_TENALI).map((name) => ({
               value: name,
-              label: name,
+              label: localityName(name),
             }))}
             onPick={choose}
           />
@@ -128,7 +134,14 @@ export function MarketPage() {
       ) : (
         <>
           <ListHead
-            title={view === 'nearby' ? `${what === VIEWS.nearby ? 'Listings' : what} in ${place}` : what}
+            title={
+              view === 'nearby'
+                ? t('listings.whatInPlace', {
+                    what: what === VIEWS.nearby ? t('common.listings') : what,
+                    place: localityName(place),
+                  })
+                : what
+            }
             sorts={view === 'latest' ? undefined : PRICE_SORTS}
             values={values}
             onApply={apply}
@@ -137,16 +150,16 @@ export function MarketPage() {
           <PagedList
             pages={listings}
             className={COMPACT_GRID}
-            errorTitle="Listings didn't load"
+            errorTitle={t('common.listingsDidntLoad')}
             Skeleton={GridCardSkeleton}
             empty={
               <StateCard
                 icon={type.icon}
-                title={isFiltered ? 'Nothing matches these filters' : type.empty}
+                title={isFiltered ? t('common.nothingMatchesTheseFilters') : type.empty}
                 action={
                   isFiltered ? (
                     <Button onClick={() => apply(view ? { view } : {})} variant="quiet">
-                      Show everything
+                      {t('common.showEverything')}
                     </Button>
                   ) : (
                     <Button to={NEW_ITEM} variant="quiet">

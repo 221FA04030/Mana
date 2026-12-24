@@ -6,16 +6,19 @@ import { formatDay } from '../../../lib/format.js';
 import { toDateBox } from '../../../lib/tenaliTime.js';
 import { useAdminAction } from '../useAdmin.jsx';
 import { Panel } from './parts.jsx';
+import { t } from '../../../i18n/t.js';
 
 /** Why something is not at the top of Home now, or null when it may be. */
 function reasonNot({ status, isEnded, kind, startsAt, photos, carouselFrom, carouselUntil }) {
   const now = new Date();
-  if (status !== 'approved') return 'It is not approved.';
-  if (isEnded) return 'It is over.';
-  if (!photos.length) return 'It has no photo.';
-  if (kind === 'promotion' && new Date(startsAt) > now) return `It starts on ${formatDay(startsAt)}.`;
-  if (carouselFrom && new Date(carouselFrom) > now) return `It shows from ${formatDay(carouselFrom)}.`;
-  if (carouselUntil && new Date(carouselUntil) <= now) return 'Its last day there has passed.';
+  if (status !== 'approved') return t('admin.itIsNotApproved');
+  if (isEnded) return t('admin.itIsOver');
+  if (!photos.length) return t('admin.itHasNoPhoto');
+  if (kind === 'promotion' && new Date(startsAt) > now)
+    return t('admin.itStartsOnStartsat', { startsAt: formatDay(startsAt) });
+  if (carouselFrom && new Date(carouselFrom) > now)
+    return t('admin.itShowsFromCarouselfrom', { carouselFrom: formatDay(carouselFrom) });
+  if (carouselUntil && new Date(carouselUntil) <= now) return t('admin.itsLastDayThereHas');
   return null;
 }
 
@@ -39,47 +42,47 @@ export function CarouselPanel({ item, path }) {
 
   return (
     <Panel
-      title="Homepage carousel"
-      about={reason ? `Not shown now. ${reason}` : 'It can show now. Home has room for the first 10.'}
-      action={isFeatured && <Badge tone="green">Featured</Badge>}
+      title={t('admin.homepageCarousel')}
+      about={reason ? t('admin.notShownNowReason', { reason }) : t('admin.itCanShowNowHome')}
+      action={isFeatured && <Badge tone="green">{t('admin.featured')}</Badge>}
     >
       {item.may.approve && (
         <Form key={[isFeatured, carouselPriority, carouselFrom, carouselUntil].join()} onSubmit={onSubmit}>
           <Select
-            label="Featured"
+            label={t('admin.featured')}
             name="isFeatured"
-            options={{ false: 'No', true: 'Yes, before everything not featured' }}
+            options={{ false: t('common.no'), true: t('admin.yesBeforeEverythingNotFeatured') }}
             defaultValue={String(isFeatured)}
           />
           <Field
-            label="Priority"
+            label={t('admin.priority')}
             name="carouselPriority"
             type="number"
             inputMode="numeric"
             min={0}
             max={100}
-            hint="0 to 100. Higher comes first."
+            hint={t('admin.n0To100HigherComes')}
             defaultValue={carouselPriority}
             error={errors.carouselPriority}
           />
           <Field
-            label="First day in the carousel (optional)"
+            label={t('admin.firstDayInTheCarousel')}
             name="carouselFrom"
             type="date"
             defaultValue={toDateBox(carouselFrom)}
             error={errors.carouselFrom}
           />
           <Field
-            label="Last day in the carousel (optional)"
+            label={t('admin.lastDayInTheCarousel')}
             name="carouselUntil"
             type="date"
-            hint="It leaves earlier if it ends earlier."
+            hint={t('admin.itLeavesEarlierIfIt')}
             defaultValue={toDateBox(carouselUntil)}
             error={errors.carouselUntil}
           />
           <FormError error={save.error} />
           <Button type="submit" isBusy={save.isPending} className="self-start">
-            Save carousel settings
+            {t('admin.saveCarouselSettings')}
           </Button>
         </Form>
       )}

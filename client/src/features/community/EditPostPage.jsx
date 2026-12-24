@@ -5,6 +5,7 @@ import { StateCard } from '../../components/StateCard.jsx';
 import { apiGet } from '../../lib/api.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { PostForm } from './PostForm.jsx';
+import { t } from '../../i18n/t.js';
 
 function EditForm({ id, user }) {
   const post = useQuery({
@@ -15,14 +16,14 @@ function EditForm({ id, user }) {
     <DetailState
       query={post}
       icon="forum"
-      missing="This post is no longer here"
-      back={{ to: '/community', label: 'Go to Community' }}
+      missing={t('community.thisPostIsNoLonger')}
+      back={{ to: '/community', label: t('common.goToCommunity') }}
     >
       {(data) =>
         data.canEdit && !data.isHidden ? (
           <PostForm key={data.id} post={data} user={user} />
         ) : (
-          <StateCard icon="forum" title="Only its author can edit this post" />
+          <StateCard icon="forum" title={t('community.onlyItsAuthorCanEdit')} />
         )
       }
     </DetailState>
@@ -32,7 +33,7 @@ function EditForm({ id, user }) {
 export function EditPostPage() {
   const { id } = useParams();
   return (
-    <SignedIn title="Edit post" icon="forum" reason="Sign in to edit your post.">
+    <SignedIn title={t('community.editPost')} icon="forum" reason={t('community.signInToEditYour')}>
       {(user) => <EditForm id={id} user={user} />}
     </SignedIn>
   );

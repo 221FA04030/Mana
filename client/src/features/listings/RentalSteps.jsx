@@ -3,22 +3,39 @@ import { Icon } from '../../components/Icon.jsx';
 import { LocalitySelect } from '../../components/LocalitySelect.jsx';
 import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { CountedText, Maybe, Must, PhotosContactStep, StepCard } from './StepParts.jsx';
+import { t } from '../../i18n/t.js';
 
 /** What the two forms say differently. Their questions and answers come from LISTING_TYPES. */
 export const VEHICLES = {
   bike: {
-    noun: 'bike',
+    get noun() {
+      return t('listings.bike');
+    },
     icon: 'two_wheeler',
-    title: 'Honda Activa 6G',
-    terms: 'For example: driving licence, security deposit, helmet, fuel policy.',
-    about: "Describe your bike's condition, mileage and other useful details.",
+    get title() {
+      return t('listings.hondaActiva6g');
+    },
+    get terms() {
+      return t('listings.forExampleDrivingLicenceSecurity');
+    },
+    get about() {
+      return t('listings.describeYourBikesConditionMileage');
+    },
   },
   car: {
-    noun: 'car',
+    get noun() {
+      return t('listings.car');
+    },
     icon: 'directions_car',
-    title: 'Maruti Swift VXI',
-    terms: 'For example: driving licence, security deposit, insurance, fuel policy.',
-    about: "Describe your car's condition, features and other useful details.",
+    get title() {
+      return t('listings.marutiSwiftVxi');
+    },
+    get terms() {
+      return t('listings.forExampleDrivingLicenceSecurity2');
+    },
+    get about() {
+      return t('listings.describeYourCarsConditionFeatures');
+    },
   },
 };
 
@@ -28,9 +45,9 @@ const optionsOf = (typeKey, name) =>
 export function BasicDetailsStep({ typeKey, listing, errors }) {
   const { icon, title } = VEHICLES[typeKey];
   return (
-    <StepCard icon="description" title="Basic Details">
+    <StepCard icon="description" title={t('common.basicDetails')}>
       <Field
-        label={<Must>Listing Title</Must>}
+        label={<Must>{t('listings.listingTitle')}</Must>}
         name="title"
         mark={icon}
         required
@@ -40,7 +57,7 @@ export function BasicDetailsStep({ typeKey, listing, errors }) {
         error={errors.title}
       />
       <Field
-        label={<Must>Rent per day (₹)</Must>}
+        label={<Must>{t('common.rentPerDay')}</Must>}
         name="price"
         mark="currency_rupee"
         type="number"
@@ -52,16 +69,16 @@ export function BasicDetailsStep({ typeKey, listing, errors }) {
         error={errors.price}
       />
       <ChoiceCards
-        label={<Must>Availability</Must>}
+        label={<Must>{t('common.availability')}</Must>}
         name="available"
-        options={{ true: 'Available now', false: 'Not available' }}
+        options={{ true: t('common.availableNow'), false: t('common.notAvailable') }}
         icons={{ true: 'check_circle', false: 'calendar_month' }}
         defaultValue={String(listing?.details.available ?? true)}
         error={errors.available}
       />
       <p className="flex items-center gap-3 rounded-control bg-tile-green p-3 text-body text-ink">
         <Icon name="currency_rupee" size={22} className="text-brand-green" />
-        You can also set hourly, weekly and monthly prices in the next step.
+        {t('listings.youCanAlsoSetHourly')}
       </p>
     </StepCard>
   );
@@ -95,22 +112,22 @@ export function VehicleInformationStep({ typeKey, listing, errors, isNew }) {
     />
   );
   return (
-    <StepCard icon={icon} title="Vehicle Information">
-      {choice('brand', 'Brand', 'sell')}
-      {choice('kind', 'Type', icon)}
+    <StepCard icon={icon} title={t('listings.vehicleInformation')}>
+      {choice('brand', t('common.brand'), 'sell')}
+      {choice('kind', t('common.type'), icon)}
       {typeKey === 'car' && (
         <>
-          {choice('fuel', 'Fuel Type', 'local_gas_station')}
+          {choice('fuel', t('listings.fuelType'), 'local_gas_station')}
           <ChoiceCards
-            label={<Label>Transmission</Label>}
+            label={<Label>{t('listings.transmission')}</Label>}
             name="gearbox"
-            options={{ manual: 'Manual', automatic: 'Automatic' }}
+            options={{ manual: t('common.manual'), automatic: t('common.automatic') }}
             defaultValue={told.gearbox}
             error={errors.gearbox}
           />
           <div className="grid grid-cols-2 gap-3">
             <Field
-              label={<Must>Seats</Must>}
+              label={<Must>{t('common.seats')}</Must>}
               name="seats"
               mark="airline_seat_recline_normal"
               type="number"
@@ -130,7 +147,7 @@ export function VehicleInformationStep({ typeKey, listing, errors, isNew }) {
             />
           </div>
           <Select
-            label={<Must>Driving</Must>}
+            label={<Must>{t('common.driving')}</Must>}
             name="driver"
             mark="person"
             options={optionsOf('car', 'driver')}
@@ -141,12 +158,12 @@ export function VehicleInformationStep({ typeKey, listing, errors, isNew }) {
       )}
       <fieldset className="min-w-0">
         <legend className="mb-2 text-body font-bold">
-          <Maybe>Rental Pricing</Maybe>
+          <Maybe>{t('listings.rentalPricing')}</Maybe>
         </legend>
         <div className="grid grid-cols-3 gap-2">
-          {amount('pricePerHour', 'Per Hour (₹)')}
-          {amount('pricePerWeek', 'Per Week (₹)')}
-          {amount('pricePerMonth', 'Per Month (₹)')}
+          {amount('pricePerHour', t('listings.perHour'))}
+          {amount('pricePerWeek', t('listings.perWeek'))}
+          {amount('pricePerMonth', t('listings.perMonth'))}
         </div>
       </fieldset>
     </StepCard>
@@ -156,34 +173,34 @@ export function VehicleInformationStep({ typeKey, listing, errors, isNew }) {
 export function RentalConditionsStep({ typeKey, listing, errors, user }) {
   const { terms, about } = VEHICLES[typeKey];
   return (
-    <StepCard icon="location_on" title="Location & Rental Conditions">
+    <StepCard icon="location_on" title={t('listings.locationAndRentalConditions')}>
       <CountedText
-        label={<Maybe>Rental Conditions</Maybe>}
+        label={<Maybe>{t('listings.rentalConditions2')}</Maybe>}
         name="terms"
         maxLength={500}
-        placeholder="Mention licence requirements, security deposit, helmets, fuel policy and other conditions."
+        placeholder={t('listings.mentionLicenceRequirementsSecurityDeposit')}
         hint={terms}
         defaultValue={listing?.details.terms}
         error={errors.terms}
       />
       <LocalitySelect
-        label={<Must>Locality</Must>}
+        label={<Must>{t('common.locality')}</Must>}
         mark="location_on"
         defaultValue={listing?.locality ?? user.locality}
-        emptyLabel="Choose a locality"
+        emptyLabel={t('common.chooseALocality')}
         error={errors.locality}
       />
       <Field
-        label={<Maybe>Address or Landmark</Maybe>}
+        label={<Maybe>{t('listings.addressOrLandmark')}</Maybe>}
         name="address"
         mark="location_on"
         maxLength={160}
-        hint="Visible to everyone."
+        hint={t('listings.visibleToEveryone')}
         defaultValue={listing?.address}
         error={errors.address}
       />
       <CountedText
-        label={<Maybe>Description</Maybe>}
+        label={<Maybe>{t('listings.description')}</Maybe>}
         name="description"
         maxLength={2000}
         placeholder={about}
@@ -196,9 +213,9 @@ export function RentalConditionsStep({ typeKey, listing, errors, user }) {
 
 export const VehiclePhotosContactStep = (props) => (
   <PhotosContactStep
-    title="Vehicle Photos"
+    title={t('listings.vehiclePhotos')}
     noun={VEHICLES[props.typeKey].noun}
-    phoneHint="Shown only to signed-in people who request it."
+    phoneHint={t('listings.shownOnlyToSignedIn3')}
     {...props}
   />
 );

@@ -9,17 +9,74 @@ import utensils from '../../../assets/lucide/utensils.svg?raw';
 import wrench from '../../../assets/lucide/wrench.svg?raw';
 import { useSwitchedOff } from '../../auth/useModules.js';
 import { Section } from './Section.jsx';
+import { t } from '../../../i18n/t.js';
 
 /** `modules` are the API's names for it: it is left out when an administrator has switched all of them off. */
 const SERVICES = [
-  { modules: ['community'], to: '/community', label: 'Community', icon: users },
-  { modules: ['marketplace'], to: '/marketplace', label: 'Buy & Sell', icon: shoppingBag },
-  { modules: ['bikes', 'cars'], to: '/rentals', label: 'Rentals', icon: carFront },
-  { modules: ['houses'], to: '/houses', label: 'House Rentals', icon: house },
-  { modules: ['restaurants'], to: '/restaurants', label: 'Food & Restaurants', icon: utensils },
-  { modules: ['events'], to: '/events', label: 'Events', icon: calendarDays },
-  { modules: ['services'], to: '/services', label: 'Services', icon: wrench },
-  { modules: [], to: '/explore', label: 'More', icon: layoutGrid },
+  {
+    modules: ['community'],
+    to: '/community',
+    get label() {
+      return t('navigation.community');
+    },
+    icon: users,
+  },
+  {
+    modules: ['marketplace'],
+    to: '/marketplace',
+    get label() {
+      return t('common.buyAndSell');
+    },
+    icon: shoppingBag,
+  },
+  {
+    modules: ['bikes', 'cars'],
+    to: '/rentals',
+    get label() {
+      return t('common.rentals');
+    },
+    icon: carFront,
+  },
+  {
+    modules: ['houses'],
+    to: '/houses',
+    get label() {
+      return t('common.houseRentals');
+    },
+    icon: house,
+  },
+  {
+    modules: ['restaurants'],
+    to: '/restaurants',
+    get label() {
+      return t('home.foodAndRestaurants');
+    },
+    icon: utensils,
+  },
+  {
+    modules: ['events'],
+    to: '/events',
+    get label() {
+      return t('common.events');
+    },
+    icon: calendarDays,
+  },
+  {
+    modules: ['services'],
+    to: '/services',
+    get label() {
+      return t('common.services');
+    },
+    icon: wrench,
+  },
+  {
+    modules: [],
+    to: '/explore',
+    get label() {
+      return t('common.more');
+    },
+    icon: layoutGrid,
+  },
 ];
 
 /** A Lucide icon, drawn from its file. Decorative: the label beside it names the link. */
@@ -49,7 +106,12 @@ export function QuickServices() {
     ({ modules }) => !modules.length || modules.some((name) => !off.includes(name)),
   );
   return (
-    <Section id="sec-services" title="Quick Services" seeAll="/explore" seeAllLabel="View All">
+    <Section
+      id="sec-services"
+      title={t('home.quickServices')}
+      seeAll="/explore"
+      seeAllLabel={t('home.viewAll')}
+    >
       <ul className="no-scrollbar relative flex gap-2 overflow-x-auto overscroll-x-contain px-4 pt-0.5 pb-3 text-center md:justify-between">
         {shown.map(({ to, label, icon }) => (
           <li key={label} className="shrink-0">

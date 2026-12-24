@@ -1,17 +1,24 @@
-export const EVENT_CATEGORIES = {
-  festival: 'Festivals',
-  culture: 'Music & dance',
-  community: 'Community',
-  education: 'Education',
-  health: 'Health',
-  sports: 'Sports',
-  market: 'Fairs & markets',
-};
+import { t, words } from '../i18n/t.js';
+
+export const EVENT_CATEGORIES = words({
+  festival: 'options.festivals',
+  culture: 'options.musicAndDance',
+  community: 'navigation.community',
+  education: 'options.education',
+  health: 'options.health',
+  sports: 'options.sports',
+  market: 'options.fairsAndMarkets',
+});
 
 export const EVENTS = {
   icon: 'celebration',
   tile: 'amber',
-  when: { '': 'Any day', today: 'Today', week: 'Next 7 days', month: 'Next 30 days' },
+  when: words({
+    '': 'options.anyDay',
+    today: 'common.today',
+    week: 'options.next7Days',
+    month: 'options.next30Days',
+  }),
   icons: {
     festival: 'festival',
     culture: 'theater_comedy',
@@ -21,5 +28,17 @@ export const EVENTS = {
     sports: 'sports_cricket',
     market: 'storefront',
   },
-  filters: [{ name: 'price', label: 'Entry', options: { free: 'Free' } }],
+  filters: [
+    {
+      name: 'price',
+      get label() {
+        return t('common.entry');
+      },
+      options: {
+        get free() {
+          return t('common.free');
+        },
+      },
+    },
+  ],
 };

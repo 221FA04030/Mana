@@ -2,7 +2,7 @@ import { Badge } from '../../../components/Badge.jsx';
 import { Button } from '../../../components/Button.jsx';
 import { Facts } from '../../../components/Facts.jsx';
 import { StateCard } from '../../../components/StateCard.jsx';
-import { LOCALITIES } from '../../../config/localities.js';
+import { LOCALITIES, localityName } from '../../../config/localities.js';
 import { can, canContent } from '../../../lib/access.js';
 import { formatDay, formatPrice } from '../../../lib/format.js';
 import { useMe } from '../../auth/useAuth.js';
@@ -11,35 +11,36 @@ import { DataTable, NameCell } from '../ui/DataTable.jsx';
 import { AdminHead, FilterBar, Loaded, Pager, Panel, StatusBadge } from '../ui/parts.jsx';
 import { useAdmin, useListQuery } from '../useAdmin.jsx';
 import { formatNumber } from '../words.js';
+import { fromServer, t, words } from '../../../i18n/t.js';
 
 const FILTERS = ['module', 'q', 'status', 'locality', 'owner', 'sort'];
-export const STATUSES = {
-  '': 'Any status',
-  live: 'Live',
-  pending: 'Waiting',
-  rejected: 'Needs changes',
-  hidden: 'Hidden',
-  ended: 'Ended or closed',
-  reported: 'Reported',
-};
-export const ORDERS = { '': 'Newest', oldest: 'Oldest', updated: 'Last changed' };
+export const STATUSES = words({
+  '': 'admin.anyStatus',
+  live: 'common.live',
+  pending: 'admin.waiting2',
+  rejected: 'common.needsChanges',
+  hidden: 'common.hidden',
+  ended: 'admin.endedOrClosed',
+  reported: 'admin.reported',
+});
+export const ORDERS = words({ '': 'admin.newest', oldest: 'admin.oldest', updated: 'admin.lastChanged' });
 /** Rentals are all checked first, so there the words are about approval. */
-const RENTAL_STATUSES = {
-  '': 'Any status',
-  pending: 'Pending approvals',
-  approved: 'Approved',
-  rejected: 'Rejected',
-  hidden: 'Hidden',
-  reported: 'Reported',
-};
-const STATS = {
-  total: 'Listings',
-  available: 'Available now',
-  pending: 'Pending approval',
-  approved: 'Approved',
-  rejected: 'Rejected',
-  hidden: 'Hidden',
-};
+const RENTAL_STATUSES = words({
+  '': 'admin.anyStatus',
+  pending: 'admin.pendingApprovals',
+  approved: 'common.approved',
+  rejected: 'common.rejected',
+  hidden: 'common.hidden',
+  reported: 'admin.reported',
+});
+const STATS = words({
+  total: 'common.listings',
+  available: 'common.availableNow',
+  pending: 'common.pendingApproval',
+  approved: 'common.approved',
+  rejected: 'common.rejected',
+  hidden: 'common.hidden',
+});
 const TYPE_OF = { bikes: 'bike', cars: 'car' };
 
 /** Bikes and cars in numbers, whatever is filtered below. */
@@ -57,36 +58,43 @@ const RentalStats = ({ stats }) => (
 
 /** What each module's list shows between the name and the status. */
 function detailsFor(module) {
-  const locality = { label: 'Locality', cell: (row) => row.locality ?? '-' };
+  const locality = { label: t('common.locality'), cell: (row) => localityName(row.locality) ?? '-' };
   const price = {
-    label: ['rentals', 'houses'].includes(module) ? 'Rent' : 'Price',
+    label: [t('admin.rentals'), t('admin.houses')].includes(module) ? t('admin.rent') : t('admin.price'),
     isNumber: true,
-    cell: (row) => (row.price === null ? '-' : row.price === 0 ? 'Free' : formatPrice(row.price)),
+    cell: (row) => (row.price === null ? '-' : row.price === 0 ? t('common.free') : formatPrice(row.price)),
   };
   if (module === 'community') {
     return [
-      { label: 'Likes', isNumber: true, cell: (row) => formatNumber(row.likeCount) },
-      { label: 'Comments', isNumber: true, cell: (row) => formatNumber(row.commentCount) },
+      { label: t('common.likes2'), isNumber: true, cell: (row) => formatNumber(row.likeCount) },
+      { label: t('common.comments2'), isNumber: true, cell: (row) => formatNumber(row.commentCount) },
     ];
   }
   if (module === 'marketplace' || module === 'houses') return [locality, price];
   if (module === 'rentals') {
     return [
-      { label: 'Category', cell: (row) => (row.module === 'bikes' ? 'Bike' : 'Car') },
+      {
+        label: t('common.category'),
+        cell: (row) => (row.module === 'bikes' ? t('common.bike') : t('common.car')),
+      },
       locality,
       price,
-      { label: 'Available', cell: (row) => (row.available ? 'Yes' : 'No') },
+      { label: t('common.available'), cell: (row) => (row.available ? t('common.yes') : t('common.no')) },
     ];
   }
-  const kind = { label: 'Kind', cell: (row) => row.category ?? '-' };
-  return module === 'hotels' ? [kind, locality, { ...price, label: 'From, per night' }] : [kind, locality];
+  const kind = { label: t('common.kind'), cell: (row) => fromServer(row.category) ?? '-' };
+  return module === 'hotels'
+    ? [kind, locality, { ...price, label: t('admin.fromPerNight') }]
+    : [kind, locality];
 }
 
 /** The status of a row, and how often it was reported. */
 export const StatusCell = ({ row }) => (
   <span className="inline-flex flex-wrap justify-end gap-1 lg:justify-start">
     <StatusBadge status={row.status} isEnded={row.isEnded && row.status === 'approved'} />
-    {row.reportCount > 0 && <Badge tone="red">{row.reportCount} reported</Badge>}
+    {row.reportCount > 0 && (
+      <Badge tone="red">{t('admin.reportcountReported', { reportCount: row.reportCount })}</Badge>
+    )}
   </span>
 );
 
@@ -101,7 +109,7 @@ export function ContentPage({ module }) {
   const parts = RENTALS.filter((key) => can(user, SECTION[key].need));
   const columns = [
     {
-      label: 'Name',
+      label: t('common.name'),
       isMain: true,
       cell: (row) => (
         <NameCell
@@ -112,31 +120,28 @@ export function ContentPage({ module }) {
         />
       ),
     },
-    { label: 'Owner', cell: (row) => row.owner.name },
+    { label: t('common.owner'), cell: (row) => row.owner.name },
     ...detailsFor(module),
     {
-      label: 'Status',
+      label: t('admin.status'),
       cell: (row) => <StatusCell row={row} />,
     },
-    { label: 'Added', cell: (row) => formatDay(row.createdAt) },
+    { label: t('admin.added'), cell: (row) => formatDay(row.createdAt) },
   ];
-  const localities = Object.fromEntries(LOCALITIES.map((name, i) => (i ? [name, name] : ['', name])));
+  const localities = Object.fromEntries(LOCALITIES.map((name, i) => [i ? name : '', localityName(name)]));
   return (
     <>
-      <AdminHead
-        title={label}
-        about={values.owner ? 'From one person. Clear the filters to see everything.' : undefined}
-      >
+      <AdminHead title={label} about={values.owner ? t('admin.fromOnePersonClearThe') : undefined}>
         {module === 'community' && (
           <Button to="/admin/moderation" variant="quiet">
-            Comments
+            {t('common.comments2')}
           </Button>
         )}
         {adds
           .filter(({ key }) => canContent(user, key, 'create'))
           .map(({ key, to, noun }) => (
             <Button key={key} to={`${to}/new`}>
-              Add {/^[aeiou]/.test(noun) ? 'an' : 'a'} {noun}
+              {t('admin.addArticleNoun', { article: /^[aeiou]/.test(noun) ? 'an' : 'a', noun })}
             </Button>
           ))}
       </AdminHead>
@@ -144,22 +149,22 @@ export function ContentPage({ module }) {
       <FilterBar
         values={values}
         onChange={set}
-        searchLabel={`Search ${label}`}
+        searchLabel={t('admin.searchLabel', { label })}
         fields={[
           ...(isRentals && parts.length > 1
             ? [
                 {
                   name: 'module',
-                  label: 'Category',
-                  options: { '': 'All rentals', bikes: 'Bikes', cars: 'Cars' },
+                  label: t('common.category'),
+                  options: { '': t('admin.allRentals'), bikes: t('common.bikes'), cars: t('common.cars') },
                 },
               ]
             : []),
-          { name: 'status', label: 'Status', options: isRentals ? RENTAL_STATUSES : STATUSES },
-          { name: 'locality', label: 'Locality', options: localities },
+          { name: 'status', label: t('admin.status'), options: isRentals ? RENTAL_STATUSES : STATUSES },
+          { name: 'locality', label: t('common.locality'), options: localities },
           {
             name: 'sort',
-            label: 'Order',
+            label: t('common.order'),
             options: ORDERS,
           },
         ]}
@@ -177,16 +182,16 @@ export function ContentPage({ module }) {
                     to={`${SECTION[row.module].to}/${row.id}`}
                     size="sm"
                     variant="quiet"
-                    aria-label={`Open ${row.name.slice(0, 60)}`}
+                    aria-label={t('admin.openValue', { value: row.name.slice(0, 60) })}
                   >
-                    Open
+                    {t('common.open')}
                   </Button>
                 )}
               />
               <Pager meta={meta} onPage={(page) => set({ page })} />
             </>
           ) : (
-            <StateCard icon={icon} title="Nothing here matches this" />
+            <StateCard icon={icon} title={t('admin.nothingHereMatchesThis')} />
           )
         }
       </Loaded>

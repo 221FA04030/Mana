@@ -8,6 +8,7 @@ import { useSwitchedOff } from '../../auth/useModules.js';
 import { happenings } from '../happenings.js';
 import { HomePicture } from './HomePicture.jsx';
 import { Rail, Section } from './Section.jsx';
+import { t } from '../../../i18n/t.js';
 
 const PICTURE = 'aspect-hero-card w-full object-cover';
 
@@ -46,21 +47,21 @@ export function WhatsHappening({ query: { data, isError, error, refetch } }) {
   return (
     <Section
       id="sec-happening"
-      title="What's Happening in Tenali"
-      about="Events, offers and local updates"
+      title={t('home.whatsHappeningInTenali')}
+      about={t('home.eventsOffersAndLocalUpdates')}
       seeAll="/promotions"
       isMarked
     >
       {isError && !data ? (
         <div className="px-4">
-          <LoadError title="Local updates didn't load" error={error} onRetry={refetch} />
+          <LoadError title={t('home.localUpdatesDidntLoad')} error={error} onRetry={refetch} />
         </div>
       ) : (
         <Rail
           items={data ? happenings(data, off) : []}
           isLoading={!data}
           skeleton="h-card-update-tall min-w-card-update flex-1"
-          empty="Nothing here right now."
+          empty={t('home.nothingHereRightNow')}
         >
           {(card) => (
             <li key={card.kind} className="min-w-card-update flex-1">

@@ -7,6 +7,7 @@ import { SECTIONS } from '../nav.js';
 import { AdminHead, ConfirmDialog, Loaded, Panel } from '../ui/parts.jsx';
 import { useAdmin, useAdminAction } from '../useAdmin.jsx';
 import { formatMoment } from '../words.js';
+import { t } from '../../../i18n/t.js';
 
 /** A switch with its name and what it does. */
 function Switch({ label, hint, isOn, disabled, onChange }) {
@@ -67,12 +68,9 @@ function SettingsForm({ data }) {
   }
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-      {!mayUpdate && <Notice>You can look at the settings but not change them.</Notice>}
+      {!mayUpdate && <Notice>{t('admin.youCanLookAtThe')}</Notice>}
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        <Panel
-          title="Features"
-          about="Switched off, a section disappears for members. Nothing in it is deleted."
-        >
+        <Panel title={t('admin.features')} about={t('admin.switchedOffASectionDisappears')}>
           <div className="divide-y divide-border">
             {SECTIONS.map(({ key, label }) => (
               <Switch
@@ -86,32 +84,40 @@ function SettingsForm({ data }) {
           </div>
         </Panel>
         <div className="flex min-w-0 flex-col gap-4">
-          <Panel title="Content">
+          <Panel title={t('admin.content')}>
             <div className="divide-y divide-border">
               <Switch
-                label="Check listings first"
-                hint="New and edited Buy & Sell and rental listings wait for approval, as places and events always do."
+                label={t('admin.checkListingsFirst')}
+                hint={t('admin.newAndEditedBuyAnd')}
                 {...bind('reviewListings')}
               />
-              <Switch label="Photo uploads" hint="Members can add photos." {...bind('uploads')} />
               <Switch
-                label="Announcements"
-                hint="Administrators with permission can send them."
+                label={t('admin.photoUploads')}
+                hint={t('admin.membersCanAddPhotos')}
+                {...bind('uploads')}
+              />
+              <Switch
+                label={t('admin.announcements')}
+                hint={t('admin.administratorsWithPermissionCanSend')}
                 {...bind('announcements')}
               />
             </div>
           </Panel>
-          <Panel title="Access and security" about="Only a Super Admin changes these.">
+          <Panel title={t('admin.accessAndSecurity')} about={t('admin.onlyASuperAdminChanges')}>
             <div className="divide-y divide-border">
-              <Switch label="New accounts" hint="People can sign up." {...bind('registration', true)} />
               <Switch
-                label="Maintenance"
-                hint="Members see a message instead of the site. Administrators can still use it."
+                label={t('admin.newAccounts')}
+                hint={t('admin.peopleCanSignUp')}
+                {...bind('registration', true)}
+              />
+              <Switch
+                label={t('admin.maintenance')}
+                hint={t('admin.membersSeeAMessageInstead')}
                 {...bind('maintenance', true)}
               />
             </div>
             <Field
-              label="Maintenance message"
+              label={t('admin.maintenanceMessage')}
               maxLength={200}
               value={values.maintenanceMessage}
               disabled={!mayUpdateProtected}
@@ -119,22 +125,19 @@ function SettingsForm({ data }) {
               error={errors.maintenanceMessage}
             />
             <Field
-              label="Ask for the password again after (minutes)"
+              label={t('admin.askForThePasswordAgain')}
               type="number"
               min={5}
               max={120}
               value={values.confirmMinutes ?? ''}
               disabled={!mayUpdateProtected}
               onChange={(event) => set('confirmMinutes')(event.target.valueAsNumber || null)}
-              hint="Before roles, accounts and settings are changed"
+              hint={t('admin.beforeRolesAccountsAndSettings')}
               error={errors.confirmMinutes}
             />
           </Panel>
-          <Panel title="Name and branding">
-            <p className="text-body text-ink-muted">
-              Mana Tenali&apos;s name, logo and colours are part of the site itself and are changed in its
-              code. Passwords and service keys stay on the server and are never shown here.
-            </p>
+          <Panel title={t('admin.nameAndBranding')}>
+            <p className="text-body text-ink-muted">{t('admin.manaTenalisNameLogoAnd')}</p>
           </Panel>
         </div>
       </div>
@@ -142,26 +145,26 @@ function SettingsForm({ data }) {
       {mayUpdate && (
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" size="lg" isBusy={save.isPending} disabled={!Object.keys(changes).length}>
-            Save settings
+            {t('admin.saveSettings')}
           </Button>
           <span role="status" className="text-small text-ink-muted">
             {save.isSuccess && !Object.keys(changes).length
-              ? 'Saved'
-              : updatedAt && `Last changed ${formatMoment(updatedAt)}`}
+              ? t('common.saved')
+              : updatedAt && t('admin.lastChangedUpdatedat', { updatedAt: formatMoment(updatedAt) })}
           </span>
         </div>
       )}
       {isAsking && (
         <ConfirmDialog
-          title="Are you sure?"
-          confirm="Save settings"
+          title={t('admin.areYouSure')}
+          confirm={t('admin.saveSettings')}
           isDanger
           action={save}
           onClose={() => setAsking(false)}
           onConfirm={send}
         >
-          {changes.maintenance && <p>Every member is shut out until you switch maintenance off again.</p>}
-          {changes.registration === false && <p>Nobody new can create an account.</p>}
+          {changes.maintenance && <p>{t('admin.everyMemberIsShutOut')}</p>}
+          {changes.registration === false && <p>{t('admin.nobodyNewCanCreateAn')}</p>}
         </ConfirmDialog>
       )}
     </form>
@@ -172,8 +175,8 @@ export function SettingsPage() {
   const query = useAdmin('/settings', {}, { refetchOnWindowFocus: false });
   return (
     <>
-      <AdminHead title="Platform Settings" about="How Mana Tenali behaves for everyone" />
-      <Loaded query={query} title="The settings">
+      <AdminHead title={t('admin.platformSettings')} about={t('admin.howManaTenaliBehavesFor')} />
+      <Loaded query={query} title={t('admin.theSettings')}>
         {(data) => <SettingsForm key={data.updatedAt} data={data} />}
       </Loaded>
     </>

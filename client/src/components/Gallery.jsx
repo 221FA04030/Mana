@@ -3,6 +3,7 @@ import { Badge } from './Badge.jsx';
 import { Icon } from './Icon.jsx';
 import { NoPhoto } from './NoPhoto.jsx';
 import { Photo } from './Photo.jsx';
+import { t } from '../i18n/t.js';
 
 /** A detail page's photos: one at a time, swiped or stepped through, with thumbnails below, or `hasDots` instead. */
 export function Gallery({ photos, name, type, hasDots = false }) {
@@ -26,7 +27,11 @@ export function Gallery({ photos, name, type, hasDots = false }) {
     );
 
   return (
-    <div role="group" aria-label={`Photos of ${name}`} className="flex min-w-0 flex-col gap-2.5">
+    <div
+      role="group"
+      aria-label={t('common.photosOfName', { name })}
+      className="flex min-w-0 flex-col gap-2.5"
+    >
       <div className="relative">
         <ul
           ref={strip}
@@ -40,7 +45,7 @@ export function Gallery({ photos, name, type, hasDots = false }) {
               <a href={url} target="_blank" rel="noreferrer" className="block -outline-offset-4">
                 <Photo
                   src={url}
-                  alt={i ? `${name}, photo ${i + 1}` : name}
+                  alt={i ? t('common.namePhotoI', { name, i: i + 1 }) : name}
                   icon={type.icon}
                   iconSize={72}
                   tile={type.tile}
@@ -51,8 +56,8 @@ export function Gallery({ photos, name, type, hasDots = false }) {
             </li>
           ))}
         </ul>
-        {step('chevron_left', 'Previous photo', shown - 1, 'left-3')}
-        {step('chevron_right', 'Next photo', shown + 1, 'right-3')}
+        {step('chevron_left', t('common.previousPhoto'), shown - 1, 'left-3')}
+        {step('chevron_right', t('common.nextPhoto'), shown + 1, 'right-3')}
         {photos.length > 1 && (
           <span className={`absolute right-3 flex ${hasDots ? 'top-3' : 'bottom-3'}`}>
             <Badge tone={hasDots ? 'dark' : 'leaf'}>
@@ -67,7 +72,7 @@ export function Gallery({ photos, name, type, hasDots = false }) {
             <li key={id}>
               <button
                 type="button"
-                aria-label={`Show photo ${i + 1}`}
+                aria-label={t('common.showPhotoI', { i: i + 1 })}
                 aria-current={i === shown}
                 onClick={() => go(i)}
                 className="group/dot inline-flex h-7 w-6 items-center justify-center"
@@ -86,7 +91,7 @@ export function Gallery({ photos, name, type, hasDots = false }) {
             <li key={id} className="shrink-0">
               <button
                 type="button"
-                aria-label={`Show photo ${i + 1}`}
+                aria-label={t('common.showPhotoI', { i: i + 1 })}
                 aria-current={i === shown}
                 onClick={() => go(i)}
                 className={`block overflow-hidden rounded-control border-2 ${i === shown ? 'border-brand-green' : 'border-border'}`}

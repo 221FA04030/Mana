@@ -3,21 +3,66 @@ import { EVENT_CATEGORIES } from '../../config/events.js';
 import { PLACE_TYPES } from '../../config/placeTypes.js';
 import { TOPICS } from '../../config/topics.js';
 import { fromTimeBox, toDateBox, toTimeBox } from '../../lib/tenaliTime.js';
+import { t, withWords, words } from '../../i18n/t.js';
 
 /**
  * The boxes for editing any module's content. `kind` says how the box is read: text, number, boolean, time or
  * day. An empty optional box is left out. The API checks everything with the members' own rules.
  */
-const TITLE = { name: 'title', label: 'Title', maxLength: 100 };
-const NAME = { name: 'name', label: 'Name', maxLength: 100 };
-const LOCALITY = { name: 'locality', label: 'Locality', isLocality: true };
-const ADDRESS = { name: 'address', label: 'Address (optional)', maxLength: 160 };
-const ABOUT = { name: 'description', label: 'Description (optional)', maxLength: 2000, isLong: true };
-const PHONE = { name: 'phone', label: 'Phone number', type: 'tel', maxLength: 20 };
+const TITLE = {
+  name: 'title',
+  get label() {
+    return t('common.title');
+  },
+  maxLength: 100,
+};
+const NAME = {
+  name: 'name',
+  get label() {
+    return t('common.name');
+  },
+  maxLength: 100,
+};
+const LOCALITY = {
+  name: 'locality',
+  get label() {
+    return t('common.locality');
+  },
+  isLocality: true,
+};
+const ADDRESS = {
+  name: 'address',
+  get label() {
+    return t('common.addressOptional');
+  },
+  maxLength: 160,
+};
+const ABOUT = {
+  name: 'description',
+  get label() {
+    return t('common.descriptionOptional');
+  },
+  maxLength: 2000,
+  isLong: true,
+};
+const PHONE = {
+  name: 'phone',
+  get label() {
+    return t('common.phoneNumber');
+  },
+  type: 'tel',
+  maxLength: 20,
+};
 
 const listing = (type) => [
   TITLE,
-  { name: 'price', label: LISTING_TYPES[type].priceLabel, kind: 'number' },
+  {
+    name: 'price',
+    get label() {
+      return LISTING_TYPES[type].priceLabel;
+    },
+    kind: 'number',
+  },
   ...LISTING_TYPES[type].fields,
   LOCALITY,
   ADDRESS,
@@ -26,12 +71,27 @@ const listing = (type) => [
 ];
 const place = (type) => [
   NAME,
-  { name: 'category', label: 'Kind', maxLength: 60, hint: PLACE_TYPES[type].categoryHint },
+  {
+    name: 'category',
+    get label() {
+      return t('common.kind');
+    },
+    maxLength: 60,
+    get hint() {
+      return PLACE_TYPES[type].categoryHint;
+    },
+  },
   LOCALITY,
   ...PLACE_TYPES[type].fields.map((field) =>
-    field.type === 'number' ? { ...field, kind: 'number' } : field,
+    field.type === 'number' ? withWords(field, { kind: 'number' }) : field,
   ),
-  { name: 'hours', label: 'Opening hours (optional)', maxLength: 120 },
+  {
+    name: 'hours',
+    get label() {
+      return t('common.openingHoursOptional');
+    },
+    maxLength: 120,
+  },
   ABOUT,
 ];
 
@@ -40,9 +100,27 @@ export const FORMS = {
     purpose: 'post',
     max: 4,
     fields: [
-      { name: 'text', label: 'Text', maxLength: 1000, isLong: true },
-      { ...LOCALITY, label: 'Locality (optional)' },
-      { name: 'topic', label: 'Topic (optional)', options: { '': 'None', ...TOPICS }, initial: '' },
+      {
+        name: 'text',
+        get label() {
+          return t('admin.text');
+        },
+        maxLength: 1000,
+        isLong: true,
+      },
+      withWords(LOCALITY, {
+        get label() {
+          return t('admin.localityOptional');
+        },
+      }),
+      {
+        name: 'topic',
+        get label() {
+          return t('admin.topicOptional');
+        },
+        options: withWords(words({ '': 'admin.none' }), TOPICS),
+        initial: '',
+      },
     ],
   },
   marketplace: { purpose: 'listing', max: 8, fields: listing('product') },
@@ -61,18 +139,64 @@ export const FORMS = {
       NAME,
       {
         name: 'category',
-        label: 'Kind of event (optional)',
-        options: { '': 'None', ...EVENT_CATEGORIES },
+        get label() {
+          return t('common.kindOfEventOptional');
+        },
+        options: withWords(words({ '': 'admin.none' }), EVENT_CATEGORIES),
         initial: '',
       },
-      { name: 'startsAt', label: 'Starts', kind: 'time' },
-      { name: 'endsAt', label: 'Ends', kind: 'time' },
-      { name: 'venue', label: 'Venue', maxLength: 120 },
+      {
+        name: 'startsAt',
+        get label() {
+          return t('common.starts');
+        },
+        kind: 'time',
+      },
+      {
+        name: 'endsAt',
+        get label() {
+          return t('common.ends');
+        },
+        kind: 'time',
+      },
+      {
+        name: 'venue',
+        get label() {
+          return t('common.venue');
+        },
+        maxLength: 120,
+      },
       LOCALITY,
-      { name: 'organizer', label: 'Organizer (optional)', maxLength: 80 },
-      { name: 'price', label: 'Entry fee (₹, optional)', kind: 'number', hint: '0 means free' },
-      { name: 'registrationUrl', label: 'Registration page (optional)', type: 'url', maxLength: 500 },
-      { ...PHONE, label: 'Phone number (optional)' },
+      {
+        name: 'organizer',
+        get label() {
+          return t('common.organizerOptional');
+        },
+        maxLength: 80,
+      },
+      {
+        name: 'price',
+        get label() {
+          return t('common.entryFeeOptional');
+        },
+        kind: 'number',
+        get hint() {
+          return t('admin.n0MeansFree');
+        },
+      },
+      {
+        name: 'registrationUrl',
+        get label() {
+          return t('common.registrationPageOptional');
+        },
+        type: 'url',
+        maxLength: 500,
+      },
+      withWords(PHONE, {
+        get label() {
+          return t('common.phoneNumberOptional');
+        },
+      }),
       ABOUT,
     ],
   },
@@ -82,43 +206,130 @@ export const FORMS = {
     fields: [
       {
         name: 'placement',
-        label: 'Type',
-        options: { offer: 'Offer', banner: 'Advertisement' },
+        get label() {
+          return t('common.type');
+        },
+        options: words({ offer: 'common.offer', banner: 'admin.advertisement' }),
         initial: 'offer',
       },
-      { ...TITLE, maxLength: 80 },
-      { name: 'subtitle', label: 'Short description', maxLength: 140 },
-      { ...ABOUT, label: 'More details (optional)' },
+      withWords(TITLE, { maxLength: 80 }),
+      {
+        name: 'subtitle',
+        get label() {
+          return t('common.shortDescription');
+        },
+        maxLength: 140,
+      },
+      withWords(ABOUT, {
+        get label() {
+          return t('common.moreDetailsOptional');
+        },
+      }),
       {
         name: 'businessName',
-        label: 'Business or advertiser name (optional)',
+        get label() {
+          return t('admin.businessOrAdvertiserNameOptional');
+        },
         maxLength: 80,
-        hint: 'Needed when it is for nothing above',
+        get hint() {
+          return t('admin.neededWhenItIsFor');
+        },
       },
-      { name: 'originalPrice', label: 'Original price (₹, optional)', kind: 'number', onlyFor: 'offer' },
-      { name: 'offerPrice', label: 'Price now (₹, optional)', kind: 'number', onlyFor: 'offer' },
       {
-        name: 'discountPercent',
-        label: 'Discount (%, optional)',
+        name: 'originalPrice',
+        get label() {
+          return t('common.originalPriceOptional');
+        },
         kind: 'number',
         onlyFor: 'offer',
-        hint: 'Worked out when both prices are given',
       },
-      { ...LOCALITY, label: 'Locality (optional)', onlyFor: 'offer' },
-      { ...ADDRESS, maxLength: 120, onlyFor: 'offer' },
-      { name: 'link', label: 'Web address (optional)', type: 'url', maxLength: 500, onlyFor: 'banner' },
-      { name: 'ctaText', label: 'Button text (optional)', maxLength: 24, onlyFor: 'banner' },
-      { ...PHONE, label: 'Phone number (optional)' },
-      { name: 'code', label: 'Code (optional)', maxLength: 20, onlyFor: 'offer' },
+      {
+        name: 'offerPrice',
+        get label() {
+          return t('common.priceNowOptional');
+        },
+        kind: 'number',
+        onlyFor: 'offer',
+      },
+      {
+        name: 'discountPercent',
+        get label() {
+          return t('common.discountOptional');
+        },
+        kind: 'number',
+        onlyFor: 'offer',
+        get hint() {
+          return t('admin.workedOutWhenBothPrices');
+        },
+      },
+      withWords(LOCALITY, {
+        get label() {
+          return t('admin.localityOptional');
+        },
+        onlyFor: 'offer',
+      }),
+      withWords(ADDRESS, { maxLength: 120, onlyFor: 'offer' }),
+      {
+        name: 'link',
+        get label() {
+          return t('common.webAddressOptional');
+        },
+        type: 'url',
+        maxLength: 500,
+        onlyFor: 'banner',
+      },
+      {
+        name: 'ctaText',
+        get label() {
+          return t('common.buttonTextOptional');
+        },
+        maxLength: 24,
+        onlyFor: 'banner',
+      },
+      withWords(PHONE, {
+        get label() {
+          return t('common.phoneNumberOptional');
+        },
+      }),
+      {
+        name: 'code',
+        get label() {
+          return t('common.codeOptional');
+        },
+        maxLength: 20,
+        onlyFor: 'offer',
+      },
       {
         name: 'tone',
-        label: 'Colour',
-        options: { mint: 'Green', blue: 'Blue', coral: 'Pink', amber: 'Yellow' },
+        get label() {
+          return t('admin.colour');
+        },
+        options: words({
+          mint: 'common.green',
+          blue: 'common.blue',
+          coral: 'common.pink',
+          amber: 'common.yellow',
+        }),
         initial: 'mint',
         onlyFor: 'banner',
       },
-      { name: 'startsAt', label: 'First day', kind: 'day' },
-      { name: 'endsAt', label: 'Last day', kind: 'day', hint: 'Up to 90 days' },
+      {
+        name: 'startsAt',
+        get label() {
+          return t('common.firstDay');
+        },
+        kind: 'day',
+      },
+      {
+        name: 'endsAt',
+        get label() {
+          return t('common.lastDay');
+        },
+        kind: 'day',
+        get hint() {
+          return t('common.upTo90Days');
+        },
+      },
     ],
   },
 };

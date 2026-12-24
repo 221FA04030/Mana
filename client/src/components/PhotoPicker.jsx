@@ -5,10 +5,10 @@ import { Button } from './Button.jsx';
 import { IconLabel } from './Field.jsx';
 import { Icon } from './Icon.jsx';
 import { Spinner } from './Spinner.jsx';
+import { t } from '../i18n/t.js';
 
 /** For what can appear in Home's hero, which shows the first photo. */
-export const POSTER_HINT =
-  'Add a wide poster or photo to appear at the top of Home. Without one it is only in the lists.';
+export const posterHint = () => t('common.addAWidePosterOr');
 
 const shotButton =
   'absolute -right-1.5 inline-flex h-7 w-7 items-center justify-center rounded-full shadow-card before:absolute before:-inset-1.5';
@@ -18,22 +18,22 @@ const ShotPhoto = ({ photo, number, isBusy, onRemove, onReplace }) => (
   <>
     <img
       src={photo.url}
-      alt={`Photo ${number}`}
+      alt={t('common.photoNumber', { number })}
       className="h-full w-full rounded-control border border-border object-cover"
     />
     <button
       type="button"
       disabled={isBusy}
-      aria-label={`Remove photo ${number}`}
+      aria-label={t('common.removePhotoNumber', { number })}
       onClick={() => onRemove(photo.id)}
-      className={`-top-1.5 bg-ink text-surface ${shotButton}`}
+      className={`-top-1.5 bg-scrim text-on-color ${shotButton}`}
     >
       <Icon name="close" size={16} />
     </button>
     <button
       type="button"
       disabled={isBusy}
-      aria-label={`Replace photo ${number}`}
+      aria-label={t('common.replacePhotoNumber', { number })}
       onClick={() => onReplace(photo.id)}
       className={`-bottom-1.5 bg-surface text-brand-green ${shotButton}`}
     >
@@ -46,7 +46,7 @@ const ShotPhoto = ({ photo, number, isBusy, onRemove, onReplace }) => (
 const Coming = () => (
   <span
     role="status"
-    aria-label="Uploading"
+    aria-label={t('common.uploading')}
     className="flex h-full w-full items-center justify-center rounded-control bg-tile-green text-brand-green"
   >
     <Spinner size="sm" />
@@ -72,8 +72,8 @@ const PhotoGallery = ({ title, hint, max, photos, uploading, onAdd, children, ..
     {photos.length + uploading === 0 ? (
       <button type="button" onClick={onAdd} className={`gap-1 px-4 py-8 ${addClass}`}>
         <Icon name="photo_camera" size={32} />
-        <span className="text-reading font-bold">Add {title.toLowerCase()}</span>
-        <span className="text-small text-ink-muted">Upload clear photos from different angles.</span>
+        <span className="text-reading font-bold">{t('common.addTitle', { title: title.toLowerCase() })}</span>
+        <span className="text-small text-ink-muted">{t('common.uploadClearPhotosFromDifferent')}</span>
       </button>
     ) : (
       <ul className="grid grid-cols-3 gap-2.5">
@@ -96,7 +96,7 @@ const PhotoGallery = ({ title, hint, max, photos, uploading, onAdd, children, ..
               className={`h-full gap-1 text-small font-bold ${addClass}`}
             >
               <Icon name="photo_camera" size={26} />
-              Add Photo
+              {t('common.addPhoto')}
             </button>
           </li>
         )}
@@ -111,7 +111,8 @@ const PhotoSlots = ({ max, photos, uploading, onAdd, children, ...shot }) => (
   <fieldset className="flex flex-col gap-2">
     <legend className="mb-2 text-body font-bold">
       <IconLabel icon="image">
-        Photos <span className="font-normal text-ink-muted">(up to {max})</span>
+        {t('common.photos2')}{' '}
+        <span className="font-normal text-ink-muted">{t('common.upToMax', { max })}</span>
       </IconLabel>
     </legend>
     <ul className="grid grid-cols-4 gap-2">
@@ -137,7 +138,7 @@ const PhotoSlots = ({ max, photos, uploading, onAdd, children, ...shot }) => (
                 className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-control border-2 border-dashed border-brand-green bg-tile-green/50 px-1 text-caption leading-tight font-bold text-brand-green transition-colors hover:bg-tile-green"
               >
                 <Icon name="add" size={24} />
-                Add Photos
+                {t('common.addPhotos')}
               </button>
             )}
             {i > photos.length + uploading && (
@@ -234,7 +235,7 @@ export function PhotoPicker({
         accept="image/*"
         multiple
         hidden
-        aria-label="Choose photos"
+        aria-label={t('common.choosePhotos')}
         onChange={add}
       />
       <input
@@ -242,7 +243,7 @@ export function PhotoPicker({
         type="file"
         accept="image/*"
         hidden
-        aria-label="Choose another photo"
+        aria-label={t('common.chooseAnotherPhoto')}
         onChange={replace}
       />
     </>
@@ -273,7 +274,8 @@ export function PhotoPicker({
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-1 text-body font-bold">
-        Photos <span className="font-normal text-ink-muted">(up to {max})</span>
+        {t('common.photos2')}{' '}
+        <span className="font-normal text-ink-muted">{t('common.upToMax', { max })}</span>
       </legend>
       {hint && <p className="text-small text-ink-muted">{hint}</p>}
       {photos.length > 0 && (
@@ -292,7 +294,7 @@ export function PhotoPicker({
         variant="quiet"
         className="self-start"
       >
-        {uploading ? `Uploading ${uploading}…` : 'Add photos'}
+        {uploading ? t('common.uploadingUploading', { uploading }) : t('common.addPhotos2')}
       </Button>
       {problem}
     </fieldset>

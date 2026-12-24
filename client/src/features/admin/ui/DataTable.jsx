@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Photo } from '../../../components/Photo.jsx';
+import { t } from '../../../i18n/t.js';
 
 /** A photo with a name beside it: the first cell of most tables. `isRound` is for people. */
 export const NameCell = ({ to, name, about, imageUrl, icon, isRound = false }) => (
@@ -45,7 +46,7 @@ export function DataTable({ label, columns, rows, keyOf = (row) => row.id, actio
               ))}
               {actions && (
                 <th scope="col" className="px-3 py-2.5">
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t('admin.actions')}</span>
                 </th>
               )}
             </tr>

@@ -7,12 +7,13 @@ import { Icon } from './Icon.jsx';
 import { MtLogo } from './Logo.jsx';
 import { isCurrent, menuGroups } from './navItems.js';
 import { Photo } from './Photo.jsx';
+import { t } from '../i18n/t.js';
 
 const row = 'flex min-h-10 w-full items-center gap-3 rounded-control px-3 text-body font-semibold';
 
 /** The town's green at the top: the brand, the way out, and whose account this is. */
 const Top = ({ user, onClose, children }) => (
-  <div className="relative shrink-0 overflow-hidden bg-linear-to-br from-forest to-brand-green pt-[env(safe-area-inset-top)] text-surface">
+  <div className="relative shrink-0 overflow-hidden bg-linear-to-br from-forest to-brand-green pt-[env(safe-area-inset-top)] text-on-color">
     <img
       src="/images/home/header-illustration.svg"
       alt=""
@@ -22,12 +23,12 @@ const Top = ({ user, onClose, children }) => (
       <div className="flex items-center gap-2.5">
         <MtLogo className="h-10 w-10 shrink-0" />
         <p className="min-w-0 flex-1">
-          <span className="block text-title leading-tight font-extrabold">ManaTenali</span>
-          <span className="block text-caption font-medium">Discover • Connect • Engage</span>
+          <span className="block text-title leading-tight font-extrabold">{t('common.manatenali')}</span>
+          <span className="block text-caption font-medium">{t('common.discoverConnectEngage')}</span>
         </p>
         <button
           type="button"
-          aria-label="Close menu"
+          aria-label={t('navigation.closeMenu')}
           onClick={onClose}
           className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-forest-mid"
         >
@@ -76,7 +77,7 @@ export function MenuDrawer() {
     <>
       <button
         type="button"
-        aria-label="Menu"
+        aria-label={t('navigation.menu')}
         aria-haspopup="dialog"
         onClick={open}
         className="-ml-2.5 inline-flex h-control w-control shrink-0 items-center justify-center rounded-full text-brand-green-deep hover:bg-mint-hero"
@@ -85,14 +86,14 @@ export function MenuDrawer() {
       </button>
       <dialog
         ref={drawer}
-        aria-label="Menu"
+        aria-label={t('navigation.menu')}
         onCancel={(event) => {
           event.preventDefault();
           close();
         }}
         onClose={() => isOpen && close()} // the browser closed it by itself
         onClick={(event) => event.target === drawer.current && close()}
-        className="m-0 h-dvh max-h-none w-[min(22rem,82vw)] flex-col overflow-hidden bg-surface p-0 text-ink backdrop:bg-ink/40 open:flex motion-safe:transition-transform motion-safe:duration-200 motion-safe:starting:open:-translate-x-full"
+        className="m-0 h-dvh max-h-none w-[min(22rem,82vw)] flex-col overflow-hidden bg-surface p-0 text-ink backdrop:bg-scrim/50 open:flex motion-safe:transition-transform motion-safe:duration-200 motion-safe:starting:open:-translate-x-full"
       >
         {isOpen && (
           <>
@@ -112,7 +113,7 @@ export function MenuDrawer() {
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-body font-bold">{user?.name}</span>
-                  <span className="block text-caption font-medium">View Profile</span>
+                  <span className="block text-caption font-medium">{t('navigation.viewProfile')}</span>
                 </span>
                 <Icon name="chevron_right" size={20} />
               </Link>
@@ -153,7 +154,7 @@ export function MenuDrawer() {
                     className={`${row} text-coral-deep hover:bg-tile-red`}
                   >
                     <Icon name="logout" size={20} />
-                    Log Out
+                    {t('navigation.logOut')}
                   </button>
                 </div>
               </div>

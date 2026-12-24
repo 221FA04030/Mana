@@ -20,6 +20,7 @@ import { useSavedIds } from '../listings/useSavedIds.js';
 import { PlaceCard } from './PlaceCard.jsx';
 import { PlaceListCard } from './PlaceListCard.jsx';
 import { ProviderCardSkeleton } from '../providers/ProviderCard.jsx';
+import { fromServer, t, withWords, words } from '../../i18n/t.js';
 
 const FILTERS = [
   'q',
@@ -32,9 +33,12 @@ const FILTERS = [
   'newOnly',
   'sort',
 ];
-const FOOD_TABS = { '/street-food': 'Street Food', '/restaurants': 'Restaurants' };
-const SORTS = { '': 'Newest first', rating: 'Best rated' };
-const PRICED_SORTS = { ...SORTS, price_low: 'Price: low to high', price_high: 'Price: high to low' };
+const FOOD_TABS = words({ '/street-food': 'common.streetFood', '/restaurants': 'common.restaurants' });
+const SORTS = words({ '': 'common.newestFirst', rating: 'places.bestRated' });
+const PRICED_SORTS = withWords(
+  SORTS,
+  words({ price_low: 'common.priceLowToHigh', price_high: 'common.priceHighToLow' }),
+);
 const ENOUGH_RATED = 2;
 /** The kinds people have really added, so a chip never leads to an empty list. */
 function CategoryChips({ typeKey, value, onPick }) {
@@ -49,9 +53,12 @@ function CategoryChips({ typeKey, value, onPick }) {
   if (value && !names.includes(value)) names.push(value);
   return (
     <Chips
-      label="Kinds"
+      label={t('places.kinds')}
       look="compact"
-      options={[{ value: '', label: 'All' }, ...names.map((name) => ({ value: name, label: name }))]}
+      options={[
+        { value: '', label: t('common.all') },
+        ...names.map((name) => ({ value: name, label: fromServer(name) })),
+      ]}
       value={value}
       onPick={onPick}
     />
@@ -84,7 +91,7 @@ export function PlacesPage({ typeKey }) {
         isRound
         action={<PostButton to={newPlace}>{type.add}</PostButton>}
       />
-      {FOOD_TABS[type.path] && <LineTabs label="Food" tabs={FOOD_TABS} />}
+      {FOOD_TABS[type.path] && <LineTabs label={t('places.food')} tabs={FOOD_TABS} />}
       <CategoryChips
         key={typeKey}
         typeKey={typeKey}
@@ -105,7 +112,7 @@ export function PlacesPage({ typeKey }) {
       )}
       {!isFiltered && typeKey === 'service' && rated.length > 0 && (
         <PickRail
-          title="New providers"
+          title={t('common.newProviders')}
           icon="person_add"
           queryKey={['places']}
           path="/places"
@@ -115,7 +122,7 @@ export function PlacesPage({ typeKey }) {
         </PickRail>
       )}
       <ListHead
-        title={category ?? type.all ?? `All ${type.noun}`}
+        title={fromServer(category) ?? type.all ?? t('places.allNoun', { noun: type.noun })}
         sorts={type.sorts ?? (type.price ? PRICED_SORTS : SORTS)}
         values={values}
         onApply={apply}
@@ -125,15 +132,15 @@ export function PlacesPage({ typeKey }) {
         pages={places}
         className={typeKey === 'service' ? WIDE_GRID : COMPACT_GRID}
         Skeleton={typeKey === 'service' ? ProviderCardSkeleton : GridCardSkeleton}
-        errorTitle="Places didn't load"
+        errorTitle={t('places.placesDidntLoad')}
         empty={
           <StateCard
             icon={type.icon}
-            title={isFiltered ? 'Nothing matches these filters' : type.empty}
+            title={isFiltered ? t('common.nothingMatchesTheseFilters') : type.empty}
             action={
               isFiltered ? (
                 <Button onClick={() => apply({})} variant="quiet">
-                  Show everything
+                  {t('common.showEverything')}
                 </Button>
               ) : (
                 <Button to={newPlace} variant="quiet">

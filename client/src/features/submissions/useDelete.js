@@ -3,6 +3,7 @@ import { apiSend } from '../../lib/api.js';
 import { useAction } from '../auth/useAuth.js';
 import { useJustShared } from '../community/justShared.js';
 import { SUBMITTED } from './submission.js';
+import { t } from '../../i18n/t.js';
 
 const PLACES = { post: { api: '/posts', key: 'post', list: 'posts' }, ...SUBMITTED };
 
@@ -23,7 +24,7 @@ export function useDelete(kind, id) {
       // A promotion shows only while its place or event does, so it goes stale with them.
       refresh: [[list], ['promotions'], ...(kind === 'promotion' ? [] : [['promotion']]), ...SHOWN_IN],
       gone: [key, id],
-      done: `Your ${noun} was deleted successfully!`,
+      done: t('common.nounDeleted', { noun }),
     },
   );
 }

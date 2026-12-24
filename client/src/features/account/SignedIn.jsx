@@ -7,20 +7,21 @@ import { Skeleton } from '../../components/Skeleton.jsx';
 import { LoadError, StateCard } from '../../components/StateCard.jsx';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { useMe } from '../auth/useAuth.js';
+import { t } from '../../i18n/t.js';
 
 function SignInCard({ icon, reason }) {
   const { pathname, search } = useLocation();
   const next = `?next=${encodeURIComponent(pathname + search)}`;
   const actions = (
     <div className="mt-1 flex flex-wrap items-center justify-center gap-3">
-      <Button to={`/login${next}`}>Sign in</Button>
+      <Button to={`/login${next}`}>{t('common.signIn')}</Button>
       <Button variant="quiet" to={`/signup${next}`}>
-        Create an account
+        {t('account.createAnAccount')}
       </Button>
     </div>
   );
   return (
-    <StateCard icon={icon} title="You're not signed in" action={actions}>
+    <StateCard icon={icon} title={t('account.youreNotSignedIn')} action={actions}>
       {reason}
     </StateCard>
   );
@@ -46,7 +47,8 @@ export function SignedIn({
   let content;
   if (user) content = children(user);
   else if (user === null) content = <SignInCard icon={icon} reason={reason} />;
-  else if (isError) content = <LoadError title={`${title} didn't load`} error={error} onRetry={refetch} />;
+  else if (isError)
+    content = <LoadError title={t('common.titleDidntLoad', { title })} error={error} onRetry={refetch} />;
   else content = <Skeleton className="h-40" />;
   if (about) {
     return (

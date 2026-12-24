@@ -3,17 +3,19 @@ import { LabelledControl } from '../../components/Field.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { FieldIcon } from './AuthInput.jsx';
 import { MIN_PASSWORD } from './problems.js';
+import { t } from '../../i18n/t.js';
 
 /** The one rule a new password has, ticked off as soon as it is met. */
 const Rule = ({ isMet }) => (
   <span className={`flex items-center gap-1 ${isMet ? 'font-semibold text-brand-green-dark' : ''}`}>
     {isMet && <Icon name="check" size={16} />}
-    At least {MIN_PASSWORD} characters{isMet && <span className="sr-only">: done</span>}
+    {t('auth.atLeastMinPasswordCharacters', { min_password: MIN_PASSWORD })}
+    {isMet && <span className="sr-only">{t('auth.done')}</span>}
   </span>
 );
 
 /** A password input with a button that shows or hides what was typed. `isNew` shows the rule for choosing one. */
-export function PasswordField({ label = 'Password', error, size, isNew = false, ...input }) {
+export function PasswordField({ label = t('auth.password'), error, size, isNew = false, ...input }) {
   const [isShown, setShown] = useState(false);
   const [length, setLength] = useState(0);
   return (
@@ -39,7 +41,7 @@ export function PasswordField({ label = 'Password', error, size, isNew = false, 
           <button
             type="button"
             onClick={() => setShown((shown) => !shown)}
-            aria-label={isShown ? 'Hide password' : 'Show password'}
+            aria-label={isShown ? t('auth.hidePassword') : t('auth.showPassword')}
             aria-pressed={isShown}
             aria-controls={props.id}
             className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-control text-ink-muted transition-colors hover:text-brand-green"

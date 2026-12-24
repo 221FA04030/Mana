@@ -15,6 +15,7 @@ import { formatDay, joinParts } from '../../lib/format.js';
 import { usePages } from '../../lib/usePages.js';
 import { useAction, useGuard } from '../auth/useAuth.js';
 import { refreshAfterReview } from './useProvider.js';
+import { counted, t } from '../../i18n/t.js';
 
 const FIRST_SHOWN = 3;
 
@@ -29,17 +30,15 @@ const Summary = ({ rating, ratingCount, stars }) => (
       <span aria-hidden="true">
         <Stars value={rating} />
       </span>
-      <p className="text-small text-ink-muted">
-        {ratingCount} {ratingCount === 1 ? 'review' : 'reviews'}
-      </p>
+      <p className="text-small text-ink-muted">{counted(ratingCount, 'review', 'reviews')}</p>
     </div>
-    <dl aria-label="Reviews by stars" className="flex min-w-0 flex-1 flex-col gap-1.5">
+    <dl aria-label={t('providers.reviewsByStars')} className="flex min-w-0 flex-1 flex-col gap-1.5">
       {stars.map(({ rating: value, count }) => (
         <div key={value} className="flex items-center gap-2 text-small tabular-nums">
           <dt className="flex w-7 shrink-0 items-center gap-0.5 font-semibold">
             {value}
             <Icon name="star_fill" size={14} className="text-warning" />
-            <span className="sr-only">stars</span>
+            <span className="sr-only">{t('providers.stars')}</span>
           </dt>
           <span aria-hidden="true" className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-tile-gray">
             <span
@@ -61,7 +60,7 @@ function ReviewForm({ providerId, review, onDone }) {
     (body) => (review ? apiSend('PUT', `${path}/${review.id}`, body) : apiSend('POST', path, body)),
     {
       refresh: refreshAfterReview(providerId),
-      done: review ? 'Review updated!' : 'Thank you for your review!',
+      done: review ? t('providers.reviewUpdated') : t('providers.thankYouForYourReview'),
     },
   );
   const errors = save.error?.fields ?? {};
@@ -75,22 +74,27 @@ function ReviewForm({ providerId, review, onDone }) {
 
   return (
     <form noValidate onSubmit={onSubmit} className={`flex flex-col gap-3 p-4 ${cardClass}`}>
-      <StarPicker label="Your rating" name="rating" defaultValue={review?.rating} error={errors.rating} />
+      <StarPicker
+        label={t('providers.yourRating')}
+        name="rating"
+        defaultValue={review?.rating}
+        error={errors.rating}
+      />
       <TextArea
-        label="Your review (optional)"
+        label={t('providers.yourReviewOptional')}
         name="text"
         maxLength={1000}
         defaultValue={review?.text ?? ''}
-        placeholder="How was the work? Were they on time?"
+        placeholder={t('providers.howWasTheWorkWere')}
         error={errors.text}
       />
       <FormError error={save.error} />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" size="lg" isBusy={save.isPending}>
-          {review ? 'Save changes' : 'Post review'}
+          {review ? t('common.saveChanges') : t('providers.postReview')}
         </Button>
         <Button onClick={onDone} variant="quiet" size="lg">
-          Cancel
+          {t('common.cancel')}
         </Button>
       </div>
     </form>
@@ -100,9 +104,12 @@ function ReviewForm({ providerId, review, onDone }) {
 function ReviewCard({ providerId, review, title, onEdit }) {
   const remove = useAction(() => apiSend('DELETE', `/places/${providerId}/reviews/${review.id}`), {
     refresh: refreshAfterReview(providerId),
-    done: 'Deleted successfully!',
+    done: t('common.deletedSuccessfully'),
   });
-  const when = joinParts(formatDay(review.createdAt), review.updatedAt !== review.createdAt && 'Edited');
+  const when = joinParts(
+    formatDay(review.createdAt),
+    review.updatedAt !== review.createdAt && t('common.edited'),
+  );
   return (
     <article className={`flex flex-col gap-2 p-4 ${cardClass}`}>
       {title && <h3 className="text-small font-bold text-brand-green">{title}</h3>}
@@ -119,7 +126,7 @@ function ReviewCard({ providerId, review, title, onEdit }) {
         <div className="flex flex-wrap items-center gap-2">
           {onEdit && <EditButton onClick={onEdit} size="sm" />}
           <DeleteButton
-            what="this review"
+            what={t('providers.thisReview')}
             size="sm"
             isBusy={remove.isPending}
             onConfirm={() => remove.mutate()}
@@ -151,33 +158,38 @@ export function ProviderReviews({ provider }) {
     own = <ReviewForm providerId={id} review={myReview} onDone={() => setWriting(false)} />;
   } else if (myReview) {
     own = (
-      <ReviewCard providerId={id} review={myReview} title="Your review" onEdit={() => setWriting(true)} />
+      <ReviewCard
+        providerId={id}
+        review={myReview}
+        title={t('providers.yourReview')}
+        onEdit={() => setWriting(true)}
+      />
     );
   } else if (!isMine) {
     own = (
       <Button onClick={() => guard(() => setWriting(true))} variant="outline" size="lg">
         <Icon name="edit" size={18} />
-        Write a review
+        {t('providers.writeAReview')}
       </Button>
     );
   }
 
   return (
     <section aria-labelledby="reviews-title" className="flex flex-col gap-3">
-      <SectionHeading id="reviews-title">Customer Reviews</SectionHeading>
+      <SectionHeading id="reviews-title">{t('providers.customerReviews')}</SectionHeading>
       {ratingCount > 0 && <Summary rating={rating} ratingCount={ratingCount} stars={stars} />}
       {own}
       <PagedList
         pages={shown}
         className="flex flex-col gap-3"
-        errorTitle="Reviews didn't load"
-        empty={ratingCount > 0 ? null : <EmptyNote>No reviews yet.</EmptyNote>}
+        errorTitle={t('providers.reviewsDidntLoad')}
+        empty={ratingCount > 0 ? null : <EmptyNote>{t('providers.noReviewsYet')}</EmptyNote>}
       >
         {(review) => <ReviewCard providerId={id} review={review} />}
       </PagedList>
       {hasMore && (
         <Button onClick={() => setAll(true)} variant="quiet" size="lg">
-          See All Reviews
+          {t('providers.seeAllReviews')}
         </Button>
       )}
     </section>

@@ -1,5 +1,6 @@
 import { LabelledControl } from '../../components/Field.jsx';
 import { Icon } from '../../components/Icon.jsx';
+import { t } from '../../i18n/t.js';
 
 /** The picture at the start of a field. The control beside it leaves room (`largeClass` in Field.jsx). */
 export const FieldIcon = ({ name }) => (
@@ -23,7 +24,7 @@ export const AuthInput = ({ icon, label, error, hint, ...input }) => (
 export const EmailInput = (input) => (
   <AuthInput
     icon="mail"
-    label="Email Address"
+    label={t('auth.emailAddress')}
     name="email"
     type="email"
     inputMode="email"

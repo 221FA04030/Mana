@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { apiGet, apiSend } from '../../lib/api.js';
+import { t } from '../../i18n/t.js';
 
 const ME = ['me'];
 
@@ -81,7 +82,7 @@ export function useSignOut(path) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: () => apiSend('POST', path),
-    meta: { done: 'Signed out successfully!' },
+    meta: { done: t('auth.signedOutSuccessfully') },
     onSuccess: () => {
       setMe(client, null);
       client.setQueryData(LEFT, true);

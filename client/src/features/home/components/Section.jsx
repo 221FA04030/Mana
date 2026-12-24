@@ -3,6 +3,7 @@ import { EmptyNote } from '../../../components/EmptyNote.jsx';
 import { SectionHeading } from '../../../components/Heading.jsx';
 import { Icon } from '../../../components/Icon.jsx';
 import { pulseClass } from '../../../components/Skeleton.jsx';
+import { t } from '../../../i18n/t.js';
 
 /** A Home section with its title, an optional line about it, and the way to its own page. `isMarked` draws the green bar beside it, `icon` a round green picture instead. */
 export function Section({
@@ -10,7 +11,7 @@ export function Section({
   title,
   about,
   seeAll,
-  seeAllLabel = 'See All',
+  seeAllLabel = t('common.seeAll'),
   isMarked = false,
   icon,
   children,
@@ -27,7 +28,7 @@ export function Section({
         {icon && (
           <span
             aria-hidden="true"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-green text-surface"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-green text-on-color"
           >
             <Icon name={icon} size={22} />
           </span>
@@ -56,7 +57,7 @@ export function TileGrid({ items, isLoading, empty, most, className, skeleton, c
   const grid = `relative grid gap-2.5 px-4 md:gap-3 ${className}`;
   if (isLoading) {
     return (
-      <div role="status" aria-label="Loading" className={grid}>
+      <div role="status" aria-label={t('common.loading')} className={grid}>
         {Array.from({ length: most }, (_, n) => (
           <div key={n} className={`${pulseClass} ${skeleton}`} />
         ))}
@@ -87,7 +88,7 @@ export function TileGrid({ items, isLoading, empty, most, className, skeleton, c
 export function Rail({ items, isLoading, empty, skeleton, children }) {
   if (isLoading) {
     return (
-      <div role="status" aria-label="Loading" className="flex gap-2.5 overflow-hidden px-4 pb-2">
+      <div role="status" aria-label={t('common.loading')} className="flex gap-2.5 overflow-hidden px-4 pb-2">
         {[0, 1, 2].map((n) => (
           <div key={n} className={`shrink-0 ${pulseClass} ${skeleton}`} />
         ))}

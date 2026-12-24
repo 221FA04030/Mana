@@ -1,0 +1,9 @@
+{
+  "tryASimplerWordLike": "\"bike\" లేదా \"biryani\" లాంటి చిన్న పదం ప్రయత్నించండి.",
+  "nothingFoundForQuery": "\"{query}\" కోసం ఏమీ దొరకలేదు",
+  "seeAllInLabel": "{label}‌లో అన్నీ చూడండి",
+  "searchQuery": "వెతుకులాట: {query}",
+  "typeWhatYoureLookingFor": "మీకు కావాల్సినది పైన టైప్ చేయండి",
+  "searchIsntAvailable": "ప్రస్తుతం వెతకడం కుదరడం లేదు",
+  "resultsForQuery": "\"{query}\" ఫలితాలు"
+}

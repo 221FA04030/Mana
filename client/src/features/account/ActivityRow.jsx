@@ -18,21 +18,23 @@ import { trackPath } from '../submissions/submission.js';
 import { useDelete } from '../submissions/useDelete.js';
 import { useAction } from '../auth/useAuth.js';
 import { KINDS, STATUS } from '../review/kinds.js';
+import { counted, fromServer, t, words } from '../../i18n/t.js';
+import { localityName } from '../../config/localities.js';
 
 /** What else the owner can do with it. `toggle` is there only for a listing that is live or closed. */
 function ManageDialog({ title, page, track, toggle, onClose }) {
   const setStatus = useAction((status) => apiSend('PATCH', `${page}/status`, { status }), {
     refresh: [['listing'], ['listings'], ['home'], ['search'], ['saved']],
-    done: 'Listing updated successfully!',
+    done: t('common.listingUpdatedSuccessfully'),
   });
   return (
     <Dialog title={title} onClose={onClose}>
       <div className="flex flex-col gap-2">
         <Button to={page} variant="quiet" size="lg">
-          View
+          {t('common.view')}
         </Button>
         <Button to={track} variant="quiet" size="lg">
-          Track Status
+          {t('account.trackStatus')}
         </Button>
         {toggle && (
           <Button
@@ -94,7 +96,7 @@ function ActivityRow({
             {postedAt && (
               <span className="inline-flex items-center gap-1 text-caption text-ink-muted">
                 <Icon name="schedule" size={14} />
-                Posted {formatDay(postedAt)}
+                {t('account.postedPostedat', { postedAt: formatDay(postedAt) })}
               </span>
             )}
           </div>
@@ -103,12 +105,12 @@ function ActivityRow({
       {/* Above the link that covers the card. */}
       <div
         role="group"
-        aria-label={`Change ${title}`}
+        aria-label={t('account.changeTitle', { title })}
         className="relative flex gap-2 border-t border-border pt-2.5"
       >
         {page && <EditButton to={`${page}/edit`} variant="soft" size="sm" className="min-h-9 flex-1" />}
         <DeleteButton
-          what={`this ${CONTENT[kind].noun}`}
+          what={t('common.thisNoun', { noun: CONTENT[kind].noun })}
           variant="dangerSoft"
           size="sm"
           className="min-h-9 flex-1"
@@ -119,7 +121,7 @@ function ActivityRow({
       {track && (
         <button
           type="button"
-          aria-label={`Manage ${title}`}
+          aria-label={t('account.manageTitle', { title })}
           aria-haspopup="dialog"
           onClick={() => setManaging(true)}
           className="absolute top-1 right-1 inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-muted hover:bg-surface-soft"
@@ -150,23 +152,23 @@ export const PostRow = ({ item }) => (
     icon="article"
     about={joinParts(
       TOPICS[item.topic],
-      item.locality,
-      `${item.likeCount} ${item.likeCount === 1 ? 'like' : 'likes'}`,
-      `${item.commentCount} ${item.commentCount === 1 ? 'comment' : 'comments'}`,
+      localityName(item.locality),
+      counted(item.likeCount, 'like', 'likes'),
+      counted(item.commentCount, 'comment', 'comments'),
     )}
-    status={item.isHidden ? 'Hidden by a moderator' : 'Published'}
+    status={item.isHidden ? t('account.hiddenByAModerator') : t('common.published')}
     isLive={!item.isHidden}
     postedAt={item.createdAt}
     page={item.isHidden ? undefined : `/posts/${item.id}`}
   />
 );
 
-const LISTING_STATUS = {
-  active: 'Active',
-  pending: 'Waiting for approval',
-  rejected: 'Needs changes',
-  hidden: 'Hidden by a moderator',
-};
+const LISTING_STATUS = words({
+  active: 'common.active',
+  pending: 'common.waitingForApproval',
+  rejected: 'common.needsChanges',
+  hidden: 'account.hiddenByAModerator',
+});
 
 /** Something for sale or for rent. */
 export function ListingRow({ item }) {
@@ -181,7 +183,7 @@ export function ListingRow({ item }) {
       imageUrl={item.imageUrl}
       icon={type.icon}
       price={`${formatPrice(amount)}${type.per}`}
-      about={item.description || item.locality}
+      about={item.description || localityName(item.locality)}
       status={LISTING_STATUS[item.status] ?? type.closed}
       isLive={isActive}
       postedAt={item.createdAt}
@@ -190,7 +192,9 @@ export function ListingRow({ item }) {
       toggle={
         ['active', 'closed'].includes(item.status) && {
           status: isActive ? 'closed' : 'active',
-          label: isActive ? `Mark as ${type.closed.toLowerCase()}` : 'Show it again',
+          label: isActive
+            ? t('common.markAsClosed', { closed: type.closed.toLowerCase() })
+            : t('common.showItAgain'),
         }
       }
     />
@@ -207,7 +211,7 @@ function ReviewedRow({ item, kind, ...rest }) {
       id={item.id}
       title={item.title ?? item.name}
       imageUrl={item.imageUrl}
-      status={isLive ? 'Active' : isOver ? 'Ended' : STATUS[item.status]}
+      status={isLive ? t('common.active') : isOver ? t('common.ended') : STATUS[item.status]}
       isLive={isLive}
       postedAt={item.createdAt}
       page={`${kind.page}/${item.id}`}
@@ -222,7 +226,7 @@ export const PlaceRow = ({ item }) => (
     item={item}
     kind={KINDS.place}
     icon="storefront"
-    about={joinParts(item.category ?? item.trade, item.address ?? item.locality)}
+    about={joinParts(fromServer(item.category ?? item.trade), item.address ?? localityName(item.locality))}
   />
 );
 
@@ -231,8 +235,8 @@ export const EventRow = ({ item }) => (
     item={item}
     kind={KINDS.event}
     icon="celebration"
-    price={item.price === 0 ? 'Free' : item.price && formatPrice(item.price)}
-    about={joinParts(formatDay(item.startsAt), item.venue, item.locality)}
+    price={item.price === 0 ? t('common.free') : item.price && formatPrice(item.price)}
+    about={joinParts(formatDay(item.startsAt), item.venue, localityName(item.locality))}
   />
 );
 
@@ -242,8 +246,10 @@ export const PromotionRow = ({ item }) => (
     kind={KINDS.promotion}
     icon="campaign"
     price={
-      item.offerPrice ? formatPrice(item.offerPrice) : item.discountPercent && `${item.discountPercent}% off`
+      item.offerPrice
+        ? formatPrice(item.offerPrice)
+        : item.discountPercent && t('common.discountpercentOff', { discountPercent: item.discountPercent })
     }
-    about={joinParts(`Until ${formatDay(item.endsAt)}`, item.subtitle)}
+    about={joinParts(t('common.untilEndsat', { endsAt: formatDay(item.endsAt) }), item.subtitle)}
   />
 );

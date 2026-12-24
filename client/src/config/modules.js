@@ -1,84 +1,126 @@
+import { t } from '../i18n/t.js';
+
 /** The platform's modules, in the shortcut-grid order of the reference design. */
 export const MODULES = [
   {
     key: 'community',
     path: '/community',
-    label: 'Community',
+    get label() {
+      return t('navigation.community');
+    },
     icon: 'forum_fill',
     tile: 'blue',
-    about: 'Posts and updates from people nearby',
+    get about() {
+      return t('common.postsAndUpdatesFromPeople');
+    },
   },
   {
     key: 'marketplace',
     path: '/marketplace',
-    label: 'Buy & Sell',
+    get label() {
+      return t('common.buyAndSell');
+    },
     icon: 'sell',
     tile: 'green',
-    about: 'Second-hand things from people in town',
+    get about() {
+      return t('options.secondHandThingsFromPeople');
+    },
   },
   {
     key: 'rentals',
     path: '/rentals',
-    label: 'Rentals',
+    get label() {
+      return t('common.rentals');
+    },
     icon: 'car_rental',
     tile: 'green',
-    about: 'Bikes and cars by the day, week or month',
+    get about() {
+      return t('options.bikesAndCarsByThe');
+    },
   },
   {
     key: 'houses',
     path: '/houses',
-    label: 'House Rentals',
+    get label() {
+      return t('common.houseRentals');
+    },
     icon: 'home_work',
     tile: 'red',
-    about: 'Houses, flats, rooms and hostels',
+    get about() {
+      return t('options.housesFlatsRoomsAndHostels');
+    },
   },
   {
     key: 'streetfood',
     path: '/street-food',
-    label: 'Street Food',
+    get label() {
+      return t('common.streetFood');
+    },
     icon: 'ramen_dining',
     tile: 'red',
-    about: 'Punugulu, chaat and local favourites',
+    get about() {
+      return t('options.punuguluChaatAndLocalFavourites');
+    },
   },
   {
     key: 'restaurants',
     path: '/restaurants',
-    label: 'Restaurants',
+    get label() {
+      return t('common.restaurants');
+    },
     icon: 'restaurant',
     tile: 'red',
-    about: 'Restaurants, tiffin centres and bakeries',
+    get about() {
+      return t('options.restaurantsTiffinCentresAndBakeries');
+    },
   },
   {
     key: 'promotions',
     path: '/promotions',
-    label: 'Events & Promotions',
+    get label() {
+      return t('common.eventsAndPromotions');
+    },
     icon: 'celebration',
     tile: 'amber',
-    about: 'Events, offers and advertisements',
+    get about() {
+      return t('options.eventsOffersAndAdvertisements');
+    },
   },
   {
     key: 'hotels',
     path: '/hotels',
-    label: 'Hotels',
+    get label() {
+      return t('common.hotels');
+    },
     icon: 'hotel',
     tile: 'blue',
-    about: 'Hotels, lodges and guest houses',
+    get about() {
+      return t('options.hotelsLodgesAndGuestHouses');
+    },
   },
   {
     key: 'services',
     path: '/services',
-    label: 'Services',
+    get label() {
+      return t('common.services');
+    },
     icon: 'handyman',
     tile: 'blue',
-    about: 'Electricians, plumbers, tutors and more',
+    get about() {
+      return t('options.electriciansPlumbersTutorsAndMore');
+    },
   },
   {
     key: 'businesses',
     path: '/businesses',
-    label: 'Businesses',
+    get label() {
+      return t('common.businesses');
+    },
     icon: 'storefront',
     tile: 'green',
-    about: 'Shops and businesses around town',
+    get about() {
+      return t('common.shopsAndBusinessesAroundTown');
+    },
   },
 ];
 
@@ -87,36 +129,68 @@ export const PROMOTION_KINDS = [
   {
     key: 'events',
     path: '/events',
-    label: 'Events',
+    get label() {
+      return t('common.events');
+    },
     icon: 'celebration',
     tile: 'amber',
-    about: 'Festivals, college and cultural events',
-    create: 'Post an Event',
+    get about() {
+      return t('common.festivalsCollegeAndCulturalEvents');
+    },
+    get create() {
+      return t('options.postAnEvent');
+    },
   },
   {
     key: 'offers',
     path: '/offers',
-    label: 'Offers',
+    get label() {
+      return t('common.offers');
+    },
     icon: 'sell',
     tile: 'green',
-    about: 'Deals and discounts from shops in town',
-    create: 'Publish an Offer',
+    get about() {
+      return t('common.dealsAndDiscountsFromShops');
+    },
+    get create() {
+      return t('options.publishAnOffer');
+    },
   },
   {
     key: 'ads',
     path: '/ads',
-    label: 'Advertisements',
+    get label() {
+      return t('common.advertisements');
+    },
     icon: 'campaign',
     tile: 'blue',
-    about: 'What local businesses are promoting',
-    create: 'Create an Advertisement',
+    get about() {
+      return t('common.whatLocalBusinessesArePromoting');
+    },
+    get create() {
+      return t('options.createAnAdvertisement');
+    },
   },
 ];
 
 /** The categories inside Rentals, which search and promotions name one by one. */
 const WITHIN_RENTALS = {
-  bikes: { path: '/rentals?type=bike', label: 'Bike Rentals', icon: 'two_wheeler', tile: 'green' },
-  cars: { path: '/rentals?type=car', label: 'Car Rentals', icon: 'directions_car', tile: 'green' },
+  bikes: {
+    path: '/rentals?type=bike',
+    get label() {
+      return t('common.bikeRentals');
+    },
+    icon: 'two_wheeler',
+    tile: 'green',
+  },
+  cars: {
+    path: '/rentals?type=car',
+    get label() {
+      return t('common.carRentals');
+    },
+    icon: 'directions_car',
+    tile: 'green',
+  },
 };
 /** What the API calls a module, as the site shows it. */
 export const moduleOf = (key) =>

@@ -2,14 +2,14 @@ import { Link } from 'react-router-dom';
 import { Spinner } from './Spinner.jsx';
 
 const VARIANTS = {
-  primary: 'bg-brand-green text-surface hover:bg-brand-green-dark',
+  primary: 'bg-brand-green text-on-color hover:bg-brand-green-dark',
   quiet: 'border border-border bg-surface text-ink hover:bg-surface-soft',
   /** A quiet button that is switched on, like Saved. */
   chosen: 'border border-border bg-surface text-coral-red hover:bg-surface-soft',
   soft: 'bg-tile-green text-brand-green-dark hover:bg-mint-hero',
   /** On a dark photograph. */
-  bright: 'bg-lime-banner text-brand-green-deep hover:bg-mint-hero',
-  danger: 'bg-coral-red text-surface hover:bg-coral-deep',
+  bright: 'bg-lime-banner text-on-lime hover:brightness-95',
+  danger: 'bg-coral-red text-on-color hover:bg-coral-deep',
   text: 'text-ink-muted hover:text-ink',
   dangerText: 'text-coral-deep hover:underline',
   /** Profile: beside each other at the end of the page, and on its picture. */
@@ -17,7 +17,7 @@ const VARIANTS = {
   dangerSoft: 'bg-coral-flash text-coral-deep hover:bg-tile-red',
   onPhoto: 'bg-surface text-brand-green shadow-card hover:bg-tile-green',
   /** Sign-in pages: the main action, and the way to the other page. */
-  leaf: 'bg-linear-to-b from-leaf to-leaf-deep text-surface shadow-leaf hover:brightness-110 active:translate-y-px active:brightness-95',
+  leaf: 'bg-linear-to-b from-leaf to-leaf-deep text-on-color shadow-leaf hover:brightness-110 active:translate-y-px active:brightness-95',
   leafQuiet: 'border border-leaf bg-tile-green text-leaf-deep hover:bg-mint-top active:translate-y-px',
 };
 const SIZES = {

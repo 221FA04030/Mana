@@ -6,6 +6,7 @@ import { PlaceListCard } from '../../places/PlaceListCard.jsx';
 import { BusinessCard, PostCard } from './cards.jsx';
 import { EventTile, HouseTile, ProductTile } from './FeatureCards.jsx';
 import { Rail, Section, TileGrid } from './Section.jsx';
+import { t } from '../../../i18n/t.js';
 
 const WIDE = 'w-64 md:w-72';
 const ofType = (list, type) => list.filter((item) => item.type === type);
@@ -51,11 +52,17 @@ const CATEGORIES = [
   {
     id: 'sec-community',
     modules: ['community'],
-    title: 'Community',
-    about: 'Posts and updates from people nearby',
+    get title() {
+      return t('navigation.community');
+    },
+    get about() {
+      return t('common.postsAndUpdatesFromPeople');
+    },
     seeAll: '/community',
     items: (home) => home.community,
-    empty: 'No posts yet.',
+    get empty() {
+      return t('common.noPostsYet');
+    },
     width: WIDE,
     card: (post) => <PostCard post={post} />,
   },
@@ -63,11 +70,17 @@ const CATEGORIES = [
     id: 'sec-marketplace',
     modules: ['marketplace'],
     icon: 'shopping_bag',
-    title: 'Buy & Sell',
-    about: 'New & pre-owned items from people in Tenali',
+    get title() {
+      return t('common.buyAndSell');
+    },
+    get about() {
+      return t('home.newAndPreOwnedItems');
+    },
     seeAll: '/marketplace',
     items: (home) => home.marketplace,
-    empty: 'Nothing for sale yet.',
+    get empty() {
+      return t('home.nothingForSaleYet');
+    },
     grid: ROW,
     Tile: ProductTile,
   },
@@ -75,15 +88,21 @@ const CATEGORIES = [
     id: 'sec-rentals',
     modules: ['bikes', 'cars'],
     icon: 'two_wheeler',
-    title: 'Bike & Car Rentals',
-    about: 'Rent bikes and cars in Tenali',
+    get title() {
+      return t('common.bikeAndCarRentals');
+    },
+    get about() {
+      return t('home.rentBikesAndCarsIn');
+    },
     seeAll: '/rentals',
     items: ({ rides = [] }) => {
       const free = rides.filter(({ isAvailable }) => isAvailable !== false);
       const booked = rides.filter(({ isAvailable }) => isAvailable === false);
       return [free, booked].flatMap((list) => inTurn(ofType(list, 'bike'), ofType(list, 'car')));
     },
-    empty: 'No bikes or cars to rent yet.',
+    get empty() {
+      return t('home.noBikesOrCarsTo');
+    },
     grid: PAIR,
     Tile: RentalCard,
   },
@@ -91,11 +110,17 @@ const CATEGORIES = [
     id: 'sec-houses',
     modules: ['houses'],
     icon: 'home_fill',
-    title: 'House Rentals',
-    about: 'Find houses, flats, rooms and hostels in Tenali',
+    get title() {
+      return t('common.houseRentals');
+    },
+    get about() {
+      return t('home.findHousesFlatsRoomsAnd');
+    },
     seeAll: '/houses',
     items: (home) => home.homes,
-    empty: 'No homes to rent yet.',
+    get empty() {
+      return t('home.noHomesToRentYet');
+    },
     grid: TWO,
     Tile: HouseTile,
   },
@@ -103,11 +128,17 @@ const CATEGORIES = [
     id: 'sec-food',
     modules: ['restaurants', 'streetfood'],
     icon: 'restaurant',
-    title: 'Food & Restaurants',
-    about: 'Discover restaurants, tiffins, cafés and street food',
+    get title() {
+      return t('home.foodAndRestaurants');
+    },
+    get about() {
+      return t('home.discoverRestaurantsTiffinsCafS');
+    },
     seeAll: '/restaurants',
     items: ({ food = [] }) => inTurn(ofType(food, 'restaurant'), ofType(food, 'street-food')),
-    empty: 'No places to eat yet.',
+    get empty() {
+      return t('home.noPlacesToEatYet');
+    },
     grid: FOUR,
     Tile: PlaceListCard,
   },
@@ -115,11 +146,17 @@ const CATEGORIES = [
     id: 'sec-events',
     modules: ['events'],
     icon: 'event',
-    title: 'Events',
-    about: 'Festivals, college and cultural events',
+    get title() {
+      return t('common.events');
+    },
+    get about() {
+      return t('common.festivalsCollegeAndCulturalEvents');
+    },
     seeAll: '/events',
     items: (home) => home.events,
-    empty: 'No events coming up yet.',
+    get empty() {
+      return t('common.noEventsComingUpYet');
+    },
     grid: ONE,
     Tile: EventTile,
   },
@@ -128,11 +165,17 @@ const CATEGORIES = [
 const LOCAL_BUSINESSES = {
   id: 'sec-local',
   modules: ['businesses'],
-  title: 'Local Businesses',
-  about: 'Shops and businesses around town',
+  get title() {
+    return t('navigation.localBusinesses');
+  },
+  get about() {
+    return t('common.shopsAndBusinessesAroundTown');
+  },
   seeAll: '/businesses',
   items: (home) => home.businesses,
-  empty: 'No businesses yet.',
+  get empty() {
+    return t('home.noBusinessesYet');
+  },
   width: WIDE,
   card: placeLink(BusinessCard),
 };

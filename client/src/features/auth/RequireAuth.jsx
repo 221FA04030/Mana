@@ -5,6 +5,7 @@ import { Spinner } from '../../components/Spinner.jsx';
 import { LoadError, StateCard } from '../../components/StateCard.jsx';
 import { isStaff } from '../../lib/access.js';
 import { hasSignedOut, useAuthOptions, useMe, useRecheckOnRestore } from './useAuth.js';
+import { t } from '../../i18n/t.js';
 
 /** Where sign-in should lead back to; nothing for Home, which is where it leads anyway. */
 export function loginPath({ pathname, search, hash }) {
@@ -20,7 +21,7 @@ function Checking() {
     >
       <Logo />
       <Spinner />
-      <span className="sr-only">Checking your account…</span>
+      <span className="sr-only">{t('auth.checkingYourAccount')}</span>
     </div>
   );
 }
@@ -41,8 +42,8 @@ export function RequireAuth() {
   if (user && maintenance && !isStaff(user))
     return (
       <div className="mx-auto max-w-narrow px-4 pt-16">
-        <StateCard isPage icon="handyman" title="Mana Tenali is being looked after">
-          {typeof maintenance === 'string' ? maintenance : 'Please come back soon.'}
+        <StateCard isPage icon="handyman" title={t('auth.manaTenaliIsBeingLooked')}>
+          {typeof maintenance === 'string' ? maintenance : t('auth.pleaseComeBackSoon')}
         </StateCard>
       </div>
     );
@@ -51,7 +52,7 @@ export function RequireAuth() {
   if (isError)
     return (
       <div className="mx-auto max-w-narrow px-4 pt-16">
-        <LoadError title="Mana Tenali didn't load" error={error} onRetry={refetch} />
+        <LoadError title={t('auth.manaTenaliDidntLoad')} error={error} onRetry={refetch} />
       </div>
     );
   return <Checking />;

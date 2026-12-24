@@ -10,6 +10,7 @@ import { TOPICS } from '../../config/topics.js';
 import { apiSend } from '../../lib/api.js';
 import { useAction, useAuthOptions } from '../auth/useAuth.js';
 import { useJustShared } from './justShared.js';
+import { t } from '../../i18n/t.js';
 
 const LONGEST = 500;
 const LONGEST_SAVED = 1000; // what the API takes: the box on Community allows it, so an edit must too
@@ -27,12 +28,12 @@ export function PostForm({ user, post }) {
     (body) => (post ? apiSend('PUT', `/posts/${post.id}`, body) : apiSend('POST', '/posts', body)),
     {
       refresh: [['posts'], ['home'], ['search'], ...(post ? [['post', post.id]] : [])],
-      done: post && 'Post updated successfully!',
+      done: post && t('community.postUpdatedSuccessfully'),
     },
   );
   const words = post
-    ? { send: 'Save changes', busy: 'Saving…', done: 'Saved' }
-    : { send: 'Post', busy: 'Posting…', done: 'Posted' };
+    ? { send: t('common.saveChanges'), busy: t('common.saving'), done: t('common.saved') }
+    : { send: t('common.post'), busy: t('community.posting'), done: t('community.posted') };
   const textError = save.error?.fields?.text;
 
   function onSubmit(event) {
@@ -61,13 +62,13 @@ export function PostForm({ user, post }) {
       className={`flex w-full max-w-form flex-col gap-5 p-4 sm:p-5 ${cardClass}`}
     >
       <TextArea
-        label="What's happening?"
+        label={t('community.whatsHappening')}
         name="text"
         rows={6}
         maxLength={post ? LONGEST_SAVED : LONGEST}
         defaultValue={post?.text}
         icon="edit"
-        placeholder="Share something with the community..."
+        placeholder={t('community.shareSomethingWithTheCommunity')}
         count={length}
         onChange={({ target }) => {
           setLength(target.value.length);
@@ -76,10 +77,10 @@ export function PostForm({ user, post }) {
         error={textError}
       />
       <Select
-        label="What is it about? (optional)"
+        label={t('community.whatIsItAboutOptional')}
         name="topic"
         icon="sell"
-        options={{ '': 'Nothing in particular', ...TOPICS }}
+        options={{ '': t('common.nothingInParticular'), ...TOPICS }}
         defaultValue={post?.topic ?? ''}
       />
       {options?.uploads && (
@@ -94,7 +95,7 @@ export function PostForm({ user, post }) {
       )}
       <LocalitySelect
         defaultValue={post ? post.locality : user.locality}
-        emptyLabel="Don't say"
+        emptyLabel={t('community.dontSay')}
         icon="location_on"
         mark="location_on"
       />

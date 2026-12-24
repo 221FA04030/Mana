@@ -1,29 +1,98 @@
-const HOME = { to: '/', label: 'Home', icon: 'home' };
-const EXPLORE = { to: '/explore', label: 'Explore', icon: 'explore' };
-/** `isSection`: it stays lit on the pages under it, like Create Post. */
-const COMMUNITY = { to: '/community', label: 'Community', icon: 'groups', isSection: true };
-const PROFILE = { to: '/profile', label: 'Profile', icon: 'person' };
+import { t } from '../i18n/t.js';
 
-export const ACTIVITY = { to: '/activity', label: 'Activity', icon: 'receipt_long' };
+const HOME = {
+  to: '/',
+  get label() {
+    return t('navigation.home');
+  },
+  icon: 'home',
+};
+const EXPLORE = {
+  to: '/explore',
+  get label() {
+    return t('navigation.explore');
+  },
+  icon: 'explore',
+};
+/** `isSection`: it stays lit on the pages under it, like Create Post. */
+const COMMUNITY = {
+  to: '/community',
+  get label() {
+    return t('navigation.community');
+  },
+  icon: 'groups',
+  isSection: true,
+};
+const PROFILE = {
+  to: '/profile',
+  get label() {
+    return t('navigation.profile');
+  },
+  icon: 'person',
+};
+
+export const ACTIVITY = {
+  to: '/activity',
+  get label() {
+    return t('navigation.activity');
+  },
+  icon: 'receipt_long',
+};
 /** The floating bar's middle button. */
-export const CREATE = { to: '/community/new', label: 'Create post', icon: 'add' };
+export const CREATE = {
+  to: '/community/new',
+  get label() {
+    return t('navigation.createPost');
+  },
+  icon: 'add',
+};
 
 /** Either side of Create in the floating bar on phones and tablets. */
-export const BAR_BEFORE = [HOME, { ...ACTIVITY, label: 'My Activity' }];
+export const BAR_BEFORE = [
+  HOME,
+  {
+    ...ACTIVITY,
+    get label() {
+      return t('navigation.myActivity');
+    },
+  },
+];
 export const BAR_AFTER = [COMMUNITY, PROFILE];
 
 /** The header on wide screens, which has room for Activity; elsewhere it is in the menu and on Profile. */
 export const HEADER_ITEMS = [HOME, EXPLORE, COMMUNITY, ACTIVITY, PROFILE];
 
 const MORE = [
-  { to: '/photo-credits', label: 'Photo Credits', icon: 'photo_camera' },
-  { to: '/help', label: 'Help & Support', icon: 'help' },
-  { to: '/about', label: 'About Mana Tenali', icon: 'info' },
+  {
+    to: '/photo-credits',
+    get label() {
+      return t('navigation.photoCredits');
+    },
+    icon: 'photo_camera',
+  },
+  {
+    to: '/help',
+    get label() {
+      return t('navigation.help');
+    },
+    icon: 'help',
+  },
+  {
+    to: '/about',
+    get label() {
+      return t('navigation.about');
+    },
+    icon: 'info',
+  },
 ];
 /** Where the menu's words differ from the module's own, and the lists that belong to it under other addresses. */
 const IN_MENU = {
   promotions: { within: ['/events', '/offers', '/ads'] },
-  businesses: { label: 'Local Businesses' },
+  businesses: {
+    get label() {
+      return t('navigation.localBusinesses');
+    },
+  },
 };
 const DISCOVER = ['community', 'marketplace'];
 
@@ -37,17 +106,17 @@ export function menuGroups(modules) {
     ...IN_MENU[key],
   }));
   return [
-    { title: 'Discover', items: [HOME, ...items.filter(({ key }) => DISCOVER.includes(key))] },
-    { title: 'Explore', items: items.filter(({ key }) => !DISCOVER.includes(key)) },
+    { title: t('navigation.discover'), items: [HOME, ...items.filter(({ key }) => DISCOVER.includes(key))] },
+    { title: t('navigation.explore'), items: items.filter(({ key }) => !DISCOVER.includes(key)) },
     {
-      title: 'Your activity',
+      title: t('navigation.yourActivity'),
       items: [
         ACTIVITY,
-        { to: '/activity?tab=saved', label: 'Saved', icon: 'bookmark' },
-        { to: '/activity?tab=posts', label: 'My Posts', icon: 'article' },
+        { to: '/activity?tab=saved', label: t('common.saved'), icon: 'bookmark' },
+        { to: '/activity?tab=posts', label: t('navigation.myPosts'), icon: 'article' },
       ],
     },
-    { title: 'More', items: MORE },
+    { title: t('common.more'), items: MORE },
   ];
 }
 

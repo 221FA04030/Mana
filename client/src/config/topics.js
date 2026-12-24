@@ -1,12 +1,14 @@
+import { words } from '../i18n/t.js';
+
 /** What a post can be about. The keys are the API's. */
-export const TOPICS = {
-  question: 'Questions',
-  update: 'Local updates',
-  recommend: 'Recommendations',
-  help: 'Help needed',
-  lost_found: 'Lost & found',
-  culture: 'Culture',
-};
+export const TOPICS = words({
+  question: 'common.questions',
+  update: 'options.localUpdates',
+  recommend: 'common.recommendations',
+  help: 'options.helpNeeded',
+  lost_found: 'options.lostAndFound',
+  culture: 'options.culture',
+});
 export const TOPIC_ICONS = {
   question: 'help',
   update: 'campaign',

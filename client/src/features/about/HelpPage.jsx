@@ -2,37 +2,53 @@ import { TextLink } from '../../components/Button.jsx';
 import { Page, Part } from '../../components/Page.jsx';
 import { PageTop } from '../../components/PageTop.jsx';
 import { usePageTitle } from '../../lib/usePageTitle.js';
+import { t, words } from '../../i18n/t.js';
 
 const ANSWERS = [
   {
-    title: 'Buying or renting',
-    text: 'Open the item and tap "Show phone number" to call its owner. Meet in person, check first, and never send money in advance.',
+    get title() {
+      return t('about.buyingOrRenting');
+    },
+    get text() {
+      return t('about.openTheItemAndTap');
+    },
     to: '/explore',
-    link: 'Browse categories',
+    get link() {
+      return t('common.browseCategories');
+    },
   },
   {
-    title: 'Adding something of yours',
-    text: 'Some things are checked by an admin before others can see them. Your activity shows where each one stands.',
+    get title() {
+      return t('about.addingSomethingOfYours');
+    },
+    get text() {
+      return t('about.someThingsAreCheckedBy');
+    },
     to: '/activity',
-    link: 'See your activity',
+    get link() {
+      return t('about.seeYourActivity');
+    },
   },
+  words({ title: 'about.somethingLooksWrong', text: 'about.useTheReportButtonOn' }),
   {
-    title: 'Something looks wrong',
-    text: 'Use the Report button on the post, listing, place, event or person. An admin will look at it.',
-  },
-  {
-    title: 'Your account and password',
-    text: 'Change your password, or sign out of other devices, under Account & Security.',
+    get title() {
+      return t('about.yourAccountAndPassword');
+    },
+    get text() {
+      return t('about.changeYourPasswordOrSign');
+    },
     to: '/profile/security',
-    link: 'Open Account & Security',
+    get link() {
+      return t('about.openAccountAndSecurity');
+    },
   },
 ];
 
 export function HelpPage() {
-  usePageTitle('Help & Support');
+  usePageTitle(t('navigation.help'));
   return (
     <Page width="reading">
-      <PageTop title="Help & Support" />
+      <PageTop title={t('navigation.help')} />
       {ANSWERS.map(({ title, text, to, link }) => (
         <Part key={title} title={title}>
           <p className="text-reading leading-relaxed">{text}</p>

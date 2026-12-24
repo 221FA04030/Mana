@@ -1,6 +1,7 @@
 import { Wizard } from '../../components/Wizard.jsx';
 import { problemsIn } from './listingSteps.js';
 import { useSaveListing } from './useSaveListing.js';
+import { t } from '../../i18n/t.js';
 
 /** Adds a listing step by step, or edits the given one. `steps` are from listingSteps.js and `parts` draws each. */
 export function StepForm({ typeKey, listing, user, steps, parts, submit, ...head }) {
@@ -21,7 +22,7 @@ export function StepForm({ typeKey, listing, user, steps, parts, submit, ...head
       save={save}
       send={send}
       check={problemsIn}
-      submit={listing ? 'Save changes' : submit}
+      submit={listing ? t('common.saveChanges') : submit}
     />
   );
 }

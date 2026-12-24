@@ -7,6 +7,8 @@ import { SitePhoto } from '../../../components/SitePhoto.jsx';
 import { formatEventTime, joinParts } from '../../../lib/format.js';
 import { useHero } from '../useHero.js';
 import { HomePicture } from './HomePicture.jsx';
+import { localityName } from '../../../config/localities.js';
+import { fromServer, t } from '../../../i18n/t.js';
 
 const EVERY_MS = 5000;
 const RESUME_AFTER_MS = 6000;
@@ -15,33 +17,66 @@ const SETTLED_AFTER_MS = 120;
 const prefersStill = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 const TYPES = {
-  event: { label: 'Event', page: '/events/', icon: 'celebration', tile: 'amber' },
-  offer: { label: 'Offer', page: '/offers/', icon: 'sell', tile: 'green' },
-  ad: { label: 'Ad', page: '/offers/', icon: 'campaign', tile: 'blue' },
+  event: {
+    get label() {
+      return t('common.event2');
+    },
+    page: '/events/',
+    icon: 'celebration',
+    tile: 'amber',
+  },
+  offer: {
+    get label() {
+      return t('common.offer');
+    },
+    page: '/offers/',
+    icon: 'sell',
+    tile: 'green',
+  },
+  ad: {
+    get label() {
+      return t('common.ad');
+    },
+    page: '/offers/',
+    icon: 'campaign',
+    tile: 'blue',
+  },
 };
 const FRAME = 'aspect-hero overflow-hidden rounded-panel bg-tile-green shadow-card md:aspect-hero-wide';
 const SHADE =
-  'absolute inset-0 flex flex-col justify-end bg-linear-to-t from-ink/85 via-ink/40 to-transparent p-4 md:p-8';
+  'absolute inset-0 flex flex-col justify-end bg-linear-to-t from-scrim/85 via-scrim/40 to-transparent p-4 md:p-8';
 const SIDE_SHADE =
-  'absolute inset-0 flex flex-col items-start justify-center bg-linear-to-r from-forest/90 via-forest/50 via-45% to-transparent to-75% px-5 text-surface md:px-12';
+  'absolute inset-0 flex flex-col items-start justify-center bg-linear-to-r from-forest/90 via-forest/50 via-45% to-transparent to-75% px-5 text-on-color md:px-12';
 const PILL =
-  'mt-2.5 inline-flex max-w-full items-center gap-1 self-start rounded-full bg-lime-banner px-3.5 py-1.5 text-small font-bold text-brand-green-deep md:mt-5 md:px-5 md:py-2.5 md:text-reading';
+  'mt-2.5 inline-flex max-w-full items-center gap-1 self-start rounded-full bg-lime-banner px-3.5 py-1.5 text-small font-bold text-on-lime md:mt-5 md:px-5 md:py-2.5 md:text-reading';
 
 /** The two that follow the first when nobody has anything to promote: photographs of the town itself. */
 const AROUND_TOWN = [
   {
     id: 'market',
     to: '/marketplace',
-    title: 'Buy and sell nearby',
-    text: 'Mahatma Gandhi market, Tenali',
-    cta: 'Buy & Sell',
+    get title() {
+      return t('home.buyAndSellNearby');
+    },
+    get text() {
+      return t('home.mahatmaGandhiMarketTenali');
+    },
+    get cta() {
+      return t('common.buyAndSell');
+    },
   },
   {
     id: 'meals',
     to: '/restaurants',
-    title: 'Eat like a local',
-    text: 'An Andhra meal on a banana leaf',
-    cta: 'Find food',
+    get title() {
+      return t('home.eatLikeALocal');
+    },
+    get text() {
+      return t('home.anAndhraMealOnA');
+    },
+    get cta() {
+      return t('home.findFood');
+    },
   },
 ];
 
@@ -54,15 +89,15 @@ const DiscoverTenali = (rest) => (
         className="h-full w-full object-cover object-right md:object-right-top"
       />
       <span className={SIDE_SHADE}>
-        <span className="font-serif text-hero leading-tight font-bold">Discover</span>
+        <span className="font-serif text-hero leading-tight font-bold">{t('navigation.discover')}</span>
         <span className="font-serif text-hero-name leading-none font-bold text-lime-banner italic">
-          Tenali
+          {localityName('Tenali')}
         </span>
         <span className="mt-2 text-caption font-semibold xs:text-small md:text-lead">
-          Food • Shops • Rentals • Events
+          {t('home.foodShopsRentalsEvents')}
         </span>
         <span className={PILL}>
-          Explore Now
+          {t('home.exploreNow')}
           <Icon name="arrow_forward" size={16} />
         </span>
       </span>
@@ -96,12 +131,12 @@ function Slide({ slide, ...rest }) {
               <Badge tone="leaf">{label}</Badge>
             </span>
           )}
-          <span className="line-clamp-1 text-headline leading-tight font-extrabold break-words text-surface xs:line-clamp-2">
+          <span className="line-clamp-1 text-headline leading-tight font-extrabold break-words text-on-color xs:line-clamp-2">
             {slide.title}
           </span>
-          <span className="mt-0.5 line-clamp-1 text-small font-medium text-surface">{text}</span>
+          <span className="mt-0.5 line-clamp-1 text-small font-medium text-on-color">{text}</span>
           <span className={PILL}>
-            <span className="truncate">{slide.cta}</span>
+            <span className="truncate">{fromServer(slide.cta)}</span>
             <Icon name="arrow_forward" size={16} />
           </span>
         </span>
@@ -190,13 +225,13 @@ function Slides({ slides }) {
   const place = (n) => ({
     role: 'group',
     'aria-roledescription': 'slide',
-    'aria-label': `${n} of ${count}`,
+    'aria-label': t('home.nOfCount', { n, count }),
   });
 
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="Events and promotions"
+      aria-label={t('home.eventsAndPromotions')}
       className="flex flex-col gap-2 px-4"
       onPointerEnter={(e) => e.pointerType === 'mouse' && hold()}
       onPointerLeave={(e) => e.pointerType === 'mouse' && letGo(0)}
@@ -205,7 +240,7 @@ function Slides({ slides }) {
         <div
           ref={strip}
           role="group"
-          aria-label="Slides"
+          aria-label={t('home.slides')}
           tabIndex={0}
           onScroll={onScroll}
           onTouchStart={onTouchStart}
@@ -236,7 +271,7 @@ function Slides({ slides }) {
             ))}
             <button
               type="button"
-              aria-label={isPlaying ? 'Pause slides' : 'Play slides'}
+              aria-label={isPlaying ? t('home.pauseSlides') : t('home.playSlides')}
               onClick={() => setPlaying(!isPlaying)}
               className="absolute right-0 inline-flex h-control w-control items-center justify-center rounded-full text-brand-green-dark transition active:scale-95"
             >

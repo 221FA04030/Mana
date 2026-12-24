@@ -5,8 +5,14 @@ import { SECTION } from '../nav.js';
 import { DataTable, NameCell } from '../ui/DataTable.jsx';
 import { AdminHead, Loaded, StatusBadge } from '../ui/parts.jsx';
 import { useAdmin, useListQuery } from '../useAdmin.jsx';
+import { t } from '../../../i18n/t.js';
 
-const USERS = { label: 'Users', icon: 'person_fill' };
+const USERS = {
+  get label() {
+    return t('admin.users');
+  },
+  icon: 'person_fill',
+};
 const sectionOf = ({ module }) => SECTION[module] ?? USERS;
 
 /** People and content together, as far as this administrator may see them. */
@@ -19,26 +25,35 @@ export function AdminSearchPage() {
   }
   return (
     <>
-      <AdminHead title={q ? `Results for “${q}”` : 'Search'} about="The newest few from each section" />
+      <AdminHead
+        title={q ? t('admin.resultsForQ', { q }) : t('common.search')}
+        about={t('admin.theNewestFewFromEach')}
+      />
       <div className="md:hidden">
-        <Form key={q} role="search" aria-label="Admin search" onSubmit={onSubmit}>
-          <Field label="Search people and content" name="q" type="search" maxLength={80} defaultValue={q} />
+        <Form key={q} role="search" aria-label={t('admin.adminSearch')} onSubmit={onSubmit}>
+          <Field
+            label={t('admin.searchPeopleAndContent')}
+            name="q"
+            type="search"
+            maxLength={80}
+            defaultValue={q}
+          />
           <Button type="submit" size="lg">
-            Search
+            {t('common.search')}
           </Button>
         </Form>
       </div>
       {q.length > 1 ? (
-        <Loaded query={query} title="The search">
+        <Loaded query={query} title={t('admin.theSearch')}>
           {(data) =>
             data.length ? (
               <DataTable
-                label="Search results"
+                label={t('admin.searchResults')}
                 keyOf={(row) => `${row.module}:${row.id}`}
                 rows={data}
                 columns={[
                   {
-                    label: 'Name',
+                    label: t('common.name'),
                     isMain: true,
                     cell: (row) => (
                       <NameCell
@@ -49,22 +64,22 @@ export function AdminSearchPage() {
                       />
                     ),
                   },
-                  { label: 'Section', cell: (row) => sectionOf(row).label },
+                  { label: t('admin.section'), cell: (row) => sectionOf(row).label },
                   {
-                    label: 'Status',
+                    label: t('admin.status'),
                     cell: (row) => (row.status ? <StatusBadge status={row.status} /> : '-'),
                   },
                 ]}
               />
             ) : (
-              <StateCard icon="search" title="Nothing found">
-                Try a shorter word, a name or an email address.
+              <StateCard icon="search" title={t('admin.nothingFound')}>
+                {t('admin.tryAShorterWordA')}
               </StateCard>
             )
           }
         </Loaded>
       ) : (
-        <StateCard icon="search" title="Type at least two letters" />
+        <StateCard icon="search" title={t('admin.typeAtLeastTwoLetters')} />
       )}
     </>
   );

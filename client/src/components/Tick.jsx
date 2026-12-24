@@ -21,7 +21,7 @@ export function Tick({ size = 'lg' }) {
           strokeWidth="10"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="stroke-surface tick-line motion-safe:animate-draw"
+          className="stroke-on-color tick-line motion-safe:animate-draw"
         />
       </svg>
     </span>

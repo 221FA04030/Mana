@@ -9,12 +9,13 @@ import { Icon } from '../../../components/Icon.jsx';
 import { cardClass } from '../../../components/surfaces.js';
 import { usePageTitle } from '../../../lib/usePageTitle.js';
 import { formatNumber, STATUS } from '../words.js';
+import { t } from '../../../i18n/t.js';
 
 export { Loaded, Panel } from '../../../components/Panel.jsx';
 
 /** A page's title, one line about it, and what can be done here. */
 export function AdminHead({ title, about, children }) {
-  usePageTitle(`${title} · Admin`);
+  usePageTitle(t('admin.titleAdmin', { title }));
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
@@ -43,13 +44,17 @@ function Change({ now, before, versus }) {
   const [icon, colour] = DIRECTIONS[way];
   const percent = before > 0 ? Math.round(((now - before) / before) * 100) : null;
   const amount =
-    way === 'flat' ? 'No change' : percent === null ? `+${formatNumber(now)}` : `${Math.abs(percent)}%`;
+    way === 'flat'
+      ? t('admin.noChange')
+      : percent === null
+        ? `+${formatNumber(now)}`
+        : `${Math.abs(percent)}%`;
   return (
     <span className="flex flex-wrap items-center gap-x-1 text-small text-ink-muted">
       <span className={`inline-flex items-center gap-0.5 font-bold ${colour}`}>
         <Icon name={icon} size={16} />
-        {way === 'down' && <span className="sr-only">Down </span>}
-        {way === 'up' && percent !== null && <span className="sr-only">Up </span>}
+        {way === 'down' && <span className="sr-only">{t('admin.down')} </span>}
+        {way === 'up' && percent !== null && <span className="sr-only">{t('admin.up')} </span>}
         {amount}
       </span>
       {versus}
@@ -88,20 +93,24 @@ export function MetricCard({ label, icon, value, change, note, to }) {
 export function Pager({ meta, onPage }) {
   const { page, hasMore, total } = meta;
   if (page === 1 && !hasMore) {
-    return total > 0 ? <p className="text-small text-ink-muted">{formatNumber(total)} in all</p> : null;
+    return total > 0 ? (
+      <p className="text-small text-ink-muted">{t('admin.totalInAll', { total: formatNumber(total) })}</p>
+    ) : null;
   }
   return (
-    <nav aria-label="Pages" className="flex items-center justify-between gap-2">
+    <nav aria-label={t('admin.pages')} className="flex items-center justify-between gap-2">
       <p className="text-small text-ink-muted">
-        Page {page}
-        {total !== undefined && ` · ${formatNumber(total)} in all`}
+        {t('admin.pagePageTotal', {
+          page,
+          total: total !== undefined && ' ' + t('admin.totalInAll2', { total: formatNumber(total) }),
+        })}
       </p>
       <span className="flex gap-2">
         <Button variant="quiet" disabled={page === 1} onClick={() => onPage(page - 1)}>
-          Previous
+          {t('admin.previous')}
         </Button>
         <Button variant="quiet" disabled={!hasMore} onClick={() => onPage(page + 1)}>
-          Next
+          {t('admin.next')}
         </Button>
       </span>
     </nav>
@@ -132,7 +141,7 @@ export function FilterBar({ values, onChange, searchLabel, fields = [] }) {
             <Field label={searchLabel} name="q" type="search" maxLength={80} defaultValue={values.q} />
           </span>
           <Button type="submit" variant="soft" size="lg">
-            Search
+            {t('common.search')}
           </Button>
         </form>
       )}
@@ -154,7 +163,7 @@ export function FilterBar({ values, onChange, searchLabel, fields = [] }) {
           size="lg"
           onClick={() => onChange(Object.fromEntries(Object.keys(values).map((name) => [name, undefined])))}
         >
-          Clear
+          {t('admin.clear')}
         </Button>
       )}
     </div>
@@ -181,7 +190,10 @@ export function ConfirmDialog({
   function onSubmit(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    onConfirm({ reason: form.get('reason')?.trim() || undefined, typed: form.get('typed') ?? undefined });
+    onConfirm({
+      reason: form.get(t('admin.reason2'))?.trim() || undefined,
+      typed: form.get('typed') ?? undefined,
+    });
   }
   return (
     <Dialog title={title} onClose={onClose}>
@@ -199,7 +211,7 @@ export function ConfirmDialog({
         )}
         {typed && (
           <Field
-            label={`Type ${typed} to confirm`}
+            label={t('admin.typeTypedToConfirm', { typed })}
             name="typed"
             autoComplete="off"
             value={words}
@@ -210,7 +222,7 @@ export function ConfirmDialog({
         <FormError error={action.error} />
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="quiet" onClick={onClose}>
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button
             type="submit"

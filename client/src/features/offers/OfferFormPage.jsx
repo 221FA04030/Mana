@@ -4,7 +4,7 @@ import { Button } from '../../components/Button.jsx';
 import { Field, Select } from '../../components/Field.jsx';
 import { FeatureHead, HeadPhoto } from '../../components/FeatureHead.jsx';
 import { LocalitySelect } from '../../components/LocalitySelect.jsx';
-import { POSTER_HINT } from '../../components/PhotoPicker.jsx';
+import { posterHint } from '../../components/PhotoPicker.jsx';
 import { Skeleton } from '../../components/Skeleton.jsx';
 import { LoadError } from '../../components/StateCard.jsx';
 import { todayInTenali, toDateBox } from '../../lib/tenaliTime.js';
@@ -14,9 +14,19 @@ import { CountedText, StepCard } from '../listings/StepParts.jsx';
 import { checkBy, PROMOTION_RULES } from '../review/formRules.js';
 import { KINDS } from '../review/kinds.js';
 import { EditReviewed, PhotosStep, ReviewedForm } from '../review/ReviewedForm.jsx';
+import { t, words } from '../../i18n/t.js';
 
-const TONES = { mint: 'Green', blue: 'Blue', coral: 'Pink', amber: 'Yellow' };
-const NOTHING = { '': 'Nothing in particular' };
+const TONES = words({
+  mint: 'common.green',
+  blue: 'common.blue',
+  coral: 'common.pink',
+  amber: 'common.yellow',
+});
+const NOTHING = {
+  get ''() {
+    return t('common.nothingInParticular');
+  },
+};
 
 /** The person's own live places and events, which a promotion may open. */
 function useTargets() {
@@ -33,7 +43,7 @@ function useTargets() {
       ...events.items
         .filter(isLive)
         .filter(isAhead)
-        .map(({ id, name }) => [`event:${id}`, `Event: ${name}`]),
+        .map(({ id, name }) => [`event:${id}`, t('offers.eventName', { name })]),
     ]),
   };
 }
@@ -41,8 +51,24 @@ function useTargets() {
 const toNumber = (value) => (value ? Number(value) : undefined);
 
 const PLACEMENTS = {
-  offer: { title: 'Publish an offer', about: 'Tell the town about a deal', photo: 'bose-road' },
-  banner: { title: 'Create an advertisement', about: 'Promote a local business', photo: 'market' },
+  offer: {
+    get title() {
+      return t('offers.publishAnOffer');
+    },
+    get about() {
+      return t('offers.tellTheTownAboutA');
+    },
+    photo: 'bose-road',
+  },
+  banner: {
+    get title() {
+      return t('offers.createAnAdvertisement');
+    },
+    get about() {
+      return t('offers.promoteALocalBusiness');
+    },
+    photo: 'market',
+  },
 };
 
 function PromotionForm({ placement, offer, targets }) {
@@ -54,7 +80,7 @@ function PromotionForm({ placement, offer, targets }) {
     defaultValue: offer?.[name] ?? undefined,
     error: errors[name],
   });
-  const optional = (label) => (target ? `${label} (optional)` : label);
+  const optional = (label) => (target ? t('offers.labelOptional', { label }) : label);
   const hasTargets = Object.keys(targets.options).length > 0 || targets.more;
 
   function toBody(form, photos) {
@@ -78,42 +104,47 @@ function PromotionForm({ placement, offer, targets }) {
 
   const steps = [
     {
-      label: isOffer ? 'Offer Details' : 'Ad Details',
-      next: isOffer ? 'Next: Price & Dates' : 'Next: Dates',
+      label: isOffer ? t('offers.offerDetails') : t('offers.adDetails'),
+      next: isOffer ? t('offers.nextPriceAndDates') : t('offers.nextDates'),
       fields: ['title', 'subtitle', 'description', 'tone'],
       draw: ({ errors }) => (
-        <StepCard icon={isOffer ? 'sell' : 'campaign'} title={isOffer ? 'Offer Details' : 'Ad Details'}>
+        <StepCard
+          icon={isOffer ? 'sell' : 'campaign'}
+          title={isOffer ? t('offers.offerDetails') : t('offers.adDetails')}
+        >
           <Field
-            label={<AskLabel>Title</AskLabel>}
+            label={<AskLabel>{t('common.title')}</AskLabel>}
             maxLength={80}
-            hint={isOffer ? 'For example: 20% off family meals' : 'For example: New silk collection'}
+            hint={isOffer ? t('offers.forExample20OffFamily') : t('offers.forExampleNewSilkCollection')}
             {...bound(errors, 'title')}
           />
           <Field
-            label={<AskLabel>Short description</AskLabel>}
+            label={<AskLabel>{t('common.shortDescription')}</AskLabel>}
             maxLength={140}
-            hint="Shown under the title, in lists and at the top of Home"
+            hint={t('offers.shownUnderTheTitleIn')}
             {...bound(errors, 'subtitle')}
           />
           <CountedText
-            label={<AskLabel>More details (optional)</AskLabel>}
+            label={<AskLabel>{t('common.moreDetailsOptional')}</AskLabel>}
             maxLength={2000}
             {...bound(errors, 'description')}
           />
-          {!isOffer && <Select label="Card colour" name="tone" options={TONES} defaultValue={offer?.tone} />}
+          {!isOffer && (
+            <Select label={t('offers.cardColour')} name="tone" options={TONES} defaultValue={offer?.tone} />
+          )}
         </StepCard>
       ),
     },
     {
-      label: isOffer ? 'Price & Dates' : 'Dates',
-      next: 'Next: Business',
+      label: isOffer ? t('offers.priceAndDates') : t('offers.dates'),
+      next: t('offers.nextBusiness'),
       fields: ['originalPrice', 'offerPrice', 'discountPercent', 'code', 'startsAt', 'endsAt'],
       draw: ({ errors }) => (
         <>
           {isOffer && (
-            <StepCard icon="percent" title="Price & Discount">
+            <StepCard icon="percent" title={t('offers.priceAndDiscount')}>
               <Field
-                label={<AskLabel>Original price (₹, optional)</AskLabel>}
+                label={<AskLabel>{t('common.originalPriceOptional')}</AskLabel>}
                 mark="currency_rupee"
                 type="number"
                 inputMode="numeric"
@@ -121,7 +152,7 @@ function PromotionForm({ placement, offer, targets }) {
                 {...bound(errors, 'originalPrice')}
               />
               <Field
-                label={<AskLabel>Price now (₹, optional)</AskLabel>}
+                label={<AskLabel>{t('common.priceNowOptional')}</AskLabel>}
                 mark="currency_rupee"
                 type="number"
                 inputMode="numeric"
@@ -129,34 +160,34 @@ function PromotionForm({ placement, offer, targets }) {
                 {...bound(errors, 'offerPrice')}
               />
               <Field
-                label={<AskLabel>Discount (%, optional)</AskLabel>}
+                label={<AskLabel>{t('common.discountOptional')}</AskLabel>}
                 mark="percent"
                 type="number"
                 inputMode="numeric"
                 min={1}
                 max={100}
-                hint="Worked out for you when you give both prices"
+                hint={t('offers.workedOutForYouWhen')}
                 {...bound(errors, 'discountPercent')}
               />
               <Field
-                label={<AskLabel>Code (optional)</AskLabel>}
+                label={<AskLabel>{t('common.codeOptional')}</AskLabel>}
                 mark="confirmation_number"
                 maxLength={20}
                 {...bound(errors, 'code')}
               />
             </StepCard>
           )}
-          <StepCard icon="calendar_month" title={isOffer ? 'Valid Dates' : 'Dates'}>
+          <StepCard icon="calendar_month" title={isOffer ? t('offers.validDates') : t('offers.dates')}>
             <Field
-              label={<AskLabel>{isOffer ? 'Valid from' : 'First day'}</AskLabel>}
+              label={<AskLabel>{isOffer ? t('offers.validFrom') : t('common.firstDay')}</AskLabel>}
               type="date"
               {...bound(errors, 'startsAt')}
               defaultValue={toDateBox(offer?.startsAt) ?? todayInTenali()}
             />
             <Field
-              label={<AskLabel>{isOffer ? 'Last day it is valid' : 'Last day'}</AskLabel>}
+              label={<AskLabel>{isOffer ? t('offers.lastDayItIsValid') : t('common.lastDay')}</AskLabel>}
               type="date"
-              hint="Up to 90 days"
+              hint={t('common.upTo90Days')}
               {...bound(errors, 'endsAt')}
               defaultValue={toDateBox(offer?.endsAt)}
             />
@@ -165,20 +196,20 @@ function PromotionForm({ placement, offer, targets }) {
       ),
     },
     {
-      label: 'Business',
-      next: 'Next: Poster',
+      label: t('offers.business'),
+      next: t('offers.nextPoster'),
       fields: ['targetId', 'targetType', 'businessName', 'locality', 'address', 'link', 'ctaText'],
       draw: ({ errors }) => (
-        <StepCard icon="storefront" title="Business">
+        <StepCard icon="storefront" title={t('offers.business')}>
           {hasTargets && (
             <Select
-              label={<AskLabel>Your business or event it is for (optional)</AskLabel>}
+              label={<AskLabel>{t('offers.yourBusinessOrEventIt')}</AskLabel>}
               mark="storefront"
               name="target"
               options={{ ...NOTHING, ...targets.options }}
               value={target}
               onChange={(event) => setTarget(event.target.value)}
-              hint="Its name, address and phone number are then one tap away."
+              hint={t('offers.itsNameAddressAndPhone')}
               error={errors.targetId}
             />
           )}
@@ -189,11 +220,15 @@ function PromotionForm({ placement, offer, targets }) {
               variant="quiet"
               className="self-start"
             >
-              Load more of yours
+              {t('offers.loadMoreOfYours')}
             </Button>
           )}
           <Field
-            label={<AskLabel>{optional(isOffer ? 'Business name' : 'Business or advertiser name')}</AskLabel>}
+            label={
+              <AskLabel>
+                {optional(isOffer ? t('offers.businessName') : t('offers.businessOrAdvertiserName'))}
+              </AskLabel>
+            }
             mark="storefront"
             maxLength={80}
             {...bound(errors, 'businessName')}
@@ -201,14 +236,14 @@ function PromotionForm({ placement, offer, targets }) {
           {isOffer ? (
             <>
               <LocalitySelect
-                label={<AskLabel>{optional('Locality')}</AskLabel>}
+                label={<AskLabel>{optional(t('common.locality'))}</AskLabel>}
                 mark="location_on"
                 defaultValue={offer?.locality ?? undefined}
-                emptyLabel="Choose a locality"
+                emptyLabel={t('common.chooseALocality')}
                 error={errors.locality}
               />
               <Field
-                label={<AskLabel>Address (optional)</AskLabel>}
+                label={<AskLabel>{t('common.addressOptional')}</AskLabel>}
                 mark="location_on"
                 maxLength={120}
                 {...bound(errors, 'address')}
@@ -217,17 +252,17 @@ function PromotionForm({ placement, offer, targets }) {
           ) : (
             <>
               <Field
-                label={<AskLabel>Web address (optional)</AskLabel>}
+                label={<AskLabel>{t('common.webAddressOptional')}</AskLabel>}
                 type="url"
                 inputMode="url"
                 maxLength={500}
-                hint="Where the button leads. Without one, give a phone number in the last step."
+                hint={t('offers.whereTheButtonLeadsWithout')}
                 {...bound(errors, 'link')}
               />
               <Field
-                label={<AskLabel>Button text (optional)</AskLabel>}
+                label={<AskLabel>{t('common.buttonTextOptional')}</AskLabel>}
                 maxLength={24}
-                hint="For example: Shop now"
+                hint={t('offers.forExampleShopNow')}
                 {...bound(errors, 'ctaText')}
               />
             </>
@@ -236,17 +271,17 @@ function PromotionForm({ placement, offer, targets }) {
       ),
     },
     {
-      label: 'Poster & Contact',
+      label: t('offers.posterAndContact'),
       fields: ['photoIds', 'phone'],
       draw: (shared) => (
         <PhotosStep
           {...shared}
           purpose="promotion"
-          title="Poster"
-          hint={POSTER_HINT}
+          title={t('offers.poster')}
+          hint={posterHint()}
           max={1}
           phone={offer?.phone}
-          phoneLabel={isOffer ? optional('Phone number') : 'Phone number (optional)'}
+          phoneLabel={isOffer ? optional(t('common.phoneNumber')) : t('common.phoneNumberOptional')}
         />
       ),
     },
@@ -282,7 +317,7 @@ function WithTargets({ placement, offer }) {
     return (
       <>
         {head}
-        <LoadError title="Your places didn't load" error={error} onRetry={refetch} />
+        <LoadError title={t('offers.yourPlacesDidntLoad')} error={error} onRetry={refetch} />
       </>
     );
   }
@@ -290,16 +325,16 @@ function WithTargets({ placement, offer }) {
 }
 
 export const NewOfferPage = () => (
-  <SignedIn title="Publish an offer" icon="sell" reason="Sign in to publish an offer." hasOwnTop>
+  <SignedIn title={t('offers.publishAnOffer')} icon="sell" reason={t('offers.signInToPublishAn')} hasOwnTop>
     {() => <WithTargets placement="offer" />}
   </SignedIn>
 );
 
 export const NewAdPage = () => (
   <SignedIn
-    title="Create an advertisement"
+    title={t('offers.createAnAdvertisement')}
     icon="campaign"
-    reason="Sign in to create an advertisement."
+    reason={t('offers.signInToCreateAn')}
     hasOwnTop
   >
     {() => <WithTargets placement="banner" />}

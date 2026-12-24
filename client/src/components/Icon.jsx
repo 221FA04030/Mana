@@ -138,6 +138,7 @@ import visibility from '@material-symbols/svg-400/outlined/visibility.svg?raw';
 import visibilityOff from '@material-symbols/svg-400/outlined/visibility_off.svg?raw';
 import article from '@material-symbols/svg-400/outlined/article.svg?raw';
 import bookmark from '@material-symbols/svg-400/outlined/bookmark.svg?raw';
+import lightMode from '@material-symbols/svg-400/outlined/light_mode.svg?raw';
 import darkMode from '@material-symbols/svg-400/outlined/dark_mode.svg?raw';
 import eventAvailable from '@material-symbols/svg-400/outlined/event_available.svg?raw';
 import shieldLock from '@material-symbols/svg-400/outlined/shield_lock.svg?raw';
@@ -298,6 +299,7 @@ const SOURCES = {
   woman,
   article,
   bookmark,
+  light_mode: lightMode,
   dark_mode: darkMode,
   event_available: eventAvailable,
   shield_lock: shieldLock,

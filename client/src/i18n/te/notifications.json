@@ -1,0 +1,18 @@
+{
+  "wasApprovedAndIsLive": "ఆమోదం పొందింది, ఇప్పుడు లైవ్‌లో ఉంది",
+  "needsChangesBeforeItCan": "లైవ్ అయ్యే ముందు మార్పులు అవసరం",
+  "isVisibleAgain": "మళ్లీ కనిపిస్తోంది",
+  "yourNounOutcome": "మీ {noun} {outcome}",
+  "someone": "ఎవరో",
+  "new": "కొత్తది:",
+  "reason": "కారణం:",
+  "notificationsDidntLoad": "నోటిఫికేషన్లు లోడ్ కాలేదు",
+  "likesCommentsAndDecisionsAbout": "మీరు ప్రచురించిన వాటికి వచ్చే లైక్‌లు, వ్యాఖ్యలు, నిర్ణయాలు ఇక్కడ కనిపిస్తాయి.",
+  "nothingNewYet": "కొత్తవి ఏమీ లేవు",
+  "signInToSeeLikes": "మీరు ప్రచురించిన వాటికి వచ్చే లైక్‌లు, వ్యాఖ్యలు, నిర్ణయాలు చూడటానికి సైన్ ఇన్ చేయండి.",
+  "andOneOther": "{who}, మరొకరు",
+  "andOthers": "{who}, మరో {others} మంది",
+  "whoLikedYourNoun": "{who} మీ {noun}‌ను లైక్ చేశారు",
+  "whoCommentedOnYourNoun": "{who} మీ {noun}‌పై కామెంట్ చేశారు",
+  "wasHiddenByAnAdmin": "ఇప్పుడు కనిపించదు, అడ్మిన్ దాచారు"
+}

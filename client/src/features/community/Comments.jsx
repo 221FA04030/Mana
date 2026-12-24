@@ -12,6 +12,7 @@ import { apiSend } from '../../lib/api.js';
 import { joinParts, timeAgo } from '../../lib/format.js';
 import { usePages } from '../../lib/usePages.js';
 import { useAction, useGuard, useMe } from '../auth/useAuth.js';
+import { t } from '../../i18n/t.js';
 
 const TEXT = { name: 'text', maxLength: 500, className: inputClass };
 
@@ -19,7 +20,7 @@ const TEXT = { name: 'text', maxLength: 500, className: inputClass };
 function CommentForm({ path, comment, refresh, onDone }) {
   const save = useAction((text) => apiSend('PUT', `${path}/${comment.id}`, { text }), {
     refresh,
-    done: 'Comment updated successfully!',
+    done: t('community.commentUpdatedSuccessfully'),
   });
   function onSubmit(event) {
     event.preventDefault();
@@ -29,13 +30,13 @@ function CommentForm({ path, comment, refresh, onDone }) {
   }
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-2 pl-11.5">
-      <input {...TEXT} autoFocus aria-label="Your comment" defaultValue={comment.text} />
+      <input {...TEXT} autoFocus aria-label={t('community.yourComment')} defaultValue={comment.text} />
       <div className="flex gap-2">
         <Button type="submit" size="sm" isBusy={save.isPending}>
-          Save changes
+          {t('common.saveChanges')}
         </Button>
         <Button variant="quiet" size="sm" disabled={save.isPending} onClick={onDone}>
-          Cancel
+          {t('common.cancel')}
         </Button>
       </div>
       <FormError error={save.error && { message: save.error.message }} />
@@ -53,11 +54,11 @@ export function Comments({ postId }) {
   const refresh = [['comments', postId], ['post', postId], ['posts'], ['home']];
   const add = useAction((text) => apiSend('POST', path, { text }), {
     refresh,
-    done: 'Comment added successfully!',
+    done: t('community.commentAddedSuccessfully'),
   });
   const remove = useAction((id) => apiSend('DELETE', `${path}/${id}`), {
     refresh,
-    done: 'Comment deleted successfully!',
+    done: t('common.commentDeletedSuccessfully'),
   });
 
   function onSubmit(event) {
@@ -69,11 +70,15 @@ export function Comments({ postId }) {
 
   return (
     <section aria-labelledby="comments-title" className="flex flex-col gap-3">
-      <SectionHeading id="comments-title">Comments</SectionHeading>
+      <SectionHeading id="comments-title">{t('common.comments2')}</SectionHeading>
       <form ref={form} onSubmit={onSubmit} className="flex gap-2">
-        <input {...TEXT} aria-label="Write a comment" placeholder="Write a comment" />
+        <input
+          {...TEXT}
+          aria-label={t('community.writeAComment')}
+          placeholder={t('community.writeAComment')}
+        />
         <Button type="submit" disabled={add.isPending} size="lg" className="shrink-0">
-          Send
+          {t('common.send')}
         </Button>
       </form>
       <FormError error={add.error && { message: add.error.message }} />
@@ -81,14 +86,14 @@ export function Comments({ postId }) {
       <PagedList
         pages={comments}
         className="flex flex-col divide-y divide-border"
-        errorTitle="Comments didn't load"
-        empty={<EmptyNote>No comments yet.</EmptyNote>}
+        errorTitle={t('community.commentsDidntLoad')}
+        empty={<EmptyNote>{t('community.noCommentsYet')}</EmptyNote>}
       >
         {(comment) => (
           <div className="flex flex-col gap-1.5 py-3">
             <Author
               person={comment.author}
-              note={joinParts(timeAgo(comment.createdAt), comment.isEdited && 'Edited')}
+              note={joinParts(timeAgo(comment.createdAt), comment.isEdited && t('common.edited'))}
             />
             {editing === comment.id ? (
               <CommentForm
@@ -106,7 +111,7 @@ export function Comments({ postId }) {
                       <EditButton onClick={() => setEditing(comment.id)} variant="text" size="sm" />
                     )}
                     <DeleteButton
-                      what="this comment"
+                      what={t('community.thisComment')}
                       isBusy={remove.isPending && remove.variables === comment.id}
                       disabled={remove.isPending}
                       onConfirm={() => remove.mutate(comment.id)}

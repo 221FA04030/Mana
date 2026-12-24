@@ -1,61 +1,138 @@
+import { t, words } from '../../i18n/t.js';
+
 /** The steps of each form, with the API's fields each one asks for. */
 export const RENTAL_STEPS = [
-  { label: 'Basic Details', next: 'Next: Vehicle Info', fields: ['title', 'price', 'available'] },
   {
-    label: 'Vehicle Info',
-    next: 'Next: Location',
+    get label() {
+      return t('common.basicDetails');
+    },
+    get next() {
+      return t('listings.nextVehicleInfo');
+    },
+    fields: ['title', 'price', 'available'],
+  },
+  {
+    get label() {
+      return t('listings.vehicleInfo');
+    },
+    get next() {
+      return t('common.nextLocation');
+    },
     fields: [
       ...['brand', 'kind', 'fuel', 'gearbox', 'seats', 'ac', 'driver'],
       ...['pricePerHour', 'pricePerWeek', 'pricePerMonth'],
     ],
   },
   {
-    label: 'Location & Conditions',
-    next: 'Next: Photos',
+    get label() {
+      return t('listings.locationAndConditions');
+    },
+    get next() {
+      return t('common.nextPhotos');
+    },
     fields: ['terms', 'locality', 'address', 'description'],
   },
-  { label: 'Photos & Contact', fields: ['photoIds', 'phone'] },
+  {
+    get label() {
+      return t('common.photosAndContact');
+    },
+    fields: ['photoIds', 'phone'],
+  },
 ];
 export const ITEM_STEPS = [
-  { label: 'Basic Details', next: 'Next: Item Details', fields: ['title', 'price', 'category'] },
-  { label: 'Item Details', next: 'Next: Location', fields: ['condition', 'description'] },
-  { label: 'Location', next: 'Next: Photos', fields: ['locality', 'address'] },
-  { label: 'Photos & Contact', fields: ['photoIds', 'phone'] },
+  {
+    get label() {
+      return t('common.basicDetails');
+    },
+    get next() {
+      return t('listings.nextItemDetails');
+    },
+    fields: ['title', 'price', 'category'],
+  },
+  {
+    get label() {
+      return t('listings.itemDetails');
+    },
+    get next() {
+      return t('common.nextLocation');
+    },
+    fields: ['condition', 'description'],
+  },
+  {
+    get label() {
+      return t('common.location');
+    },
+    get next() {
+      return t('common.nextPhotos');
+    },
+    fields: ['locality', 'address'],
+  },
+  {
+    get label() {
+      return t('common.photosAndContact');
+    },
+    fields: ['photoIds', 'phone'],
+  },
 ];
 export const HOME_STEPS = [
-  { label: 'Basic Details', next: 'Next: Home Details', fields: ['title', 'price'] },
   {
-    label: 'Home Details',
-    next: 'Next: Location',
+    get label() {
+      return t('common.basicDetails');
+    },
+    get next() {
+      return t('listings.nextHomeDetails');
+    },
+    fields: ['title', 'price'],
+  },
+  {
+    get label() {
+      return t('listings.homeDetails');
+    },
+    get next() {
+      return t('common.nextLocation');
+    },
     fields: ['kind', 'bedrooms', 'furnishing', 'suits', 'description'],
   },
-  { label: 'Location', next: 'Next: Photos', fields: ['locality', 'address'] },
-  { label: 'Photos & Contact', fields: ['photoIds', 'phone'] },
+  {
+    get label() {
+      return t('common.location');
+    },
+    get next() {
+      return t('common.nextPhotos');
+    },
+    fields: ['locality', 'address'],
+  },
+  {
+    get label() {
+      return t('common.photosAndContact');
+    },
+    fields: ['photoIds', 'phone'],
+  },
 ];
 
 const isWhole = (value) => /^\d+$/.test(value) && Number(value) >= 1;
 const isMobile = (value) => /^(?:\+?91|0)?[6-9]\d{9}$/.test(value.replace(/[\s()-]/g, ''));
-const optionalPrice = (value) => !value || isWhole(value) || 'Use whole rupees';
+const optionalPrice = (value) => !value || isWhole(value) || t('common.useWholeRupees');
 
 /** The API checks everything again when it is sent; these are its rules for what each step must have. */
 const RULES = {
-  title: (value) => value.length >= 3 || 'Give it a title',
-  price: (value) => isWhole(value) || 'Enter a price in whole rupees',
-  seats: (value) => (isWhole(value) && value >= 2 && value <= 20) || 'Enter 2 to 20 seats',
+  title: (value) => value.length >= 3 || t('common.giveItATitle'),
+  price: (value) => isWhole(value) || t('listings.enterAPriceInWhole'),
+  seats: (value) => (isWhole(value) && value >= 2 && value <= 20) || t('listings.enter2To20Seats'),
   pricePerHour: optionalPrice,
   pricePerWeek: optionalPrice,
   pricePerMonth: optionalPrice,
-  locality: (value) => Boolean(value) || 'Choose a locality',
-  phone: (value) => isMobile(value) || 'Enter a 10-digit mobile number',
+  locality: (value) => Boolean(value) || t('common.chooseALocality'),
+  phone: (value) => isMobile(value) || t('listings.enterA10DigitMobile'),
 };
-const WHEN_NEW = {
-  brand: 'Choose the brand',
-  kind: 'Choose the type',
-  fuel: 'Choose the fuel',
-  gearbox: 'Choose the transmission',
-  category: 'Choose a category',
-  condition: 'Choose the condition',
-};
+const WHEN_NEW = words({
+  brand: 'listings.chooseTheBrand',
+  kind: 'listings.chooseTheType',
+  fuel: 'listings.chooseTheFuel',
+  gearbox: 'listings.chooseTheTransmission',
+  category: 'listings.chooseACategory',
+  condition: 'listings.chooseTheCondition',
+});
 
 /** What is wrong in one step, as { field: message }. `form.elements` says which questions there are. */
 export function problemsIn({ fields }, form, isNew) {

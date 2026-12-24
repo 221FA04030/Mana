@@ -1,25 +1,34 @@
+import { t, withWords, words } from '../i18n/t.js';
+
 /** What people can sell or rent out: its pages, words and extra fields. The API checks the same rules. */
-const YES_NO = { true: 'Yes', false: 'No' };
+const YES_NO = words({ true: 'common.yes', false: 'common.no' });
 const AVAILABLE = {
   name: 'available',
-  label: 'Available now?',
+  get label() {
+    return t('options.availableNow');
+  },
   options: YES_NO,
   kind: 'boolean',
   initial: true,
 };
-export const CONDITIONS = { new: 'New', like_new: 'Like New', good: 'Good', fair: 'Fair' };
-export const PRODUCT_CATEGORIES = {
-  electronics: 'Electronics',
-  mobiles: 'Mobiles',
-  appliances: 'Appliances',
-  furniture: 'Furniture',
-  vehicles: 'Vehicles',
-  fashion: 'Clothing',
-  books: 'Books',
-  sports: 'Sports',
-  kids: 'Kids',
-  other: 'Other',
-};
+export const CONDITIONS = words({
+  new: 'common.new',
+  like_new: 'common.likeNew',
+  good: 'common.good',
+  fair: 'common.fair',
+});
+export const PRODUCT_CATEGORIES = words({
+  electronics: 'options.electronics',
+  mobiles: 'options.mobiles',
+  appliances: 'options.appliances',
+  furniture: 'options.furniture',
+  vehicles: 'options.vehicles',
+  fashion: 'options.clothing',
+  books: 'options.books',
+  sports: 'options.sports',
+  kids: 'options.kids',
+  other: 'options.other',
+});
 const CATEGORY_ICONS = {
   electronics: 'tv',
   mobiles: 'devices',
@@ -32,22 +41,33 @@ const CATEGORY_ICONS = {
   kids: 'toys',
   other: 'category',
 };
-export const FURNISHING = { furnished: 'Furnished', semi: 'Semi-furnished', unfurnished: 'Unfurnished' };
-const HOUSE_KINDS = { flat: 'Flat', house: 'House', room: 'Room', hostel: 'Hostel' };
+export const FURNISHING = words({
+  furnished: 'options.furnished',
+  semi: 'options.semiFurnished',
+  unfurnished: 'options.unfurnished',
+});
+const HOUSE_KINDS = words({
+  flat: 'options.flat',
+  house: 'options.house',
+  room: 'options.room',
+  hostel: 'options.hostel',
+});
 
-const options = (...names) => Object.fromEntries(names.map((name) => [name, name]));
+/** Brand names are the same in every language. 'Other' is also what the API keeps. */
+const options = (...names) =>
+  withWords(Object.fromEntries(names.map((name) => [name, name])), words({ Other: 'options.other' }));
 const BIKE_BRANDS = options(
-  ...['Honda', 'Hero', 'TVS', 'Bajaj', 'Royal Enfield', 'Yamaha', 'Suzuki', 'KTM', 'Ather', 'Ola', 'Other'],
+  ...['Honda', 'Hero', 'TVS', 'Bajaj', 'Royal Enfield', 'Yamaha', 'Suzuki', 'KTM', 'Ather', 'Ola'],
 );
 const CAR_BRANDS = options(
-  ...['Maruti Suzuki', 'Hyundai', 'Tata', 'Mahindra', 'Toyota', 'Honda', 'Kia', 'Renault', 'Other'],
+  ...['Maruti Suzuki', 'Hyundai', 'Tata', 'Mahindra', 'Toyota', 'Honda', 'Kia', 'Renault'],
 );
-const BIKE_KINDS = {
-  scooter: 'Scooter',
-  motorcycle: 'Motorcycle',
-  electric: 'Electric',
-  bicycle: 'Bicycle',
-};
+const BIKE_KINDS = words({
+  scooter: 'options.scooter',
+  motorcycle: 'options.motorcycle',
+  electric: 'options.electric',
+  bicycle: 'options.bicycle',
+});
 const BIKE_ICONS = {
   scooter: 'electric_scooter',
   motorcycle: 'two_wheeler',
@@ -55,30 +75,103 @@ const BIKE_ICONS = {
   bicycle: 'pedal_bike',
 };
 const CAR_ICONS = { hatchback: 'hatchback', sedan: 'sedan', suv: 'suv', muv: 'airport_shuttle' };
-const CAR_KINDS = { hatchback: 'Hatchback', sedan: 'Sedan', suv: 'SUV', muv: 'MUV' };
-export const FUELS = { petrol: 'Petrol', diesel: 'Diesel', cng: 'CNG', electric: 'Electric' };
-export const GEARBOXES = { manual: 'Manual', automatic: 'Automatic' };
-const NOT_SAID = { '': 'Choose' };
+const CAR_KINDS = {
+  get hatchback() {
+    return t('options.hatchback');
+  },
+  get sedan() {
+    return t('options.sedan');
+  },
+  suv: 'SUV',
+  muv: 'MUV',
+};
+export const FUELS = {
+  get petrol() {
+    return t('options.petrol');
+  },
+  get diesel() {
+    return t('options.diesel');
+  },
+  cng: 'CNG',
+  get electric() {
+    return t('options.electric');
+  },
+};
+export const GEARBOXES = words({ manual: 'common.manual', automatic: 'common.automatic' });
+const NOT_SAID = words({ '': 'common.choose' });
 /** Brand and type: filters (the type is a row of chips), and a question on the form that may be left open. */
 const brandAndKind = (brands, kinds) => ({
-  filters: [{ name: 'brand', label: 'Brand', options: brands }],
+  filters: [
+    {
+      name: 'brand',
+      get label() {
+        return t('common.brand');
+      },
+      options: brands,
+    },
+  ],
   fields: [
-    { name: 'brand', label: 'Brand', options: { ...NOT_SAID, ...brands }, initial: '' },
-    { name: 'kind', label: 'Type', options: { ...NOT_SAID, ...kinds }, initial: '' },
+    {
+      name: 'brand',
+      get label() {
+        return t('common.brand');
+      },
+      options: withWords(NOT_SAID, brands),
+      initial: '',
+    },
+    {
+      name: 'kind',
+      get label() {
+        return t('common.type');
+      },
+      options: withWords(NOT_SAID, kinds),
+      initial: '',
+    },
   ],
 });
 const BIKE = brandAndKind(BIKE_BRANDS, BIKE_KINDS);
 const CAR = brandAndKind(CAR_BRANDS, CAR_KINDS);
 const LONGER = [
-  { name: 'pricePerHour', label: 'Rent per hour, ₹ (optional)', fact: 'Rent per hour', kind: 'number' },
-  { name: 'pricePerWeek', label: 'Rent per week, ₹ (optional)', fact: 'Rent per week', kind: 'number' },
-  { name: 'pricePerMonth', label: 'Rent per month, ₹ (optional)', fact: 'Rent per month', kind: 'number' },
-].map((field) => ({ ...field, isPrice: true }));
+  {
+    name: 'pricePerHour',
+    get label() {
+      return t('options.rentPerHourOptional');
+    },
+    get fact() {
+      return t('options.rentPerHour');
+    },
+    kind: 'number',
+  },
+  {
+    name: 'pricePerWeek',
+    get label() {
+      return t('options.rentPerWeekOptional');
+    },
+    get fact() {
+      return t('options.rentPerWeek');
+    },
+    kind: 'number',
+  },
+  {
+    name: 'pricePerMonth',
+    get label() {
+      return t('options.rentPerMonthOptional');
+    },
+    get fact() {
+      return t('options.rentPerMonth');
+    },
+    kind: 'number',
+  },
+].map((field) => withWords(field, { isPrice: true }));
 
 const TERMS = {
   name: 'terms',
-  label: 'Rental conditions (optional)',
-  hint: 'For example: licence and ID needed, deposit, helmets, fuel',
+  get label() {
+    return t('options.rentalConditionsOptional');
+  },
+  get hint() {
+    return t('options.forExampleLicenceAndId');
+  },
   isLong: true,
   maxLength: 500,
 };
@@ -90,56 +183,147 @@ const TERMS = {
 export const LISTING_TYPES = {
   product: {
     path: '/marketplace',
-    title: 'Buy & Sell in Tenali',
-    about: 'Good finds from people in town, and buyers for what you no longer use.',
+    get title() {
+      return t('options.buyAndSellInTenali');
+    },
+    get about() {
+      return t('options.goodFindsFromPeopleIn');
+    },
     photo: 'laptop',
-    noun: 'products',
-    chips: { name: 'category', label: 'Categories', options: PRODUCT_CATEGORIES, icons: CATEGORY_ICONS },
+    get noun() {
+      return t('options.products');
+    },
+    chips: {
+      name: 'category',
+      get label() {
+        return t('common.categories');
+      },
+      options: PRODUCT_CATEGORIES,
+      icons: CATEGORY_ICONS,
+    },
     specs: { condition: 'verified', category: 'category' },
-    action: 'Post an Item',
+    get action() {
+      return t('options.postAnItem');
+    },
     icon: 'sell',
     tile: 'green',
-    priceLabel: 'Price (₹)',
+    get priceLabel() {
+      return t('common.price');
+    },
     per: '',
-    titleHint: 'For example: Teak study table',
-    closed: 'Sold',
-    empty: 'Nothing for sale here yet',
-    filters: [{ name: 'condition', label: 'Condition', options: CONDITIONS }],
+    get titleHint() {
+      return t('options.forExampleTeakStudyTable');
+    },
+    get closed() {
+      return t('options.sold');
+    },
+    get empty() {
+      return t('options.nothingForSaleHereYet');
+    },
+    filters: [
+      {
+        name: 'condition',
+        get label() {
+          return t('common.condition');
+        },
+        options: CONDITIONS,
+      },
+    ],
     fields: [
-      { name: 'category', label: 'Category', options: { ...NOT_SAID, ...PRODUCT_CATEGORIES }, initial: '' },
-      { name: 'condition', label: 'Condition', options: CONDITIONS, initial: 'good' },
+      {
+        name: 'category',
+        get label() {
+          return t('common.category');
+        },
+        options: withWords(NOT_SAID, PRODUCT_CATEGORIES),
+        initial: '',
+      },
+      {
+        name: 'condition',
+        get label() {
+          return t('common.condition');
+        },
+        options: CONDITIONS,
+        initial: 'good',
+      },
     ],
   },
   bike: {
     path: '/rentals?type=bike',
-    label: 'Bikes',
-    title: 'Bike Rentals',
-    about: 'Scooters, motorcycles and cycles by the hour, day, week or month.',
+    get label() {
+      return t('common.bikes');
+    },
+    get title() {
+      return t('common.bikeRentals');
+    },
+    get about() {
+      return t('options.scootersMotorcyclesAndCyclesBy');
+    },
     photo: 'motorcycle',
-    searchHint: 'Search bikes, scooters…',
-    noun: 'bikes',
-    chips: { name: 'kind', label: 'Bike types', options: BIKE_KINDS, icons: BIKE_ICONS },
+    get searchHint() {
+      return t('options.searchBikesScooters');
+    },
+    get noun() {
+      return t('options.bikes');
+    },
+    chips: {
+      name: 'kind',
+      get label() {
+        return t('options.bikeTypes');
+      },
+      options: BIKE_KINDS,
+      icons: BIKE_ICONS,
+    },
     specs: { brand: 'sell', kind: 'two_wheeler', available: 'schedule' },
-    action: 'Rent out a bike',
+    get action() {
+      return t('options.rentOutABike');
+    },
     icon: 'two_wheeler',
     tile: 'green',
-    priceLabel: 'Rent per day (₹)',
-    per: '/day',
-    titleHint: 'For example: Honda Activa 6G',
-    closed: 'Not available',
-    empty: 'No bikes available right now.',
+    get priceLabel() {
+      return t('common.rentPerDay');
+    },
+    get per() {
+      return t('common.perDay');
+    },
+    get titleHint() {
+      return t('options.forExampleHondaActiva6g');
+    },
+    get closed() {
+      return t('common.notAvailable');
+    },
+    get empty() {
+      return t('options.noBikesAvailableRightNow');
+    },
     filters: BIKE.filters,
     fields: [...BIKE.fields, AVAILABLE, ...LONGER, TERMS],
   },
   car: {
     path: '/rentals?type=car',
-    label: 'Cars',
-    title: 'Car Rentals',
-    about: 'Drive yourself or book with a driver, for a day or a month.',
+    get label() {
+      return t('common.cars');
+    },
+    get title() {
+      return t('common.carRentals');
+    },
+    get about() {
+      return t('options.driveYourselfOrBookWith');
+    },
     photo: 'car',
-    searchHint: 'Search cars, SUVs…',
-    noun: 'cars',
-    chips: { name: 'kind', label: 'Car types', options: CAR_KINDS, icons: CAR_ICONS },
+    get searchHint() {
+      return t('options.searchCarsSuvs');
+    },
+    get noun() {
+      return t('options.cars');
+    },
+    chips: {
+      name: 'kind',
+      get label() {
+        return t('options.carTypes');
+      },
+      options: CAR_KINDS,
+      icons: CAR_ICONS,
+    },
     specs: {
       seats: 'airline_seat_recline_normal',
       kind: 'directions_car',
@@ -150,31 +334,96 @@ export const LISTING_TYPES = {
       brand: 'sell',
       available: 'schedule',
     },
-    action: 'Rent out a car',
+    get action() {
+      return t('options.rentOutACar');
+    },
     icon: 'directions_car',
     tile: 'green',
-    priceLabel: 'Rent per day (₹)',
-    per: '/day',
-    titleHint: 'For example: Suzuki Swift',
-    closed: 'Not available',
-    empty: 'No cars available right now.',
+    get priceLabel() {
+      return t('common.rentPerDay');
+    },
+    get per() {
+      return t('common.perDay');
+    },
+    get titleHint() {
+      return t('options.forExampleSuzukiSwift');
+    },
+    get closed() {
+      return t('common.notAvailable');
+    },
+    get empty() {
+      return t('options.noCarsAvailableRightNow');
+    },
     filters: [
       ...CAR.filters,
-      { name: 'minSeats', label: 'Seats', options: { 4: '4 or more', 5: '5 or more', 7: '7 or more' } },
-      { name: 'fuel', label: 'Fuel', options: FUELS },
-      { name: 'gearbox', label: 'Gearbox', options: GEARBOXES },
+      {
+        name: 'minSeats',
+        get label() {
+          return t('common.seats');
+        },
+        options: words({ 4: 'options.n4OrMore', 5: 'options.n5OrMore', 7: 'options.n7OrMore' }),
+      },
+      {
+        name: 'fuel',
+        get label() {
+          return t('options.fuel');
+        },
+        options: FUELS,
+      },
+      {
+        name: 'gearbox',
+        get label() {
+          return t('options.gearbox');
+        },
+        options: GEARBOXES,
+      },
     ],
     fields: [
       ...CAR.fields,
       AVAILABLE,
-      { name: 'seats', label: 'Seats', kind: 'number', initial: 5 },
-      { name: 'fuel', label: 'Fuel', options: { ...NOT_SAID, ...FUELS }, initial: '' },
-      { name: 'gearbox', label: 'Gearbox', options: { ...NOT_SAID, ...GEARBOXES }, initial: '' },
-      { name: 'ac', label: 'AC?', options: YES_NO, kind: 'boolean', initial: true },
+      {
+        name: 'seats',
+        get label() {
+          return t('common.seats');
+        },
+        kind: 'number',
+        initial: 5,
+      },
+      {
+        name: 'fuel',
+        get label() {
+          return t('options.fuel');
+        },
+        options: withWords(NOT_SAID, FUELS),
+        initial: '',
+      },
+      {
+        name: 'gearbox',
+        get label() {
+          return t('options.gearbox');
+        },
+        options: withWords(NOT_SAID, GEARBOXES),
+        initial: '',
+      },
+      {
+        name: 'ac',
+        get label() {
+          return t('options.ac');
+        },
+        options: YES_NO,
+        kind: 'boolean',
+        initial: true,
+      },
       {
         name: 'driver',
-        label: 'Driving',
-        options: { self: 'Self-drive', with_driver: 'With driver', both: 'Self-drive or with driver' },
+        get label() {
+          return t('common.driving');
+        },
+        options: words({
+          self: 'options.selfDrive',
+          with_driver: 'options.withDriver',
+          both: 'options.selfDriveOrWithDriver',
+        }),
         initial: 'self',
       },
       ...LONGER,
@@ -183,49 +432,113 @@ export const LISTING_TYPES = {
   },
   house: {
     path: '/houses',
-    title: 'House Rentals',
-    about: 'Homes straight from their owners',
-    add: 'Post Home',
+    get title() {
+      return t('common.houseRentals');
+    },
+    get about() {
+      return t('options.homesStraightFromTheirOwners');
+    },
+    get add() {
+      return t('options.postHome');
+    },
     photo: 'living-room',
-    noun: 'homes',
-    searchHint: 'Search homes, areas…',
+    get noun() {
+      return t('options.homes');
+    },
+    get searchHint() {
+      return t('options.searchHomesAreas');
+    },
     chips: {
       name: 'kind',
-      label: 'Home types',
+      get label() {
+        return t('options.homeTypes');
+      },
       options: HOUSE_KINDS,
       icons: { flat: 'apartment', house: 'home_work', room: 'meeting_room', hostel: 'bed' },
     },
     specs: { kind: 'home_work', bedrooms: 'bed', furnishing: 'weekend', suits: 'group' },
-    action: 'Rent out a home',
+    get action() {
+      return t('options.rentOutAHome');
+    },
     icon: 'home_work',
     tile: 'red',
-    priceLabel: 'Rent per month (₹)',
-    per: '/month',
-    titleHint: 'For example: Bright 2BHK flat',
-    closed: 'Rented',
-    empty: 'No homes for rent here yet',
+    get priceLabel() {
+      return t('options.rentPerMonth2');
+    },
+    get per() {
+      return t('common.perMonth');
+    },
+    get titleHint() {
+      return t('options.forExampleBright2bhkFlat');
+    },
+    get closed() {
+      return t('options.rented');
+    },
+    get empty() {
+      return t('options.noHomesForRentHere');
+    },
     filters: [
       {
         name: 'minBedrooms',
-        label: 'Bedrooms',
-        options: { 1: '1 or more', 2: '2 or more', 3: '3 or more', 4: '4 or more' },
+        get label() {
+          return t('common.bedrooms');
+        },
+        options: words({
+          1: 'options.n1OrMore',
+          2: 'options.n2OrMore',
+          3: 'options.n3OrMore',
+          4: 'options.n4OrMore',
+        }),
       },
-      { name: 'furnishing', label: 'Furnishing', options: FURNISHING },
-      { name: 'suits', label: 'Suits', options: { family: 'Family', bachelors: 'Bachelors' } },
-    ],
-    fields: [
-      { name: 'kind', label: 'Type', options: HOUSE_KINDS, initial: 'flat' },
-      { name: 'bedrooms', label: 'Bedrooms (optional)', kind: 'number' },
       {
         name: 'furnishing',
-        label: 'Furnishing',
-        options: { ...NOT_SAID, ...FURNISHING },
+        get label() {
+          return t('common.furnishing');
+        },
+        options: FURNISHING,
+      },
+      {
+        name: 'suits',
+        get label() {
+          return t('options.suits');
+        },
+        options: words({ family: 'options.family', bachelors: 'options.bachelors' }),
+      },
+    ],
+    fields: [
+      {
+        name: 'kind',
+        get label() {
+          return t('common.type');
+        },
+        options: HOUSE_KINDS,
+        initial: 'flat',
+      },
+      {
+        name: 'bedrooms',
+        get label() {
+          return t('options.bedroomsOptional');
+        },
+        kind: 'number',
+      },
+      {
+        name: 'furnishing',
+        get label() {
+          return t('common.furnishing');
+        },
+        options: withWords(NOT_SAID, FURNISHING),
         initial: '',
       },
       {
         name: 'suits',
-        label: 'Suits',
-        options: { anyone: 'Anyone', family: 'Family', bachelors: 'Bachelors' },
+        get label() {
+          return t('options.suits');
+        },
+        options: words({
+          anyone: 'options.anyone',
+          family: 'options.family',
+          bachelors: 'options.bachelors',
+        }),
         initial: 'anyone',
       },
     ],

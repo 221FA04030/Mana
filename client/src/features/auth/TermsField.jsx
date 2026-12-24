@@ -1,34 +1,20 @@
 import { useId, useState } from 'react';
 import { Button } from '../../components/Button.jsx';
 import { Dialog } from '../../components/Dialog.jsx';
+import { say, t } from '../../i18n/t.js';
 
 const TERMS = [
-  [
-    'Your account',
-    'Give your real name and your own mobile number and email. Keep your password to yourself: you are responsible for what is done with your account.',
-  ],
-  [
-    'What you post',
-    'Post only what is true, lawful and yours to share. No abuse, fraud, spam, or anything that puts someone at risk. You keep what you write and the photos you add, and let ManaTenali show them here.',
-  ],
-  [
-    'Checks',
-    'Some posts are checked before others can see them. The team can hide or remove a post, or suspend an account, that breaks these terms.',
-  ],
-  [
-    'Buying, selling and renting',
-    'Deals are between you and the other person. ManaTenali is not a party to them and does not take payments. Meet in person and check before you pay.',
-  ],
-  [
-    'Your details',
-    'Your mobile number and email are used for your account and are not shown on your profile. A number you add to a listing or a business is shown with it.',
-  ],
+  ['common.yourAccount', 'auth.giveYourRealNameAnd'],
+  ['auth.whatYouPost', 'auth.postOnlyWhatIsTrue'],
+  ['auth.checks', 'auth.somePostsAreCheckedBefore'],
+  ['auth.buyingSellingAndRenting', 'auth.dealsAreBetweenYouAnd'],
+  ['common.yourDetails', 'auth.yourMobileNumberAndEmail'],
 ];
 
 const TermsDialog = ({ onClose }) => (
-  <Dialog title="Terms & Conditions" onClose={onClose}>
+  <Dialog title={t('auth.termsAndConditions')} onClose={onClose}>
     <dl className="flex flex-col gap-3 text-reading leading-relaxed">
-      {TERMS.map(([title, words]) => (
+      {say(TERMS).map(([title, words]) => (
         <div key={title}>
           <dt className="font-bold">{title}</dt>
           <dd className="text-ink-muted">{words}</dd>
@@ -36,7 +22,7 @@ const TermsDialog = ({ onClose }) => (
       ))}
     </dl>
     <Button variant="leaf" size="xl" onClick={onClose}>
-      Close
+      {t('common.close')}
     </Button>
   </Dialog>
 );
@@ -52,19 +38,19 @@ export function TermsField({ error }) {
           <input
             name="terms"
             type="checkbox"
-            aria-label="Agree with Terms & Conditions"
+            aria-label={t('auth.agreeWithTermsAndConditions')}
             aria-invalid={Boolean(error)}
             aria-describedby={error && id}
             className="h-5 w-5 accent-leaf"
           />
-          Agree with
+          {t('auth.agreeWith')}
         </label>
         <button
           type="button"
           onClick={() => setOpen(true)}
           className="min-h-control font-bold text-leaf underline underline-offset-4 hover:text-leaf-deep"
         >
-          Terms &amp; Conditions
+          {t('auth.termsAndConditions')}
         </button>
       </div>
       {error && (

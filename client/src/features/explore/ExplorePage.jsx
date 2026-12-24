@@ -4,13 +4,18 @@ import { Page } from '../../components/Page.jsx';
 import { CARD_GRID } from '../../components/surfaces.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { useModules } from '../auth/useModules.js';
+import { t } from '../../i18n/t.js';
 
 export function ExplorePage() {
-  usePageTitle('Discover');
+  usePageTitle(t('navigation.discover'));
   const modules = useModules();
   return (
     <Page>
-      <FeatureHead photo="gandhi-chowk" title="Discover Tenali" about="Everything in town, in one place" />
+      <FeatureHead
+        photo="gandhi-chowk"
+        title={t('explore.discoverTenali')}
+        about={t('explore.everythingInTownInOne')}
+      />
       <ul className={CARD_GRID}>
         {modules.map((module) => {
           const { key, label, icon, tile, about } = module;

@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* For the few pictures that need it: everything else changes with the tokens. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 /*
  * Mana's design tokens: the only place a colour, size, radius, shadow or timing is decided.
  * Proportions come from Docs/home_page_refrence.png, colours from the ManaTenali palette. How to use them: DESIGN.md.
@@ -35,7 +38,8 @@
   --color-sky: #e4f6ff;
   --color-dew: #f7faf6;
   --color-bark: #202820;
-  /* Charts: the first series is brand-green, then these, in this order. Checked for colour blindness. */
+  /* Charts, always in this order. Checked for colour blindness. */
+  --color-chart-1: #087c32;
   --color-chart-2: #2a78d6;
   --color-chart-3: #b45309;
   --color-gold-ink: #4a3800;
@@ -52,10 +56,27 @@
   --color-ink-muted: #647167;
   --color-border: #e2ebdf;
   --color-border-strong: #b7c3bb; /* a card under the pointer */
+  /* The same in both themes: words on a green, red or dark ground, words on lime, and what darkens a photo or page */
+  --color-on-color: #ffffff;
+  --color-on-lime: #07552b;
+  --color-scrim: #202820;
+
+  /* A few colours are both words and grounds. In the dark theme the words grow lighter and the grounds do not. */
+  --background-color-brand-green: #087c32;
+  --background-color-brand-green-dark: #07552b;
+  --background-color-brand-green-deep: #07552b;
+  --background-color-leaf: #087c32;
+  --background-color-leaf-deep: #07552b;
+  --background-color-coral-red: #cf3a3a;
+  --background-color-coral-deep: #b42318;
+  --border-color-brand-green: #087c32;
+  --text-color-mint-top: #eaf7e5;
+  --text-color-mint-hero: #b8f078;
 
   /* Type: one size per role */
-  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
-  --font-serif: Georgia, 'Noto Serif', serif; /* only the two words on Home's first slide */
+  --font-sans: 'Plus Jakarta Sans Variable', 'Anek Telugu Variable', system-ui, sans-serif;
+  --font-serif:
+    Georgia, 'Noto Serif', 'Anek Telugu Variable', serif; /* only the two words on Home's first slide */
   --font-mono: 'Space Mono', monospace;
   --text-micro: 0.625rem; /* 10: badges, a card's kind */
   --text-caption: 0.6875rem; /* 11: a card's small print, navigation labels */
@@ -130,6 +151,75 @@
   --animate-settle: pop 300ms 100ms cubic-bezier(0.2, 0, 0, 1) backwards;
   --animate-toast-in: toast 250ms cubic-bezier(0.2, 0, 0, 1) backwards;
   --animate-toast-out: toast-out 200ms ease-in forwards;
+}
+
+/*
+ * The dark theme: the same tokens, for the evening. Only colours and shadows change. src/lib/theme.js chooses.
+ */
+:root {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-page: #0f1511;
+  --color-surface: #1a221c;
+  --color-surface-soft: #243027;
+  --color-ink: #e8eee9;
+  --color-ink-muted: #a3b1a7;
+  --color-border: #2c382f;
+  --color-border-strong: #4a5a4e;
+
+  --color-mint-top: #14261a;
+  --color-mint-hero: #28512f;
+  --color-meadow: #1d3a22;
+  --color-meadow-soft: #25452b;
+  --color-tile-green: #1b3322;
+  --color-tile-blue: #1b3322;
+  --color-tile-gray: #273029;
+  --color-tile-amber: #382d15;
+  --color-tile-red: #3b2020;
+  --color-coral-flash: #3b2020;
+
+  --color-brand-green: #57c97c;
+  --color-brand-green-dark: #8fdca6;
+  --color-brand-green-deep: #a5e5b8;
+  --color-leaf: #57c97c;
+  --color-leaf-deep: #8fdca6;
+  --color-coral-red: #ff8f85;
+  --color-coral-deep: #ffaca4;
+  --color-gold-ink: #f3d793;
+  --color-chart-1: #45b56b;
+  --color-chart-2: #6ba8ee;
+  --color-chart-3: #e08a45;
+
+  --background-color-brand-green: #117f3a;
+  --background-color-brand-green-dark: #0c6a2f;
+  --background-color-leaf: #14853d;
+  --background-color-leaf-deep: #0b6330;
+  --border-color-brand-green: #359b58;
+
+  --color-forest: #0a2a18;
+  --color-forest-mid: #10391f;
+  --color-forest-soft: #174a29;
+  --color-forest-line: #245c37;
+  --color-leaf-line: #344238;
+  --color-sky-high: #14293a;
+  --color-sky: #162a2a;
+  --color-dew: #0f1511;
+  --color-bark: #e8eee9;
+  --color-scrim: #050806;
+
+  --shadow-card: 0 2px 8px -2px rgb(0 0 0 / 0.45);
+  --shadow-float: 0 8px 24px -4px rgb(0 0 0 / 0.6), 0 2px 6px 0 rgb(0 0 0 / 0.4);
+}
+
+/* Telugu letters reach further above and below the line than Latin ones. */
+:root:lang(te) {
+  --leading-tight: 1.4;
+  --leading-snug: 1.5;
+  .leading-none {
+    line-height: 1.4;
+  }
 }
 
 @layer base {

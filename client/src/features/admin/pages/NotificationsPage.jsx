@@ -4,22 +4,23 @@ import { useMe } from '../../auth/useAuth.js';
 import { NotificationList } from '../../notifications/NotificationsPage.jsx';
 import { useWaiting } from '../AdminLayout.jsx';
 import { AdminHead, MetricCard, Panel } from '../ui/parts.jsx';
+import { t } from '../../../i18n/t.js';
 
 /** What the bell stands for: work that waits for this administrator, then their own notifications. */
 export function AdminNotificationsPage() {
   const { user } = useMe();
   const { waiting, reports, reviewing } = useWaiting();
   const work = [
-    ['Waiting for approval', 'fact_check', waiting, '/admin/approvals'],
-    ['New reports', 'flag', reports, '/admin/reports'],
-    ['Reports under review', 'gavel', reviewing, '/admin/reports?status=reviewing'],
+    [t('common.waitingForApproval'), 'fact_check', waiting, '/admin/approvals'],
+    [t('admin.newReports'), 'flag', reports, '/admin/reports'],
+    [t('admin.reportsUnderReview'), 'gavel', reviewing, '/admin/reports?status=reviewing'],
   ].filter(([, , value]) => value !== null && value !== undefined);
   return (
     <>
-      <AdminHead title="Notifications" about="Work that waits for you, and news about what you publish">
+      <AdminHead title={t('navigation.notifications')} about={t('admin.workThatWaitsForYou')}>
         {can(user, 'announcements.view') && (
           <Button to="/admin/announcements" variant="quiet">
-            Announcements to members
+            {t('admin.announcementsToMembers')}
           </Button>
         )}
       </AdminHead>
@@ -32,7 +33,7 @@ export function AdminNotificationsPage() {
           ))}
         </ul>
       )}
-      <Panel title="Your notifications">
+      <Panel title={t('admin.yourNotifications')}>
         <NotificationList />
       </Panel>
     </>

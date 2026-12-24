@@ -9,6 +9,7 @@ import {
 } from './RentalSteps.jsx';
 import { StepForm } from './StepForm.jsx';
 import { VehicleArt } from './VehicleArt.jsx';
+import { t } from '../../i18n/t.js';
 
 const PARTS = [BasicDetailsStep, VehicleInformationStep, RentalConditionsStep, VehiclePhotosContactStep];
 
@@ -19,9 +20,9 @@ export const RentalForm = (props) => (
     steps={RENTAL_STEPS}
     parts={PARTS}
     title={LISTING_TYPES[props.typeKey].action}
-    about={`List your ${VEHICLES[props.typeKey].noun} and start earning.`}
+    about={t('listings.listYourNounAndStart', { noun: VEHICLES[props.typeKey].noun })}
     art={<VehicleArt type={props.typeKey} />}
-    submit={`Submit ${VEHICLES[props.typeKey].noun} for approval`}
-    editNote="Your changes are checked first, unless you only change whether it is available."
+    submit={t('listings.submitNounForApproval', { noun: VEHICLES[props.typeKey].noun })}
+    editNote={t('listings.yourChangesAreCheckedFirst')}
   />
 );

@@ -1,11 +1,12 @@
 import { apiSend } from '../../lib/api.js';
 import { useAction } from '../auth/useAuth.js';
+import { words } from '../../i18n/t.js';
 
-const STEPS = {
-  hide: 'Hidden successfully!',
-  restore: 'It is visible again.',
-  keep: 'Updated successfully!',
-};
+const STEPS = words({
+  hide: 'common.hiddenSuccessfully',
+  restore: 'moderation.itIsVisibleAgain',
+  keep: 'common.updatedSuccessfully',
+});
 
 /** An admin's step on anything published: mutate({ step: 'hide' | 'restore' | 'keep', note }). */
 export const useModeration = (kind, id) =>

@@ -17,11 +17,12 @@ import { EventCard } from '../home/components/cards.jsx';
 import { useSavedIds } from '../listings/useSavedIds.js';
 import { PromotionTabs } from '../promotions/PromotionTabs.jsx';
 import { EventListCard } from './EventListCard.jsx';
+import { t } from '../../i18n/t.js';
 
-const DAYS = Object.entries(EVENTS.when).map(([value, label]) => ({ value, label }));
+const DAYS = toChips(EVENTS.when).slice(1); // without its own "All": any day is one of them
 
 export function EventsPage() {
-  usePageTitle('Events in Tenali');
+  usePageTitle(t('common.eventsInTenali'));
   const [values, apply] = useFilters(['q', 'locality', 'when', 'category', 'price']);
   const events = usePages(['events'], '/events', values);
   const isFiltered = Object.keys(values).length > 0;
@@ -29,22 +30,32 @@ export function EventsPage() {
   const pick = (name) => (value) => apply(withFilter(values, name, value));
   return (
     <Page>
-      <FeatureHead photo="kuchipudi" title="Events" about="Festivals, music, camps and get-togethers" />
+      <FeatureHead
+        photo="kuchipudi"
+        title={t('common.events')}
+        about={t('events.festivalsMusicCampsAndGet')}
+      />
       <Filters
-        noun="events"
+        noun={t('events.events')}
         filters={EVENTS.filters}
         values={values}
         onApply={apply}
         hidden={['when', 'category']}
         isSheet
-        placeholder="Search events, venues…"
+        placeholder={t('events.searchEventsVenues')}
         isRound
-        action={<PostButton to="/events/new">Add Event</PostButton>}
+        action={<PostButton to="/events/new">{t('common.addEvent')}</PostButton>}
       />
       <PromotionTabs />
-      <Chips look="compact" label="When" options={DAYS} value={values.when} onPick={pick('when')} />
       <Chips
-        label="Kinds of event"
+        look="compact"
+        label={t('common.when')}
+        options={DAYS}
+        value={values.when}
+        onPick={pick('when')}
+      />
+      <Chips
+        label={t('events.kindsOfEvent')}
         look="compact"
         options={toChips(EVENT_CATEGORIES, EVENTS.icons)}
         value={values.category}
@@ -52,7 +63,7 @@ export function EventsPage() {
       />
       {!isFiltered && (
         <PickRail
-          title="Happening today"
+          title={t('events.happeningToday')}
           icon="today"
           queryKey={['events']}
           path="/events"
@@ -61,24 +72,24 @@ export function EventsPage() {
           {(item) => <EventCard item={item} />}
         </PickRail>
       )}
-      <ListHead title={EVENT_CATEGORIES[values.category] ?? 'Upcoming events'} />
+      <ListHead title={EVENT_CATEGORIES[values.category] ?? t('events.upcomingEvents')} />
       <PagedList
         pages={events}
         className={WIDE_GRID}
         Skeleton={WideCardSkeleton}
-        errorTitle="Events didn't load"
+        errorTitle={t('common.eventsDidntLoad')}
         empty={
           <StateCard
             icon="celebration"
-            title={isFiltered ? 'Nothing matches these filters' : 'No events coming up yet'}
+            title={isFiltered ? t('common.nothingMatchesTheseFilters') : t('events.noEventsComingUpYet')}
             action={
               isFiltered ? (
                 <Button onClick={() => apply({})} variant="quiet">
-                  Show everything
+                  {t('common.showEverything')}
                 </Button>
               ) : (
                 <Button to="/events/new" variant="quiet">
-                  Add an event
+                  {t('events.addAnEvent')}
                 </Button>
               )
             }

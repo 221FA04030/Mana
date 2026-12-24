@@ -1,17 +1,21 @@
+import { t } from '../../i18n/t.js';
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const MIN_PASSWORD = 8;
 
 /** One check per field, in the server's own words (auth.routes.js); undefined when nothing is wrong. */
 const CHECKS = {
-  name: ({ name }) => name.trim().length < 2 && 'Enter your name',
+  name: ({ name }) => name.trim().length < 2 && t('auth.enterYourName'),
   email: ({ email }) =>
-    (!email.trim() && 'Enter your email') || (!EMAIL.test(email.trim()) && 'Enter a valid email'),
-  gender: ({ gender }) => !gender && 'Choose one',
-  password: ({ password }) => !password && 'Enter your password',
-  newPassword: ({ password }) => password.length < MIN_PASSWORD && `Use at least ${MIN_PASSWORD} characters`,
+    (!email.trim() && t('auth.enterYourEmail')) || (!EMAIL.test(email.trim()) && t('auth.enterAValidEmail')),
+  gender: ({ gender }) => !gender && t('auth.chooseOne'),
+  password: ({ password }) => !password && t('auth.enterYourPassword'),
+  newPassword: ({ password }) =>
+    password.length < MIN_PASSWORD && t('auth.useAtLeastMinPassword', { min_password: MIN_PASSWORD }),
   confirm: ({ password, confirm }) =>
-    (!confirm && 'Enter the password again') || (confirm !== password && 'The passwords are not the same'),
-  terms: ({ terms }) => !terms && 'Agree with the Terms & Conditions to continue',
+    (!confirm && t('auth.enterThePasswordAgain')) ||
+    (confirm !== password && t('auth.thePasswordsAreNotThe')),
+  terms: ({ terms }) => !terms && t('auth.agreeWithTheTermsAnd'),
 };
 
 /**

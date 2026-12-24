@@ -16,6 +16,7 @@ import { useSwitchedOff } from '../auth/useModules.js';
 import { RentalCard } from './RentalCard.jsx';
 import { Categories, NoVehicles, PostVehicle, RentalHero } from './RentalParts.jsx';
 import { useSavedIds } from './useSavedIds.js';
+import { t } from '../../i18n/t.js';
 
 const COMMON = [
   'q',
@@ -38,7 +39,7 @@ function kindsOf(types) {
     .filter((type) => types.includes(type))
     .map((type) => RENTAL_TYPES[type].chips);
   const options = Object.assign({}, ...chips.map((one) => one.options));
-  if (chips.length > 1) options.electric = 'Electric bike'; // the kind is a bike's; electric cars go by their fuel
+  if (chips.length > 1) options.electric = t('listings.electricBike'); // the kind is a bike's; electric cars go by their fuel
   return options;
 }
 
@@ -52,16 +53,16 @@ export function RentalsPage() {
   const type = RENTAL_TYPES[typeKey];
   const kinds = kindsOf(typeKey ? [typeKey] : types);
   const filters = [
-    { name: 'kind', label: 'Vehicle category', options: kinds },
+    { name: 'kind', label: t('listings.vehicleCategory'), options: kinds },
     ...(type?.filters ?? []),
     ...RENTAL_FILTERS,
-    { name: 'duration', label: 'Rental duration', options: DURATIONS },
+    { name: 'duration', label: t('listings.rentalDuration'), options: DURATIONS },
   ];
   const names = [...COMMON, ...filters.map(({ name }) => name)];
   const values = pick(Object.fromEntries([...params].filter(([, value]) => value)), names);
   if (values.available !== 'any') delete values.available; // old links say "true", which is what shows anyway
   const { available, ...asking } = values;
-  usePageTitle(type?.title ?? 'Bike & Car Rentals');
+  usePageTitle(type?.title ?? t('common.bikeAndCarRentals'));
 
   const rentals = usePages(['listings'], '/listings', {
     ...(typeKey ? { type: typeKey } : { group: 'rental' }),
@@ -93,8 +94,8 @@ export function RentalsPage() {
       <RentalHero />
       <Filters
         key={typeKey}
-        noun={type?.noun ?? 'bikes and cars'}
-        placeholder="Search vehicles, brands..."
+        noun={type?.noun ?? t('listings.bikesAndCars')}
+        placeholder={t('listings.searchVehiclesBrands')}
         filters={filters}
         values={values}
         onApply={applyFilters}
@@ -106,11 +107,17 @@ export function RentalsPage() {
       />
       <Categories types={types} current={typeKey} linkTo={linkTo} />
       <SampleNotice />
-      <ListHead title="Vehicles for Rent" sorts={PRICE_SORTS} values={values} onApply={apply} isRound />
+      <ListHead
+        title={t('listings.vehiclesForRent')}
+        sorts={PRICE_SORTS}
+        values={values}
+        onApply={apply}
+        isRound
+      />
       <PagedList
         pages={rentals}
         className={COMPACT_GRID}
-        errorTitle="Rentals didn't load"
+        errorTitle={t('listings.rentalsDidntLoad')}
         Skeleton={GridCardSkeleton}
         empty={
           <NoVehicles
@@ -128,10 +135,10 @@ export function RentalsPage() {
 
 /** Add Rental: a bike or a car first, then its form. */
 export const NewRentalPage = () => (
-  <SignedIn title="Add Rental" icon="car_rental" reason="Sign in to add your rental.">
+  <SignedIn title={t('listings.addRental')} icon="car_rental" reason={t('listings.signInToAddYour2')}>
     {() => (
       <>
-        <p className="text-body text-ink-muted">What do you want to rent out?</p>
+        <p className="text-body text-ink-muted">{t('listings.whatDoYouWantTo')}</p>
         <TypeChoice types={RENTAL_TYPES} base="/listings/new" />
       </>
     )}

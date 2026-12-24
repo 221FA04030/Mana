@@ -5,10 +5,11 @@ import { WhatsAppIcon } from '../../components/WhatsAppIcon.jsx';
 import { apiSend } from '../../lib/api.js';
 import { formatPhone } from '../../lib/format.js';
 import { useAction, useGuard } from '../auth/useAuth.js';
+import { t } from '../../i18n/t.js';
 
 const callTo = (phone) => `tel:${phone}`;
 const chatTo = (phone, title) =>
-  `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(`Hi, I saw "${title}" on Mana Tenali. Is it still available?`)}`;
+  `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(t('listings.hiISawTitleOn', { title }))}`;
 
 /**
  * Calling or writing to a home's owner. As on every listing, the number is only asked for when someone signed in
@@ -34,19 +35,19 @@ export function HomeContact({ listing: { id, title } }) {
         onClick: () => reach((number) => window.open(chatTo(number, title), '_blank', 'noreferrer')),
       };
   return (
-    <section aria-label="Contact the owner" className="flex flex-col gap-2">
+    <section aria-label={t('listings.contactTheOwner')} className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-3">
         <Button {...call} variant="outline" size="lg" className="flex-auto whitespace-nowrap">
           <Icon name="call" size={20} />
-          Call Owner
+          {t('listings.callOwner')}
         </Button>
         <Button {...chat} size="lg" className="flex-auto whitespace-nowrap">
           <WhatsAppIcon />
-          Chat on WhatsApp
+          {t('listings.chatOnWhatsapp')}
         </Button>
       </div>
       <p role="status" className="text-center text-small text-ink-muted empty:hidden">
-        {phone && `Owner's number: ${formatPhone(phone)}`}
+        {phone && t('listings.ownersNumberPhone', { phone: formatPhone(phone) })}
       </p>
       <FormError error={contact.error} />
     </section>

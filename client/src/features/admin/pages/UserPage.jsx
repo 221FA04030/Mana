@@ -17,6 +17,8 @@ import { AdminHead, ConfirmDialog, Loaded, Panel, StatusBadge, Timeline } from '
 import { useAdmin, useAdminAction } from '../useAdmin.jsx';
 import { actionName, formatMoment, formatNumber, USER_STATUS } from '../words.js';
 import { roleName, useRoleNames } from './UsersPage.jsx';
+import { fromServer, t, words } from '../../../i18n/t.js';
+import { localityName } from '../../../config/localities.js';
 
 function RoleDialog({ person, onClose }) {
   const roles = useRoleNames();
@@ -31,20 +33,20 @@ function RoleDialog({ person, onClose }) {
     assign.mutate({ role, note: note.trim() || undefined }, { onSuccess: onClose });
   }
   return (
-    <Dialog title={`Role of ${person.name}`} onClose={onClose}>
+    <Dialog title={t('admin.roleOfName', { name: person.name })} onClose={onClose}>
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3">
         <Select
-          label="Role"
+          label={t('admin.role')}
           name="role"
           options={options}
           defaultValue={person.role}
           error={assign.error?.fields?.role}
-          hint="It counts at once. You can only give what you may do yourself."
+          hint={t('admin.itCountsAtOnceYou')}
         />
-        <TextArea label="Why (optional)" name="note" rows={3} maxLength={300} />
+        <TextArea label={t('admin.whyOptional')} name="note" rows={3} maxLength={300} />
         <FormError error={assign.error} />
         <Button type="submit" size="lg" isBusy={assign.isPending}>
-          Save role
+          {t('admin.saveRole')}
         </Button>
       </form>
     </Dialog>
@@ -59,10 +61,10 @@ function EditDialog({ person, onClose }) {
     save.mutate({ name, locality: locality || null }, { onSuccess: onClose });
   }
   return (
-    <Dialog title={`Edit ${person.name}`} onClose={onClose}>
+    <Dialog title={t('admin.editName', { name: person.name })} onClose={onClose}>
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3">
         <Field
-          label="Name"
+          label={t('common.name')}
           name="name"
           maxLength={60}
           defaultValue={person.name}
@@ -70,12 +72,12 @@ function EditDialog({ person, onClose }) {
         />
         <LocalitySelect
           defaultValue={person.locality}
-          emptyLabel="Not set"
+          emptyLabel={t('common.notSet')}
           error={save.error?.fields?.locality}
         />
         <FormError error={save.error} />
         <Button type="submit" size="lg" isBusy={save.isPending}>
-          Save
+          {t('common.save')}
         </Button>
       </form>
     </Dialog>
@@ -85,19 +87,19 @@ function EditDialog({ person, onClose }) {
 function SuspendDialog({ person, onClose }) {
   const suspend = useAdminAction(
     (body) => apiSend('POST', `/admin/users/${person.id}/suspend`, body),
-    'Account suspended.',
+    t('admin.accountSuspended'),
   );
   return (
     <ConfirmDialog
-      title={`Suspend ${person.name}?`}
-      confirm="Suspend"
+      title={t('admin.suspendName', { name: person.name })}
+      confirm={t('admin.suspend')}
       isDanger
-      reason={{ label: 'Reason' }}
+      reason={{ label: t('admin.reason') }}
       action={suspend}
       onClose={onClose}
       onConfirm={({ reason }) => suspend.mutate({ reason }, { onSuccess: onClose })}
     >
-      <p>They are signed out everywhere and cannot sign in until you reactivate the account.</p>
+      <p>{t('admin.theyAreSignedOutEverywhere')}</p>
     </ConfirmDialog>
   );
 }
@@ -106,14 +108,14 @@ function DeleteDialog({ person, onClose }) {
   const navigate = useNavigate();
   const remove = useAdminAction(
     (body) => apiSend('DELETE', `/admin/users/${person.id}`, body),
-    'Account deleted.',
+    t('admin.accountDeleted'),
   );
   return (
     <ConfirmDialog
-      title={`Delete ${person.name} for good?`}
-      confirm="Delete account"
+      title={t('admin.deleteNameForGood', { name: person.name })}
+      confirm={t('admin.deleteAccount')}
       isDanger
-      reason={{ label: 'Reason' }}
+      reason={{ label: t('admin.reason') }}
       typed={person.email}
       action={remove}
       onClose={onClose}
@@ -124,10 +126,7 @@ function DeleteDialog({ person, onClose }) {
         )
       }
     >
-      <p>
-        This also deletes everything they published: posts, comments, listings, places, events and offers. It
-        cannot be undone. Suspending keeps it all.
-      </p>
+      <p>{t('admin.thisAlsoDeletesEverythingThey')}</p>
     </ConfirmDialog>
   );
 }
@@ -138,20 +137,26 @@ function Actions({ person }) {
   const [open, setOpen] = useState(null);
   const path = `/admin/users/${person.id}`;
   const verify = useAdminAction((isVerified) => apiSend('PUT', `${path}/verified`, { isVerified }));
-  const reactivate = useAdminAction(() => apiSend('POST', `${path}/reactivate`), 'Account reactivated.');
-  const signOut = useAdminAction(() => apiSend('POST', `${path}/sign-out`), 'Signed out on every device.');
+  const reactivate = useAdminAction(
+    () => apiSend('POST', `${path}/reactivate`),
+    t('admin.accountReactivated'),
+  );
+  const signOut = useAdminAction(
+    () => apiSend('POST', `${path}/sign-out`),
+    t('admin.signedOutOnEveryDevice'),
+  );
   const { may } = person;
   const Open = DIALOGS[open];
   if (!Object.values(may).some(Boolean)) {
-    return <p className="text-small text-ink-muted">Your role can look at this account but not change it.</p>;
+    return <p className="text-small text-ink-muted">{t('admin.yourRoleCanLookAt2')}</p>;
   }
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
-        {may.assign && <Button onClick={() => setOpen('role')}>Change role</Button>}
+        {may.assign && <Button onClick={() => setOpen('role')}>{t('admin.changeRole')}</Button>}
         {may.update && (
           <Button variant="quiet" onClick={() => setOpen('edit')}>
-            Edit
+            {t('admin.edit')}
           </Button>
         )}
         {may.verify && (
@@ -160,27 +165,27 @@ function Actions({ person }) {
             disabled={verify.isPending}
             onClick={() => verify.mutate(!person.isVerified)}
           >
-            {person.isVerified ? 'Remove verification' : 'Verify'}
+            {person.isVerified ? t('admin.removeVerification') : t('admin.verify')}
           </Button>
         )}
         {may.suspend && person.devices > 0 && (
           <Button variant="quiet" disabled={signOut.isPending} onClick={() => signOut.mutate()}>
-            Sign out everywhere
+            {t('admin.signOutEverywhere')}
           </Button>
         )}
         {may.suspend &&
           (person.status === 'suspended' ? (
             <Button variant="soft" disabled={reactivate.isPending} onClick={() => reactivate.mutate()}>
-              Reactivate
+              {t('admin.reactivate')}
             </Button>
           ) : (
             <Button variant="quiet" onClick={() => setOpen('suspend')}>
-              Suspend
+              {t('admin.suspend')}
             </Button>
           ))}
         {may.delete && (
           <Button variant="danger" onClick={() => setOpen('delete')}>
-            Delete
+            {t('common.delete')}
           </Button>
         )}
       </div>
@@ -191,10 +196,7 @@ function Actions({ person }) {
 }
 
 const KIND_OF = { community: 'post', events: 'event', offers: 'promotion' };
-const OTHERS = {
-  listing: 'Listings',
-  place: 'Places',
-};
+const OTHERS = words({ listing: 'common.listings', place: 'admin.places' });
 
 /** How much they published, each number leading to it where this administrator may look. */
 function Published({ person }) {
@@ -202,14 +204,14 @@ function Published({ person }) {
   const { counts } = person;
   const lists = SECTIONS.filter(({ need }) => can(user, need));
   return (
-    <Panel title="What they published">
+    <Panel title={t('admin.whatTheyPublished')}>
       <Facts
         rows={[
-          ['Posts', formatNumber(counts.post)],
-          ['Comments', formatNumber(counts.comment)],
+          [t('common.posts'), formatNumber(counts.post)],
+          [t('common.comments2'), formatNumber(counts.comment)],
           ...Object.entries(OTHERS).map(([kind, label]) => [label, formatNumber(counts[kind])]),
-          ['Events', formatNumber(counts.event)],
-          ['Offers', formatNumber(counts.promotion)],
+          [t('common.events'), formatNumber(counts.event)],
+          [t('common.offers'), formatNumber(counts.promotion)],
         ]}
       />
       {lists.length > 0 && (
@@ -231,14 +233,14 @@ function Published({ person }) {
 function History({ id }) {
   const query = useAdmin(`/users/${id}/history`);
   return (
-    <Panel title="Activity history" about="What was done to this account, and what they did as staff">
-      <Loaded query={query} title="The history" height="h-24">
+    <Panel title={t('admin.activityHistory')} about={t('admin.whatWasDoneToThis')}>
+      <Loaded query={query} title={t('admin.theHistory')} height="h-24">
         {(rows) => (
           <Timeline
-            empty="Nothing yet."
+            empty={t('admin.nothingYet')}
             items={rows.map(({ id: key, by, action, targetName, note, result, at }) => ({
               id: key,
-              title: `${actionName(action)}${targetName ? `: ${targetName}` : ''}${result === 'denied' ? ' (refused)' : ''}`,
+              title: `${actionName(action)}${targetName ? `: ${targetName}` : ''}${result === 'denied' ? ' ' + t('admin.refused2') : ''}`,
               note,
               when: `${by}, ${formatMoment(at)}`,
             }))}
@@ -257,7 +259,10 @@ function Person({ person }) {
       <AdminHead title={person.name} about={person.email} />
       {suspension && (
         <Notice tone="error">
-          Suspended{suspension.at ? ` on ${formatDay(suspension.at)}` : ''}: {suspension.reason}
+          {t(suspension.at ? 'admin.suspendedOnReason' : 'admin.suspendedReason', {
+            day: suspension.at && formatDay(suspension.at),
+            reason: suspension.reason,
+          })}
         </Notice>
       )}
       <Panel>
@@ -265,29 +270,38 @@ function Person({ person }) {
           <Photo src={person.avatarUrl} icon="person_fill" tile="green" className="h-16 w-16 rounded-full" />
           <span className="flex flex-wrap gap-2">
             <StatusBadge status={person.status} words={USER_STATUS} />
-            <Badge>{person.roleName ?? roleName(roles, person.role)}</Badge>
-            {person.isVerified && <Badge tone="blue">Verified</Badge>}
-            {person.isOnline && <Badge tone="green">Online now</Badge>}
+            <Badge>{fromServer(person.roleName) ?? roleName(roles, person.role)}</Badge>
+            {person.isVerified && <Badge tone="blue">{t('common.verified')}</Badge>}
+            {person.isOnline && <Badge tone="green">{t('admin.onlineNow')}</Badge>}
           </span>
         </div>
         <Actions person={person} />
       </Panel>
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Account">
+        <Panel title={t('admin.account')}>
           <Facts
             rows={[
-              ['Locality', person.locality ?? 'Not set'],
-              ['Phone', 'Not kept on accounts'],
-              ['Email confirmed', person.emailVerified ? 'Yes' : 'No'],
-              ['Joined', formatDay(person.createdAt)],
-              ['Last sign-in', person.lastLoginAt ? formatMoment(person.lastLoginAt) : 'Not recorded'],
-              ['Last active', person.lastActiveAt ? timeAgo(person.lastActiveAt) : 'Not recorded'],
-              ['Signed-in devices', formatNumber(person.devices)],
+              [t('common.locality'), localityName(person.locality) ?? t('common.notSet')],
+              [t('common.phone'), t('admin.notKeptOnAccounts')],
+              [t('admin.emailConfirmed'), person.emailVerified ? t('common.yes') : t('common.no')],
+              [t('admin.joined'), formatDay(person.createdAt)],
               [
-                'Active days',
+                t('admin.lastSignIn'),
+                person.lastLoginAt ? formatMoment(person.lastLoginAt) : t('admin.notRecorded'),
+              ],
+              [
+                t('admin.lastActive'),
+                person.lastActiveAt ? timeAgo(person.lastActiveAt) : t('admin.notRecorded'),
+              ],
+              [t('admin.signedInDevices'), formatNumber(person.devices)],
+              [
+                t('admin.activeDays'),
                 activeDays.length
-                  ? `${activeDays.length} of the latest, last ${formatDay(activeDays[0])}`
-                  : 'None counted yet',
+                  ? t('admin.countOfTheLatestLast', {
+                      count: activeDays.length,
+                      activeDays: formatDay(activeDays[0]),
+                    })
+                  : t('admin.noneCountedYet'),
               ],
             ]}
           />
@@ -303,7 +317,7 @@ export function UserPage() {
   const { id } = useParams();
   const query = useAdmin(`/users/${id}`);
   return (
-    <Loaded query={query} title="This account">
+    <Loaded query={query} title={t('admin.thisAccount')}>
       {(person) => <Person key={person.id} person={person} />}
     </Loaded>
   );

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from './Button.jsx';
 import { Icon } from './Icon.jsx';
 import { floatingButtonClass } from './surfaces.js';
+import { t } from '../i18n/t.js';
 
 /** The phone's own share sheet where there is one; otherwise copies the link. `isFloating`: the round icon alone. */
 export function ShareButton({ title, path, look = { variant: 'quiet' }, isFloating = false }) {
@@ -14,18 +15,18 @@ export function ShareButton({ title, path, look = { variant: 'quiet' }, isFloati
         await navigator.share({ title, url });
       } else {
         await navigator.clipboard.writeText(url);
-        setNote('Link copied');
+        setNote(t('common.linkCopied'));
       }
     } catch (err) {
       // Closing the share sheet is a choice, not a failure.
-      if (err.name !== 'AbortError') setNote(`Copy this link: ${url}`);
+      if (err.name !== 'AbortError') setNote(t('common.copyThisLinkUrl', { url }));
     }
   }
 
   if (isFloating) {
     return (
       <span className="relative inline-flex">
-        <button type="button" aria-label="Share" onClick={share} className={floatingButtonClass}>
+        <button type="button" aria-label={t('common.share')} onClick={share} className={floatingButtonClass}>
           <Icon name="share" size={20} />
         </button>
         <span
@@ -41,7 +42,7 @@ export function ShareButton({ title, path, look = { variant: 'quiet' }, isFloati
     <span className="inline-flex flex-wrap items-center">
       <Button onClick={share} {...look}>
         <Icon name="share" size={16} />
-        Share
+        {t('common.share')}
       </Button>
       <span role="status" className="text-small font-semibold break-all not-empty:ml-2 text-brand-green">
         {note}

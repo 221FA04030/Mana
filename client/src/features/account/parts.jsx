@@ -5,6 +5,7 @@ import { Icon } from '../../components/Icon.jsx';
 import { IconTile } from '../../components/IconTile.jsx';
 import { cardClass } from '../../components/surfaces.js';
 import { Link } from 'react-router-dom';
+import { t } from '../../i18n/t.js';
 
 /** A part of Profile under its marked heading. */
 export const ProfileSection = ({ id, title, children }) => (
@@ -21,7 +22,8 @@ export const ProfileSection = ({ id, title, children }) => (
 const NotYet = () => (
   <span className="shrink-0 leading-tight whitespace-nowrap">
     <Badge tone="gray">
-      Not yet<span className="sr-only"> available</span>
+      {t('account.notYet')}
+      <span className="sr-only"> {t('account.available')}</span>
     </Badge>
   </span>
 );
@@ -57,8 +59,8 @@ export const RowGroup = ({ children }) => (
   <ul className="overflow-hidden rounded-card border border-border bg-surface shadow-card">{children}</ul>
 );
 
-/** A row in it. Without `to` it is not a link. */
-export function Row({ to, icon, title, about }) {
+/** A row in it: a link with `to`, a button with `onClick`, and with neither something there is not yet. */
+export function Row({ to, onClick, icon, title, about }) {
   const content = (
     <>
       <IconTile icon={icon} tile="green" size="sm" />
@@ -67,17 +69,22 @@ export function Row({ to, icon, title, about }) {
           <span className="block text-reading leading-tight font-bold">{title}</span>
           <span className="mt-0.5 block text-small text-ink-muted">{about}</span>
         </span>
-        {to ? <Arrow /> : <NotYet />}
+        {to || onClick ? <Arrow /> : <NotYet />}
       </span>
     </>
   );
   const look = 'flex min-h-15 items-center gap-3 pl-4';
+  const live = `${look} -outline-offset-2 transition-colors hover:bg-surface-soft`;
   return (
     <li className="group">
       {to ? (
-        <Link to={to} className={`${look} -outline-offset-2 transition-colors hover:bg-surface-soft`}>
+        <Link to={to} className={live}>
           {content}
         </Link>
+      ) : onClick ? (
+        <button type="button" aria-haspopup="dialog" onClick={onClick} className={`${live} w-full text-left`}>
+          {content}
+        </button>
       ) : (
         <div className={look}>{content}</div>
       )}

@@ -3,6 +3,7 @@ import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { isRental } from '../../config/rentals.js';
 import { formatDay } from '../../lib/format.js';
 import { KINDS } from '../review/kinds.js';
+import { t } from '../../i18n/t.js';
 
 /** What can be followed from being sent in to being live: where its answer comes from and is kept. */
 export const SUBMITTED = { listing: { api: '/listings', key: 'listing', list: 'listings' }, ...KINDS };
@@ -20,22 +21,40 @@ export function afterSaving(kind, item, isNew) {
 }
 
 const vehicle = (type) => ({
-  title: 'Your vehicle is submitted!',
-  review: 'Our team will review your listing before it becomes visible to renters.',
-  another: { to: `/listings/new?type=${type}`, label: 'Add Another Listing' },
+  title: t('submissions.yourVehicleIsSubmitted'),
+  review: t('submissions.ourTeamWillReviewYour'),
+  another: { to: `/listings/new?type=${type}`, label: t('submissions.addAnotherListing') },
 });
 const WORDS = {
   bike: vehicle('bike'),
   car: vehicle('car'),
   product: {
-    title: 'Your item is submitted!',
-    review: 'Our team will review your listing before it becomes visible to buyers.',
-    another: { to: '/listings/new?type=product', label: 'Post Another Item' },
+    get title() {
+      return t('submissions.yourItemIsSubmitted');
+    },
+    get review() {
+      return t('submissions.ourTeamWillReviewYour2');
+    },
+    another: {
+      to: '/listings/new?type=product',
+      get label() {
+        return t('submissions.postAnotherItem');
+      },
+    },
   },
   house: {
-    title: 'Your property is submitted!',
-    review: 'Our team will review your listing before it becomes visible to tenants.',
-    another: { to: '/listings/new?type=house', label: 'Post Another Property' },
+    get title() {
+      return t('submissions.yourPropertyIsSubmitted');
+    },
+    get review() {
+      return t('submissions.ourTeamWillReviewYour3');
+    },
+    another: {
+      to: '/listings/new?type=house',
+      get label() {
+        return t('submissions.postAnotherProperty');
+      },
+    },
   },
 };
 
@@ -80,34 +99,37 @@ export function toSubmission(kind, item) {
 export function stepsOf(s) {
   const sent = {
     key: 'sent',
-    title: 'Submitted',
-    text: 'Your details were received successfully.',
+    title: t('submissions.submitted'),
+    text: t('submissions.yourDetailsWereReceivedSuccessfully'),
     state: 'done',
     at: s.submittedAt,
   };
   const published = {
     key: 'published',
-    title: s.words ? 'Live' : 'Published',
-    text: `Your ${s.noun} is now visible to users.`,
+    title: s.words ? t('common.live') : t('common.published'),
+    text: t('submissions.yourNounIsNowVisible', { noun: s.noun }),
     state: 'done',
   };
-  if (s.closed) published.text = `It was published. It is now marked "${s.closed}" and only you can see it.`;
-  if (s.isOver) published.text = 'It was published, and has now ended.';
+  if (s.closed) published.text = t('submissions.itWasPublishedItIs', { closed: s.closed });
+  if (s.isOver) published.text = t('submissions.itWasPublishedAndHas');
   if (s.startsAt)
-    Object.assign(published, { state: 'now', text: `It will be visible from ${formatDay(s.startsAt)}.` });
+    Object.assign(published, {
+      state: 'now',
+      text: t('submissions.itWillBeVisibleFrom', { startsAt: formatDay(s.startsAt) }),
+    });
   if (!s.wasChecked) return [sent, published];
 
   const review = {
     key: 'review',
-    title: 'Under Review',
-    text: s.isPending ? 'Waiting for admin approval.' : 'An admin has checked your submission.',
+    title: t('submissions.underReview'),
+    text: s.isPending ? t('submissions.waitingForAdminApproval') : t('submissions.anAdminHasCheckedYour'),
     state: s.isPending ? 'now' : 'done',
   };
   if (s.isRefused) {
     const refused = {
       key: 'refused',
-      title: s.status === 'hidden' ? 'Hidden by an admin' : 'Rejected',
-      text: 'It is not visible to users.',
+      title: s.status === 'hidden' ? t('common.hiddenByAnAdmin') : t('common.rejected'),
+      text: t('submissions.itIsNotVisibleTo'),
       state: 'failed',
       at: s.reviewedAt,
     };
@@ -115,12 +137,17 @@ export function stepsOf(s) {
   }
   const approved = {
     key: 'approved',
-    title: 'Approved',
-    text: s.isPending ? 'An admin approves your submission.' : 'An admin approved your submission.',
+    title: t('common.approved'),
+    text: s.isPending
+      ? t('submissions.anAdminApprovesYourSubmission')
+      : t('submissions.anAdminApprovedYourSubmission'),
     state: s.isPending ? 'next' : 'done',
     at: s.isPending ? null : s.reviewedAt,
   };
   if (s.isPending)
-    Object.assign(published, { state: 'next', text: `Your ${s.noun} becomes visible to users.` });
+    Object.assign(published, {
+      state: 'next',
+      text: t('submissions.yourNounBecomesVisibleTo', { noun: s.noun }),
+    });
   return [sent, review, approved, published];
 }

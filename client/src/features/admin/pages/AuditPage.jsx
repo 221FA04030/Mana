@@ -8,6 +8,7 @@ import { AdminHead, FilterBar, Loaded, Pager, StatusBadge } from '../ui/parts.js
 import { useAdmin, useListQuery } from '../useAdmin.jsx';
 import { actionName, AUDIT_GROUPS, formatMoment, RESULTS } from '../words.js';
 import { roleName, useRoleNames } from './UsersPage.jsx';
+import { t } from '../../../i18n/t.js';
 
 const words = (value) => (Array.isArray(value) ? value.join(', ') || 'none' : String(value));
 /** What changed, in one line: "from: user, to: moderator". */
@@ -32,53 +33,58 @@ export function AuditPage() {
   const filters = { ...values, page: undefined }; // the file has every page
   const columns = [
     {
-      label: 'Action',
+      label: t('admin.action'),
       isMain: true,
       cell: (row) => <span className="font-bold">{actionName(row.action)}</span>,
     },
     {
-      label: 'About',
+      label: t('common.about'),
       cell: (row) => {
         const page = pageOf(row);
         const name = row.targetName ?? '-';
         return page && !row.action.endsWith('.delete') ? <TextLink to={page}>{name}</TextLink> : name;
       },
     },
-    { label: 'By', cell: (row) => `${row.actor.name} (${roleName(roles, row.actor.role)})` },
-    { label: 'Result', cell: (row) => <StatusBadge status={row.result} words={RESULTS} /> },
-    { label: 'Details', cell: (row) => <span className="break-words">{detailOf(row) || '-'}</span> },
-    { label: 'When', cell: (row) => formatMoment(row.at) },
+    { label: t('admin.by'), cell: (row) => `${row.actor.name} (${roleName(roles, row.actor.role)})` },
+    { label: t('admin.result'), cell: (row) => <StatusBadge status={row.result} words={RESULTS} /> },
+    {
+      label: t('common.details'),
+      cell: (row) => <span className="break-words">{detailOf(row) || '-'}</span>,
+    },
+    { label: t('common.when'), cell: (row) => formatMoment(row.at) },
   ];
   return (
     <>
-      <AdminHead
-        title="Audit Logs"
-        about="What administrators did. Entries can be read, never changed or removed."
-      >
+      <AdminHead title={t('admin.auditLogs')} about={t('admin.whatAdministratorsDidEntriesCan')}>
         {can(user, 'audit.export') && <DownloadButton path="/admin/audit/export" query={filters} />}
       </AdminHead>
       <FilterBar
         values={values}
         onChange={set}
-        searchLabel="Search the log"
+        searchLabel={t('admin.searchTheLog')}
         fields={[
-          { name: 'group', label: 'About', options: AUDIT_GROUPS },
+          { name: 'group', label: t('common.about'), options: AUDIT_GROUPS },
           {
             name: 'result',
-            label: 'Result',
-            options: { '': 'Any', success: 'Done', denied: 'Refused', failed: 'Failed' },
+            label: t('admin.result'),
+            options: {
+              '': t('common.any'),
+              success: t('admin.done'),
+              denied: t('admin.refused'),
+              failed: t('admin.failed'),
+            },
           },
-          { name: 'from', label: 'From', type: 'date' },
-          { name: 'to', label: 'To', type: 'date' },
+          { name: 'from', label: t('common.from2'), type: 'date' },
+          { name: 'to', label: t('admin.to'), type: 'date' },
         ]}
       />
-      <Loaded query={query} title="The log">
+      <Loaded query={query} title={t('admin.theLog')}>
         {(data, { meta }) => (
           <>
             {data.length ? (
-              <DataTable label="Audit log" columns={columns} rows={data} />
+              <DataTable label={t('admin.auditLog')} columns={columns} rows={data} />
             ) : (
-              <StateCard icon="history" title="Nothing in the log matches this" />
+              <StateCard icon="history" title={t('admin.nothingInTheLogMatches')} />
             )}
             <Pager meta={{ ...meta, total: undefined }} onPage={(page) => set({ page })} />
           </>

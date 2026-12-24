@@ -5,20 +5,21 @@ import { FormError } from './Field.jsx';
 import { PageHeading } from './Heading.jsx';
 import { Icon } from './Icon.jsx';
 import { useAuthOptions } from '../features/auth/useAuth.js';
+import { t } from '../i18n/t.js';
 
 /** A second tap on Next lands on the button that takes its place, which on the last step sends the form. */
 const DOUBLE_TAP_MS = 500;
 
 const DOTS = {
-  done: 'border-brand-green bg-brand-green text-surface',
-  now: 'border-brand-green bg-brand-green text-surface ring-4 ring-tile-green',
+  done: 'border-brand-green bg-brand-green text-on-color',
+  now: 'border-brand-green bg-brand-green text-on-color ring-4 ring-tile-green',
   next: 'border-border-strong bg-surface text-ink',
 };
 
 const COLUMNS = { 3: 'grid-cols-3', 4: 'grid-cols-4' };
 
 const Progress = ({ steps, step }) => (
-  <ol aria-label="Steps" className={`grid ${COLUMNS[steps.length]}`}>
+  <ol aria-label={t('common.steps')} className={`grid ${COLUMNS[steps.length]}`}>
     {steps.map(({ label }, i) => {
       const state = i < step ? 'done' : i === step ? 'now' : 'next';
       return (
@@ -41,7 +42,7 @@ const Progress = ({ steps, step }) => (
           <span
             className={`max-w-20 text-caption leading-tight ${state === 'now' ? 'font-extrabold text-ink' : 'font-medium text-ink-muted'}`}
           >
-            {state === 'done' && <span className="sr-only">Done: </span>}
+            {state === 'done' && <span className="sr-only">{t('common.done')} </span>}
             {label}
           </span>
         </li>
@@ -125,7 +126,7 @@ export function Wizard({
 
   const back = step > 0 ? () => go(step - 1) : undefined;
   let label = submit;
-  if (isSending) label = 'Submitting…';
+  if (isSending) label = t('common.submitting');
   else if (step < last) label = steps[step].next;
   return (
     <div className="mx-auto flex w-full max-w-form flex-col gap-4">
@@ -147,7 +148,7 @@ export function Wizard({
           <div
             key={name}
             role="group"
-            aria-label={`Step ${i + 1} of ${steps.length}: ${name}`}
+            aria-label={t('common.stepIOfCountName', { i: i + 1, count: steps.length, name })}
             data-step
             tabIndex={-1}
             hidden={i !== step}
@@ -161,7 +162,7 @@ export function Wizard({
           {step > 0 && (
             <Button onClick={back} disabled={isSending} variant="outline" size="lg" className="shrink-0">
               <Icon name="arrow_back" size={18} />
-              Back
+              {t('common.back')}
             </Button>
           )}
           <Button

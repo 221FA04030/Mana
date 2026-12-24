@@ -8,6 +8,8 @@ import { cardClass } from '../../components/surfaces.js';
 import { apiSend } from '../../lib/api.js';
 import { useAction, useAuthOptions, useGuard, useMe } from '../auth/useAuth.js';
 import { useJustShared } from './justShared.js';
+import { t } from '../../i18n/t.js';
+import { localityName } from '../../config/localities.js';
 
 /** A short post, written on the spot under the topic that is open. Create Post has the full form. */
 export function Composer({ topic }) {
@@ -45,7 +47,11 @@ export function Composer({ topic }) {
   }
 
   return (
-    <form onSubmit={onSubmit} aria-label="Write a post" className={`flex flex-col gap-3 p-3 ${cardClass}`}>
+    <form
+      onSubmit={onSubmit}
+      aria-label={t('community.writeAPost')}
+      className={`flex flex-col gap-3 p-3 ${cardClass}`}
+    >
       <div className="flex items-center gap-2.5">
         <Photo
           src={user?.avatarUrl}
@@ -59,14 +65,14 @@ export function Composer({ topic }) {
           onChange={(event) => setText(event.target.value)}
           maxLength={1000}
           autoComplete="off"
-          aria-label="Your post"
-          placeholder="Share or ask something…"
+          aria-label={t('community.yourPost')}
+          placeholder={t('community.shareOrAskSomething')}
           className={`${inputClass} min-w-0 flex-1 placeholder:text-ink-muted`}
         />
         {canUpload && (
           <button
             type="button"
-            aria-label="Add photos"
+            aria-label={t('common.addPhotos2')}
             aria-expanded={hasPicker}
             disabled={photos.length > 0 || isUploading}
             onClick={() => setPicker(!hasPicker)}
@@ -82,10 +88,11 @@ export function Composer({ topic }) {
       {(text.trim() || photos.length > 0) && (
         <div className="flex items-center justify-between gap-3">
           <p className="min-w-0 text-small text-ink-muted">
-            {user?.locality && `Shown with your locality, ${user.locality}`}
+            {user?.locality &&
+              t('community.shownWithYourLocalityLocality', { locality: localityName(user.locality) })}
           </p>
           <Button type="submit" isBusy={create.isPending} disabled={!text.trim() || isUploading}>
-            Post
+            {t('common.post')}
           </Button>
         </div>
       )}

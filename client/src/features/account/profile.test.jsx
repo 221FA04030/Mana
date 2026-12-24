@@ -34,7 +34,7 @@ describe('Profile', () => {
       '/profile/permissions',
     ]);
     expect(screen.queryByRole('link', { name: /My Bookings/ })).not.toBeInTheDocument();
-    expect(screen.getAllByText(/^Not yet/)).toHaveLength(4);
+    expect(screen.getAllByText(/^Not yet/)).toHaveLength(2);
   });
 
   it('gives staff the way to the admin dashboard', async () => {

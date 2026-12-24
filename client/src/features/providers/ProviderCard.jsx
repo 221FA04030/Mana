@@ -6,12 +6,15 @@ import { pulseClass } from '../../components/Skeleton.jsx';
 import { HalfStars } from '../../components/Stars.jsx';
 import { ProviderLikeButton } from './ProviderLikeButton.jsx';
 import { tradeIcon } from './useProvider.js';
+import { counted, fromServer, t } from '../../i18n/t.js';
+import { localityName } from '../../config/localities.js';
 
 const frame = 'relative rounded-card border border-meadow bg-surface p-3 shadow-card';
 
-const inTenali = (locality) => (/tenali/i.test(locality) ? locality : `${locality}, Tenali`);
+const inTenali = (locality) =>
+  /tenali/i.test(locality) ? locality : t('localities.placeInTenali', { place: localityName(locality) });
 const messageTo = ({ name, phone }) =>
-  `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(`Hi ${name}, I found you on ManaTenali. Are you available?`)}`;
+  `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(t('providers.hiNameIFoundYou', { name }))}`;
 
 /** The pale green hills along the foot of the card. */
 const Hills = () => (
@@ -38,8 +41,8 @@ const Portrait = ({ item }) => (
     {item.status === 'approved' && (
       <span
         role="img"
-        aria-label="Checked by ManaTenali"
-        title="Checked by ManaTenali"
+        aria-label={t('providers.checkedByManatenali')}
+        title={t('providers.checkedByManatenali')}
         className="absolute -right-1 -bottom-1 inline-flex rounded-full bg-surface text-brand-green"
       >
         <Icon name="verified_fill" size={22} />
@@ -54,16 +57,14 @@ const Score = ({ rating, count }) => (
     {rating ? (
       <>
         <span className="rounded-full bg-meadow-soft px-2 py-0.5 text-small leading-none font-bold text-ink">
-          <span className="sr-only">Rated </span>
+          <span className="sr-only">{t('common.rated')} </span>
           {rating.toFixed(1)}
         </span>
         <HalfStars value={rating} />
-        <span className="whitespace-nowrap">
-          ({count} {count === 1 ? 'review' : 'reviews'})
-        </span>
+        <span className="whitespace-nowrap">({counted(count, 'review', 'reviews')})</span>
       </>
     ) : (
-      <span className="font-semibold text-brand-green-dark">Be the first to review</span>
+      <span className="font-semibold text-brand-green-dark">{t('providers.beTheFirstToReview')}</span>
     )}
   </p>
 );
@@ -71,12 +72,12 @@ const Score = ({ rating, count }) => (
 /** What is known in a provider's favour, each only when the API says so. */
 const Trust = ({ item }) => {
   const signs = [
-    { label: 'Verified', icon: 'verified_user', isTrue: item.status === 'approved' },
-    { label: 'Top Rated', icon: 'trophy', isTrue: item.isTopRated },
+    { label: t('common.verified'), icon: 'verified_user', isTrue: item.status === 'approved' },
+    { label: t('providers.topRated'), icon: 'trophy', isTrue: item.isTopRated },
   ].filter(({ isTrue }) => isTrue);
   if (!signs.length) return null;
   return (
-    <ul aria-label="Trust" className="relative flex flex-wrap items-center gap-2.5 xs:pl-2">
+    <ul aria-label={t('providers.trust')} className="relative flex flex-wrap items-center gap-2.5 xs:pl-2">
       {signs.map(({ label, icon }) => (
         <li key={label} className="group/sign flex items-center gap-2.5">
           <span aria-hidden="true" className="h-4 border-l border-border-strong group-first/sign:hidden" />
@@ -105,7 +106,7 @@ export function ProviderCard({ item }) {
           <div className="flex pr-10">
             <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-meadow-soft px-2.5 py-1 text-caption leading-none font-bold text-brand-green-dark">
               <Icon name={tradeIcon(trade)} size={14} />
-              <span className="truncate leading-tight">{trade}</span>
+              <span className="truncate leading-tight">{fromServer(trade)}</span>
             </span>
           </div>
           <h3 className="line-clamp-2 pr-8 text-title leading-tight font-extrabold break-words text-ink">
@@ -138,16 +139,16 @@ export function ProviderCard({ item }) {
             href={messageTo(item)}
             target="_blank"
             rel="noreferrer"
-            aria-label={`Message ${name} on WhatsApp`}
+            aria-label={t('providers.messageNameOnWhatsapp', { name })}
             variant="outline"
             className="min-h-10"
           >
             <Icon name="chat" size={18} />
-            Message
+            {t('common.message')}
           </Button>
-          <Button href={`tel:${phone}`} aria-label={`Call ${name}`} className="min-h-10">
+          <Button href={`tel:${phone}`} aria-label={t('common.callName', { name })} className="min-h-10">
             <Icon name="call_fill" size={18} />
-            Call
+            {t('common.call')}
           </Button>
         </div>
       )}

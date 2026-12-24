@@ -9,6 +9,7 @@ import { EmailInput } from './AuthInput.jsx';
 import { AuthHeading } from './AuthParts.jsx';
 import { findProblems } from './problems.js';
 import { post, useAuthOptions } from './useAuth.js';
+import { t } from '../../i18n/t.js';
 
 /** Asks for the email and says a link is on its way: the same words whether or not it has an account. */
 function AskForLink() {
@@ -26,15 +27,12 @@ function AskForLink() {
 
   return (
     <div className="flex flex-col gap-4">
-      <AuthHeading title="Forgot your password?">
-        {send.isSuccess
-          ? 'Check your email.'
-          : 'Enter your email and we will send you a link to choose a new one.'}
+      <AuthHeading title={t('auth.forgotYourPassword')}>
+        {send.isSuccess ? t('auth.checkYourEmail') : t('auth.enterYourEmailAndWe')}
       </AuthHeading>
       {send.isSuccess ? (
         <Notice tone="green" role="status">
-          If {email.trim()} has a ManaTenali account, a link is on its way. It works for 30 minutes. If you
-          don&apos;t see it, look in your spam folder.
+          {t('auth.ifEmailHasAManatenali', { email: email.trim() })}
         </Notice>
       ) : (
         <>
@@ -51,13 +49,13 @@ function AskForLink() {
               error={problem}
             />
             <Button type="submit" variant="leaf" size="xl" isBusy={send.isPending} className="w-full">
-              {send.isPending ? 'Sending…' : 'Send Reset Link'}
+              {send.isPending ? t('auth.sending') : t('auth.sendResetLink')}
             </Button>
           </Form>
         </>
       )}
       <Button to="/login" variant="leafQuiet" size="xl" className="w-full">
-        Back to sign in
+        {t('auth.backToSignIn')}
       </Button>
     </div>
   );
@@ -68,36 +66,36 @@ function NoEmail() {
   const hasGoogle = Boolean(useAuthOptions()?.googleClientId);
   return (
     <div className="flex flex-col gap-6">
-      <AuthHeading title="Forgot your password?">
-        ManaTenali can&apos;t send password reset emails right now. Here is how to get back in.
+      <AuthHeading title={t('auth.forgotYourPassword')}>
+        {t('auth.manatenaliCantSendPasswordReset')}
       </AuthHeading>
       <ul className="flex flex-col gap-3 text-reading">
         {hasGoogle && (
           <li className="flex gap-3 rounded-card bg-surface-soft p-3.5">
             <Icon name="key" size={20} className="mt-0.5 text-brand-green" />
             <span>
-              <strong className="block">Is your email a Google account?</strong>
-              Choose <strong>Continue with Google</strong> on the sign-in page. It signs you in to the same
-              account without your password.
+              <strong className="block">{t('auth.isYourEmailAGoogle')}</strong>
+              {t('auth.onSignInChoose')} <strong>{t('auth.continueWithGoogle')}</strong>{' '}
+              {t('auth.onTheSignInPage')}
             </span>
           </li>
         )}
         <li className="flex gap-3 rounded-card bg-surface-soft p-3.5">
           <Icon name="mail" size={20} className="mt-0.5 text-brand-green" />
           <span>
-            <strong className="block">Ask the ManaTenali team</strong>
-            Write to the team from the email address on your account, and they will help you sign in again.
+            <strong className="block">{t('auth.askTheManatenaliTeam')}</strong>
+            {t('auth.writeToTheTeamFrom')}
           </span>
         </li>
       </ul>
       <Button to="/login" variant="leaf" size="xl" className="w-full">
-        Back to sign in
+        {t('auth.backToSignIn')}
       </Button>
     </div>
   );
 }
 
 export function ForgotPasswordPage() {
-  usePageTitle('Forgot password');
+  usePageTitle(t('auth.forgotPassword'));
   return useAuthOptions()?.passwordReset === false ? <NoEmail /> : <AskForLink />;
 }

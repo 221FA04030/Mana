@@ -9,48 +9,49 @@ import { BarList, TimeChart } from '../ui/charts.jsx';
 import { PERIOD, PeriodPicker, versusOf } from '../ui/PeriodPicker.jsx';
 import { useAdmin, useListQuery } from '../useAdmin.jsx';
 import { formatNumber } from '../words.js';
+import { fromServer, t } from '../../../i18n/t.js';
 
 /** Cards about people and work; every module's card comes from its menu item. */
 const cards = () => {
   const today = todayInTenali();
   return {
-    users: { label: 'Total users', icon: 'group', to: '/admin/users' },
+    users: { label: t('admin.totalUsers'), icon: 'group', to: '/admin/users' },
     activeToday: {
-      label: 'Active today',
+      label: t('admin.activeToday'),
       icon: 'person',
       to: '/admin/users?sort=active',
-      versus: 'vs yesterday',
+      versus: t('admin.vsYesterday'),
     },
-    dau: { label: 'Daily active users (average)', icon: 'monitoring', to: '/admin/analytics' },
+    dau: { label: t('admin.dailyActiveUsersAverage'), icon: 'monitoring', to: '/admin/analytics' },
     wau: {
-      label: 'Weekly active users',
+      label: t('admin.weeklyActiveUsers'),
       icon: 'monitoring',
       to: '/admin/analytics',
-      versus: 'vs 7 days before',
+      versus: t('admin.vs7DaysBefore'),
     },
     mau: {
-      label: 'Monthly active users',
+      label: t('admin.monthlyActiveUsers'),
       icon: 'monitoring',
       to: '/admin/analytics',
-      versus: 'vs 30 days before',
+      versus: t('admin.vs30DaysBefore'),
     },
     newToday: {
-      label: 'New users today',
+      label: t('admin.newUsersToday'),
       icon: 'person_add',
       to: `/admin/users?joinedFrom=${today}`,
-      versus: 'vs all of yesterday',
+      versus: t('admin.vsAllOfYesterday'),
     },
     newMonth: {
-      label: 'New users this month',
+      label: t('admin.newUsersThisMonth'),
       icon: 'person_add',
       to: `/admin/users?joinedFrom=${today.slice(0, 7)}-01`,
-      versus: 'vs all of last month',
+      versus: t('admin.vsAllOfLastMonth'),
     },
-    pending: { label: 'Pending approvals', icon: 'fact_check', to: '/admin/approvals' },
-    reported: { label: 'Reported content', icon: 'flag', to: '/admin/reports' },
-    suspended: { label: 'Suspended accounts', icon: 'block', to: '/admin/users?status=suspended' },
+    pending: { label: t('admin.pendingApprovals'), icon: 'fact_check', to: '/admin/approvals' },
+    reported: { label: t('admin.reportedContent'), icon: 'flag', to: '/admin/reports' },
+    suspended: { label: t('admin.suspendedAccounts'), icon: 'block', to: '/admin/users?status=suspended' },
     ...Object.fromEntries(SECTIONS.map(({ key, label, icon, to }) => [key, { label, icon, to }])),
-    community: { label: 'Community posts', icon: 'forum', to: '/admin/community' },
+    community: { label: t('admin.communityPosts'), icon: 'forum', to: '/admin/community' },
   };
 };
 const ABOUT_PEOPLE = ['users', 'activeToday', 'dau', 'wau', 'mau', 'newToday', 'newMonth'];
@@ -61,9 +62,9 @@ function Card({ card, look, versus, user }) {
   const isOpen = mayOpen(user, itemFor(look.to.split('?')[0]) ?? {});
   const hasGrowth = added !== undefined;
   const notes = [
-    hasGrowth && !(previous === 0 && added > 0) && `${formatNumber(added)} new`,
-    online !== undefined && `${formatNumber(online)} online now`,
-    previous === null && look.versus && 'Nothing earlier to compare with yet',
+    hasGrowth && !(previous === 0 && added > 0) && t('admin.countNew', { count: formatNumber(added) }),
+    online !== undefined && t('admin.onlineOnlineNow', { online: formatNumber(online) }),
+    previous === null && look.versus && t('admin.nothingEarlierToCompareWith'),
   ].filter(Boolean);
   return (
     <MetricCard
@@ -102,50 +103,50 @@ function Group({ title, keys, data, ...rest }) {
 export const Since = ({ day }) => (
   <p className="text-small text-ink-muted">
     {day
-      ? `Active users, sign-ins, searches and views have been counted since ${formatDay(day)}. Earlier days are unknown, not zero.`
-      : 'Active users, sign-ins, searches and views are counted from the first visit after this dashboard went live.'}
+      ? t('admin.activeUsersSignInsSearches', { day: formatDay(day) })
+      : t('admin.activeUsersSignInsSearches2')}
   </p>
 );
 
 function Charts({ period }) {
   const query = useAdmin('/analytics', period);
   return (
-    <Loaded query={query} title="The charts">
+    <Loaded query={query} title={t('admin.theCharts')}>
       {({ labels, series, rankings }) => (
         <div className="grid gap-4 xl:grid-cols-2">
-          <Panel title="New registrations" about="Accounts created each day">
+          <Panel title={t('admin.newRegistrations')} about={t('admin.accountsCreatedEachDay')}>
             <TimeChart
-              title="New registrations"
+              title={t('admin.newRegistrations')}
               labels={labels}
-              series={[{ name: 'New users', values: series.registrations }]}
+              series={[{ name: t('admin.newUsers2'), values: series.registrations }]}
             />
           </Panel>
-          <Panel title="Daily active users" about="Different people who used the site each day">
+          <Panel title={t('admin.dailyActiveUsers')} about={t('admin.differentPeopleWhoUsedThe')}>
             <TimeChart
-              title="Daily active users"
+              title={t('admin.dailyActiveUsers')}
               labels={labels}
-              series={[{ name: 'Active users', values: series.active }]}
+              series={[{ name: t('admin.activeUsers2'), values: series.active }]}
             />
           </Panel>
-          <Panel title="What people add" about="Posts, comments and listings each day">
+          <Panel title={t('admin.whatPeopleAdd')} about={t('admin.postsCommentsAndListingsEach')}>
             <TimeChart
-              title="What people add"
+              title={t('admin.whatPeopleAdd')}
               labels={labels}
               series={[
-                { name: 'Posts', values: series.posts },
-                { name: 'Comments', values: series.comments },
-                { name: 'Listings', values: series.listings },
+                { name: t('admin.posts2'), values: series.posts },
+                { name: t('common.comments'), values: series.comments },
+                { name: t('admin.listings2'), values: series.listings },
               ]}
             />
           </Panel>
           <Panel
-            title="Added by category"
-            about="In the chosen days"
-            action={<TextLink to="/admin/analytics">All analytics</TextLink>}
+            title={t('admin.addedByCategory')}
+            about={t('admin.inTheChosenDays')}
+            action={<TextLink to="/admin/analytics">{t('admin.allAnalytics')}</TextLink>}
           >
             <BarList
-              unit="added"
-              empty="Nothing was added in these days."
+              unit={t('counts.added')}
+              empty={t('admin.nothingWasAddedInThese')}
               items={rankings.added.map(({ module, count }) => ({
                 key: module,
                 name: SECTION[module].label,
@@ -166,14 +167,17 @@ export function OverviewPage() {
   const shared = { user, versus: versusOf(period) };
   return (
     <>
-      <AdminHead title="Dashboard" about={`Signed in as ${user.roleName}`} />
+      <AdminHead
+        title={t('admin.dashboard')}
+        about={t('admin.signedInAsRolename', { roleName: fromServer(user.roleName) })}
+      />
       <PeriodPicker values={period} onChange={setPeriod} />
-      <Loaded query={overview} title="The numbers">
+      <Loaded query={overview} title={t('admin.theNumbers')}>
         {(data) => (
           <>
-            <Group title="Needs attention" keys={ABOUT_WORK} data={data} {...shared} />
-            <Group title="People" keys={ABOUT_PEOPLE} data={data} {...shared} />
-            <Group title="Content" keys={SECTIONS.map(({ key }) => key)} data={data} {...shared} />
+            <Group title={t('admin.needsAttention')} keys={ABOUT_WORK} data={data} {...shared} />
+            <Group title={t('admin.people')} keys={ABOUT_PEOPLE} data={data} {...shared} />
+            <Group title={t('admin.content')} keys={SECTIONS.map(({ key }) => key)} data={data} {...shared} />
             <Since day={data.trackedSince} />
           </>
         )}

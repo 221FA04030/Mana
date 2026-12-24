@@ -9,6 +9,8 @@ import { ShareButton } from '../../components/ShareButton.jsx';
 import { TOPICS } from '../../config/topics.js';
 import { joinParts, timeAgo } from '../../lib/format.js';
 import { LikeButton } from './LikeButton.jsx';
+import { t } from '../../i18n/t.js';
+import { localityName } from '../../config/localities.js';
 
 /** Drawn again only when its post changes, so "Show more" leaves the posts already there alone. `isFeed` is for Community: the words come before the photo, and the place has a line of its own. */
 export const FeedPost = memo(function FeedPost({ post, isFeed = false }) {
@@ -20,8 +22,12 @@ export const FeedPost = memo(function FeedPost({ post, isFeed = false }) {
           person={post.author}
           note={
             isFeed
-              ? joinParts(timeAgo(post.createdAt), post.isEdited && 'Edited')
-              : joinParts(post.locality, timeAgo(post.createdAt), post.isEdited && 'Edited')
+              ? joinParts(timeAgo(post.createdAt), post.isEdited && t('common.edited'))
+              : joinParts(
+                  localityName(post.locality),
+                  timeAgo(post.createdAt),
+                  post.isEdited && t('common.edited'),
+                )
           }
         />
         {TOPICS[post.topic] && (
@@ -36,7 +42,7 @@ export const FeedPost = memo(function FeedPost({ post, isFeed = false }) {
             <Photo src={post.imageUrl} alt="" icon="forum_fill" tile="blue" className="h-56 w-full" />
             {post.photoCount > 1 && (
               <span className="absolute right-2 bottom-2">
-                <Badge tone="dark">{post.photoCount} photos</Badge>
+                <Badge tone="dark">{t('community.photocountPhotos', { photoCount: post.photoCount })}</Badge>
               </span>
             )}
           </span>
@@ -48,7 +54,7 @@ export const FeedPost = memo(function FeedPost({ post, isFeed = false }) {
       {isFeed && post.locality && (
         <p className="flex items-center gap-1 px-3 pt-2.5 text-small text-ink-muted">
           <Icon name="location_on" size={16} className="text-brand-green" />
-          {post.locality}
+          {localityName(post.locality)}
         </p>
       )}
       <div className="mx-3 mt-2 flex items-center gap-5 border-t border-border py-1 text-small font-semibold text-ink-muted">
@@ -56,11 +62,11 @@ export const FeedPost = memo(function FeedPost({ post, isFeed = false }) {
         <Link to={to} className="inline-flex min-h-9 items-center gap-1 tabular-nums">
           <Icon name="chat_bubble" size={18} />
           {post.commentCount}
-          <span className="sr-only"> comments</span>
+          <span className="sr-only"> {t('common.comments')}</span>
         </Link>
         <span className="ml-auto">
           <ShareButton
-            title={`${post.author.name} on Mana Tenali`}
+            title={t('community.nameOnManaTenali', { name: post.author.name })}
             path={to}
             look={{ variant: 'text', size: 'sm' }}
           />

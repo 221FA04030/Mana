@@ -16,6 +16,7 @@ import { AdminHead, ConfirmDialog, FilterBar, Loaded, Pager, Panel, StatusBadge 
 import { History, Notes } from '../ui/Notes.jsx';
 import { useAdmin, useAdminAction, useListQuery } from '../useAdmin.jsx';
 import { CASES, formatMoment, KIND_NOUN, STATUS } from '../words.js';
+import { t, words } from '../../../i18n/t.js';
 
 const nameOf = ({ text, name, title }) => (text ?? name ?? title ?? '').slice(0, 120);
 /** Where the reported thing itself is managed. */
@@ -38,7 +39,7 @@ export function ReportsPage() {
   );
   const columns = [
     {
-      label: 'Reported',
+      label: t('admin.reported'),
       isMain: true,
       cell: (row) => (
         <NameCell
@@ -49,39 +50,44 @@ export function ReportsPage() {
         />
       ),
     },
-    { label: 'What', cell: (row) => KIND_NOUN[row.kind] },
-    { label: 'Reports', isNumber: true, cell: (row) => row.count },
+    { label: t('admin.what'), cell: (row) => KIND_NOUN[row.kind] },
+    { label: t('admin.reports'), isNumber: true, cell: (row) => row.count },
     {
-      label: 'Reasons',
+      label: t('admin.reasons'),
       cell: (row) => [...new Set(row.reports.map(({ reason }) => REASONS[reason]))].join(', '),
     },
-    { label: 'First report', cell: (row) => timeAgo(row.since) },
+    { label: t('admin.firstReport'), cell: (row) => timeAgo(row.since) },
     {
-      label: 'Status',
+      label: t('admin.status'),
       cell: (row) => (
         <span className="inline-flex flex-wrap justify-end gap-1 lg:justify-start">
           <StatusBadge status={row.status} words={CASES} />
-          {row.isHidden && <Badge>Hidden</Badge>}
+          {row.isHidden && <Badge>{t('common.hidden')}</Badge>}
         </span>
       ),
     },
   ];
   return (
     <>
-      <AdminHead title="Reports" about="What members reported, most reported first" />
-      <TypeTabs label="Reports" tabs={tabs} current={`/admin/reports?status=${status}`} />
+      <AdminHead title={t('admin.reports')} about={t('admin.whatMembersReportedMostReported')} />
+      <TypeTabs label={t('admin.reports')} tabs={tabs} current={`/admin/reports?status=${status}`} />
       <FilterBar
         values={values}
         onChange={set}
-        fields={[{ name: 'kind', label: 'What', options: { '': 'Everything', ...KIND_NOUN } }]}
+        fields={[
+          { name: 'kind', label: t('admin.what'), options: { '': t('admin.everything'), ...KIND_NOUN } },
+        ]}
       />
-      <Loaded query={query} title="The reports">
+      <Loaded query={query} title={t('admin.theReports')}>
         {(data, { meta }) => (
           <>
             {data.length ? (
-              <DataTable label="Reports" columns={columns} rows={data} />
+              <DataTable label={t('admin.reports')} columns={columns} rows={data} />
             ) : (
-              <StateCard icon="flag" title={`No reports are ${CASES[status][0].toLowerCase()}`} />
+              <StateCard
+                icon="flag"
+                title={t('admin.noReportsAreStatus', { status: CASES[status][0].toLowerCase() })}
+              />
             )}
             <Pager meta={{ ...meta, total: undefined }} onPage={(page) => set({ page })} />
           </>
@@ -92,11 +98,8 @@ export function ReportsPage() {
 }
 
 const SETTLE = {
-  resolved: { label: 'Close as resolved', text: 'Use this when it has been dealt with.' },
-  rejected: {
-    label: 'Reject the report',
-    text: 'Use this when nothing is wrong with it. It stays where it is.',
-  },
+  resolved: words({ label: 'admin.closeAsResolved', text: 'admin.useThisWhenItHas' }),
+  rejected: words({ label: 'admin.rejectTheReport', text: 'admin.useThisWhenNothingIs' }),
 };
 
 function CaseActions({ found }) {
@@ -110,7 +113,7 @@ function CaseActions({ found }) {
   );
   const removeComment = useAdminAction(
     () => apiSend('DELETE', `/admin/comments/${found.card.postId}/${id}`),
-    'Comment deleted successfully!',
+    t('common.commentDeletedSuccessfully'),
   );
   const isOpen = ['new', 'reviewing'].includes(status);
   const mayResolve = isOpen && can(user, 'reports.resolve');
@@ -122,17 +125,17 @@ function CaseActions({ found }) {
       <div className="flex flex-wrap gap-2">
         {status !== 'reviewing' && can(user, 'reports.investigate') && (
           <Button isBusy={settle.isPending} onClick={() => settle.mutate({ status: 'reviewing' })}>
-            {isOpen ? 'Start reviewing' : 'Open it again'}
+            {isOpen ? t('admin.startReviewing') : t('admin.openItAgain')}
           </Button>
         )}
         {mayHide && (
           <Button variant="danger" onClick={() => setAsking('hide')}>
-            Hide it
+            {t('common.hideIt')}
           </Button>
         )}
         {kind === 'comment' && can(user, 'community.delete') && (
           <Button variant="danger" onClick={() => setAsking('comment')}>
-            Delete the comment
+            {t('admin.deleteTheComment')}
           </Button>
         )}
         {mayResolve &&
@@ -142,7 +145,7 @@ function CaseActions({ found }) {
             </Button>
           ))}
         <Button to={pageOf(found)} variant="quiet">
-          {kind === 'user' ? 'Open the account' : 'Open the content'}
+          {kind === 'user' ? t('admin.openTheAccount') : t('admin.openTheContent')}
         </Button>
       </div>
       {!asking && <FormError error={settle.error} />}
@@ -150,7 +153,7 @@ function CaseActions({ found }) {
         <ConfirmDialog
           title={`${SETTLE[asking].label}?`}
           confirm={SETTLE[asking].label}
-          reason={{ label: 'What you found (optional, only staff see it)' }}
+          reason={{ label: t('admin.whatYouFoundOptionalOnly') }}
           action={settle}
           onClose={close}
           onConfirm={({ reason }) => settle.mutate({ status: asking, note: reason }, { onSuccess: close })}
@@ -160,21 +163,21 @@ function CaseActions({ found }) {
       )}
       {asking === 'hide' && (
         <ConfirmDialog
-          title="Hide this from everyone?"
-          confirm="Hide it"
+          title={t('admin.hideThisFromEveryone')}
+          confirm={t('common.hideIt')}
           isDanger
-          reason={{ label: 'Reason for the owner' }}
+          reason={{ label: t('common.reasonForTheOwner') }}
           action={hide}
           onClose={close}
           onConfirm={({ reason }) => hide.mutate(reason, { onSuccess: close })}
         >
-          <p>The reports about it are closed as resolved.</p>
+          <p>{t('admin.theReportsAboutItAre')}</p>
         </ConfirmDialog>
       )}
       {asking === 'comment' && (
         <ConfirmDialog
-          title="Delete this comment for good?"
-          confirm="Delete"
+          title={t('admin.deleteThisCommentForGood')}
+          confirm={t('common.delete')}
           isDanger
           action={removeComment}
           onClose={close}
@@ -184,7 +187,7 @@ function CaseActions({ found }) {
             })
           }
         >
-          <p>The comment and the reports about it are removed.</p>
+          <p>{t('admin.theCommentAndTheReports')}</p>
         </ConfirmDialog>
       )}
     </div>
@@ -198,28 +201,32 @@ function Case({ found }) {
     one && can(user, 'users.view') ? (
       <TextLink to={`/admin/users/${one.id}`}>{one.name}</TextLink>
     ) : (
-      (one?.name ?? 'Hidden for your role')
+      (one?.name ?? t('admin.hiddenForYourRole'))
     );
   return (
     <>
-      <AdminHead title={`Reported ${KIND_NOUN[kind].toLowerCase()}`} />
+      <AdminHead title={t('admin.reportedKind', { kind: KIND_NOUN[kind].toLowerCase() })} />
       <Panel>
         <p className="flex flex-wrap items-center gap-2">
           <StatusBadge status={found.status} words={CASES} />
           {found.contentStatus && STATUS[found.contentStatus] && kind !== 'user' && (
             <span className="text-small text-ink-muted">
-              The content is: {STATUS[found.contentStatus][0]}
+              {t('admin.theContentIsStatus', { status: STATUS[found.contentStatus][0] })}
             </span>
           )}
         </p>
         <CaseActions found={found} />
       </Panel>
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        <Panel title="What was reported">
+        <Panel title={t('admin.whatWasReported')}>
           <p className="text-reading font-bold break-words whitespace-pre-line">{card.text ?? found.name}</p>
-          <Facts rows={[[kind === 'user' ? 'Account' : 'Owner', person(owner)]]} />
+          <Facts rows={[[kind === 'user' ? t('admin.account') : t('common.owner'), person(owner)]]} />
         </Panel>
-        <Panel title={reports.length === 1 ? '1 report' : `${reports.length} reports`}>
+        <Panel
+          title={
+            reports.length === 1 ? t('admin.n1Report') : t('admin.countReports', { count: reports.length })
+          }
+        >
           <ul className="flex flex-col divide-y divide-border">
             {reports.map((report) => (
               <li key={report.id} className="flex flex-col gap-0.5 py-2.5 text-body">
@@ -247,7 +254,7 @@ export function CasePage() {
   const { kind, id } = useParams();
   const query = useAdmin(`/reports/${kind}/${id}`);
   return (
-    <Loaded query={query} title="This report">
+    <Loaded query={query} title={t('admin.thisReport')}>
       {(found) => <Case key={found.id} found={found} />}
     </Loaded>
   );

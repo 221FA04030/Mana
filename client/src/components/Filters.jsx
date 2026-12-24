@@ -1,16 +1,15 @@
 import { useState } from 'react';
-import { ALL_TENALI, LOCALITIES } from '../config/localities.js';
+import { ALL_TENALI, LOCALITIES, localityName } from '../config/localities.js';
 import { withFilter } from '../lib/useFilters.js';
 import { Button } from './Button.jsx';
 import { Dialog } from './Dialog.jsx';
 import { Field, inputClass, Select } from './Field.jsx';
 import { SectionHeading } from './Heading.jsx';
 import { Icon } from './Icon.jsx';
+import { t, words } from '../i18n/t.js';
 
-const LOCALITY_OPTIONS = {
-  '': ALL_TENALI,
-  ...Object.fromEntries(LOCALITIES.filter((name) => name !== ALL_TENALI).map((name) => [name, name])),
-};
+const localityOptions = () =>
+  Object.fromEntries(LOCALITIES.map((name) => [name === ALL_TENALI ? '' : name, localityName(name)]));
 
 function FilterForm({ filters, values, hasPrices, onApply }) {
   function onSubmit(event) {
@@ -34,8 +33,8 @@ function FilterForm({ filters, values, hasPrices, onApply }) {
     <form onSubmit={onSubmit} className="grid grid-cols-2 gap-3">
       <Select
         name="locality"
-        label="Locality"
-        options={LOCALITY_OPTIONS}
+        label={t('common.locality')}
+        options={localityOptions()}
         defaultValue={values.locality ?? ''}
       />
       {filters.map(({ name, label, options }) => (
@@ -43,22 +42,22 @@ function FilterForm({ filters, values, hasPrices, onApply }) {
           key={name}
           name={name}
           label={label}
-          options={{ '': 'Any', ...options }}
+          options={{ '': t('common.any'), ...options }}
           defaultValue={values[name] ?? ''}
         />
       ))}
       {hasPrices && (
         <div className="col-span-full grid grid-cols-2 gap-3">
-          {amount('minPrice', 'From ₹')}
-          {amount('maxPrice', 'Up to ₹')}
+          {amount('minPrice', t('common.from'))}
+          {amount('maxPrice', t('common.upTo'))}
         </div>
       )}
       <div className="col-span-full mt-1 grid grid-cols-2 gap-2">
         <Button onClick={() => onApply(withFilter({}, 'q', values.q))} variant="quiet" size="lg">
-          Clear filters
+          {t('common.clearFilters')}
         </Button>
         <Button type="submit" size="lg">
-          Show results
+          {t('common.showResults')}
         </Button>
       </div>
     </form>
@@ -67,8 +66,9 @@ function FilterForm({ filters, values, hasPrices, onApply }) {
 
 /** What a chosen filter is called on its chip: "Kothapet", "Up to ₹500", "Honda". */
 const nameOf = ({ filters }, name, value) => {
-  if (name === 'minPrice') return `From ₹${value}`;
-  if (name === 'maxPrice') return `Up to ₹${value}`;
+  if (name === 'minPrice') return t('common.fromValue', { value });
+  if (name === 'maxPrice') return t('common.upToValue', { value });
+  if (name === 'locality') return localityName(value);
   return filters.find((filter) => filter.name === name)?.options[value] ?? value;
 };
 
@@ -87,7 +87,7 @@ export function Filters({
   hasPrices = false,
   isWordsOnly = false,
   hidden = [],
-  placeholder = `Search ${noun}`,
+  placeholder = t('common.searchNoun', { noun }),
   isSheet = false,
   isRound = false,
   hasSmallHint = false,
@@ -101,7 +101,7 @@ export function Filters({
       <div className="flex gap-2">
         <form
           role="search"
-          aria-label={`Search ${noun}`}
+          aria-label={t('common.searchNoun', { noun })}
           className="relative min-w-0 flex-1"
           onSubmit={(event) => {
             event.preventDefault();
@@ -121,14 +121,14 @@ export function Filters({
             enterKeyHint="search"
             maxLength={80}
             defaultValue={q}
-            aria-label={`Search ${noun}`}
+            aria-label={t('common.searchNoun', { noun })}
             placeholder={placeholder}
             className={`${isRound ? inputClass.replace('rounded-control', 'rounded-full') : inputClass} ${hasSmallHint ? 'pl-10' : 'pl-11'} ${action && !isWordsOnly ? (hasSmallHint ? 'pr-9' : 'pr-11') : ''} text-ellipsis shadow-card placeholder:text-ink-muted ${hasSmallHint ? 'placeholder:text-caption placeholder:tracking-tight sm:placeholder:text-reading' : ''}`}
           />
           {action && !isWordsOnly && (
             <button
               type="button"
-              aria-label="Filters"
+              aria-label={t('common.filters')}
               aria-haspopup="dialog"
               onClick={() => setOpen(true)}
               className={`absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-full ${chosen.length ? 'text-brand-green' : 'text-ink-muted hover:text-brand-green'}`}
@@ -147,13 +147,13 @@ export function Filters({
             className="shrink-0 shadow-card"
           >
             <Icon name="tune" size={18} className="text-brand-green" />
-            Filters
+            {t('common.filters')}
             {chosen.length > 0 && <span className="tabular-nums">({chosen.length})</span>}
           </Button>
         )}
       </div>
       {(q || chosen.length > 0) && (
-        <ul aria-label="Chosen filters" className="flex flex-wrap gap-2">
+        <ul aria-label={t('common.chosenFilters')} className="flex flex-wrap gap-2">
           {[...(q ? [['q', q]] : []), ...chosen].map(([name, value]) => (
             <li key={name} className="min-w-0">
               <button
@@ -161,7 +161,7 @@ export function Filters({
                 onClick={() => onApply(withFilter(values, name, ''))}
                 className="inline-flex min-h-9 max-w-full items-center gap-1 rounded-full bg-tile-green pr-2 pl-3 text-small font-bold text-brand-green-dark hover:bg-mint-hero"
               >
-                <span className="sr-only">Remove </span>
+                <span className="sr-only">{t('common.remove')} </span>
                 <span className="truncate">
                   {name === 'q' ? `“${value}”` : nameOf({ filters }, name, value)}
                 </span>
@@ -172,7 +172,7 @@ export function Filters({
         </ul>
       )}
       {isOpen && (
-        <Dialog title="Filters" onClose={() => setOpen(false)} isSheet={isSheet}>
+        <Dialog title={t('common.filters')} onClose={() => setOpen(false)} isSheet={isSheet}>
           <FilterForm
             filters={filters}
             values={values}
@@ -188,11 +188,11 @@ export function Filters({
   );
 }
 
-export const PRICE_SORTS = {
-  '': 'Newest first',
-  price_low: 'Price: low to high',
-  price_high: 'Price: high to low',
-};
+export const PRICE_SORTS = words({
+  '': 'common.newestFirst',
+  price_low: 'common.priceLowToHigh',
+  price_high: 'common.priceHighToLow',
+});
 
 /** The main list's heading, with the order it is in where there is a choice. `isRound` is the outlined pill. */
 export function ListHead({ title, sorts, values, onApply, isRound = false }) {
@@ -202,7 +202,7 @@ export function ListHead({ title, sorts, values, onApply, isRound = false }) {
       {sorts && (
         <span className={`relative ${isRound ? 'shrink-0' : 'max-w-1/2'}`}>
           <select
-            aria-label="Order"
+            aria-label={t('common.order')}
             value={values.sort ?? ''}
             onChange={(event) => onApply(withFilter(values, 'sort', event.target.value))}
             className={`h-control max-w-full border bg-surface font-semibold text-ink ${isRound ? 'appearance-none rounded-full border-brand-green pr-9 pl-4 text-small' : 'rounded-control border-border px-3 text-body'}`}

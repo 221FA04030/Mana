@@ -1,3 +1,5 @@
+import { t } from '../../i18n/t.js';
+
 /** First match wins: Edge and Samsung's browser also call themselves Chrome, and Chrome calls itself Safari. */
 const BROWSERS = [
   ['Edge', /\bEdgA?\//],
@@ -19,7 +21,9 @@ const nameIn = (list, text) => list.find(([, pattern]) => pattern.test(text))?.[
 
 /** "Chrome on Android", from what the browser said about itself at sign-in. Anything unusual is shown as it came. */
 export function deviceName(userAgent) {
-  if (!userAgent) return 'Unknown device';
-  const parts = [nameIn(BROWSERS, userAgent), nameIn(SYSTEMS, userAgent)].filter(Boolean);
-  return parts.length ? parts.join(' on ') : userAgent;
+  if (!userAgent) return t('account.unknownDevice');
+  const [browser, system] = [nameIn(BROWSERS, userAgent), nameIn(SYSTEMS, userAgent)];
+  return browser && system
+    ? t('account.browserOnSystem', { browser, system })
+    : browser || system || userAgent;
 }

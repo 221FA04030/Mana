@@ -1,0 +1,18 @@
+{
+  "wasApprovedAndIsLive": "was approved and is live",
+  "needsChangesBeforeItCan": "needs changes before it can go live",
+  "isVisibleAgain": "is visible again",
+  "yourNounOutcome": "Your {noun} {outcome}",
+  "someone": "Someone",
+  "new": "New:",
+  "reason": "Reason:",
+  "notificationsDidntLoad": "Notifications didn't load",
+  "likesCommentsAndDecisionsAbout": "Likes, comments and decisions about what you publish show up here.",
+  "nothingNewYet": "Nothing new yet",
+  "signInToSeeLikes": "Sign in to see likes, comments and decisions about what you publish.",
+  "andOneOther": "{who} and 1 other",
+  "andOthers": "{who} and {others} others",
+  "whoLikedYourNoun": "{who} liked your {noun}",
+  "whoCommentedOnYourNoun": "{who} commented on your {noun}",
+  "wasHiddenByAnAdmin": "was hidden by an admin"
+}

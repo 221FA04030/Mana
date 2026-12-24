@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '../../../components/Button.jsx';
 import { Field } from '../../../components/Field.jsx';
 import { useAdmin } from '../useAdmin.jsx';
+import { t } from '../../../i18n/t.js';
 
 /** Finds members by name or email. `onPick` gets { id, name }. */
 export function PersonPicker({ label, hint, onPick }) {
@@ -14,7 +15,7 @@ export function PersonPicker({ label, hint, onPick }) {
         label={label}
         type="search"
         autoComplete="off"
-        placeholder="Name or email"
+        placeholder={t('admin.nameOrEmail')}
         hint={hint}
         value={words}
         onChange={(event) => setWords(event.target.value)}
@@ -32,17 +33,19 @@ export function PersonPicker({ label, hint, onPick }) {
               <Button
                 size="sm"
                 variant="soft"
-                aria-label={`Choose ${name}`}
+                aria-label={t('admin.chooseName', { name })}
                 onClick={() => {
                   onPick({ id, name });
                   setWords('');
                 }}
               >
-                Choose
+                {t('common.choose')}
               </Button>
             </li>
           ))}
-          {!found.data.data.length && <li className="px-3 py-2 text-small text-ink-muted">Nobody found.</li>}
+          {!found.data.data.length && (
+            <li className="px-3 py-2 text-small text-ink-muted">{t('admin.nobodyFound')}</li>
+          )}
         </ul>
       )}
     </div>

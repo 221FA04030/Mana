@@ -109,6 +109,35 @@ reference's is too faint for small print. Profile is built from `ProfileSection`
 (`features/account/parts.jsx`). A card or row for something that does not exist yet has no `to`: it says "Not yet" and is
 not a link. `outline`, `dangerSoft` and `onPhoto` buttons are for this page.
 
+## Dark theme
+
+Light, Dark or System Default is chosen in Profile > Settings > Appearance and kept on the device (`lib/theme.js`).
+`public/theme.js` puts it on `<html data-theme>` before the first paint, so the wrong theme never flashes.
+
+- The dark theme is the same tokens with other values, in `:root[data-theme='dark']` in `index.css`. A page that uses
+  tokens is dark by itself: do not write `dark:` for a colour. `dark:` is for a picture drawn on white, or a ground
+  whose depth has to turn round.
+- `surface` is a ground, never the colour of words. Words on green, red or a photo are `text-on-color`, on lime
+  `text-on-lime`. What darkens a photo or the page behind a dialog is `scrim`.
+- A few names (`brand-green`, `leaf`, `coral-red`) hold a lighter value for words than for grounds in the dark, so
+  `bg-brand-green` and `text-brand-green` are both readable.
+- A new colour token needs a dark value too.
+
+## Words
+
+English or Telugu is chosen in Profile > Settings > Language and kept on the device. No page writes its own words: they
+are in `client/src/i18n/en/*.json` and `te/*.json`, one file per part of the app, and `t('events.addAnEvent')` reads them.
+
+- Add a word to both files under the same key. A missing Telugu word falls back to English. `i18n.test.js` fails on a
+  key that is missing, has other `{placeholders}`, or is in one language only.
+- Never build a sentence from pieces: use `{placeholders}`, and `counted` for one or many. Do not put a Telugu ending
+  on a date or a name.
+- Words made when a file loads would stay in the first language. Lists in `config` use `words`, `withWords` or a getter.
+- What the server says goes through `fromServer` (`te/server.json`), a locality through `localityName`, dates and
+  numbers through `lib/format.js`. What is sent to the server or to maps stays English, and what people wrote is shown
+  as they wrote it.
+- Telugu is set in Anek Telugu, with a little more line height. Its words are often longer: check at 320.
+
 ## Admin pages
 
 `/admin` uses the same tokens and components in a frame of its own (`features/admin/AdminLayout.jsx`): a forest menu,

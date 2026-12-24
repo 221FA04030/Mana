@@ -1,6 +1,8 @@
 import { GridCard } from '../../components/GridCard.jsx';
 import { FURNISHING, LISTING_TYPES } from '../../config/listingTypes.js';
 import { formatPrice, timeAgo } from '../../lib/format.js';
+import { localityName } from '../../config/localities.js';
+import { fromServer, t } from '../../i18n/t.js';
 
 const { options: KINDS } = LISTING_TYPES.house.chips;
 
@@ -16,14 +18,14 @@ export const HomeCard = ({ item, savedIds }) => (
     savedIds={savedIds}
     icon="home_work"
     price={formatPrice(item.rentPerMonth)}
-    per="/ month"
+    per={t('listings.perMonth')}
     badge={KINDS[item.kind]}
     facts={[
       { icon: 'bed', text: item.bedrooms && `${item.bedrooms} BHK` },
       { icon: 'weekend', text: FURNISHING[item.furnishing] },
-      { icon: 'group', text: suitsOf(item) },
+      { icon: 'group', text: fromServer(suitsOf(item)) },
     ]}
-    place={item.locality ?? item.address}
+    place={localityName(item.locality) ?? item.address}
     time={item.createdAt && timeAgo(item.createdAt)}
   />
 );

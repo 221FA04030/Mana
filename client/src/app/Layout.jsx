@@ -5,9 +5,12 @@ import { Header } from '../components/Header.jsx';
 import { SampleNotice } from '../components/SampleNotice.jsx';
 import { Skeleton } from '../components/Skeleton.jsx';
 import { useIsProviderPage } from '../features/providers/useProvider.js';
+import { t } from '../i18n/t.js';
 
 /** How far down each page of this visit was left, by its place in the history. */
 const leftAt = new Map();
+/** The page on show. It is drawn afresh when the language changes, and must not jump to its top. */
+let shown;
 
 /** New pages open at the top, also the same address again. Back and Forward return to where the page was left. */
 function useScroll() {
@@ -17,7 +20,9 @@ function useScroll() {
   useLayoutEffect(() => {
     window.history.scrollRestoration = 'manual';
     // Instant, and not returned: newer browsers answer with a promise.
-    if (!isMenu) window.scrollTo({ top: (isReturn && leftAt.get(key)) || 0, behavior: 'instant' });
+    const top = ((isReturn || key === shown) && leftAt.get(key)) || 0;
+    if (!isMenu) window.scrollTo({ top, behavior: 'instant' });
+    shown = key;
     const remember = () => leftAt.set(key, window.scrollY);
     window.addEventListener('scroll', remember, { passive: true });
     return () => window.removeEventListener('scroll', remember);
@@ -54,7 +59,7 @@ export function Layout() {
         href="#main"
         className="sr-only z-60 rounded-control bg-surface px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
-        Skip to content
+        {t('navigation.skipToContent')}
       </a>
       {hasHeader && <Header />}
       <main

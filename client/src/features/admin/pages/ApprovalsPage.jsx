@@ -9,12 +9,14 @@ import { DataTable, NameCell } from '../ui/DataTable.jsx';
 import { AdminHead, ConfirmDialog, FilterBar, Loaded, MetricCard, Pager } from '../ui/parts.jsx';
 import { useAdmin, useAdminAction, useListQuery } from '../useAdmin.jsx';
 import { formatDuration, formatNumber } from '../words.js';
+import { t, words } from '../../../i18n/t.js';
+import { localityName } from '../../../config/localities.js';
 
-const EMPTY = {
-  pending: 'Nothing is waiting for approval',
-  approved: 'Nothing has been approved here yet',
-  rejected: 'Nothing is waiting for its owner to change it',
-};
+const EMPTY = words({
+  pending: 'admin.nothingIsWaitingForApproval',
+  approved: 'admin.nothingHasBeenApprovedHere',
+  rejected: 'admin.nothingIsWaitingForIts',
+});
 
 /** Approve at once, or open it to look closer. Approving names the version seen, so a later edit is not approved unseen. */
 function Decide({ row, onReject }) {
@@ -24,7 +26,7 @@ function Decide({ row, onReject }) {
         step: 'approve',
         version: row.version,
       }),
-    'Approved successfully!',
+    t('common.approvedSuccessfully'),
   );
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
@@ -32,18 +34,18 @@ function Decide({ row, onReject }) {
       <Button
         size="sm"
         isBusy={approve.isPending}
-        aria-label={`Approve ${row.name}`}
+        aria-label={t('admin.approveName', { name: row.name })}
         onClick={() => approve.mutate()}
       >
-        Approve
+        {t('common.approve')}
       </Button>
       <Button
         size="sm"
         variant="quiet"
-        aria-label={`Ask for changes to ${row.name}`}
+        aria-label={t('admin.askForChangesToName', { name: row.name })}
         onClick={() => onReject(row)}
       >
-        Ask for changes
+        {t('admin.askForChanges')}
       </Button>
     </span>
   );
@@ -57,18 +59,18 @@ function Reject({ row, onClose }) {
         note,
         version: row.version,
       }),
-    'Sent back to its owner.',
+    t('common.sentBackToItsOwner'),
   );
   return (
     <ConfirmDialog
-      title={`Send back ${row.name}?`}
-      confirm="Ask for changes"
-      reason={{ label: 'Reason for the owner' }}
+      title={t('admin.sendBackName', { name: row.name })}
+      confirm={t('admin.askForChanges')}
+      reason={{ label: t('common.reasonForTheOwner') }}
       action={reject}
       onClose={onClose}
       onConfirm={({ reason }) => reject.mutate(reason, { onSuccess: onClose })}
     >
-      <p>The owner reads your reason, and can edit it and send it again.</p>
+      <p>{t('admin.theOwnerReadsYourReason')}</p>
     </ConfirmDialog>
   );
 }
@@ -80,7 +82,7 @@ export function ApprovalsPage() {
   const [rejecting, setRejecting] = useState(null);
   const columns = [
     {
-      label: 'Name',
+      label: t('common.name'),
       isMain: true,
       cell: (row) => (
         <NameCell
@@ -92,27 +94,27 @@ export function ApprovalsPage() {
         />
       ),
     },
-    { label: 'Section', cell: (row) => SECTION[row.module].label },
-    { label: 'Sent by', cell: (row) => row.owner.name },
-    { label: 'Locality', cell: (row) => row.locality ?? '-' },
+    { label: t('admin.section'), cell: (row) => SECTION[row.module].label },
+    { label: t('admin.sentBy'), cell: (row) => row.owner.name },
+    { label: t('common.locality'), cell: (row) => localityName(row.locality) ?? '-' },
     status === 'pending'
-      ? { label: 'Waiting since', cell: (row) => timeAgo(row.waitingSince) }
-      : { label: 'Decided', cell: (row) => (row.reviewedAt ? timeAgo(row.reviewedAt) : '-') },
-    ...(status === 'rejected' ? [{ label: 'Reason', cell: (row) => row.note ?? '-' }] : []),
+      ? { label: t('admin.waitingSince'), cell: (row) => timeAgo(row.waitingSince) }
+      : { label: t('admin.decided'), cell: (row) => (row.reviewedAt ? timeAgo(row.reviewedAt) : '-') },
+    ...(status === 'rejected' ? [{ label: t('admin.reason'), cell: (row) => row.note ?? '-' }] : []),
   ];
   return (
     <>
-      <AdminHead title="Approval Center" about="Everything that waits for a decision, longest first" />
-      <Loaded query={query} title="The queue">
+      <AdminHead title={t('admin.approvalCenter')} about={t('admin.everythingThatWaitsForA')} />
+      <Loaded query={query} title={t('admin.theQueue')}>
         {(data, { meta }) => {
           const { counts, modules } = meta;
           return (
             <>
               <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
                 {[
-                  ['Waiting', 'schedule', counts.pending],
-                  ['Approved', 'check', counts.approved],
-                  ['Needs changes', 'edit', counts.rejected],
+                  [t('admin.waiting2'), 'schedule', counts.pending],
+                  [t('common.approved'), 'check', counts.approved],
+                  [t('common.needsChanges'), 'edit', counts.rejected],
                 ].map(([label, icon, value]) => (
                   <li key={label}>
                     <MetricCard label={label} icon={icon} value={value} />
@@ -121,15 +123,17 @@ export function ApprovalsPage() {
                 <li>
                   <div className="flex h-full flex-col gap-2 rounded-card border border-border bg-surface p-3 shadow-card">
                     <span className="text-small leading-tight font-semibold text-ink-muted">
-                      Average review time
+                      {t('admin.averageReviewTime')}
                     </span>
                     <span className="text-title font-extrabold">
-                      {counts.averageMs === null ? 'Not known yet' : formatDuration(counts.averageMs)}
+                      {counts.averageMs === null ? t('admin.notKnownYet') : formatDuration(counts.averageMs)}
                     </span>
                     <span className="mt-auto text-small text-ink-muted">
                       {counts.timed
-                        ? `From ${formatNumber(counts.timed)} ${counts.timed === 1 ? 'decision' : 'decisions'}`
-                        : 'Counted from the next decision'}
+                        ? t(counts.timed === 1 ? 'admin.fromOneDecision' : 'admin.fromDecisions', {
+                            count: formatNumber(counts.timed),
+                          })
+                        : t('admin.countedFromTheNextDecision')}
                     </span>
                   </div>
                 </li>
@@ -140,14 +144,18 @@ export function ApprovalsPage() {
                 fields={[
                   {
                     name: 'status',
-                    label: 'Show',
-                    options: { '': 'Waiting', approved: 'Approved', rejected: 'Needs changes' },
+                    label: t('common.show'),
+                    options: {
+                      '': t('admin.waiting2'),
+                      approved: t('common.approved'),
+                      rejected: t('common.needsChanges'),
+                    },
                   },
                   {
                     name: 'module',
-                    label: 'Section',
+                    label: t('admin.section'),
                     options: {
-                      '': 'All sections',
+                      '': t('admin.allSections'),
                       ...Object.fromEntries(modules.map((name) => [name, SECTION[name].label])),
                     },
                   },
@@ -155,7 +163,7 @@ export function ApprovalsPage() {
               />
               {data.length ? (
                 <DataTable
-                  label="Approvals"
+                  label={t('admin.approvals')}
                   columns={columns}
                   rows={data}
                   actions={

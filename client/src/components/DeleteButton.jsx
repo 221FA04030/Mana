@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from './Button.jsx';
 import { Dialog } from './Dialog.jsx';
 import { Icon } from './Icon.jsx';
+import { t } from '../i18n/t.js';
 
 /**
  * Deletes something a person made, once they have said yes. `what` names it: "this listing". `isBusy` shows that it is
@@ -21,16 +22,14 @@ export function DeleteButton({ what, onConfirm, isBusy, disabled, variant = 'qui
         onClick={() => setAsking(true)}
       >
         {!isBusy && <Icon name="delete" size={16} />}
-        {isBusy ? 'Deleting…' : 'Delete'}
+        {isBusy ? t('common.deleting') : t('common.delete')}
       </Button>
       {isAsking && (
-        <Dialog title={`Delete ${what}?`} onClose={() => setAsking(false)}>
-          <p className="text-body font-normal text-ink">
-            Are you sure you want to delete {what}? This action cannot be undone.
-          </p>
+        <Dialog title={t('common.deleteWhat', { what })} onClose={() => setAsking(false)}>
+          <p className="text-body font-normal text-ink">{t('common.areYouSureYouWant', { what })}</p>
           <div className="flex justify-end gap-2">
             <Button variant="quiet" size="lg" onClick={() => setAsking(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button
               variant="danger"
@@ -40,7 +39,7 @@ export function DeleteButton({ what, onConfirm, isBusy, disabled, variant = 'qui
                 onConfirm();
               }}
             >
-              Yes, delete
+              {t('common.yesDelete')}
             </Button>
           </div>
         </Dialog>

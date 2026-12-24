@@ -26,6 +26,8 @@ import { ProviderBackdrop } from './ProviderBackdrop.jsx';
 import { ProviderLikeButton } from './ProviderLikeButton.jsx';
 import { ProviderReviews } from './ProviderReviews.jsx';
 import { tradeIcon } from './useProvider.js';
+import { fromServer, t } from '../../i18n/t.js';
+import { localityName } from '../../config/localities.js';
 
 /** The page's frame: the leaves behind it, the way back and `actions` over them, then one column. */
 const Frame = ({ actions, children }) => (
@@ -49,7 +51,7 @@ function MoreButton({ provider }) {
     <>
       <button
         type="button"
-        aria-label="More"
+        aria-label={t('common.more')}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
         className={floatingButtonClass}
@@ -82,8 +84,8 @@ const Portrait = ({ provider }) => (
     {provider.isVerified && (
       <span
         role="img"
-        aria-label="Checked by ManaTenali"
-        title="Checked by ManaTenali"
+        aria-label={t('providers.checkedByManatenali')}
+        title={t('providers.checkedByManatenali')}
         className="absolute right-3 bottom-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-surface text-brand-green"
       >
         <Icon name="verified_fill" size={24} />
@@ -103,7 +105,7 @@ const Pill = ({ tone = 'bg-surface-soft', children }) => (
 function Badges({ provider }) {
   const { review, rating, ratingCount, experienceYears, isTopRated, isMine } = provider;
   return (
-    <ul aria-label="At a glance" className="flex flex-wrap justify-center gap-2">
+    <ul aria-label={t('common.atAGlance')} className="flex flex-wrap justify-center gap-2">
       {review && (
         <Pill tone="bg-tile-green">
           <span
@@ -111,7 +113,7 @@ function Badges({ provider }) {
             className={`h-2 w-2 rounded-full ${review.status === 'approved' ? 'bg-brand-green' : 'bg-warning'}`}
           />
           <span className="font-bold text-brand-green-dark">
-            {review.canReview && 'Admin: '}
+            {review.canReview && t('providers.admin') + ' '}
             {STATUS[review.status]}
           </span>
         </Pill>
@@ -120,7 +122,7 @@ function Badges({ provider }) {
         {rating ? (
           <RatingCount rating={rating} count={ratingCount} isLong />
         ) : (
-          <span className="text-ink-muted">No reviews yet</span>
+          <span className="text-ink-muted">{t('common.noReviewsYet')}</span>
         )}
       </Pill>
       <Pill>
@@ -129,12 +131,14 @@ function Badges({ provider }) {
       {experienceYears > 0 && (
         <Pill>
           <Icon name="work" size={18} className="text-brand-green" />
-          {experienceYears}+ {experienceYears === 1 ? 'year' : 'years'} experience
+          {experienceYears === 1
+            ? t('providers.oneYearExperience')
+            : t('providers.yearsExperience', { years: experienceYears })}
         </Pill>
       )}
       {isTopRated && (
         <li className="inline-flex items-center">
-          <Badge tone="amber">Top rated</Badge>
+          <Badge tone="amber">{t('common.topRated')}</Badge>
         </li>
       )}
     </ul>
@@ -142,17 +146,17 @@ function Badges({ provider }) {
 }
 
 const directionsTo = (parts) =>
-  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent([...parts, 'Tenali, Andhra Pradesh'].join(', '))}`;
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent([...parts, t('common.tenaliAndhraPradesh')].join(', '))}`;
 
 /** Hours, place and phone. What the provider did not give is left out. */
 function ContactCard({ provider }) {
   const { name, hours, address, locality, phone } = provider;
   const rows = [
-    { icon: 'schedule', label: 'Working Hours', value: hours },
+    { icon: 'schedule', label: t('providers.workingHours'), value: hours },
     {
       icon: 'location_on',
-      label: 'Location',
-      value: [address, locality].filter(Boolean).join(', '),
+      label: t('common.location'),
+      value: [address, localityName(locality)].filter(Boolean).join(', '),
       action: address && (
         <Button
           href={directionsTo([name, address, locality])}
@@ -161,11 +165,11 @@ function ContactCard({ provider }) {
           variant="soft"
           size="sm"
         >
-          Directions
+          {t('common.directions')}
         </Button>
       ),
     },
-    { icon: 'call', label: 'Phone', value: phone && formatPhone(phone) },
+    { icon: 'call', label: t('common.phone'), value: phone && formatPhone(phone) },
   ].filter(({ value }) => value);
   return (
     <dl className="flex flex-col rounded-panel border border-border bg-surface px-4 py-2 shadow-card">
@@ -208,7 +212,7 @@ export function ProviderProfile({ provider }) {
         <PageHeading size="lg">{name}</PageHeading>
         <p className="inline-flex items-center gap-2 rounded-full bg-tile-green px-4 py-1.5 text-reading font-bold text-brand-green-dark">
           <Icon name={tradeIcon(category)} size={18} className="text-brand-green" />
-          {category}
+          {fromServer(category)}
         </p>
       </div>
       <Badges provider={provider} />
@@ -219,22 +223,22 @@ export function ProviderProfile({ provider }) {
       {phone && (
         <Button href={`tel:${phone}`} size="call">
           <Icon name="call" size={22} />
-          Call Now
+          {t('providers.callNow')}
         </Button>
       )}
       {isLive(provider) && <ProviderReviews provider={provider} />}
       {description && (
-        <Part title="About">
+        <Part title={t('common.about')}>
           <Description>{description}</Description>
         </Part>
       )}
       {photos.length > 1 && (
-        <Part title="Photos">
+        <Part title={t('common.photos2')}>
           <Gallery photos={photos} name={name} type={type} />
         </Part>
       )}
       <PickRail
-        title={`More ${type.noun}`}
+        title={t('common.moreNoun', { noun: type.noun })}
         icon="grid_view"
         queryKey={['places']}
         path="/places"

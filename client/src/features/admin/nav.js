@@ -1,40 +1,42 @@
 import { contentPermission } from '../../lib/access.js';
+import { t, withWords } from '../../i18n/t.js';
 
 const section = (key, label, icon, noun) => ({
   key,
   to: `/admin/${key}`,
-  label,
+  get label() {
+    return t(label);
+  },
+  get noun() {
+    return t(noun);
+  },
   icon,
-  noun,
   need: contentPermission(key, 'view'),
 });
 
 /** The modules with a list of their own. `key` is the API's module name. */
 export const SECTIONS = [
-  section('community', 'Community', 'forum', 'post'),
-  section('marketplace', 'Buy & Sell', 'sell', 'listing'),
-  section('bikes', 'Bike Rentals', 'two_wheeler', 'bike'),
-  section('cars', 'Car Rentals', 'directions_car', 'car'),
-  section('houses', 'House Rentals', 'home_work', 'home'),
-  section('restaurants', 'Restaurants', 'restaurant', 'restaurant'),
-  section('streetfood', 'Street Food', 'ramen_dining', 'food stall'),
-  section('hotels', 'Hotels', 'hotel', 'hotel'),
-  section('services', 'Services', 'handyman', 'service'),
-  section('businesses', 'Businesses', 'storefront', 'business'),
-  section('events', 'Events', 'celebration', 'event'),
-  section('offers', 'Offers & Ads', 'sell', 'promotion'),
+  section('community', 'navigation.community', 'forum', 'common.post3'),
+  section('marketplace', 'common.buyAndSell', 'sell', 'common.listing'),
+  section('bikes', 'common.bikeRentals', 'two_wheeler', 'listings.bike'),
+  section('cars', 'common.carRentals', 'directions_car', 'listings.car'),
+  section('houses', 'common.houseRentals', 'home_work', 'listings.home'),
+  section('restaurants', 'common.restaurants', 'restaurant', 'admin.restaurant'),
+  section('streetfood', 'common.streetFood', 'ramen_dining', 'admin.foodStall'),
+  section('hotels', 'common.hotels', 'hotel', 'admin.hotel'),
+  section('services', 'common.services', 'handyman', 'admin.service'),
+  section('businesses', 'common.businesses', 'storefront', 'admin.business'),
+  section('events', 'common.events', 'celebration', 'common.event'),
+  section('offers', 'admin.offersAndAds', 'sell', 'common.promotion'),
 ];
 /** Some modules have permissions of their own but share one list, as they share a page on the site. */
 export const RENTALS = ['bikes', 'cars'];
 export const PROMOTIONS = ['events', 'offers']; // advertisements are offers to the API
-const shared = (parts, ...item) => ({
-  ...section(...item),
-  parts,
-  need: parts.map((key) => contentPermission(key, 'view')),
-});
+const shared = (parts, ...item) =>
+  withWords(section(...item), { parts, need: parts.map((key) => contentPermission(key, 'view')) });
 const SHARED = [
-  shared(RENTALS, 'rentals', 'Rentals', 'car_rental', 'rental'),
-  shared(PROMOTIONS, 'promotions', 'Events & Promotions', 'celebration', 'promotion'),
+  shared(RENTALS, 'rentals', 'common.rentals', 'car_rental', 'admin.rental'),
+  shared(PROMOTIONS, 'promotions', 'common.eventsAndPromotions', 'celebration', 'common.promotion'),
 ];
 export const SECTION = Object.fromEntries([...SECTIONS, ...SHARED].map((item) => [item.key, item]));
 const MENU = SECTIONS.flatMap((item) => {
@@ -50,52 +52,148 @@ const APPROVES = SECTIONS.filter(({ key }) => key !== 'community').map(({ key })
 /** The menu. `need` is a permission, or several of which one is enough; without it every administrator has it. */
 export const NAV = [
   {
-    title: 'Overview',
+    get title() {
+      return t('admin.overview');
+    },
     items: [
-      { to: '/admin', label: 'Dashboard', icon: 'dashboard', isExact: true },
-      { to: '/admin/analytics', label: 'Analytics', icon: 'monitoring', need: 'analytics.view' },
+      {
+        to: '/admin',
+        get label() {
+          return t('admin.dashboard');
+        },
+        icon: 'dashboard',
+        isExact: true,
+      },
+      {
+        to: '/admin/analytics',
+        get label() {
+          return t('admin.analytics');
+        },
+        icon: 'monitoring',
+        need: 'analytics.view',
+      },
     ],
   },
   {
-    title: 'Management',
+    get title() {
+      return t('admin.management');
+    },
     items: [
-      { to: '/admin/users', label: 'Users', icon: 'group', need: 'users.view' },
-      { to: '/admin/roles', label: 'Roles & Permissions', icon: 'shield_person', need: 'roles.view' },
+      {
+        to: '/admin/users',
+        get label() {
+          return t('admin.users');
+        },
+        icon: 'group',
+        need: 'users.view',
+      },
+      {
+        to: '/admin/roles',
+        get label() {
+          return t('admin.rolesAndPermissions');
+        },
+        icon: 'shield_person',
+        need: 'roles.view',
+      },
       ...MENU,
     ],
   },
   {
-    title: 'Moderation',
+    get title() {
+      return t('common.moderation');
+    },
     items: [
       {
         to: '/admin/approvals',
-        label: 'Approval Center',
+        get label() {
+          return t('admin.approvalCenter');
+        },
         icon: 'fact_check',
         need: APPROVES,
         count: 'waiting',
       },
-      { to: '/admin/reports', label: 'Reports', icon: 'flag', need: 'reports.view', count: 'reports' },
-      { to: '/admin/moderation', label: 'Content Moderation', icon: 'gavel', need: 'community.view' },
+      {
+        to: '/admin/reports',
+        get label() {
+          return t('admin.reports');
+        },
+        icon: 'flag',
+        need: 'reports.view',
+        count: 'reports',
+      },
+      {
+        to: '/admin/moderation',
+        get label() {
+          return t('admin.contentModeration');
+        },
+        icon: 'gavel',
+        need: 'community.view',
+      },
     ],
   },
   {
-    title: 'Communication',
+    get title() {
+      return t('admin.communication');
+    },
     items: [
-      { to: '/admin/notifications', label: 'Notifications', icon: 'notifications' },
-      { to: '/admin/announcements', label: 'Announcements', icon: 'campaign', need: 'announcements.view' },
+      {
+        to: '/admin/notifications',
+        get label() {
+          return t('navigation.notifications');
+        },
+        icon: 'notifications',
+      },
+      {
+        to: '/admin/announcements',
+        get label() {
+          return t('admin.announcements');
+        },
+        icon: 'campaign',
+        need: 'announcements.view',
+      },
     ],
   },
   {
-    title: 'System',
+    get title() {
+      return t('admin.system');
+    },
     items: [
-      { to: '/admin/audit', label: 'Audit Logs', icon: 'history', need: 'audit.view' },
-      { to: '/admin/settings', label: 'Platform Settings', icon: 'settings', need: 'settings.view' },
-      { to: '/admin/profile', label: 'Admin Profile', icon: 'person' },
+      {
+        to: '/admin/audit',
+        get label() {
+          return t('admin.auditLogs');
+        },
+        icon: 'history',
+        need: 'audit.view',
+      },
+      {
+        to: '/admin/settings',
+        get label() {
+          return t('admin.platformSettings');
+        },
+        icon: 'settings',
+        need: 'settings.view',
+      },
+      {
+        to: '/admin/profile',
+        get label() {
+          return t('admin.adminProfile2');
+        },
+        icon: 'person',
+      },
     ],
   },
 ];
 
-const ITEMS = NAV.flatMap(({ title, items }) => items.map((item) => ({ ...item, group: title })));
+const ITEMS = NAV.flatMap((part) =>
+  part.items.map((item) =>
+    withWords(item, {
+      get group() {
+        return part.title;
+      },
+    }),
+  ),
+);
 
 export const mayOpen = (user, { need }) =>
   !need || [need].flat().some((permission) => user.permissions.includes(permission));

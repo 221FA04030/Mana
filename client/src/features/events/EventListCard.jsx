@@ -3,6 +3,8 @@ import { GridCard } from '../../components/GridCard.jsx';
 import { EVENT_CATEGORIES } from '../../config/events.js';
 import { formatEventSpan, formatPrice, joinParts } from '../../lib/format.js';
 import { DateBlock } from '../home/components/cards.jsx';
+import { t } from '../../i18n/t.js';
+import { localityName } from '../../config/localities.js';
 
 /** An event in the list: its day on its photo, what it costs to get in, when, where and what kind it is. */
 export function EventListCard({ item, savedIds }) {
@@ -16,12 +18,12 @@ export function EventListCard({ item, savedIds }) {
       savedIds={savedIds}
       icon="celebration"
       corner={<DateBlock iso={item.startsAt} />}
-      sign={isOn && <Badge tone="solid">On now</Badge>}
-      price={item.price === 0 ? 'Free' : item.price && formatPrice(item.price)}
-      per="entry"
+      sign={isOn && <Badge tone="solid">{t('common.onNow')}</Badge>}
+      price={item.price === 0 ? t('common.free') : item.price && formatPrice(item.price)}
+      per={t('events.entry')}
       badge={EVENT_CATEGORIES[item.category]}
       about={formatEventSpan(item.startsAt, item.endsAt)}
-      place={joinParts(item.venue, item.locality)}
+      place={joinParts(item.venue, localityName(item.locality))}
     />
   );
 }

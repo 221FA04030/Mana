@@ -11,9 +11,10 @@ import { DataTable, NameCell } from '../ui/DataTable.jsx';
 import { AdminHead, FilterBar, Loaded, Pager, Panel, StatusBadge } from '../ui/parts.jsx';
 import { useAdmin, useAdminAction, useListQuery } from '../useAdmin.jsx';
 import { formatNumber, USER_STATUS } from '../words.js';
+import { fromServer, t, words } from '../../../i18n/t.js';
 
 const FILTERS = ['q', 'role', 'status', 'verified', 'joinedFrom', 'joinedTo', 'sort'];
-export const MEMBER_ROLES = { user: 'User', owner: 'Business owner' };
+export const MEMBER_ROLES = words({ user: 'admin.user', owner: 'admin.businessOwner' });
 
 /** Role names by key. Without permission to see roles, only the built-in words are known. */
 export function useRoleNames() {
@@ -24,7 +25,8 @@ export function useRoleNames() {
     ...Object.fromEntries((data?.data.roles ?? []).map(({ key, name }) => [key, name])),
   };
 }
-export const roleName = (names, key) => names[key] ?? key.replace(/^custom_/, '').replace(/_/g, ' ');
+export const roleName = (names, key) =>
+  fromServer(names[key]) ?? key.replace(/^custom_/, '').replace(/_/g, ' ');
 
 export function UsersPage() {
   const { user } = useMe();
@@ -33,7 +35,7 @@ export function UsersPage() {
   const roles = useRoleNames();
   const columns = [
     {
-      label: 'Name',
+      label: t('common.name'),
       isMain: true,
       cell: (row) => (
         <NameCell
@@ -46,56 +48,64 @@ export function UsersPage() {
         />
       ),
     },
-    { label: 'Role', cell: (row) => roleName(roles, row.role) },
-    { label: 'Status', cell: (row) => <StatusBadge status={row.status} words={USER_STATUS} /> },
-    { label: 'Verified', cell: (row) => (row.isVerified ? 'Yes' : 'No') },
-    { label: 'Posts', isNumber: true, cell: (row) => formatNumber(row.postCount) },
-    { label: 'Joined', cell: (row) => formatDay(row.createdAt) },
+    { label: t('admin.role'), cell: (row) => roleName(roles, row.role) },
+    { label: t('admin.status'), cell: (row) => <StatusBadge status={row.status} words={USER_STATUS} /> },
+    { label: t('common.verified'), cell: (row) => (row.isVerified ? t('common.yes') : t('common.no')) },
+    { label: t('common.posts'), isNumber: true, cell: (row) => formatNumber(row.postCount) },
+    { label: t('admin.joined'), cell: (row) => formatDay(row.createdAt) },
     {
-      label: 'Last active',
+      label: t('admin.lastActive'),
       cell: (row) =>
-        row.isOnline ? 'Online now' : row.lastActiveAt ? timeAgo(row.lastActiveAt) : 'Not seen yet',
+        row.isOnline
+          ? t('admin.onlineNow')
+          : row.lastActiveAt
+            ? timeAgo(row.lastActiveAt)
+            : t('admin.notSeenYet'),
     },
   ];
   return (
     <>
-      <AdminHead title="Users" about="Everyone with an account">
-        {can(user, 'users.create') && <Button to="/admin/users/new">Add a user</Button>}
+      <AdminHead title={t('admin.users')} about={t('admin.everyoneWithAnAccount')}>
+        {can(user, 'users.create') && <Button to="/admin/users/new">{t('admin.addAUser')}</Button>}
       </AdminHead>
       <FilterBar
         values={values}
         onChange={set}
-        searchLabel="Search users"
+        searchLabel={t('admin.searchUsers')}
         fields={[
-          { name: 'role', label: 'Role', options: { '': 'Any role', ...roles } },
+          { name: 'role', label: t('admin.role'), options: { '': t('admin.anyRole'), ...roles } },
           {
             name: 'status',
-            label: 'Status',
-            options: { '': 'Any status', active: 'Active', suspended: 'Suspended' },
+            label: t('admin.status'),
+            options: {
+              '': t('admin.anyStatus'),
+              active: t('common.active'),
+              suspended: t('admin.suspended'),
+            },
           },
           {
             name: 'verified',
-            label: 'Verification',
-            options: { '': 'Any', yes: 'Verified', no: 'Not verified' },
+            label: t('admin.verification'),
+            options: { '': t('common.any'), yes: t('common.verified'), no: t('admin.notVerified') },
           },
-          { name: 'joinedFrom', label: 'Joined from', type: 'date' },
-          { name: 'joinedTo', label: 'Joined until', type: 'date' },
+          { name: 'joinedFrom', label: t('admin.joinedFrom'), type: 'date' },
+          { name: 'joinedTo', label: t('admin.joinedUntil'), type: 'date' },
           {
             name: 'sort',
-            label: 'Order',
-            options: { '': 'Newest', oldest: 'Oldest', active: 'Last active' },
+            label: t('common.order'),
+            options: { '': t('admin.newest'), oldest: t('admin.oldest'), active: t('admin.lastActive') },
           },
         ]}
       />
-      <Loaded query={users} title="The users">
+      <Loaded query={users} title={t('admin.theUsers')}>
         {(data, { meta }) =>
           data.length ? (
             <>
-              <DataTable label="Users" columns={columns} rows={data} />
+              <DataTable label={t('admin.users')} columns={columns} rows={data} />
               <Pager meta={meta} onPage={(page) => set({ page })} />
             </>
           ) : (
-            <StateCard icon="group" title="Nobody matches this" />
+            <StateCard icon="group" title={t('admin.nobodyMatchesThis')} />
           )
         }
       </Loaded>
@@ -107,7 +117,7 @@ export function NewUserPage() {
   const navigate = useNavigate();
   const create = useAdminAction(
     (body) => apiSend('POST', '/admin/users', body),
-    'Account created successfully!',
+    t('admin.accountCreatedSuccessfully'),
   );
   const errors = create.error?.fields ?? {};
   function onSubmit(event) {
@@ -120,26 +130,29 @@ export function NewUserPage() {
   }
   return (
     <>
-      <AdminHead
-        title="Add a user"
-        about="They start as an ordinary member. A role can be given afterwards."
-      />
+      <AdminHead title={t('admin.addAUser')} about={t('admin.theyStartAsAnOrdinary')} />
       <Panel className="max-w-form">
         <Form onSubmit={onSubmit}>
-          <Field label="Name" name="name" maxLength={60} autoComplete="off" error={errors.name} />
-          <Field label="Email" name="email" type="email" autoComplete="off" error={errors.email} />
+          <Field label={t('common.name')} name="name" maxLength={60} autoComplete="off" error={errors.name} />
           <Field
-            label="First password"
+            label={t('common.email')}
+            name="email"
+            type="email"
+            autoComplete="off"
+            error={errors.email}
+          />
+          <Field
+            label={t('admin.firstPassword')}
             name="password"
             type="password"
             autoComplete="new-password"
-            hint="At least 8 characters. Ask them to change it."
+            hint={t('admin.atLeast8CharactersAsk')}
             error={errors.password}
           />
-          <LocalitySelect emptyLabel="Not set" error={errors.locality} />
+          <LocalitySelect emptyLabel={t('common.notSet')} error={errors.locality} />
           <FormError error={create.error} />
           <Button type="submit" size="lg" isBusy={create.isPending}>
-            Create account
+            {t('admin.createAccount')}
           </Button>
         </Form>
       </Panel>

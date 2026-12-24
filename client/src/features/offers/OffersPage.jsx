@@ -12,6 +12,7 @@ import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { PromotionTabs } from '../promotions/PromotionTabs.jsx';
 import { PromotionCard } from './PromotionCard.jsx';
+import { t } from '../../i18n/t.js';
 
 function PromotionList({ placement, photo, about, name, title = name, heading, noun, icon, to, add }) {
   usePageTitle(title);
@@ -29,16 +30,16 @@ function PromotionList({ placement, photo, about, name, title = name, heading, n
         action={<PostButton to={to}>{add}</PostButton>}
       />
       <PromotionTabs />
-      <ListHead title={words.q ? `Matching ${noun}` : heading} />
+      <ListHead title={words.q ? t('offers.matchingNoun', { noun }) : heading} />
       <PagedList
         pages={list}
         className={COMPACT_GRID}
         Skeleton={GridCardSkeleton}
-        errorTitle={`The ${noun} didn't load`}
+        errorTitle={t('offers.theNounDidntLoad', { noun })}
         empty={
           <StateCard
             icon={icon}
-            title={words.q ? `No ${noun} match` : `No ${noun} right now`}
+            title={words.q ? t('offers.noNounMatch', { noun }) : t('offers.noNounRightNow', { noun })}
             action={
               <Button to={to} variant="quiet">
                 {add}
@@ -56,14 +57,14 @@ function PromotionList({ placement, photo, about, name, title = name, heading, n
 export const OffersPage = () => (
   <PromotionList
     photo="bose-road"
-    about="Deals and discounts from shops in town"
-    name="Offers"
-    heading="On Now"
-    title="Offers in Tenali"
-    noun="offers"
+    about={t('common.dealsAndDiscountsFromShops')}
+    name={t('common.offers')}
+    heading={t('offers.onNow')}
+    title={t('offers.offersInTenali')}
+    noun={t('offers.offers')}
     icon="sell"
     to="/offers/new"
-    add="Add Offer"
+    add={t('offers.addOffer')}
   />
 );
 
@@ -71,12 +72,12 @@ export const AdsPage = () => (
   <PromotionList
     placement={{ placement: 'banner' }}
     photo="market"
-    about="What local businesses are promoting"
-    heading="Being Promoted Now"
-    name="Advertisements"
-    noun="advertisements"
+    about={t('common.whatLocalBusinessesArePromoting')}
+    heading={t('offers.beingPromotedNow')}
+    name={t('common.advertisements')}
+    noun={t('offers.advertisements')}
     icon="campaign"
     to="/ads/new"
-    add="Add Ad"
+    add={t('offers.addAd')}
   />
 );

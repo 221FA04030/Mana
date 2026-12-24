@@ -4,20 +4,33 @@ import { Dialog } from '../../components/Dialog.jsx';
 import { FormError } from '../../components/Field.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { useSignOut } from '../auth/useAuth.js';
+import { t } from '../../i18n/t.js';
 
 const WAYS = {
   here: {
     path: '/auth/logout',
-    title: 'Sign out?',
-    about: 'You will need to sign in again to use Mana Tenali on this device.',
-    confirm: 'Yes, sign out',
+    get title() {
+      return t('account.signOut');
+    },
+    get about() {
+      return t('account.youWillNeedToSign');
+    },
+    get confirm() {
+      return t('account.yesSignOut');
+    },
     variant: 'primary',
   },
   everywhere: {
     path: '/auth/logout-all',
-    title: 'Sign out on all devices?',
-    about: 'You will be signed out on every phone and computer, including this one.',
-    confirm: 'Yes, sign out everywhere',
+    get title() {
+      return t('account.signOutOnAllDevices');
+    },
+    get about() {
+      return t('account.youWillBeSignedOut');
+    },
+    get confirm() {
+      return t('account.yesSignOutEverywhere');
+    },
     variant: 'danger',
   },
 };
@@ -32,7 +45,7 @@ export function SignOutDialog({ way, onClose, onDone }) {
       <FormError error={signOut.error} />
       <div className="flex flex-wrap justify-end gap-2">
         <Button variant="quiet" onClick={onClose}>
-          Cancel
+          {t('common.cancel')}
         </Button>
         <Button
           variant={variant}
@@ -58,7 +71,7 @@ export function SignOutActions() {
         onClick={() => setWay('here')}
       >
         <Icon name="logout" size={20} />
-        Sign Out
+        {t('account.signOut2')}
       </Button>
       <Button
         variant="dangerSoft"
@@ -67,7 +80,7 @@ export function SignOutActions() {
         onClick={() => setWay('everywhere')}
       >
         <Icon name="shield_lock" size={20} />
-        Sign Out on All Devices
+        {t('account.signOutOnAllDevices2')}
       </Button>
       {way && <SignOutDialog way={way} onClose={() => setWay(null)} />}
     </div>

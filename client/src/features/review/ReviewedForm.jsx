@@ -9,6 +9,7 @@ import { SignedIn } from '../account/SignedIn.jsx';
 import { StepCard } from '../listings/StepParts.jsx';
 import { afterSaving } from '../submissions/submission.js';
 import { useReviewed, useSaveReviewed } from './useReviewed.js';
+import { t } from '../../i18n/t.js';
 
 /** The last step of every such form: its photos and a phone number everyone can call. */
 export const PhotosStep = ({
@@ -43,14 +44,14 @@ export const PhotosStep = ({
         )}
       </StepCard>
     )}
-    <StepCard icon="call" title="Contact Details">
+    <StepCard icon="call" title={t('common.contactDetails')}>
       <Field
         label={<AskLabel>{phoneLabel}</AskLabel>}
         name="phone"
         mark="call"
         type="tel"
         maxLength={20}
-        hint="Everyone can see and call this number"
+        hint={t('common.everyoneCanSeeAndCall')}
         defaultValue={phone ?? undefined}
         error={errors.phone}
       />
@@ -77,8 +78,8 @@ export function ReviewedForm({ kind, item, toBody, ...wizard }) {
       savedPhotos={item?.photos}
       save={save}
       send={send}
-      submit="Send for approval"
-      editNote="Your changes are checked first. Until then this is not shown to others."
+      submit={t('review.sendForApproval')}
+      editNote={t('review.yourChangesAreCheckedFirst')}
     />
   );
 }
@@ -89,14 +90,14 @@ function OwnedItem({ kind, icon, children }) {
     <DetailState
       query={useReviewed(kind, id)}
       icon={icon}
-      missing={`This ${kind.noun} is no longer here`}
-      back={{ to: `/activity?tab=${kind.list}`, label: 'Go to Activity' }}
+      missing={t('review.thisNounIsNoLonger', { noun: kind.noun })}
+      back={{ to: `/activity?tab=${kind.list}`, label: t('review.goToActivity') }}
     >
       {(item) =>
         item.isMine ? (
           children(item)
         ) : (
-          <StateCard icon={icon} title={`Only its owner can edit this ${kind.noun}`} />
+          <StateCard icon={icon} title={t('review.onlyItsOwnerCanEdit', { noun: kind.noun })} />
         )
       }
     </DetailState>
@@ -106,10 +107,10 @@ function OwnedItem({ kind, icon, children }) {
 /** The edit page of any reviewed kind: `children(item)` shows only to its owner. */
 export const EditReviewed = ({ kind, icon, children }) => (
   <SignedIn
-    title={`Edit ${kind.noun}`}
+    title={t('common.editNoun', { noun: kind.noun })}
     icon={icon}
-    reason={`Sign in to edit your ${kind.noun}.`}
-    about="Change what you need, then send it again"
+    reason={t('review.signInToEditYour', { noun: kind.noun })}
+    about={t('review.changeWhatYouNeedThen')}
   >
     {() => (
       <OwnedItem kind={kind} icon={icon}>

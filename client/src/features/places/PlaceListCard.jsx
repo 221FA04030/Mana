@@ -2,6 +2,7 @@ import { GridCard } from '../../components/GridCard.jsx';
 import { AMENITIES, PLACE_TYPES } from '../../config/placeTypes.js';
 import { formatPrice } from '../../lib/format.js';
 import { ProviderCard } from '../providers/ProviderCard.jsx';
+import { fromServer } from '../../i18n/t.js';
 
 const costOf = ({ priceFrom, priceTo }) =>
   priceFrom && [priceFrom, priceTo].filter(Boolean).map(formatPrice).join('–');
@@ -45,7 +46,7 @@ export function PlaceListCard({ item, savedIds }) {
       score={{ value: item.rating }}
       price={costOf(item)}
       per={type.price}
-      badge={item.label ?? item.category}
+      badge={fromServer(item.label ?? item.category)}
       {...FACTS[item.type](item)}
     />
   );

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { t } from '../../i18n/t.js';
 
 const SCRIPT = 'https://accounts.google.com/gsi/client';
 let loading;
@@ -52,10 +53,6 @@ export function GoogleButton({ clientId, onCredential }) {
   }, [clientId]);
 
   if (failed)
-    return (
-      <p className="text-center text-small text-ink-muted">
-        Google sign-in didn&apos;t load. Use your email instead.
-      </p>
-    );
+    return <p className="text-center text-small text-ink-muted">{t('auth.googleSignInDidntLoad')}</p>;
   return <div ref={holder} className="flex min-h-11 justify-center" />;
 }

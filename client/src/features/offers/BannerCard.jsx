@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Badge } from '../../components/Badge.jsx';
 import { Photo } from '../../components/Photo.jsx';
 import { MODULES, moduleOf } from '../../config/modules.js';
+import { fromServer } from '../../i18n/t.js';
 import { targetPath } from './targets.js';
 
 const TONES = {
@@ -41,7 +42,7 @@ export function BannerCard({ banner }) {
     >
       <span className="min-w-0 flex-1">
         <Badge tone={tone.tag} caps>
-          {banner.tag}
+          {fromServer(banner.tag)}
         </Badge>
         <span className={`mt-1.5 line-clamp-2 text-lead leading-tight font-extrabold ${tone.title}`}>
           {banner.title}

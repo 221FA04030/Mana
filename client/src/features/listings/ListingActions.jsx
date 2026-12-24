@@ -10,6 +10,7 @@ import { apiSend } from '../../lib/api.js';
 import { trackPath } from '../submissions/submission.js';
 import { useDelete } from '../submissions/useDelete.js';
 import { useAction, useGuard } from '../auth/useAuth.js';
+import { t } from '../../i18n/t.js';
 
 /** The seller's number, asked for one listing at a time by signed-in people. */
 export function Contact({ listing }) {
@@ -26,18 +27,18 @@ export function Contact({ listing }) {
           className="w-fit"
         >
           <Icon name="call" size={18} />
-          Show phone number
+          {t('listings.showPhoneNumber')}
         </Button>
         <FormError error={contact.error} />
       </>
     );
   }
-  const text = encodeURIComponent(`Hi, I saw "${listing.title}" on Mana Tenali. Is it still available?`);
+  const text = encodeURIComponent(t('listings.hiISawTitleOn', { title: listing.title }));
   return (
     <div className="flex flex-wrap gap-2">
       <Button href={`tel:${phone}`} size="lg" className="whitespace-nowrap">
         <Icon name="call" size={18} />
-        Call {phone}
+        {t('listings.callPhone', { phone })}
       </Button>
       <Button
         href={`https://wa.me/${phone.slice(1)}?text=${text}`}
@@ -46,19 +47,19 @@ export function Contact({ listing }) {
         variant="quiet"
         size="lg"
       >
-        WhatsApp
+        {t('listings.whatsapp')}
       </Button>
     </div>
   );
 }
 
 const NOTES = {
-  active: () => 'This is your listing. Everyone can see it.',
-  closed: (type) => `Marked "${type.closed}". Only you can see it.`,
-  pending: () => 'Waiting for approval. We check it before others can see it.',
-  rejected: () => 'This needs changes. Edit it to send it for another check.',
+  active: () => t('listings.thisIsYourListingEveryone'),
+  closed: (type) => t('listings.markedClosedOnlyYouCan', { closed: type.closed }),
+  pending: () => t('listings.waitingForApprovalWeCheck'),
+  rejected: () => t('listings.thisNeedsChangesEditIt'),
   hidden: ({ isChecked }) =>
-    `A moderator hid this listing. Only you can see it.${isChecked ? ' Edit it to send it for another check.' : ''}`,
+    t('listings.aModeratorHidThisListing', { isChecked: isChecked ? ' ' + t('common.editItToSendIt') : '' }),
 };
 
 function DeleteListing({ listing, next, disabled }) {
@@ -67,7 +68,7 @@ function DeleteListing({ listing, next, disabled }) {
   return (
     <>
       <DeleteButton
-        what="this listing"
+        what={t('listings.thisListing')}
         isBusy={remove.isPending}
         disabled={disabled}
         onConfirm={() => remove.mutate(undefined, { onSuccess: () => navigate(next, { replace: true }) })}
@@ -81,17 +82,21 @@ export function OwnerTools({ listing, type }) {
   const isActive = listing.status === 'active';
   const setStatus = useAction((status) => apiSend('PATCH', `/listings/${listing.id}/status`, { status }), {
     refresh: [['listing'], ['listings'], ['home'], ['search'], ['saved']],
-    done: 'Listing updated successfully!',
+    done: t('common.listingUpdatedSuccessfully'),
   });
   return (
     <div className={toolsClass}>
       <p className="text-small font-bold text-ink-muted">
         {NOTES[listing.status]({ ...type, isChecked: isRental(listing.type) })}
       </p>
-      {listing.reviewNote && <p className="text-body break-words">Reason: {listing.reviewNote}</p>}
+      {listing.reviewNote && (
+        <p className="text-body break-words">
+          {t('listings.reasonReviewnote', { reviewNote: listing.reviewNote })}
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <Button to={trackPath('listing', listing.id)} variant="soft">
-          Track status
+          {t('common.trackStatus')}
         </Button>
         <EditButton to={`/listings/${listing.id}/edit`} />
         {['active', 'closed'].includes(listing.status) && (
@@ -100,7 +105,9 @@ export function OwnerTools({ listing, type }) {
             onClick={() => setStatus.mutate(isActive ? 'closed' : 'active')}
             variant="quiet"
           >
-            {isActive ? `Mark as ${type.closed.toLowerCase()}` : 'Show it again'}
+            {isActive
+              ? t('common.markAsClosed', { closed: type.closed.toLowerCase() })
+              : t('common.showItAgain')}
           </Button>
         )}
         <DeleteListing

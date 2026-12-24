@@ -15,6 +15,7 @@ import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { HomeCard } from './HomeCard.jsx';
 import { useSavedIds } from './useSavedIds.js';
+import { t } from '../../i18n/t.js';
 
 const FILTERS = [
   ...['q', 'locality', 'kind', 'minBedrooms', 'furnishing', 'suits'],
@@ -55,7 +56,7 @@ export function HousesPage() {
         onPick={(value) => apply(withFilter(values, chips.name, value))}
       />
       <ListHead
-        title={chips.options[values.kind] ?? 'Homes to Rent'}
+        title={chips.options[values.kind] ?? t('listings.homesToRent')}
         sorts={PRICE_SORTS}
         isRound
         values={values}
@@ -65,15 +66,15 @@ export function HousesPage() {
         pages={listings}
         className={COMPACT_GRID}
         Skeleton={GridCardSkeleton}
-        errorTitle="Listings didn't load"
+        errorTitle={t('common.listingsDidntLoad')}
         empty={
           <StateCard
             icon={type.icon}
-            title={isFiltered ? 'Nothing matches these filters' : type.empty}
+            title={isFiltered ? t('common.nothingMatchesTheseFilters') : type.empty}
             action={
               isFiltered ? (
                 <Button onClick={() => apply({})} variant="quiet">
-                  Show everything
+                  {t('common.showEverything')}
                 </Button>
               ) : (
                 <Button to={NEW_HOME} variant="quiet">

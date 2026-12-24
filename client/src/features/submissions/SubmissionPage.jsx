@@ -18,13 +18,15 @@ import { usePageTitle } from '../../lib/usePageTitle.js';
 import { stepsOf, SUBMITTED, toSubmission } from './submission.js';
 import { SuccessScreen } from './SuccessScreen.jsx';
 import { Timeline } from './Timeline.jsx';
+import { t } from '../../i18n/t.js';
 
 const CHECK_EVERY = 15_000;
 
 function StatusBadge({ submission: { isPending, isRefused, status } }) {
-  if (isPending) return <Badge tone="amber">Pending approval</Badge>;
-  if (isRefused) return <Badge tone="red">{status === 'hidden' ? 'Hidden' : 'Rejected'}</Badge>;
-  return <Badge tone="green">Approved</Badge>;
+  if (isPending) return <Badge tone="amber">{t('common.pendingApproval')}</Badge>;
+  if (isRefused)
+    return <Badge tone="red">{status === 'hidden' ? t('common.hidden') : t('common.rejected')}</Badge>;
+  return <Badge tone="green">{t('common.approved')}</Badge>;
 }
 
 /** Says so when an admin decides while the page is open, and has the list that shows it read again. */
@@ -35,8 +37,18 @@ function useDecision({ status, isPending, isRefused, noun }, list) {
     const wasPending = before.current === 'pending';
     before.current = status;
     if (!wasPending || isPending) return;
-    if (isRefused) showToast('error', `Your ${noun} was not approved`, 'The reason is on this page.');
-    else showToast('success', `Your ${noun} is approved!`, 'An admin has checked and approved it.');
+    if (isRefused)
+      showToast(
+        'error',
+        t('submissions.yourNounWasNotApproved', { noun }),
+        t('submissions.theReasonIsOnThis'),
+      );
+    else
+      showToast(
+        'success',
+        t('submissions.yourNounIsApproved', { noun }),
+        t('submissions.anAdminHasCheckedAnd'),
+      );
     for (const key of [list, 'home', 'notifications']) client.invalidateQueries({ queryKey: [key] });
   }, [status, isPending, isRefused, noun, list, client]);
 }
@@ -52,7 +64,11 @@ function Submission({ submission, list }) {
         <Photo src={photo} icon="description" tile="green" className="h-16 w-16 rounded-control" />
         <div className="flex min-w-0 flex-col items-start gap-1.5">
           <p className="line-clamp-2 text-reading leading-tight font-bold break-words">{name}</p>
-          {wasChecked ? <StatusBadge submission={submission} /> : <Badge tone="green">Live</Badge>}
+          {wasChecked ? (
+            <StatusBadge submission={submission} />
+          ) : (
+            <Badge tone="green">{t('common.live')}</Badge>
+          )}
         </div>
       </div>
       {isRefused && (
@@ -60,38 +76,32 @@ function Submission({ submission, list }) {
           aria-labelledby="reason-title"
           className="flex flex-col gap-2 rounded-card border border-coral-red/30 bg-coral-flash p-4 text-coral-deep"
         >
-          <SectionHeading id="reason-title">Why it was not approved</SectionHeading>
+          <SectionHeading id="reason-title">{t('submissions.whyItWasNotApproved')}</SectionHeading>
           <p className="text-reading break-words whitespace-pre-line">
-            {note || 'The admin did not give a reason.'}
+            {note || t('submissions.theAdminDidNotGive')}
           </p>
           <p className="text-body">
-            {canResend
-              ? 'Make the changes and send it again. An admin will check it once more.'
-              : 'This one cannot be sent again.'}
+            {canResend ? t('submissions.makeTheChangesAndSend') : t('submissions.thisOneCannotBeSent')}
           </p>
         </section>
       )}
       <section aria-labelledby="progress-title" className={`flex flex-col gap-5 p-4 ${cardClass}`}>
-        <SectionHeading id="progress-title">Track Your Submission</SectionHeading>
+        <SectionHeading id="progress-title">{t('submissions.trackYourSubmission')}</SectionHeading>
         <Timeline steps={stepsOf(submission)} />
-        {isPending && (
-          <p className="text-small text-ink-muted">
-            This page updates by itself. You will also get a notification when an admin decides.
-          </p>
-        )}
+        {isPending && <p className="text-small text-ink-muted">{t('submissions.thisPageUpdatesByItself')}</p>}
       </section>
       <div className="flex flex-col gap-2.5">
         {canResend && (
           <Button to={`${page}/edit`} size="lg">
             <Icon name="edit" size={18} />
-            Edit and Resubmit
+            {t('submissions.editAndResubmit')}
           </Button>
         )}
         <Button to={page} size="lg" variant={isLive ? 'primary' : 'quiet'}>
-          {isLive ? 'View It Live' : 'View Details'}
+          {isLive ? t('submissions.viewItLive') : t('common.viewDetails')}
         </Button>
         <Button to={`/activity?tab=${tab}`} size="lg" variant="quiet">
-          Go to My Activity
+          {t('submissions.goToMyActivity')}
         </Button>
       </div>
       {state?.justSent && !isRefused && (
@@ -106,7 +116,7 @@ function Submission({ submission, list }) {
 
 function Tracked({ kind, id }) {
   const { api, key, list } = SUBMITTED[kind];
-  usePageTitle('Submission status');
+  usePageTitle(t('submissions.submissionStatus'));
   const item = useQuery({
     queryKey: [key, id],
     queryFn: async ({ signal }) => (await apiGet(`${api}/${id}`, { signal })).data,
@@ -115,18 +125,18 @@ function Tracked({ kind, id }) {
   });
   return (
     <Page width="reading">
-      <PageTop title="Submission Status" />
+      <PageTop title={t('submissions.submissionStatus2')} />
       <DetailState
         query={item}
         icon="description"
-        missing="This submission is no longer here"
-        back={{ to: '/activity', label: 'Go to My Activity' }}
+        missing={t('submissions.thisSubmissionIsNoLonger')}
+        back={{ to: '/activity', label: t('submissions.goToMyActivity') }}
       >
         {(data) =>
           data.isMine ? (
             <Submission submission={toSubmission(kind, data)} list={list} />
           ) : (
-            <StateCard icon="description" title="Only its owner can follow this submission" />
+            <StateCard icon="description" title={t('submissions.onlyItsOwnerCanFollow')} />
           )
         }
       </DetailState>

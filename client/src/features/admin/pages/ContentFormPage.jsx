@@ -14,13 +14,21 @@ import { RENTALS, SECTION, SECTIONS } from '../nav.js';
 import { AdminHead, Loaded, Panel } from '../ui/parts.jsx';
 import { PersonPicker } from '../ui/PersonPicker.jsx';
 import { useAdmin, useAdminAction } from '../useAdmin.jsx';
+import { t } from '../../../i18n/t.js';
 
 function Box({ field, value, error }) {
   const { name, label, hint, options, maxLength, isLong, isLocality } = field;
   const box = boxFor(field, value);
   const shared = { label, name, hint, error, defaultValue: box.value };
   if (isLocality) {
-    return <LocalitySelect label={label} defaultValue={value} emptyLabel="Choose a locality" error={error} />;
+    return (
+      <LocalitySelect
+        label={label}
+        defaultValue={value}
+        emptyLabel={t('common.chooseALocality')}
+        error={error}
+      />
+    );
   }
   if (field.kind === 'many')
     return <CheckGroup label={label} name={name} options={options} defaultValue={value ?? []} />;
@@ -47,14 +55,14 @@ function TargetSelect({ ownerId, fields, error }) {
   const found = lists.flatMap(({ data }) => data?.data ?? []);
   const current = fields?.targetId ? `${fields.targetType}:${fields.targetId}` : null;
   const options = Object.fromEntries(found.map(({ kind, id, name }) => [`${kind}:${id}`, name]));
-  if (current && !options[current]) options[current] = 'As it is now';
+  if (current && !options[current]) options[current] = t('admin.asItIsNow');
   if (!Object.keys(options).length) return error ? <Notice tone="error">{error}</Notice> : null;
   return (
     <Select
       key={found.length}
-      label="The owner's business or event it is for (optional)"
+      label={t('admin.theOwnersBusinessOrEvent')}
       name="target"
-      options={{ '': 'Nothing in particular', ...options }}
+      options={{ '': t('common.nothingInParticular'), ...options }}
       defaultValue={current ?? ''}
       error={error}
     />
@@ -103,16 +111,16 @@ function ContentForm({ module, item }) {
             {owner ? (
               <p className="flex items-center justify-between gap-2 text-body">
                 <span className="min-w-0">
-                  For <span className="font-bold">{owner.name}</span>
+                  {t('admin.for')} <span className="font-bold">{owner.name}</span>
                 </span>
                 <Button size="sm" variant="quiet" onClick={() => setOwner(null)}>
-                  Change
+                  {t('admin.change')}
                 </Button>
               </p>
             ) : (
               <PersonPicker
-                label="Owner (optional)"
-                hint="Leave it empty to add it as yourself."
+                label={t('admin.ownerOptional')}
+                hint={t('admin.leaveItEmptyToAdd')}
                 onPick={setOwner}
               />
             )}
@@ -147,20 +155,18 @@ function ContentForm({ module, item }) {
           />
         )}
         {needsCheck && !item && (
-          <p className="text-small text-ink-muted">
-            It follows the usual approval rules: what waits for members waits here too.
-          </p>
+          <p className="text-small text-ink-muted">{t('admin.itFollowsTheUsualApproval')}</p>
         )}
         {item && needsCheck && !canContent(user, module, 'approve') && isApproved && (
-          <Notice tone="warning">Your change is checked again before others can see it.</Notice>
+          <Notice tone="warning">{t('admin.yourChangeIsCheckedAgain')}</Notice>
         )}
         <FormError error={save.error} />
         <div className="flex flex-wrap gap-2">
           <Button type="submit" size="lg" isBusy={save.isPending} disabled={isUploading}>
-            {item ? 'Save changes' : `Add ${noun}`}
+            {item ? t('common.saveChanges') : t('admin.addNoun', { noun })}
           </Button>
           <Button to={item ? `${to}/${item.id}` : to} size="lg" variant="quiet">
-            Cancel
+            {t('common.cancel')}
           </Button>
         </div>
       </Form>
@@ -168,14 +174,14 @@ function ContentForm({ module, item }) {
   );
 }
 
-const NotYours = () => <Notice tone="error">Your role doesn&apos;t include this.</Notice>;
+const NotYours = () => <Notice tone="error">{t('admin.yourRoleDoesntIncludeThis2')}</Notice>;
 
 export function NewContentPage({ module }) {
   const { user } = useMe();
   const { noun } = SECTION[module];
   return (
     <>
-      <AdminHead title={`Add ${/^[aeiou]/.test(noun) ? 'an' : 'a'} ${noun}`} />
+      <AdminHead title={t('admin.addArticleNoun', { article: /^[aeiou]/.test(noun) ? 'an' : 'a', noun })} />
       {canContent(user, module, 'create') ? <ContentForm module={module} /> : <NotYours />}
     </>
   );
@@ -191,8 +197,8 @@ export function EditContentPage({ module }) {
   );
   return (
     <>
-      <AdminHead title={`Edit ${SECTION[module].noun}`} />
-      <Loaded query={query} title={`This ${SECTION[module].noun}`}>
+      <AdminHead title={t('common.editNoun', { noun: SECTION[module].noun })} />
+      <Loaded query={query} title={t('admin.thisNoun', { noun: SECTION[module].noun })}>
         {(item) =>
           item.may.update ? <ContentForm key={item.version} module={module} item={item} /> : <NotYours />
         }

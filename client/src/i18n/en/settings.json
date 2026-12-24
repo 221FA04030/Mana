@@ -1,0 +1,18 @@
+{
+  "permissions": "Notifications & Permissions",
+  "security": "Account & Security",
+  "securityAbout": "Password, login and security settings",
+  "language": "Language",
+  "appearance": "Appearance",
+  "permissionsAbout": "Your alerts and app permissions",
+  "preferences": "App Preferences",
+  "preferencesAbout": "Data usage, downloads and more",
+  "title": "Settings",
+  "chooseLanguage": "Choose your language",
+  "appearanceAbout": "Choose how ManaTenali looks on this device.",
+  "light": "Light",
+  "dark": "Dark",
+  "system": "System Default",
+  "systemAbout": "Follows your phone or computer",
+  "languageFailed": "The language did not load"
+}

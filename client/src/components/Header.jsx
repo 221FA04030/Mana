@@ -10,6 +10,7 @@ import { MenuDrawer } from './MenuDrawer.jsx';
 import { HEADER_ITEMS } from './navItems.js';
 import { Notice } from './Notice.jsx';
 import { Photo } from './Photo.jsx';
+import { t } from '../i18n/t.js';
 
 const MOST_LETTERS = 80;
 
@@ -41,14 +42,14 @@ function SearchForm() {
           enterKeyHint="search"
           maxLength={MOST_LETTERS}
           defaultValue={current}
-          placeholder={voice.isListening ? 'Listening...' : 'Search for food, shops, rentals, services...'}
-          aria-label="Search Tenali"
+          placeholder={voice.isListening ? t('common.listening') : t('common.searchForFoodShopsRentals')}
+          aria-label={t('navigation.searchTenali')}
           className="w-full bg-transparent text-body text-ink text-ellipsis outline-none placeholder:text-small placeholder:text-ink-muted sm:placeholder:text-body"
         />
         {voice.isSupported && (
           <button
             type="button"
-            aria-label="Search by voice"
+            aria-label={t('common.searchByVoice')}
             aria-pressed={voice.isListening}
             onClick={voice.toggle}
             className={`-mr-4 inline-flex h-control w-control shrink-0 items-center justify-center rounded-full ${voice.isListening ? 'text-coral-red motion-safe:animate-pulse' : 'text-brand-green'}`}
@@ -72,14 +73,14 @@ function Bell() {
   return (
     <Link
       to="/notifications"
-      aria-label={count ? `Notifications, ${count} new` : 'Notifications'}
+      aria-label={count ? t('common.notificationsCountNew', { count }) : t('navigation.notifications')}
       className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface text-brand-green-dark shadow-card"
     >
       <Icon name="notifications" size={20} />
       {count > 0 && (
         <span
           aria-hidden="true"
-          className="absolute -top-1 -right-1 min-w-4.5 rounded-full bg-coral-red px-1 text-center text-caption leading-4.5 font-bold text-surface tabular-nums"
+          className="absolute -top-1 -right-1 min-w-4.5 rounded-full bg-coral-red px-1 text-center text-caption leading-4.5 font-bold text-on-color tabular-nums"
         >
           {count > 9 ? '9+' : count}
         </span>
@@ -119,14 +120,14 @@ export function Header() {
             <MenuDrawer />
             <LocalityPicker />
           </div>
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label={t('navigation.main')} className="hidden items-center gap-1 lg:flex">
             {HEADER_ITEMS.map(({ to, label }) => (
               <NavLink
                 key={to}
                 to={to}
                 end
                 className={({ isActive }) =>
-                  `rounded-full px-3.5 py-2 text-body font-bold ${isActive ? 'bg-brand-green text-surface' : 'text-brand-green-deep hover:bg-mint-hero'}`
+                  `rounded-full px-3.5 py-2 text-body font-bold ${isActive ? 'bg-brand-green text-on-color' : 'text-brand-green-deep hover:bg-mint-hero'}`
                 }
               >
                 {label}
@@ -137,7 +138,7 @@ export function Header() {
             <Bell />
             <Link
               to="/profile"
-              aria-label="Your profile"
+              aria-label={t('navigation.yourProfile')}
               className="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-surface bg-surface shadow-card"
             >
               <Photo
@@ -155,7 +156,7 @@ export function Header() {
           {isHome && hasEvents && (
             <Button to="/events/new" size="lg" className="shrink-0 whitespace-nowrap shadow-card">
               <Icon name="calendar_month" size={20} />
-              Add Event
+              {t('common.addEvent')}
             </Button>
           )}
         </div>

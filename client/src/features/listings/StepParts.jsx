@@ -4,6 +4,7 @@ import { SectionHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { PhotoPicker } from '../../components/PhotoPicker.jsx';
 import { cardClass } from '../../components/surfaces.js';
+import { t } from '../../i18n/t.js';
 
 /** A label's end: this must be answered, or need not be. */
 export const Must = ({ children }) => (
@@ -13,7 +14,7 @@ export const Must = ({ children }) => (
 );
 export const Maybe = ({ children }) => (
   <>
-    {children} <span className="font-normal text-ink-muted">(Optional)</span>
+    {children} <span className="font-normal text-ink-muted">{t('common.optional')}</span>
   </>
 );
 
@@ -59,7 +60,7 @@ export function PhotosContactStep({
           <PhotoPicker
             purpose="listing"
             galleryTitle={title}
-            hint={`Add up to 8 clear photos of your ${noun}.`}
+            hint={t('listings.addUpTo8Clear', { noun })}
             max={8}
             photos={photos}
             onChange={onPhotos}
@@ -72,9 +73,9 @@ export function PhotosContactStep({
           )}
         </StepCard>
       )}
-      <StepCard icon="call" title="Contact Details">
+      <StepCard icon="call" title={t('common.contactDetails')}>
         <Field
-          label={<Must>Your phone number</Must>}
+          label={<Must>{t('listings.yourPhoneNumber')}</Must>}
           name="phone"
           mark="call"
           type="tel"

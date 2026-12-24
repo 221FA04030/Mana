@@ -24,8 +24,11 @@ import { ModerationTools } from '../moderation/ModerationTools.jsx';
 import { LeafyTop } from '../providers/ProviderBackdrop.jsx';
 import { HomeDetails } from './HomeDetails.jsx';
 import { Contact, OwnerTools } from './ListingActions.jsx';
+import { t, words } from '../../i18n/t.js';
+import { localityName } from '../../config/localities.js';
+import { withoutOptional } from '../../lib/labels.js';
 
-const plainLabel = (label) => label.replace(/\?| \(optional\)/g, '');
+const plainLabel = (label) => withoutOptional(label).replace('?', '');
 
 /** One of the type's own details in words. */
 const wordsOf = ({ name, options, isPrice }, { details }) => {
@@ -43,14 +46,10 @@ const factRows = (listing, type) => [
   ...type.fields
     .filter(({ name, isLong }) => !isLong && !(name in type.specs))
     .map((field) => [field.fact ?? plainLabel(field.label), wordsOf(field, listing)]),
-  ['Location', joinParts(listing.address, listing.locality)],
+  [t('common.location'), joinParts(listing.address, localityName(listing.locality))],
 ];
 
-const DEAL = {
-  product: 'Meet in person and check before you pay. Never send money in advance.',
-  rental:
-    'You book directly with the owner: call to agree on the time, price and papers. Nothing is booked or paid here.',
-};
+const DEAL = words({ product: 'listings.meetInPersonAndCheck', rental: 'listings.youBookDirectlyWithThe' });
 
 function Listing({ listing }) {
   const type = LISTING_TYPES[listing.type];
@@ -62,7 +61,9 @@ function Listing({ listing }) {
           {formatPrice(listing.price)}
           <span className="text-reading">{type.per}</span>
         </p>
-        <p className="text-small text-ink-muted">Listed: {timeAgo(listing.createdAt)}</p>
+        <p className="text-small text-ink-muted">
+          {t('listings.listedCreatedat', { createdAt: timeAgo(listing.createdAt) })}
+        </p>
       </div>
       {isMine ? (
         <OwnerTools listing={listing} type={type} />
@@ -72,22 +73,25 @@ function Listing({ listing }) {
       <ModerationTools kind="listing" item={listing} isHidden={listing.status === 'hidden'} />
       <SpecTiles specs={specsOf(listing, type)} />
       {listing.description && (
-        <Part title="About">
+        <Part title={t('common.about')}>
           <Description>{listing.description}</Description>
         </Part>
       )}
       {listing.details.terms && (
-        <Part title="Rental conditions">
+        <Part title={t('listings.rentalConditions')}>
           <Description>{listing.details.terms}</Description>
         </Part>
       )}
-      <Part title="Details">
+      <Part title={t('common.details')}>
         <Facts rows={factRows(listing, type)} />
         {listing.address && <ContactLinks where={[listing.address, listing.locality]} />}
       </Part>
-      <Part title={listing.type === 'product' ? 'Seller' : 'Owner'}>
+      <Part title={listing.type === 'product' ? t('listings.seller') : t('common.owner')}>
         <div className="rounded-card border border-border bg-surface p-3">
-          <Author person={listing.owner} note={listing.owner.locality ?? 'See their other listings'} />
+          <Author
+            person={listing.owner}
+            note={localityName(listing.owner.locality) ?? t('listings.seeTheirOtherListings')}
+          />
         </div>
       </Part>
       <div className="flex flex-wrap items-center gap-2">
@@ -104,7 +108,7 @@ function MoreLikeThis({ listing: { id, type, details } }) {
   const { category } = details;
   return (
     <PickRail
-      title="More like this"
+      title={t('listings.moreLikeThis')}
       icon="grid_view"
       queryKey={['listings']}
       path="/listings"
@@ -122,13 +126,13 @@ export function ListingPage() {
     queryKey: ['listing', id],
     queryFn: async ({ signal }) => (await apiGet(`/listings/${id}`, { signal })).data,
   });
-  usePageTitle(listing.data?.title ?? 'Listing');
+  usePageTitle(listing.data?.title ?? t('common.listing2'));
   const isHome = listing.data?.type === 'house';
   return (
     <Page>
       {isHome && <LeafyTop />}
       <PageTop
-        title={listing.isPending ? '' : (listing.data?.title ?? 'Listing')}
+        title={listing.isPending ? '' : (listing.data?.title ?? t('common.listing2'))}
         actions={
           isHome && (
             <ItemActions
@@ -142,8 +146,8 @@ export function ListingPage() {
       <DetailState
         query={listing}
         icon="sell"
-        missing="This listing is no longer here"
-        back={{ to: '/explore', label: 'Explore Tenali' }}
+        missing={t('listings.thisListingIsNoLonger')}
+        back={{ to: '/explore', label: t('common.exploreTenali') }}
       >
         {(data) => (
           <>

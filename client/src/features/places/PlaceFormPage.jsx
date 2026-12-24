@@ -10,6 +10,7 @@ import { CountedText, StepCard } from '../listings/StepParts.jsx';
 import { checkBy, PLACE_RULES } from '../review/formRules.js';
 import { KINDS } from '../review/kinds.js';
 import { EditReviewed, PhotosStep, ReviewedForm } from '../review/ReviewedForm.jsx';
+import { t } from '../../i18n/t.js';
 
 function toBody(form, typeKey, photos) {
   const data = new FormData(form);
@@ -42,17 +43,17 @@ function stepsOf(type, place) {
     };
   const hours = (errors) => (
     <Field
-      label={<AskLabel>Opening hours (optional)</AskLabel>}
+      label={<AskLabel>{t('common.openingHoursOptional')}</AskLabel>}
       mark="schedule"
       maxLength={120}
-      hint="For example: 6 AM to 11 AM, closed on Sunday"
+      hint={t('places.forExample6AmTo')}
       {...bound('hours', errors)}
     />
   );
 
   const basics = {
-    label: 'Basic Details',
-    next: type.details ? `Next: ${type.details}` : 'Next: Location',
+    label: t('common.basicDetails'),
+    next: type.details ? t('places.nextDetails', { details: type.details }) : t('common.nextLocation'),
     fields: [
       'name',
       'category',
@@ -60,10 +61,10 @@ function stepsOf(type, place) {
       ...(type.details ? [] : [...own.map(({ name }) => name), 'hours']),
     ],
     draw: ({ errors }) => (
-      <StepCard icon={type.icon} title="Basic Details">
-        <Field label={<AskLabel>Name</AskLabel>} maxLength={100} {...bound('name', errors)} />
+      <StepCard icon={type.icon} title={t('common.basicDetails')}>
+        <Field label={<AskLabel>{t('common.name')}</AskLabel>} maxLength={100} {...bound('name', errors)} />
         <Field
-          label={<AskLabel>Kind</AskLabel>}
+          label={<AskLabel>{t('common.kind')}</AskLabel>}
           mark="category"
           maxLength={60}
           hint={type.categoryHint}
@@ -72,7 +73,7 @@ function stepsOf(type, place) {
         {!type.details && own.map(ask(errors))}
         {!type.details && hours(errors)}
         <CountedText
-          label={<AskLabel>About (optional)</AskLabel>}
+          label={<AskLabel>{t('common.aboutOptional')}</AskLabel>}
           maxLength={2000}
           {...bound('description', errors)}
         />
@@ -81,7 +82,7 @@ function stepsOf(type, place) {
   };
   const details = type.details && {
     label: type.details,
-    next: 'Next: Location',
+    next: t('common.nextLocation'),
     fields: [...own.map(({ name }) => name), 'hours'],
     draw: ({ errors }) => (
       <StepCard icon="description" title={type.details}>
@@ -91,16 +92,16 @@ function stepsOf(type, place) {
     ),
   };
   const location = {
-    label: 'Location',
-    next: 'Next: Photos',
+    label: t('common.location'),
+    next: t('common.nextPhotos'),
     fields: ['locality', 'address'],
     draw: ({ errors }) => (
-      <StepCard icon="location_on" title="Location">
+      <StepCard icon="location_on" title={t('common.location')}>
         <LocalitySelect
-          label={<AskLabel>Locality</AskLabel>}
+          label={<AskLabel>{t('common.locality')}</AskLabel>}
           mark="location_on"
           defaultValue={place?.locality}
-          emptyLabel="Choose a locality"
+          emptyLabel={t('common.chooseALocality')}
           error={errors.locality}
         />
         <Field
@@ -113,14 +114,14 @@ function stepsOf(type, place) {
     ),
   };
   const photos = {
-    label: 'Photos & Contact',
+    label: t('common.photosAndContact'),
     fields: ['photoIds', 'phone'],
     draw: (shared) => (
       <PhotosStep
         {...shared}
         purpose="place"
-        title="Photos"
-        hint="Add up to 8 clear photos."
+        title={t('common.photos2')}
+        hint={t('places.addUpTo8Clear')}
         phone={place?.phone}
         phoneLabel={labelOf('phone')}
       />
@@ -139,7 +140,7 @@ function PlaceForm({ typeKey, place }) {
       check={checkBy(PLACE_RULES, { type: typeKey })}
       steps={stepsOf(type, place)}
       title={type.action}
-      about="Help people in Tenali find you"
+      about={t('places.helpPeopleInTenaliFind')}
       art={<HeadPhoto name={type.photo} />}
     />
   );
@@ -151,10 +152,10 @@ export function NewPlacePage() {
   const type = Object.hasOwn(PLACE_TYPES, typeKey) ? PLACE_TYPES[typeKey] : null;
   return (
     <SignedIn
-      title={type?.action ?? 'What would you like to add?'}
+      title={type?.action ?? t('places.whatWouldYouLikeTo')}
       icon={type?.icon ?? 'storefront'}
-      reason="Sign in to add your place."
-      about={type ? undefined : 'Choose what fits best'}
+      reason={t('places.signInToAddYour')}
+      about={type ? undefined : t('common.chooseWhatFitsBest')}
       photo="market"
       hasOwnTop={Boolean(type)}
     >

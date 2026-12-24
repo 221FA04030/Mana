@@ -3,34 +3,35 @@ import { useAction, useGuard } from '../features/auth/useAuth.js';
 import { apiSend } from '../lib/api.js';
 import { Button } from './Button.jsx';
 import { Field, FormError, Select } from './Field.jsx';
+import { t, words } from '../i18n/t.js';
 
-export const REASONS = {
-  spam: 'Spam or repeated',
-  scam: 'Looks like a scam',
-  offensive: 'Offensive or harmful',
-  wrong: 'Wrong or out of date',
-  other: 'Something else',
-};
+export const REASONS = words({
+  spam: 'common.spamOrRepeated',
+  scam: 'common.looksLikeAScam',
+  offensive: 'common.offensiveOrHarmful',
+  wrong: 'common.wrongOrOutOfDate',
+  other: 'common.somethingElse',
+});
 
 /** `look` is for the closed button: a comment has room only for a small one. */
 export function ReportButton({ kind, targetId, look = { variant: 'quiet' } }) {
   const [open, setOpen] = useState(false);
   const guard = useGuard();
   const report = useAction((body) => apiSend('POST', '/reports', body), {
-    done: ['success', 'Report sent successfully!', 'Our team will look at it.'],
+    done: ['success', t('common.reportSentSuccessfully'), t('common.ourTeamWillLookAt')],
   });
 
   if (report.isSuccess) {
     return (
       <p role="status" className="text-small font-semibold text-brand-green-dark">
-        Thanks. We&apos;ll take a look.
+        {t('common.thanksWellTakeALook')}
       </p>
     );
   }
   if (!open) {
     return (
       <Button onClick={() => guard(() => setOpen(true))} {...look}>
-        Report
+        {t('common.report')}
       </Button>
     );
   }
@@ -41,15 +42,15 @@ export function ReportButton({ kind, targetId, look = { variant: 'quiet' } }) {
   }
   return (
     <form onSubmit={onSubmit} className="flex w-full flex-col gap-2 rounded-card border border-border p-3">
-      <Select label="What's wrong?" name="reason" options={REASONS} />
-      <Field label="Details (optional)" name="note" maxLength={500} />
+      <Select label={t('common.whatsWrong')} name="reason" options={REASONS} />
+      <Field label={t('common.detailsOptional')} name="note" maxLength={500} />
       <FormError error={report.error} />
       <span className="flex gap-2">
         <Button type="submit" disabled={report.isPending}>
-          Send report
+          {t('common.sendReport')}
         </Button>
         <Button onClick={() => setOpen(false)} variant="quiet">
-          Cancel
+          {t('common.cancel')}
         </Button>
       </span>
     </form>

@@ -1,14 +1,16 @@
+import { fromServer, t } from '../i18n/t.js';
+
 /** The server may have to wake up first, which takes it 20 to 30 seconds. */
 const TIMEOUT_MS = 40_000;
 
 export class ApiError extends Error {
   constructor(message, status, details = [], code) {
-    super(message);
+    super(fromServer(message));
     this.status = status;
     /** The API's own name for the problem, for the few that need more than their message. */
     this.code = code;
     /** Messages by form field, for example { email: 'Enter a valid email' }. */
-    this.fields = Object.fromEntries(details.map(({ field, message: text }) => [field, text]));
+    this.fields = Object.fromEntries(details.map(({ field, message: text }) => [field, fromServer(text)]));
   }
 }
 
@@ -20,12 +22,12 @@ async function request(url, { signal, ...init } = {}) {
     response = await fetch(url, { ...init, signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
   } catch (err) {
     if (signal?.aborted) throw err;
-    throw new ApiError('Could not reach Mana Tenali. Check your connection and try again.', 0);
+    throw new ApiError(t('common.couldNotReachManaTenali'), 0);
   }
   if (response.status === 204) return null;
   const body = await response.json().catch(() => null);
   if (!response.ok || !body) {
-    const { message = 'Something went wrong. Please try again.', details, code } = body?.error ?? {};
+    const { message = t('common.somethingWentWrongPleaseTry'), details, code } = body?.error ?? {};
     throw new ApiError(message, response.status, details, code);
   }
   return body;
@@ -43,10 +45,7 @@ export async function apiDownload(path, query = {}) {
   const response = await fetch(urlOf(path, query)).catch(() => null);
   if (!response?.ok) {
     const body = await response?.json().catch(() => null);
-    throw new ApiError(
-      body?.error?.message ?? 'The download did not work. Please try again.',
-      response?.status ?? 0,
-    );
+    throw new ApiError(body?.error?.message ?? t('common.theDownloadDidNotWork'), response?.status ?? 0);
   }
   const url = URL.createObjectURL(await response.blob());
   const name = /filename="?([^";]+)/.exec(response.headers.get('Content-Disposition') ?? '')?.[1];

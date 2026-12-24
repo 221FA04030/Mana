@@ -6,6 +6,7 @@ import { Dialog } from '../../components/Dialog.jsx';
 import { Field, FormError } from '../../components/Field.jsx';
 import { apiGet, apiSend } from '../../lib/api.js';
 import { noticeSignOut } from '../auth/useAuth.js';
+import { t } from '../../i18n/t.js';
 
 /** Reads from the admin API. The whole `{ data, meta }` body is the result. */
 export const useAdmin = (path, query = {}, options = {}) =>
@@ -26,13 +27,11 @@ function PasswordDialog({ onDone }) {
     confirm.mutate(password, { onSuccess: () => onDone(true) });
   }
   return (
-    <Dialog title="Confirm it's you" onClose={() => onDone(false)}>
+    <Dialog title={t('admin.confirmItsYou')} onClose={() => onDone(false)}>
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3">
-        <p className="text-body text-ink-muted">
-          You signed in a while ago. Give your password again to make this change.
-        </p>
+        <p className="text-body text-ink-muted">{t('admin.youSignedInAWhile')}</p>
         <Field
-          label="Your password"
+          label={t('admin.yourPassword')}
           name="password"
           type="password"
           autoComplete="current-password"
@@ -41,7 +40,7 @@ function PasswordDialog({ onDone }) {
         />
         <FormError error={confirm.error} />
         <Button type="submit" size="lg" isBusy={confirm.isPending}>
-          Confirm
+          {t('admin.confirm')}
         </Button>
       </form>
     </Dialog>
@@ -73,7 +72,7 @@ export function ConfirmProvider({ children }) {
 }
 
 /** A change made on the admin pages; `done` is what to say when it worked. Everything shown may depend on it, so everything open is read again. */
-export function useAdminAction(send, done = 'Updated successfully!') {
+export function useAdminAction(send, done = t('common.updatedSuccessfully')) {
   const client = useQueryClient();
   const ask = useContext(ConfirmContext);
   return useMutation({

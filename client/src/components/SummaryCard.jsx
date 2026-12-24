@@ -1,5 +1,6 @@
 import { Icon } from './Icon.jsx';
 import { cardClass } from './surfaces.js';
+import { t } from '../i18n/t.js';
 
 /**
  * The first card of an item's page: what it costs or when it is, the facts people look for ([{ icon, label, value }],
@@ -8,7 +9,7 @@ import { cardClass } from './surfaces.js';
 export function SummaryCard({ lead, facts, children }) {
   const known = facts.filter(({ value }) => value);
   return (
-    <section aria-label="At a glance" className={`flex flex-col gap-3 p-4 ${cardClass}`}>
+    <section aria-label={t('common.atAGlance')} className={`flex flex-col gap-3 p-4 ${cardClass}`}>
       {lead}
       {known.length > 0 && (
         <dl className="flex flex-col gap-2.5">

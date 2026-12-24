@@ -6,6 +6,7 @@ import { Photo } from './Photo.jsx';
 import { SaveButton } from './SaveButton.jsx';
 import { pulseClass } from './Skeleton.jsx';
 import { cardClass } from './surfaces.js';
+import { t } from '../i18n/t.js';
 
 const frameOf = (isWide) => `relative flex h-full p-1.5 ${isWide ? 'gap-1.5' : 'flex-col'} ${cardClass}`;
 const mediaOf = (isWide) =>
@@ -24,12 +25,12 @@ const Fact = ({ icon, className = '', children }) => (
 const Score = ({ value, count }) => (
   <span className="absolute right-1.5 bottom-1.5 inline-flex items-center gap-0.5 rounded-full bg-surface px-2 py-1 text-caption leading-none font-bold text-ink tabular-nums shadow-card">
     <Icon name="star_fill" size={13} className="text-star" />
-    <span className="sr-only">Rated </span>
+    <span className="sr-only">{t('common.rated')} </span>
     {value.toFixed(1)}
     {count > 0 && (
       <span className="font-medium text-ink-muted">
         ({count}
-        <span className="sr-only"> {count === 1 ? 'review' : 'reviews'}</span>)
+        <span className="sr-only"> {t(count === 1 ? 'counts.review' : 'counts.reviews')}</span>)
       </span>
     )}
   </span>
@@ -40,7 +41,7 @@ const PhotoCount = ({ count }) => (
   <span className="absolute right-1.5 bottom-1.5 inline-flex items-center gap-0.5 rounded-full bg-surface px-2 py-1 text-caption leading-none font-bold text-ink tabular-nums shadow-card">
     <Icon name="image" size={13} className="text-brand-green" />
     {count}
-    <span className="sr-only"> photos</span>
+    <span className="sr-only"> {t('common.photos')}</span>
   </span>
 );
 

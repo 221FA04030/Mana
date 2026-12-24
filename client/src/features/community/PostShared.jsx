@@ -5,6 +5,7 @@ import { cardClass } from '../../components/surfaces.js';
 import { apiGet } from '../../lib/api.js';
 import { Timeline } from '../submissions/Timeline.jsx';
 import { useJustShared } from './justShared.js';
+import { t } from '../../i18n/t.js';
 
 const LOOKS = 4; // how often to look for the post in the feed before saying it could not be confirmed
 
@@ -14,7 +15,7 @@ const useIsInFeed = (post) =>
     queryKey: ['posts', 'just-shared', post.id],
     queryFn: async ({ signal }) => {
       const { data } = await apiGet('/posts', { query: { author: post.author.id }, signal });
-      if (!data.some(({ id }) => id === post.id)) throw new Error('Not in the feed yet');
+      if (!data.some(({ id }) => id === post.id)) throw new Error(t('community.notInTheFeedYet'));
       return true;
     },
     staleTime: 0,
@@ -25,32 +26,37 @@ const useIsInFeed = (post) =>
 function StatusCard({ post, onClose }) {
   const { data: isFound, isError } = useIsInFeed(post);
   const visibility = isFound
-    ? { state: 'done', text: 'People can discover your post.' }
+    ? { state: 'done', text: t('community.peopleCanDiscoverYourPost') }
     : {
         state: 'now',
-        text: isError ? 'We could not confirm this yet.' : 'Checking that people can see it…',
+        text: isError ? t('community.weCouldNotConfirmThis') : t('community.checkingThatPeopleCanSee'),
       };
   const steps = [
     {
       key: 'sent',
-      title: 'Post submitted',
-      text: 'Your post has been received.',
+      title: t('community.postSubmitted'),
+      text: t('community.yourPostHasBeenReceived'),
       state: 'done',
       at: post.createdAt,
     },
-    { key: 'live', title: 'Published successfully', text: 'Your post is now live.', state: 'done' },
-    { key: 'seen', title: 'Community visibility', ...visibility },
+    {
+      key: 'live',
+      title: t('community.publishedSuccessfully'),
+      text: t('community.yourPostIsNowLive'),
+      state: 'done',
+    },
+    { key: 'seen', title: t('community.communityVisibility'), ...visibility },
   ];
   return (
     <section
       aria-labelledby="shared-title"
       className={`relative flex flex-col gap-4 p-4 motion-safe:animate-slide-up ${cardClass}`}
     >
-      <SectionHeading id="shared-title">Your post&apos;s status</SectionHeading>
+      <SectionHeading id="shared-title">{t('community.yourPostsStatus')}</SectionHeading>
       <Timeline steps={steps} />
       <button
         type="button"
-        aria-label="Close post status"
+        aria-label={t('community.closePostStatus')}
         onClick={onClose}
         className="absolute top-1.5 right-1.5 inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-muted hover:bg-surface-soft"
       >

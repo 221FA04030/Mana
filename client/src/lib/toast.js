@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { t } from '../i18n/t.js';
 
 /** The messages on show, newest last. Kept outside React so that any code can add one. */
 let toasts = [];
@@ -34,16 +35,15 @@ export const dismissToast = (id) => set(toasts.filter((toast) => toast.id !== id
 export const clearToasts = () => set([]);
 export const useToasts = () => useSyncExternalStore(subscribe, () => toasts);
 
-const FAILED = 'Something went wrong';
-
 /** Why a change failed, in the API's own words. A form shows each field's problem at the field. */
 export function showError(error) {
   if (Object.keys(error?.fields ?? {}).length > 0) {
-    showToast('warning', 'Please check the details you entered');
+    showToast('warning', t('common.pleaseCheckTheDetailsYou'));
     return;
   }
-  const why = error?.status === undefined ? 'Please try again.' : error.message;
-  showToast('error', FAILED, why.replace(`${FAILED}. `, ''));
+  const why = error?.status === undefined ? t('common.pleaseTryAgain') : error.message;
+  const failed = t('common.somethingWentWrong');
+  showToast('error', failed, why.replace(`${failed}. `, ''));
 }
 
 /** A change's `done`: the words for it, or a function of (answer, input) giving words, [tone, text, about] or nothing. */
@@ -58,5 +58,5 @@ export const savedOrWaiting =
   (noun, saved) =>
   ({ data }) =>
     (data.review?.status ?? data.status) === 'pending'
-      ? ['pending', `Your ${noun} is submitted!`, 'It is waiting for admin approval.']
+      ? ['pending', t('common.yourNounIsSubmitted', { noun }), t('common.itIsWaitingForAdmin')]
       : saved;

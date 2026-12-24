@@ -10,12 +10,13 @@ import { PasswordField } from './PasswordField.jsx';
 import { TermsField } from './TermsField.jsx';
 import { useAuthOptions, useMe } from './useAuth.js';
 import { useAuthForm } from './useAuthForm.js';
+import { t } from '../../i18n/t.js';
 
 const NAMES = ['name', 'email', 'gender', 'newPassword', 'confirm', 'terms'];
 const toBody = ({ name, email, gender, password }) => ({ name, email, gender, password });
 
 export function RegisterPage() {
-  usePageTitle('Create your account');
+  usePageTitle(t('auth.createYourAccount'));
   const { user } = useMe();
   const options = useAuthOptions();
   const { next, keepNext, problems, error, isSending, isBusy, form, onGoogle } = useAuthForm({
@@ -30,24 +31,22 @@ export function RegisterPage() {
       <StateCard
         isPage
         icon="lock"
-        title="New accounts are closed for now"
-        action={<Button to="/login">Sign in</Button>}
+        title={t('auth.newAccountsAreClosedFor')}
+        action={<Button to="/login">{t('common.signIn')}</Button>}
       >
-        If you already have an account, you can still sign in.
+        {t('auth.ifYouAlreadyHaveAn')}
       </StateCard>
     );
 
   return (
     <div className="flex flex-col gap-4">
-      <AuthHeading title="Create Your Account">
-        Join ManaTenali and be part of Tenali&apos;s local community.
-      </AuthHeading>
+      <AuthHeading title={t('auth.createYourAccount2')}>{t('auth.joinManatenaliAndBePart')}</AuthHeading>
 
       <FormError error={error} />
       <Form {...form} className="flex w-full flex-col gap-2.5">
         <AuthInput
           icon="person"
-          label="Full Name"
+          label={t('auth.fullName')}
           name="name"
           autoComplete="name"
           autoCapitalize="words"
@@ -68,7 +67,7 @@ export function RegisterPage() {
         />
         <PasswordField
           size="lg"
-          label="Confirm Password"
+          label={t('auth.confirmPassword')}
           name="confirm"
           enterKeyHint="go"
           maxLength={128}
@@ -84,16 +83,16 @@ export function RegisterPage() {
           disabled={isBusy}
           className="w-full"
         >
-          {isSending ? 'Creating account…' : 'Register Now'}
+          {isSending ? t('auth.creatingAccount') : t('auth.registerNow')}
         </Button>
       </Form>
 
       <Or />
       <WithGoogle options={options} onCredential={onGoogle} />
       <p className="-mt-2 flex items-center justify-center gap-1.5 text-reading">
-        Already have an account?{' '}
+        {t('auth.alreadyHaveAnAccount')}{' '}
         <TextLink isTall isLeaf to={`/login${keepNext}`}>
-          Sign In
+          {t('auth.signIn')}
         </TextLink>
       </p>
     </div>

@@ -1,5 +1,6 @@
 import { Button } from './Button.jsx';
 import { Icon } from './Icon.jsx';
+import { t } from '../i18n/t.js';
 
 /** Call and Directions, each only when there is something to call or go to. */
 export function ContactLinks({ phone, where, isMain = true }) {
@@ -9,7 +10,7 @@ export function ContactLinks({ phone, where, isMain = true }) {
       {phone && (
         <Button href={`tel:${phone}`} variant={isMain ? 'primary' : 'quiet'} size="lg" className="flex-1">
           <Icon name="call" size={18} />
-          Call
+          {t('common.call')}
         </Button>
       )}
       {where[0] && (
@@ -22,7 +23,7 @@ export function ContactLinks({ phone, where, isMain = true }) {
           className="flex-1"
         >
           <Icon name="directions" size={18} />
-          Directions
+          {t('common.directions')}
         </Button>
       )}
     </div>

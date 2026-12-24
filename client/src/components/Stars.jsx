@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Icon } from './Icon.jsx';
+import { counted, t, words } from '../i18n/t.js';
 
 const ALL = [1, 2, 3, 4, 5];
 
 /** Five stars, filled up to `value`. The number itself is read out instead of the pictures. */
 export const Stars = ({ value, size = 16 }) => (
   <span className="inline-flex text-warning">
-    <span className="sr-only">{value} out of 5 stars</span>
+    <span className="sr-only">{t('common.valueOutOf5Stars', { value })}</span>
     {ALL.map((n) => (
       <Icon key={n} name={n <= Math.round(value) ? 'star_fill' : 'star'} size={size} />
     ))}
@@ -38,16 +39,22 @@ export const HalfStars = ({ value, size = 15 }) => (
 export const RatingCount = ({ rating, count, isLong = false }) => (
   <span className="inline-flex items-center gap-1 text-small whitespace-nowrap tabular-nums">
     <Icon name="star_fill" size={16} className="text-warning" />
-    <span className="sr-only">Rated </span>
+    <span className="sr-only">{t('common.rated')} </span>
     <span className="font-bold text-ink">{rating.toFixed(1)}</span>
     <span className="text-ink-muted">
       ({count}
-      <span className={isLong ? '' : 'sr-only'}> {count === 1 ? 'review' : 'reviews'}</span>)
+      <span className={isLong ? '' : 'sr-only'}> {t(count === 1 ? 'counts.review' : 'counts.reviews')}</span>)
     </span>
   </span>
 );
 
-const WORDS = { 1: 'Bad', 2: 'Poor', 3: 'Okay', 4: 'Good', 5: 'Excellent' };
+const WORDS = words({
+  1: 'common.bad',
+  2: 'common.poor',
+  3: 'common.okay',
+  4: 'common.good',
+  5: 'common.excellent',
+});
 
 /** Choosing one to five stars in a form: radio buttons, so the keyboard and screen readers work as usual. */
 export function StarPicker({ label, name, defaultValue, error }) {
@@ -70,9 +77,7 @@ export function StarPicker({ label, name, defaultValue, error }) {
                 onChange={() => setValue(n)}
                 className="sr-only"
               />
-              <span className="sr-only">
-                {n} {n === 1 ? 'star' : 'stars'}
-              </span>
+              <span className="sr-only">{counted(n, 'star', 'stars')}</span>
               <Icon name={n <= value ? 'star_fill' : 'star'} size={30} />
             </label>
           ))}

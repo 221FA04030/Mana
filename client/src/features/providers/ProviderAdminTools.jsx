@@ -5,20 +5,29 @@ import { SectionHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { KINDS } from '../review/kinds.js';
 import { useDecision } from '../review/useReviewed.js';
+import { t } from '../../i18n/t.js';
 
 /** What an administrator can refuse, by how the profile stands now. */
 const REFUSALS = {
   approved: {
     decision: 'hidden',
-    label: 'Hide this profile',
+    get label() {
+      return t('providers.hideThisProfile');
+    },
     icon: 'visibility_off',
-    prompt: "Tell the owner why you're hiding this profile...",
+    get prompt() {
+      return t('providers.tellTheOwnerWhyYoure');
+    },
   },
   pending: {
     decision: 'rejected',
-    label: 'Send back',
+    get label() {
+      return t('common.sendBack');
+    },
     icon: 'edit',
-    prompt: 'Tell the owner what to change...',
+    get prompt() {
+      return t('providers.tellTheOwnerWhatTo');
+    },
   },
 };
 
@@ -36,7 +45,7 @@ export function ProviderAdminTools({ provider }) {
   const decide = useDecision(KINDS.place, provider);
   const { status } = provider.review;
   const refusal = REFUSALS[status];
-  const error = isMissing ? 'Reason for the owner (required)' : decide.error?.fields?.note;
+  const error = isMissing ? t('providers.reasonForTheOwnerRequired') : decide.error?.fields?.note;
 
   function onSubmit(event) {
     event.preventDefault();
@@ -52,17 +61,17 @@ export function ProviderAdminTools({ provider }) {
 
   return (
     <section
-      aria-label="Review"
+      aria-label={t('common.review')}
       className="flex flex-col gap-3 rounded-panel bg-linear-to-br from-tile-green to-surface-soft p-4"
     >
       <div className="flex items-center gap-2">
         <Icon name="person" size={22} />
-        <SectionHeading>About the Owner</SectionHeading>
+        <SectionHeading>{t('providers.aboutTheOwner')}</SectionHeading>
       </div>
       {isRefusing && refusal ? (
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3">
           <TextArea
-            label="Reason for the owner"
+            label={t('common.reasonForTheOwner')}
             isLabelHidden
             name="note"
             rows={3}
@@ -77,7 +86,7 @@ export function ProviderAdminTools({ provider }) {
               {refusal.label}
             </Button>
             <Button onClick={cancel} variant="dangerText" size="lg">
-              Cancel
+              {t('common.cancel')}
             </Button>
           </div>
         </form>
@@ -89,7 +98,7 @@ export function ProviderAdminTools({ provider }) {
               isBusy={decide.isPending}
               onClick={() => decide.mutate({ decision: 'approved' })}
             >
-              Approve
+              {t('common.approve')}
             </Button>
           )}
           {refusal && (

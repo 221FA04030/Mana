@@ -1,3 +1,5 @@
+import { t } from '../i18n/t.js';
+
 /**
  * Photographs that belong to the site itself: places, dishes and dance, never a particular business.
  * All are from Wikimedia Commons, cropped, resized and lightly colour-corrected. Their licences ask for
@@ -17,7 +19,9 @@ const commons = (file) => `https://commons.wikimedia.org/wiki/File:${file}`;
 
 export const PHOTOS = {
   municipality: {
-    alt: 'Fruit carts, autos and shoppers outside the pink Tenali Municipality building',
+    get alt() {
+      return t('options.fruitCartsAutosAndShoppers');
+    },
     title: 'Tenali Municipality',
     by: 'Vin09',
     source: commons('Tenali_Municipality.jpg'),
@@ -26,7 +30,9 @@ export const PHOTOS = {
     ...BY_SA_4,
   },
   market: {
-    alt: 'Fruit and vegetable carts in front of the Mahatma Gandhi municipal market complex in Tenali',
+    get alt() {
+      return t('options.fruitAndVegetableCartsIn');
+    },
     title: 'Mahatma Gandhi municipal market complex',
     by: 'Vin09',
     source: commons('Mahatma_Gandhi_municipal_market_complex.jpg'),
@@ -35,7 +41,9 @@ export const PHOTOS = {
     ...BY_SA_4,
   },
   'gandhi-chowk': {
-    alt: 'Traffic passing the statues at Gandhi Chowk in Tenali',
+    get alt() {
+      return t('options.trafficPassingTheStatuesAt');
+    },
     title: 'Gandhi Chowk in Tenali',
     by: 'Vin09',
     source: commons('Gandhi_Chowk_in_Tenali.jpg'),
@@ -44,7 +52,9 @@ export const PHOTOS = {
     ...BY_SA_4,
   },
   'bose-road': {
-    alt: 'Autos and shops along Bose Road in Tenali',
+    get alt() {
+      return t('options.autosAndShopsAlongBose');
+    },
     title: 'Bose Road in Tenali',
     by: 'Vin09',
     source: commons('Bose_Road_in_Tenali.jpg'),
@@ -53,7 +63,9 @@ export const PHOTOS = {
     ...BY_SA_4,
   },
   garelu: {
-    alt: 'Hot garelu with chutney on a steel plate',
+    get alt() {
+      return t('options.hotGareluWithChutneyOn');
+    },
     title: 'Gaarelu',
     by: 'Radhika41',
     source: commons('Gaarelu.jpg'),
@@ -62,7 +74,9 @@ export const PHOTOS = {
     ...BY_SA_4,
   },
   meals: {
-    alt: 'An Andhra meal with rice, curries and pickle on a banana leaf',
+    get alt() {
+      return t('options.anAndhraMealWithRice');
+    },
     title: 'Andhra Combo Meal',
     by: 'Anjanadevib',
     source: commons('Andhra_Combo_Meal.JPG'),
@@ -71,7 +85,9 @@ export const PHOTOS = {
     ...BY_SA_4,
   },
   kuchipudi: {
-    alt: 'A Kuchipudi dancer in red silk performing on stage',
+    get alt() {
+      return t('options.aKuchipudiDancerInRed');
+    },
     title: 'Kuchipudi Dancer Sahiti Ravali performing at Bhadrachalam',
     by: 'Vivek rachuri',
     source: commons('Kuchipudi_Dancer_Sahiti_Ravali_performing_at_Bhadrachalam_02.JPG'),
@@ -80,7 +96,9 @@ export const PHOTOS = {
     ...BY_SA_3,
   },
   laptop: {
-    alt: 'A laptop on a wooden desk',
+    get alt() {
+      return t('options.aLaptopOnAWooden');
+    },
     title: 'Desk, laptop, working, technology',
     source: commons('Desk-laptop-working-technology_(24299511976).jpg'),
     widths: [480, 960],
@@ -88,7 +106,9 @@ export const PHOTOS = {
     ...FREE,
   },
   motorcycle: {
-    alt: 'A Royal Enfield Himalayan on a country road',
+    get alt() {
+      return t('options.aRoyalEnfieldHimalayanOn');
+    },
     title: 'Royal Enfield Himalayan',
     source: commons('Royal_Enfield_Himalayan_DB2K5442.jpg'),
     widths: [480, 960],
@@ -96,7 +116,9 @@ export const PHOTOS = {
     ...FREE,
   },
   car: {
-    alt: 'A grey seven-seater car parked on a street',
+    get alt() {
+      return t('options.aGreySevenSeaterCar');
+    },
     title: 'Toyota Kijang Innova',
     source: commons('Toyota_Kijang_Innova_(First_Generation).jpg'),
     widths: [480, 960],
@@ -104,7 +126,9 @@ export const PHOTOS = {
     ...FREE,
   },
   'living-room': {
-    alt: 'A furnished living room with a sofa and bookshelves',
+    get alt() {
+      return t('options.aFurnishedLivingRoomWith');
+    },
     title: 'Furnished living room',
     source: commons('Furnished_living_room._(Unsplash).jpg'),
     widths: [480, 960],
@@ -112,7 +136,9 @@ export const PHOTOS = {
     ...FREE,
   },
   'pani-puri': {
-    alt: 'Pani puri and chaat at a street stall',
+    get alt() {
+      return t('options.paniPuriAndChaatAt');
+    },
     title: 'Pani Puri in street',
     source: commons('Pani_Puri_in_street_r.jpg'),
     widths: [480, 960],
@@ -120,7 +146,9 @@ export const PHOTOS = {
     ...FREE,
   },
   'hotel-lobby': {
-    alt: 'A hotel lobby with a chandelier',
+    get alt() {
+      return t('options.aHotelLobbyWithA');
+    },
     title: 'Lobby at Hotel Martinez',
     source: commons('Lobby_at_Hotel_Martinez.jpg'),
     widths: [480, 960],

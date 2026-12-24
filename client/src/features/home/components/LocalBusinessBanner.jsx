@@ -3,6 +3,7 @@ import { SectionHeading } from '../../../components/Heading.jsx';
 import { Icon } from '../../../components/Icon.jsx';
 import { useSwitchedOff } from '../../auth/useModules.js';
 import { HomePicture } from './HomePicture.jsx';
+import { t } from '../../../i18n/t.js';
 
 /** The way to every shop and business in town. */
 export function LocalBusinessBanner() {
@@ -14,9 +15,9 @@ export function LocalBusinessBanner() {
         className="group relative flex min-h-28 items-center gap-1 overflow-hidden rounded-panel border border-border bg-linear-to-r from-tile-green to-mint-hero py-3 pr-3 pl-4 shadow-card md:min-h-44 md:pr-6 md:pl-8"
       >
         <span className="relative z-1 flex w-2/5 shrink-0 flex-col gap-1 text-brand-green-dark">
-          <SectionHeading id="sec-businesses-title">Explore Local Businesses</SectionHeading>
+          <SectionHeading id="sec-businesses-title">{t('home.exploreLocalBusinesses')}</SectionHeading>
           <span className="text-caption leading-snug text-ink md:text-reading">
-            Discover shops, services and trusted businesses in Tenali.
+            {t('home.discoverShopsServicesAndTrusted')}
           </span>
         </span>
         <span className="flex h-full min-w-0 flex-1 justify-center self-end">

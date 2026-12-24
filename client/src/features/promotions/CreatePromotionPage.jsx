@@ -1,20 +1,21 @@
 import { IconLinkCard } from '../../components/CardLink.jsx';
 import { PROMOTION_KINDS } from '../../config/modules.js';
 import { SignedIn } from '../account/SignedIn.jsx';
+import { t, words } from '../../i18n/t.js';
 
-const ABOUT = {
-  events: 'A festival, class, match or show with a date and a venue',
-  offers: 'A price cut or deal at a shop, with its last day',
-  ads: 'A banner for a business, with a link or a phone number',
-};
+const ABOUT = words({
+  events: 'promotions.aFestivalClassMatchOr',
+  offers: 'promotions.aPriceCutOrDeal',
+  ads: 'promotions.aBannerForABusiness',
+});
 
 /** "Create Promotion": which of the three it is. Each opens its own form. */
 export const CreatePromotionPage = () => (
   <SignedIn
-    title="Create Promotion"
+    title={t('common.createPromotion')}
     icon="celebration"
-    reason="Sign in to post an event, offer or advertisement."
-    about="Choose what you want to share"
+    reason={t('promotions.signInToPostAn')}
+    about={t('promotions.chooseWhatYouWantTo')}
     photo="municipality"
   >
     {() => (

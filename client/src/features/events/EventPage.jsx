@@ -17,26 +17,23 @@ import { LeafyTop } from '../providers/ProviderBackdrop.jsx';
 import { isLive, KINDS } from '../review/kinds.js';
 import { ReviewTools } from '../review/ReviewTools.jsx';
 import { useReviewed } from '../review/useReviewed.js';
+import { t } from '../../i18n/t.js';
 
-const entry = (price) => (price === 0 ? 'Free' : price && formatPrice(price));
+const entry = (price) => (price === 0 ? t('common.free') : price && formatPrice(price));
 
 const canSave = (event) => !event.isMine && isLive(event);
 
 function Event({ event }) {
   const hasEnded = new Date(event.endsAt) <= new Date();
   const facts = [
-    { icon: 'confirmation_number', label: 'Entry', value: entry(event.price) },
-    { icon: 'group', label: 'Organizer', value: event.organizer },
-    { icon: 'call', label: 'Phone', value: event.phone && formatPhone(event.phone) },
+    { icon: 'confirmation_number', label: t('common.entry'), value: entry(event.price) },
+    { icon: 'group', label: t('events.organizer'), value: event.organizer },
+    { icon: 'call', label: t('common.phone'), value: event.phone && formatPhone(event.phone) },
   ];
   return (
     <DetailLayout media={<Gallery photos={event.photos} name={event.name} type={EVENTS} hasDots />}>
-      {hasEnded && <Notice>This event has ended.</Notice>}
-      <ReviewTools
-        item={event}
-        kind={KINDS.event}
-        warning={hasEnded && 'It has ended, so it is no longer listed.'}
-      />
+      {hasEnded && <Notice>{t('events.thisEventHasEnded')}</Notice>}
+      <ReviewTools item={event} kind={KINDS.event} warning={hasEnded && t('events.itHasEndedSoIt')} />
       <div className="flex items-center gap-3">
         <DateBlock iso={event.startsAt} />
         <p className="min-w-0 text-title leading-snug font-extrabold">
@@ -47,7 +44,7 @@ function Event({ event }) {
         facts={[
           {
             icon: EVENTS.icons[event.category] ?? EVENTS.icon,
-            label: 'Kind',
+            label: t('common.kind'),
             value: EVENT_CATEGORIES[event.category],
           },
           ...facts.slice(0, 2),
@@ -55,12 +52,12 @@ function Event({ event }) {
       />
       <MapCard where={[event.venue, event.locality]} />
       {event.description && (
-        <Part title="About this event">
+        <Part title={t('events.aboutThisEvent')}>
           <Description>{event.description}</Description>
         </Part>
       )}
       {facts.some(({ value }) => value) && (
-        <Part title="Details">
+        <Part title={t('common.details')}>
           <FactGrid facts={facts} />
         </Part>
       )}
@@ -73,10 +70,10 @@ function Event({ event }) {
             size="lg"
             className="w-full"
           >
-            Register
+            {t('events.register')}
           </Button>
           <p className="mt-1 text-center text-small text-ink-muted">
-            Opens {new URL(event.registrationUrl).hostname}
+            {t('common.opensHostname', { hostname: new URL(event.registrationUrl).hostname })}
           </p>
         </div>
       )}
@@ -97,12 +94,12 @@ function Event({ event }) {
 export function EventPage() {
   const { id } = useParams();
   const event = useReviewed(KINDS.event, id);
-  usePageTitle(event.data?.name ?? 'Event');
+  usePageTitle(event.data?.name ?? t('common.event2'));
   return (
     <Page>
       <LeafyTop />
       <PageTop
-        title={event.isPending ? '' : (event.data?.name ?? 'Event')}
+        title={event.isPending ? '' : (event.data?.name ?? t('common.event2'))}
         actions={
           event.data && (
             <ItemActions
@@ -116,14 +113,14 @@ export function EventPage() {
       <DetailState
         query={event}
         icon="celebration"
-        missing="This event is no longer here"
-        back={{ to: '/events', label: 'See all events' }}
+        missing={t('events.thisEventIsNoLonger')}
+        back={{ to: '/events', label: t('events.seeAllEvents') }}
       >
         {(data) => (
           <>
             <Event key={data.id} event={data} />
             <PickRail
-              title="More events"
+              title={t('events.moreEvents')}
               icon="celebration"
               queryKey={['events']}
               path="/events"

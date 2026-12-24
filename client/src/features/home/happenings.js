@@ -1,4 +1,6 @@
 import { formatDates, formatPrice, formatShortDay } from '../../lib/format.js';
+import { t } from '../../i18n/t.js';
+import { localityName } from '../../config/localities.js';
 
 /** Our own pictures, only for something whose own words say that is what it shows. */
 const PICTURES = [
@@ -13,13 +15,13 @@ const pick = (list = []) => list.find(({ imageUrl }) => imageUrl) ?? list[0];
 
 function eventCard(events) {
   const event = pick(events);
-  const look = { kind: 'Event', metaIcon: 'event', icon: 'celebration', tile: 'amber' };
+  const look = { kind: t('home.event'), metaIcon: 'event', icon: 'celebration', tile: 'amber' };
   if (!event)
     return {
       ...look,
       to: '/events',
-      title: 'Events in Tenali',
-      meta: 'None yet',
+      title: t('common.eventsInTenali'),
+      meta: t('home.noneYet'),
       picture: 'sankranti-event',
     };
   return {
@@ -33,20 +35,23 @@ function eventCard(events) {
 }
 
 function saving({ discountPercent, offerPrice, endsAt, subtitle }) {
-  if (discountPercent) return `${discountPercent}% off`;
-  if (offerPrice != null) return offerPrice === 0 ? 'Free' : `Now ${formatPrice(offerPrice)}`;
-  return endsAt ? `Until ${formatShortDay(endsAt)}` : subtitle;
+  if (discountPercent) return t('common.discountpercentOff', { discountPercent });
+  if (offerPrice != null)
+    return offerPrice === 0
+      ? t('common.free')
+      : t('home.nowOfferprice', { offerPrice: formatPrice(offerPrice) });
+  return endsAt ? t('common.untilEndsat', { endsAt: formatShortDay(endsAt) }) : subtitle;
 }
 
 function offerCard(offers) {
   const offer = pick(offers);
-  const look = { kind: 'Offer', metaIcon: 'percent', icon: 'sell', tile: 'green' };
+  const look = { kind: t('home.offer'), metaIcon: 'percent', icon: 'sell', tile: 'green' };
   if (!offer)
     return {
       ...look,
       to: '/offers',
-      title: 'Offers from local shops',
-      meta: 'None yet',
+      title: t('home.offersFromLocalShops'),
+      meta: t('home.noneYet'),
       picture: 'biryani-offer',
     };
   return {
@@ -62,20 +67,20 @@ function offerCard(offers) {
 /** The site has no newsroom: this is what someone in town posted last, so it is an update and not news. */
 function updateCard(posts) {
   const post = pick(posts);
-  const look = { kind: 'Update', metaIcon: 'location_on', icon: 'forum_fill', tile: 'blue' };
+  const look = { kind: t('home.update'), metaIcon: 'location_on', icon: 'forum_fill', tile: 'blue' };
   if (!post)
     return {
       ...look,
       to: '/community',
-      title: 'Updates from your town',
-      meta: 'None yet',
+      title: t('home.updatesFromYourTown'),
+      meta: t('home.noneYet'),
       picture: 'theatre-news',
     };
   return {
     ...look,
     to: `/posts/${post.id}`,
     title: post.text,
-    meta: post.locality ?? 'Tenali',
+    meta: localityName(post.locality ?? 'Tenali'),
     imageUrl: post.imageUrl,
     picture: post.imageUrl ? undefined : pictureFor(post.text),
   };

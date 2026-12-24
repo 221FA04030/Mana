@@ -1,7 +1,7 @@
 const TONES = {
   plain: 'border border-border bg-surface text-ink',
   gold: 'border border-border bg-surface text-gold-ink',
-  solid: 'bg-brand-green text-surface',
+  solid: 'bg-brand-green text-on-color',
   green: 'bg-tile-green text-brand-green-dark',
   blue: 'bg-tile-blue text-ink',
   amber: 'bg-tile-amber text-gold-ink',
@@ -9,7 +9,7 @@ const TONES = {
   gray: 'bg-tile-gray text-ink',
   /** On a photo. */
   leaf: 'bg-surface text-brand-green-dark shadow-card',
-  dark: 'bg-ink/75 text-surface',
+  dark: 'bg-scrim/75 text-on-color',
 };
 
 /** A short label on a card or photo. `caps` is for what kind of thing it is, not for its state; `isLarge` stands beside a price. */

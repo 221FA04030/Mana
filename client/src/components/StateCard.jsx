@@ -1,6 +1,7 @@
 import { Button } from './Button.jsx';
 import { PageHeading } from './Heading.jsx';
 import { Icon } from './Icon.jsx';
+import { t } from '../i18n/t.js';
 
 /** One look for "nothing here", "no account" and "could not load". `isPage`: it is all the page has, so its title is the h1. */
 export function StateCard({ icon, title, children, action, role, isPage = false }) {
@@ -22,7 +23,7 @@ export function StateCard({ icon, title, children, action, role, isPage = false 
 }
 
 export function LoadError({ title, error, onRetry }) {
-  const retry = <Button onClick={() => onRetry()}>Try again</Button>;
+  const retry = <Button onClick={() => onRetry()}>{t('common.tryAgain')}</Button>;
   return (
     <StateCard role="alert" icon="cloud_off" title={title} action={retry}>
       {error.message}
