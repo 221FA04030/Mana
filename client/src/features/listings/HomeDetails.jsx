@@ -13,7 +13,7 @@ import { panelClass } from '../../components/surfaces.js';
 import { FURNISHING, LISTING_TYPES } from '../../config/listingTypes.js';
 import { formatPrice, timeAgo } from '../../lib/format.js';
 import { ModerationTools } from '../moderation/ModerationTools.jsx';
-import { HomeContact } from './HomeContact.jsx';
+import { OwnerContact } from './OwnerContact.jsx';
 import { OwnerTools } from './ListingActions.jsx';
 import { t } from '../../i18n/t.js';
 import { localityName } from '../../config/localities.js';
@@ -101,7 +101,7 @@ export function HomeDetails({ listing }) {
         <FactGrid facts={facts} />
       </Part>
       <Owner owner={listing.owner} />
-      {isOpen && <HomeContact listing={listing} />}
+      {isOpen && <OwnerContact listing={listing} />}
       {!isMine && <Notice tone="green">{t('listings.visitTheHomeAndMeet')}</Notice>}
       {isOpen && (
         <div className="flex">

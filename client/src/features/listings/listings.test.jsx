@@ -1,5 +1,5 @@
 import { screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { openApp, RAVI } from '../../test/openApp.jsx';
 
 const page = (data) => [200, { data, meta: { page: 1, hasMore: false } }];
@@ -124,6 +124,20 @@ describe('a listing', () => {
     );
     expect(screen.getByRole('link', { name: 'WhatsApp' }).href).toContain('https://wa.me/919876543210?text=');
     expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument();
+  });
+
+  it.each(['bike', 'car'])('offers a call and WhatsApp straight away on a %s', async (type) => {
+    const { user, sent } = openApp('/listings/m1', {
+      ...detail({ type, details: {} }),
+      'POST /listings/m1/contact': [200, { data: { phone: '+919876543210' } }],
+    });
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    expect(await screen.findByRole('button', { name: 'Call Owner' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Chat on WhatsApp' }));
+    await waitFor(() => expect(open.mock.calls[0]?.[0]).toContain('https://wa.me/919876543210?text='));
+    expect(sent('POST', '/listings/m1/contact')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Call Owner' })).toHaveAttribute('href', 'tel:+919876543210');
+    open.mockRestore();
   });
 
   it('gives its owner edit, sold and delete instead', async () => {

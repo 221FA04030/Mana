@@ -23,6 +23,7 @@ import { ListingCard } from '../home/components/cards.jsx';
 import { ModerationTools } from '../moderation/ModerationTools.jsx';
 import { LeafyTop } from '../providers/ProviderBackdrop.jsx';
 import { HomeDetails } from './HomeDetails.jsx';
+import { OwnerContact } from './OwnerContact.jsx';
 import { Contact, OwnerTools } from './ListingActions.jsx';
 import { t, words } from '../../i18n/t.js';
 import { localityName } from '../../config/localities.js';
@@ -54,6 +55,7 @@ const DEAL = words({ product: 'listings.meetInPersonAndCheck', rental: 'listings
 function Listing({ listing }) {
   const type = LISTING_TYPES[listing.type];
   const { isMine } = listing;
+  const Reach = isRental(listing.type) ? OwnerContact : Contact;
   return (
     <DetailLayout media={<Gallery photos={listing.photos} name={listing.title} type={type} />}>
       <div>
@@ -68,7 +70,7 @@ function Listing({ listing }) {
       {isMine ? (
         <OwnerTools listing={listing} type={type} />
       ) : (
-        listing.status === 'active' && <Contact listing={listing} />
+        listing.status === 'active' && <Reach listing={listing} />
       )}
       <ModerationTools kind="listing" item={listing} isHidden={listing.status === 'hidden'} />
       <SpecTiles specs={specsOf(listing, type)} />

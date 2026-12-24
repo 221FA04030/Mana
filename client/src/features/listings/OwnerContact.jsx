@@ -12,10 +12,10 @@ const chatTo = (phone, title) =>
   `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(t('listings.hiISawTitleOn', { title }))}`;
 
 /**
- * Calling or writing to a home's owner. As on every listing, the number is only asked for when someone signed in
+ * Calling or writing to the owner of a home, bike or car. As on every listing, the number is only asked for when someone signed in
  * wants it; the first press fetches it and carries on, and from then on both buttons are plain links.
  */
-export function HomeContact({ listing: { id, title } }) {
+export function OwnerContact({ listing: { id, title } }) {
   const guard = useGuard();
   const contact = useAction(() => apiSend('POST', `/listings/${id}/contact`));
   const phone = contact.data?.data.phone;
