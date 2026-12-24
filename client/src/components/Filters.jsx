@@ -76,7 +76,8 @@ const nameOf = ({ filters }, name, value) => {
  * Search within one list, and its other filters in a dialog. What is chosen shows below, each part with its own
  * way off. `values` come from the address, so a filtered list can be shared and Back undoes a filter. `hidden`
  * names what the page shows as chips or an order of its own. With an `action`, a page's
- * main button stands beside the search and the filters open from inside the box. `isRound` gives the search box round ends.
+ * main button stands beside the search and the filters open from inside the box. `isRound` gives the search box round ends;
+ * `hasSmallHint` fits a longer placeholder in it on phones.
  */
 export function Filters({
   noun,
@@ -89,6 +90,7 @@ export function Filters({
   placeholder = `Search ${noun}`,
   isSheet = false,
   isRound = false,
+  hasSmallHint = false,
   action,
 }) {
   const [isOpen, setOpen] = useState(false);
@@ -121,7 +123,7 @@ export function Filters({
             defaultValue={q}
             aria-label={`Search ${noun}`}
             placeholder={placeholder}
-            className={`${isRound ? inputClass.replace('rounded-control', 'rounded-full') : inputClass} pl-11 ${action && !isWordsOnly ? 'pr-11' : ''} text-ellipsis shadow-card placeholder:text-ink-muted`}
+            className={`${isRound ? inputClass.replace('rounded-control', 'rounded-full') : inputClass} ${hasSmallHint ? 'pl-10' : 'pl-11'} ${action && !isWordsOnly ? (hasSmallHint ? 'pr-9' : 'pr-11') : ''} text-ellipsis shadow-card placeholder:text-ink-muted ${hasSmallHint ? 'placeholder:text-caption placeholder:tracking-tight sm:placeholder:text-reading' : ''}`}
           />
           {action && !isWordsOnly && (
             <button

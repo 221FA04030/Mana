@@ -21,7 +21,6 @@ const SWIFT = {
   pricePerDay: 1400,
   label: '5 Seater',
 };
-const COUNTS = { 'GET /listings/rentals/counts': [200, { data: { bike: 9, car: 7 } }] };
 const RENTAL = {
   id: 'b1',
   type: 'bike',
@@ -40,9 +39,8 @@ const RENTAL = {
 };
 
 describe('Rentals', () => {
-  it('shows both categories with their numbers, then the bikes or the cars', async () => {
+  it('shows both categories, then the bikes or the cars', async () => {
     const { user, router } = openApp('/rentals', {
-      ...COUNTS,
       'GET /listings?group=rental&available=true&page=1': page(ACTIVA, SWIFT),
       'GET /listings?type=bike&available=true&page=1': page(ACTIVA),
       'GET /listings?type=car&available=true&page=1': page(SWIFT),
@@ -50,18 +48,17 @@ describe('Rentals', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Bike & Car Rentals' })).toBeInTheDocument();
     expect(screen.getByText('Rent reliable vehicles in Tenali')).toBeInTheDocument();
     const categories = screen.getByRole('navigation', { name: 'Rental categories' });
-    await user.click(await within(categories).findByRole('link', { name: /Bikes\s*9 available/ }));
+    await user.click(within(categories).getByRole('link', { name: 'Bikes' }));
     expect(router.state.location.search).toBe('?type=bike');
     await waitFor(() => expect(screen.queryByText('Suzuki Swift')).not.toBeInTheDocument());
     expect(screen.getByText('Honda Activa')).toBeInTheDocument();
-    await user.click(within(categories).getByRole('link', { name: /Cars\s*7 available/ }));
+    await user.click(within(categories).getByRole('link', { name: 'Cars' }));
     expect(await screen.findByText('Suzuki Swift')).toBeInTheDocument();
     expect(screen.queryByText('Honda Activa')).not.toBeInTheDocument();
   });
 
   it('offers only the filters of the category, and keeps the shared ones when it changes', async () => {
     const { user, router } = openApp('/rentals?type=bike', {
-      ...COUNTS,
       'GET /listings?type=bike&available=true&page=1': page(ACTIVA),
       'GET /listings?type=bike&brand=Honda&available=true&page=1': page(ACTIVA),
       'GET /listings?type=bike&brand=Honda&duration=week&available=true&page=1': page(ACTIVA),
@@ -69,10 +66,12 @@ describe('Rentals', () => {
     });
     await user.click(await screen.findByRole('button', { name: 'Filters' }));
     expect(screen.queryByLabelText('Seats')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Scooter' })).toBeInTheDocument();
+    expect(within(screen.getByLabelText('Vehicle category')).getByText('Scooter')).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText('Brand'), 'Honda');
     await user.click(screen.getByRole('button', { name: 'Show results' }));
-    await user.click(screen.getByRole('button', { name: 'Weekly' }));
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+    await user.selectOptions(screen.getByLabelText('Rental duration'), 'Weekly');
+    await user.click(screen.getByRole('button', { name: 'Show results' }));
     expect(router.state.location.search).toBe('?type=bike&brand=Honda&duration=week');
     expect(await screen.findByText('₹2,100')).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: /Cars/ }));
@@ -86,7 +85,6 @@ describe('Rentals', () => {
     ['/cars', '?type=car'],
   ])('sends the old address %s on', async (old, search) => {
     const { router } = openApp(old, {
-      ...COUNTS,
       'GET /listings?type=bike&q=activa&maxPrice=500&available=true&page=1': page(ACTIVA),
       'GET /listings?type=car&available=true&page=1': page(SWIFT),
     });

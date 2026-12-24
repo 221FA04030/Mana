@@ -75,15 +75,14 @@ and trees, a white wave, and the town along the foot. The artwork is decoration,
 utilities, and never covers the form. The 👋 in the heading is the one emoji.
 
 Nothing is booked or paid on ManaTenali. Pages for bikes, cars and hotels say so and lead to a phone number; never add a
-button that looks as if it books. The one exception is Book Now on Rentals, from its reference: it opens the vehicle's
-page, where the owner's number is.
+button that looks as if it books.
 
 The shared header is only on Home and Search: their routes ask for it with `handle: { top: 'site' }`. Every other page,
 and every new one, starts with its own heading and back arrow, and has the floating bar on wide screens too. `'bleed'` is
 for a page whose own picture reaches the top edge of the screen.
 
-Rentals (`/rentals`, drawn from `vehicle_rental_refrence.png`) has `RentalHero` as its top. Its parts are in `RentalParts.jsx`; `compact` chips, `isRound`
-search and order, and `forest-mid` for what is chosen are for this page. Only free vehicles show unless the Availability
+Rentals (`/rentals`, drawn from `rental_refrence_image.png`) has `RentalHero` as its top, then the search beside Post
+Vehicle, and exactly two categories, Bikes and Cars. Its parts are in `RentalParts.jsx`. The kind of vehicle and the rental duration are in the filters, not in chips. Only free vehicles show unless the Availability
 filter asks for booked ones, and a card shows only facts its owner gave.
 
 Every other feature's list follows Buy & Sell: `FeatureHead`, an `isRound` search with the page's main button always beside it

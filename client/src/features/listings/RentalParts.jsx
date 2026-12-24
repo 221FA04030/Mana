@@ -1,4 +1,7 @@
 import { Link } from 'react-router-dom';
+import leavesLeft from '../../assets/vehicles/leaves-left.webp';
+import leavesRight from '../../assets/vehicles/leaves-right.webp';
+import vehicles from '../../assets/vehicles/scooter-and-car.webp';
 import { BackButton } from '../../components/BackButton.jsx';
 import { Button } from '../../components/Button.jsx';
 import { PageHeading } from '../../components/Heading.jsx';
@@ -7,77 +10,64 @@ import { cardClass } from '../../components/surfaces.js';
 
 const ARTWORK = '/images/rentals/hero.webp';
 
-/** The top of Rentals, in place of the shared header: the way back, the title, and the scooter and car in town. */
+/** The top of Rentals, in place of the shared header: leaves in the corners, the way back, the title, a scooter and a car. */
 export const RentalHero = () => (
-  <header className="relative isolate -mx-4 bg-linear-to-b from-mint-top to-page pt-[env(safe-area-inset-top)] sm:mx-0 sm:overflow-hidden sm:rounded-b-panel">
-    <div className="relative aspect-11/5 min-h-44 w-full sm:aspect-auto sm:h-52 md:h-60">
-      <img
-        src={ARTWORK}
-        alt=""
-        width={841}
-        height={390}
-        fetchPriority="high"
-        className="absolute inset-0 -z-1 h-full w-full object-cover object-bottom sm:left-auto sm:w-auto sm:mask-l-from-75%"
-      />
-      <div className="flex flex-col items-start px-6 pt-1">
-        <BackButton />
+  <header className="relative isolate -mx-4 bg-linear-to-b from-mint-top to-page pt-[env(safe-area-inset-top)]">
+    <img src={leavesLeft} alt="" width={86} height={67} className="absolute top-0 left-0 -z-1 h-10 w-auto" />
+    <img
+      src={leavesRight}
+      alt=""
+      width={87}
+      height={67}
+      className="absolute top-0 right-0 -z-1 h-10 w-auto"
+    />
+    <div className="flex items-center gap-1 px-4 pt-9">
+      <BackButton />
+      <div className="shrink-0">
         <PageHeading>Bike &amp; Car Rentals</PageHeading>
-        <p className="mt-0.5 text-small font-medium text-ink-muted">Rent reliable vehicles in Tenali</p>
+        <p className="text-small font-medium text-ink-muted">Rent reliable vehicles in Tenali</p>
       </div>
+      <img
+        src={vehicles}
+        alt=""
+        width={280}
+        height={126}
+        fetchPriority="high"
+        className="ml-auto h-auto max-w-64 min-w-0 flex-1 mix-blend-multiply"
+      />
     </div>
   </header>
 );
 
-const POST = { bike: 'Post Your Bike', car: 'Post Your Car' };
-
-/** The way to put up a vehicle of one's own, side by side: each opens the form for its kind. */
-export const PostButtons = ({ types }) => (
-  <div className="flex gap-3">
-    {types.map((type) => (
-      <Link
-        key={type}
-        to={`/listings/new?type=${type}`}
-        className="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full border border-brand-green bg-surface px-2 py-1.5 text-brand-green-dark shadow-card transition-colors hover:bg-tile-green"
-      >
-        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-green text-surface">
-          <Icon name="add" size={24} />
-        </span>
-        <span className="text-body leading-tight font-bold">{POST[type]}</span>
-      </Link>
-    ))}
-  </div>
+/** The way to put up a vehicle of one's own, beside the search. */
+export const PostVehicle = ({ to }) => (
+  <Button to={to} size="sm" className="h-control shrink-0 whitespace-nowrap shadow-card sm:px-6">
+    <Icon name="add" size={18} />
+    Post Vehicle
+  </Button>
 );
 
-const SEGMENTS = {
+const CATEGORIES = {
   bike: { label: 'Bikes', icon: 'two_wheeler' },
   car: { label: 'Cars', icon: 'directions_car' },
 };
 
-/** Bikes and Cars, each with how many can be rented now. Pressing the chosen one shows both again. */
-export const Availability = ({ types, current, counts, linkTo }) => (
-  <nav
-    aria-label="Rental categories"
-    className="flex divide-x divide-border overflow-hidden rounded-full border border-border bg-surface shadow-card"
-  >
+/** Bikes and Cars, side by side. Pressing the chosen one shows both again. */
+export const Categories = ({ types, current, linkTo }) => (
+  <nav aria-label="Rental categories" className="flex gap-3">
     {types.map((type) => {
-      const { label, icon } = SEGMENTS[type];
+      const { label, icon } = CATEGORIES[type];
       const isOn = type === current;
       return (
         <Link
           key={type}
           to={linkTo(isOn ? null : type)}
           aria-current={isOn ? 'page' : undefined}
-          className={`flex min-h-12 min-w-0 flex-1 items-center justify-center gap-3 px-3 py-1.5 -outline-offset-4 transition-colors ${isOn ? 'bg-forest-mid text-surface' : 'text-ink hover:bg-surface-soft'}`}
+          className={`flex min-h-14 min-w-0 flex-1 items-center gap-2 rounded-panel border px-3 xs:gap-3 xs:px-4 text-ink shadow-card transition-colors ${isOn ? 'border-brand-green bg-tile-green' : 'border-border bg-surface hover:border-border-strong'}`}
         >
-          <Icon name={icon} size={28} className={isOn ? '' : 'text-brand-green'} />
-          <span className="min-w-0">
-            <span className="block text-body leading-tight font-bold">{label}</span>{' '}
-            <span
-              className={`block text-small leading-tight font-semibold tabular-nums ${isOn ? '' : 'text-brand-green'}`}
-            >
-              {counts ? `${counts[type]} available` : '\u00a0'}
-            </span>
-          </span>
+          <Icon name={icon} size={34} className="text-brand-green" />
+          <span className="min-w-0 flex-1 text-title font-bold">{label}</span>
+          <Icon name="chevron_right" size={18} />
         </Link>
       );
     })}
