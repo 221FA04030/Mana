@@ -5,13 +5,14 @@ import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
 import { Event } from '../events/event.model.js';
 import { Place } from '../places/place.model.js';
 import { reviewedContent } from '../review/review.service.js';
+import { StreetFoodListing } from '../streetfood/streetFood.model.js';
 import { Promotion } from './promotion.model.js';
 import { toPromotion, toPromotionCard } from './promotion.view.js';
 
 const ENDING_SOONEST = { endsAt: 1, _id: 1 };
-const TARGETS = { place: Place, event: Event };
+const TARGETS = { place: Place, event: Event, stall: StreetFoodListing };
+const MODULE_OF = { event: 'events', stall: 'streetfood' };
 const MODULE_OF_PLACE = {
-  'street-food': 'streetfood',
   restaurant: 'restaurants',
   hotel: 'hotels',
   service: 'services',
@@ -61,7 +62,7 @@ export async function preparePromotion(input, user) {
     const message = 'Choose one of your own approved places or events';
     throw AppError.invalid(message, [{ field: 'targetId', message }]);
   }
-  const module = input.targetType === 'event' ? 'events' : MODULE_OF_PLACE[target.type];
+  const module = MODULE_OF[input.targetType] ?? MODULE_OF_PLACE[target.type];
   return { ...input, module, sponsored: true };
 }
 

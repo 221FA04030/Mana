@@ -62,7 +62,7 @@ describe('Home', () => {
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 
-  it('has eight services, each opening a page of its own', async () => {
+  it('has ten services, each opening a page of its own', async () => {
     const { user, router } = open('/', homeIs({}));
     const links = (await services()).filter((link) => link.closest('li'));
     expect(links.map((link) => [link.textContent.trim(), link.getAttribute('href')])).toEqual([
@@ -71,8 +71,10 @@ describe('Home', () => {
       ['Rentals', '/rentals'],
       ['House Rentals', '/houses'],
       ['Food & Restaurants', '/restaurants'],
+      ['Street Food', '/street-food'],
       ['Events', '/events'],
       ['Services', '/services'],
+      ['Jobs', '/jobs'],
       ['More', '/explore'],
     ]);
     for (const link of links) {
@@ -85,7 +87,7 @@ describe('Home', () => {
 
   it('leaves out what an administrator has switched off', async () => {
     open('/', homeIs({}), { switchedOff: ['bikes', 'cars', 'offers', 'businesses'] });
-    await waitFor(async () => expect(await services()).toHaveLength(8)); // seven and View All
+    await waitFor(async () => expect(await services()).toHaveLength(10)); // nine and View All
     expect(screen.queryByRole('link', { name: 'Rentals' })).not.toBeInTheDocument();
     expect((await cards()).map((card) => card.querySelector('h3').textContent)).toEqual([
       'Events in Tenali',
@@ -164,7 +166,7 @@ describe('Home', () => {
     const fetchMock = vi.fn(async () => json({ error: { message: 'Not found' } }, 404));
     const { user } = open('/', fetchMock);
     expect(await screen.findByRole('alert')).toHaveTextContent("Local updates didn't load");
-    expect(await services()).toHaveLength(9);
+    expect(await services()).toHaveLength(11);
     fetchMock.mockImplementation(homeIs(sampleHome()));
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await cards()).toHaveLength(3);

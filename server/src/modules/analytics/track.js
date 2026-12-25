@@ -36,6 +36,8 @@ const LISTS = {
   places: 'place',
   events: 'event',
   promotions: 'promotion',
+  jobs: 'job',
+  'street-food': 'stall',
 };
 
 /** What opening this address means: [type, key], or null when it is not worth counting. */

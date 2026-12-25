@@ -5,6 +5,7 @@
 import { hashPassword } from '../src/modules/auth/password.js';
 import { Event } from '../src/modules/events/event.model.js';
 import { Favourite } from '../src/modules/favourites/favourite.model.js';
+import { Job, MONTHS_PAY } from '../src/modules/jobs/job.model.js';
 import { Bike, Car, House, Product } from '../src/modules/listings/listing.model.js';
 import { Notification } from '../src/modules/notifications/notification.model.js';
 import { Place } from '../src/modules/places/place.model.js';
@@ -12,6 +13,7 @@ import { Comment } from '../src/modules/posts/comment.model.js';
 import { Post } from '../src/modules/posts/post.model.js';
 import { PostLike } from '../src/modules/posts/postLike.model.js';
 import { Promotion } from '../src/modules/promotions/promotion.model.js';
+import { StreetFoodListing } from '../src/modules/streetfood/streetFood.model.js';
 import { User } from '../src/modules/users/user.model.js';
 import { DAY, HOUR, PHONE, tenaliHour } from './sampleData.js';
 
@@ -151,50 +153,96 @@ const HOUSES = [
   ['2BHK ground floor', 9500, 'house', 2, 'family', MORRISPET, 'Near schools, with a small backyard.'],
 ];
 
-/** [type, name, category, knownFor, locality, address, hours, rating, ratings] */
-const PLACES = [
+/** [name, category, dishes with prices, locality, address, hours] */
+const STALLS = [
   [
-    'street-food',
     'Canal Road Chaat',
-    'Chaat',
-    'Pani puri',
+    'pani_puri',
+    { 'Pani puri': 20, 'Dahi puri': 40, 'Masala chaat': 40 },
     BOSE,
     'Canal Road corner',
     '4 PM to 10 PM',
-    4.4,
-    22,
   ],
   [
-    'street-food',
     'Amma Bajji Bandi',
-    'Snacks',
-    'Mirchi bajji',
+    'chaat_snacks',
+    { 'Mirchi bajji': 15, 'Aratikaya bajji': 20 },
     MORRISPET,
     'Opposite the park',
     '4 PM to 9 PM',
-    4.6,
-    40,
   ],
   [
-    'street-food',
     'Midnight Dosa Cart',
-    'Tiffins',
-    'Butter dosa',
+    'dosa_idli',
+    { 'Butter dosa': 60, 'Karam dosa': 50, 'Idli, four': 30 },
     GANDHI,
     'Near the clock tower',
     '7 PM to 1 AM',
-    4.3,
-    17,
   ],
   [
-    'street-food',
     'Sugarcane Corner',
-    'Juices',
-    'Sugarcane juice',
+    'juice',
+    { 'Sugarcane juice': 20, 'Lime soda': 25 },
     KOTHAPET,
     'Bus stand road',
     '10 AM to 8 PM',
   ],
+];
+
+/** [title, company, category, type, experience, from, to, per, locality, description] */
+const JOBS = [
+  [
+    'Delivery rider',
+    'Tenali Quick Parcels',
+    'delivery_logistics',
+    'full_time',
+    'none',
+    12000,
+    18000,
+    'month',
+    MORRISPET,
+    'Deliver parcels inside the town on your own bike. Petrol is paid.',
+  ],
+  [
+    'Maths teacher, classes 8 to 10',
+    'Vignana Jyothi School',
+    'teaching_education',
+    'full_time',
+    '2_to_5',
+    18000,
+    25000,
+    'month',
+    CHENCHUPET,
+    'Teach maths to three classes and help students with their homework.',
+  ],
+  [
+    'Evening cashier',
+    'Pandu Family Restaurant',
+    'restaurants',
+    'part_time',
+    'under_2',
+    300,
+    undefined,
+    'day',
+    KOTHAPET,
+    'Look after the bill counter from 6 PM to 11 PM.',
+  ],
+  [
+    'Staff nurse',
+    'Sanjeevani Clinic',
+    'healthcare',
+    'full_time',
+    'under_2',
+    15000,
+    20000,
+    'month',
+    NAZIRPET,
+    'Day and night shifts by turns in a clinic with ten beds.',
+  ],
+];
+
+/** [type, name, category, knownFor, locality, address, hours, rating, ratings] */
+const PLACES = [
   [
     'restaurant',
     'Pandu Family Restaurant',
@@ -391,7 +439,7 @@ export async function seedMoreSampleData(now = Date.now()) {
     endsAt: tenaliHour(now, days, hour + length),
   }));
 
-  const [posts, products, , , , places, events] = await Promise.all([
+  const [posts, products, , , , , , places, events] = await Promise.all([
     save(
       Post,
       POSTS.map(([text, locality, comments], i) => ({
@@ -438,6 +486,50 @@ export async function seedMoreSampleData(now = Date.now()) {
         locality,
         description,
       })).map(listed),
+    ),
+    save(
+      StreetFoodListing,
+      STALLS.map(([name, category, dishes, locality, address, hours]) => ({
+        name,
+        category,
+        items: Object.entries(dishes).map(([dish, price]) => ({ name: dish, price })),
+        priceFrom: Math.min(...Object.values(dishes)),
+        priceTo: Math.max(...Object.values(dishes)),
+        locality,
+        address,
+        hours,
+      })).map(approved),
+    ),
+    save(
+      Job,
+      JOBS.map(
+        ([
+          title,
+          company,
+          category,
+          employmentType,
+          experience,
+          salaryFrom,
+          salaryTo,
+          salaryPer,
+          locality,
+          description,
+        ]) => ({
+          title,
+          company,
+          category,
+          employmentType,
+          experience,
+          salaryFrom,
+          salaryTo,
+          salaryPer,
+          salaryMonthly: (salaryTo ?? salaryFrom) * MONTHS_PAY[salaryPer],
+          locality,
+          description,
+          phone: PHONE,
+          applyBy: 'mana',
+        }),
+      ).map(approved),
     ),
     save(Place, [...placeRows, ...hotelRows].map(approved)),
     save(Event, eventRows.map(approved)),

@@ -21,7 +21,6 @@ function food({ detail, hours }) {
 }
 
 const FACTS = {
-  'street-food': food,
   restaurant: food,
   hotel: ({ address, amenities = [] }) => ({
     place: address,

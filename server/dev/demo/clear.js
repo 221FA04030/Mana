@@ -4,6 +4,8 @@ import { ModerationNote } from '../../src/modules/moderation/note.model.js';
 import { Session } from '../../src/modules/auth/session.model.js';
 import { Event } from '../../src/modules/events/event.model.js';
 import { Favourite } from '../../src/modules/favourites/favourite.model.js';
+import { Job } from '../../src/modules/jobs/job.model.js';
+import { JobApplication } from '../../src/modules/jobs/jobApplication.model.js';
 import { Listing } from '../../src/modules/listings/listing.model.js';
 import { Notification } from '../../src/modules/notifications/notification.model.js';
 import { Place } from '../../src/modules/places/place.model.js';
@@ -15,6 +17,7 @@ import { forgetCustomers } from '../../src/modules/providers/engagement.service.
 import { ProviderLike } from '../../src/modules/providers/providerLike.model.js';
 import { ProviderReview } from '../../src/modules/providers/providerReview.model.js';
 import { Report } from '../../src/modules/reports/report.model.js';
+import { StreetFoodListing } from '../../src/modules/streetfood/streetFood.model.js';
 import { User } from '../../src/modules/users/user.model.js';
 import { assertDemoDatabase } from './database.js';
 import { recount } from './seed.js';
@@ -40,6 +43,8 @@ export async function clearDemo() {
     [Post, 'authorId'],
     [Listing, 'ownerId'],
     [Place, 'ownerId'],
+    [StreetFoodListing, 'ownerId'],
+    [Job, 'ownerId'],
     [Event, 'ownerId'],
     [Promotion, 'ownerId'],
   ]) {
@@ -56,6 +61,7 @@ export async function clearDemo() {
   await remove(Notification, { $or: [{ targetId: gone }, { userId: byThem }, { actorIds: byThem }] });
   await remove(Report, { $or: [{ targetId: gone }, { reporterId: byThem }] });
   await remove(ModerationNote, { $or: [{ targetId: gone }, { authorId: byThem }] });
+  await remove(JobApplication, { $or: [{ jobId: gone }, { applicantId: byThem }] });
   await remove(ProviderLike, { providerId: gone });
   await remove(ProviderReview, { providerId: gone });
   await forgetCustomers(people);

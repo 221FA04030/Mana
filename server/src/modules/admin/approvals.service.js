@@ -8,14 +8,14 @@ import { photoUrl } from '../uploads/cloudinary.js';
 import { User } from '../users/user.model.js';
 import { countByStatus } from './metrics.service.js';
 
-const QUEUES = ['place', 'event', 'promotion', 'listing'];
+const QUEUES = ['place', 'stall', 'job', 'event', 'promotion', 'listing'];
 
 export const approvableBy = (admin) =>
   MODULE_NAMES.filter(
     (name) => QUEUES.includes(MODULES[name].kind) && can(admin, contentPermission(name, 'approve')),
   );
 
-/** One queue over four collections, joined and sorted by the database. Longest waiting first. */
+/** One queue over all their collections, joined and sorted by the database. Longest waiting first. */
 export async function listApprovals({ page, status, module }, admin, config) {
   const mine = approvableBy(admin);
   if (!mine.length || (module && !mine.includes(module))) throw AppError.forbidden();

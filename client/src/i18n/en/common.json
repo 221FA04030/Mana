@@ -335,5 +335,6 @@
   "edit": "Edit",
   "perDay": "/day",
   "perMonth": "/month",
-  "optionalWord": "optional"
+  "optionalWord": "optional",
+  "jobs": "Jobs"
 }

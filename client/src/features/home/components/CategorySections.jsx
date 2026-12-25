@@ -3,6 +3,7 @@ import { useSwitchedOff } from '../../auth/useModules.js';
 import { RentalCard } from '../../listings/RentalCard.jsx';
 import { useSavedIds } from '../../listings/useSavedIds.js';
 import { PlaceListCard } from '../../places/PlaceListCard.jsx';
+import { StallCard } from '../../streetfood/StallCard.jsx';
 import { BusinessCard, PostCard } from './cards.jsx';
 import { EventTile, HouseTile, ProductTile } from './FeatureCards.jsx';
 import { Rail, Section, TileGrid } from './Section.jsx';
@@ -42,6 +43,10 @@ const placeLink = (Card) =>
       </CardLink>
     );
   };
+
+/** Restaurants and street food stalls are two features that share this section. */
+const FoodTile = (props) =>
+  props.item.type === 'street-food' ? <StallCard {...props} /> : <PlaceListCard {...props} />;
 
 /**
  * Home's categories, in order. `modules` are the API's names for what a section shows: it goes when an administrator
@@ -140,7 +145,7 @@ const CATEGORIES = [
       return t('home.noPlacesToEatYet');
     },
     grid: FOUR,
-    Tile: PlaceListCard,
+    Tile: FoodTile,
   },
   {
     id: 'sec-events',

@@ -6,6 +6,7 @@ import { Listing, Product } from '../listings/listing.model.js';
 import { Place } from '../places/place.model.js';
 import { Post } from '../posts/post.model.js';
 import { Promotion } from '../promotions/promotion.model.js';
+import { StreetFoodListing } from '../streetfood/streetFood.model.js';
 import { User } from '../users/user.model.js';
 
 useDatabase();
@@ -68,6 +69,7 @@ describe('GET /home', () => {
       Post.updateMany({}, { status: 'hidden' }),
       Listing.updateMany({}, { status: 'closed' }),
       Place.updateMany({}, { status: 'pending' }),
+      StreetFoodListing.updateMany({}, { status: 'pending' }),
       Event.updateMany({}, { endsAt: past }),
       Promotion.updateMany({}, { endsAt: past }),
     ]);

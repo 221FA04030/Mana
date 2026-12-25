@@ -6,6 +6,7 @@ import { FormError } from '../../../components/Field.jsx';
 import { Gallery } from '../../../components/Gallery.jsx';
 import { Notice } from '../../../components/Notice.jsx';
 import { CONTENT } from '../../../config/content.js';
+import { menuToText } from '../../../config/streetFood.js';
 import { can, moduleOf } from '../../../lib/access.js';
 import { apiSend } from '../../../lib/api.js';
 import { formatDay, formatPrice } from '../../../lib/format.js';
@@ -24,16 +25,18 @@ import { localityName } from '../../../config/localities.js';
 function shown({ name, kind, options, label }, value) {
   if (value === null || value === '') return null;
   if (name === 'locality') return localityName(value);
+  if (kind === 'menu') return menuToText(value) || null;
   if (options) return options[String(value)] ?? String(value);
   if (kind === 'time') return formatMoment(value);
   if (kind === 'day') return formatDay(value);
-  if (/price/i.test(name) && label.includes('₹')) return value === 0 ? t('common.free') : formatPrice(value);
+  if (/price|salary/i.test(name) && label.includes('₹'))
+    return value === 0 ? t('common.free') : formatPrice(value);
   return String(value);
 }
 const plainLabel = (label) => label.replace(/ \([^)]*\)/, '').replace(/\?$/, '');
 
 /** Only what fits the item as it is now: something live is hidden, something hidden is brought back. */
-function stepsFor({ kind, status, available, may }) {
+function stepsFor({ kind, status, available, closedAs, may }) {
   const isLive = ['published', 'active', 'approved'].includes(status);
   const isChecked = kind !== 'post' && ['pending', 'rejected'].includes(status);
   return [
@@ -59,6 +62,8 @@ function stepsFor({ kind, status, available, may }) {
     may.update &&
       kind === 'listing' &&
       status === 'closed' && { step: 'reopen', label: t('admin.listItAgain') },
+    may.update && kind === 'job' && isLive && !closedAs && { step: 'close', label: t('jobs.closeJob') },
+    may.update && kind === 'job' && closedAs && { step: 'reopen', label: t('jobs.openAgain') },
     may.update && available === true && { step: 'unavailable', label: t('admin.markNotAvailable') },
     may.update && available === false && { step: 'available', label: t('admin.markAvailable') },
   ].filter(Boolean);
@@ -166,7 +171,7 @@ function Item({ item, module }) {
           {copies.map(({ id, name, type }, i) => (
             <span key={id}>
               {i > 0 && ', '}
-              <TextLink to={`/admin/${moduleOf('place', type)}/${id}`}>{name}</TextLink>
+              <TextLink to={`/admin/${moduleOf(item.kind, type)}/${id}`}>{name}</TextLink>
             </span>
           ))}
         </Notice>

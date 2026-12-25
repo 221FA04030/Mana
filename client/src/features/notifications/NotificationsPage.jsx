@@ -21,6 +21,7 @@ const OUTCOMES = words({
 const ICONS = {
   like: 'favorite_fill',
   comment: 'chat_bubble',
+  application: 'work',
   decision: 'check',
   announcement: 'campaign',
 };
@@ -32,6 +33,7 @@ function sentence({ type, targetName, kind, actor, others, outcome }) {
   let who = actor?.name ?? t('notifications.someone');
   if (others)
     who = t(others === 1 ? 'notifications.andOneOther' : 'notifications.andOthers', { who, others });
+  if (type === 'application') return t('notifications.whoAppliedForYourJob', { who });
   return t(type === 'like' ? 'notifications.whoLikedYourNoun' : 'notifications.whoCommentedOnYourNoun', {
     who,
     noun,
@@ -62,7 +64,9 @@ function News({ item }) {
   );
   // An admin's decision opens the whole story: the reason, and what to do next.
   const isDecision = type === 'decision' && Object.hasOwn(SUBMITTED, kind);
-  const to = isDecision ? trackPath(kind, targetId) : canOpen && `${CONTENT[kind].page}/${targetId}`;
+  let to = canOpen && kind && `${CONTENT[kind].page}/${targetId}`;
+  if (isDecision) to = trackPath(kind, targetId);
+  if (type === 'application') to += '/applications';
   return canOpen ? (
     <Link to={to} className={box}>
       {content}

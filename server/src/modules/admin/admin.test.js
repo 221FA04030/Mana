@@ -48,7 +48,18 @@ const FORMS = {
     phone: '9876543210',
   },
   restaurants: { name: 'Sai Spice', category: 'Andhra', locality: 'Kothapet', address: 'Main Rd' },
-  streetfood: { name: 'Punugulu Bandi', category: 'Snacks', locality: 'Kothapet', address: 'Main Rd' },
+  streetfood: { name: 'Punugulu Bandi', category: 'chaat_snacks', locality: 'Kothapet', address: 'Main Rd' },
+  jobs: {
+    title: 'Shop assistant',
+    company: 'Meena Tailors',
+    category: 'retail_shops',
+    description: 'Help customers at the counter.',
+    experience: 'none',
+    employmentType: 'full_time',
+    locality: 'Kothapet',
+    phone: '9876543210',
+    applyBy: 'mana',
+  },
   hotels: {
     name: 'Lotus Lodge',
     category: 'Lodge',
@@ -66,7 +77,17 @@ const FORMS = {
     endsAt: new Date(Date.now() + 2 * DAY).toISOString(),
   },
 };
-const WAITS = ['bikes', 'cars', 'restaurants', 'streetfood', 'hotels', 'services', 'businesses', 'events'];
+const WAITS = [
+  'bikes',
+  'cars',
+  'restaurants',
+  'streetfood',
+  'jobs',
+  'hotels',
+  'services',
+  'businesses',
+  'events',
+];
 
 describe('managing content', () => {
   it.each(Object.keys(FORMS))('creates, edits, hides, restores and deletes in %s', async (module) => {

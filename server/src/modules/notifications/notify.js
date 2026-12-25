@@ -3,7 +3,7 @@ import { Notification } from './notification.model.js';
 /** News must never undo or fail the action it is about, so problems are only logged. */
 const quietly = (work) => work.catch((err) => console.error('Notification not saved:', err.message));
 
-/** Someone liked or commented. Until it is read, more people join the same notification. */
+/** Someone liked, commented or applied. Until it is read, more people join the same notification. */
 export function notifyActivity({ type, kind, targetId, ownerId, actorId }) {
   if (String(ownerId) === String(actorId)) return undefined;
   const key = { userId: ownerId, type, targetId };

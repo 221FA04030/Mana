@@ -8,7 +8,6 @@ afterEach(() => vi.unstubAllGlobals());
 const PLACES = '/api/v1/places';
 const common = { name: 'Sai Spice', category: 'Andhra Dining', locality: 'Bose Road', address: 'Bose Rd' };
 const BODIES = {
-  'street-food': { ...common, type: 'street-food', knownFor: 'Punugulu' },
   restaurant: { ...common, type: 'restaurant', knownFor: 'Biryani', phone: '08644 223344' },
   hotel: { ...common, type: 'hotel', priceFrom: 900, priceTo: 1500 },
   service: { ...common, type: 'service', address: '', phone: '98765 43210' },

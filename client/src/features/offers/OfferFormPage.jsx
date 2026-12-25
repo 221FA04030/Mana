@@ -28,18 +28,21 @@ const NOTHING = {
   },
 };
 
-/** The person's own live places and events, which a promotion may open. */
+/** The person's own live places, stalls and events, which a promotion may open. */
 function useTargets() {
   const places = usePages(['places', 'mine'], '/places/mine');
+  const stalls = usePages(['stalls', 'mine'], '/street-food/mine');
   const events = usePages(['events', 'mine'], '/events/mine');
+  const lists = [places, stalls, events];
   const isLive = (item) => item.status === 'approved';
   const isAhead = (event) => new Date(event.endsAt) > new Date();
   return {
-    isPending: places.isPending || events.isPending,
-    failed: [places, events].find((list) => list.isError),
-    more: [places, events].find((list) => list.hasNextPage),
+    isPending: lists.some((list) => list.isPending),
+    failed: lists.find((list) => list.isError),
+    more: lists.find((list) => list.hasNextPage),
     options: Object.fromEntries([
       ...places.items.filter(isLive).map(({ id, name }) => [`place:${id}`, name]),
+      ...stalls.items.filter(isLive).map(({ id, name }) => [`stall:${id}`, name]),
       ...events.items
         .filter(isLive)
         .filter(isAhead)

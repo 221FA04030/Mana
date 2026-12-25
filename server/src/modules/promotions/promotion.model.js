@@ -12,7 +12,7 @@ import {
 import { heroFields } from '../hero/hero.fields.js';
 
 export const PLACEMENTS = Object.freeze(['banner', 'offer']);
-export const TARGET_TYPES = Object.freeze(['place', 'event']);
+export const TARGET_TYPES = Object.freeze(['place', 'event', 'stall']);
 export const TONES = Object.freeze(['mint', 'blue', 'coral', 'amber']);
 
 /** An offer, or an advertisement (placement "banner"). What a business promotes is always labelled. */
@@ -37,7 +37,7 @@ const promotionSchema = new mongoose.Schema(
     tag: text(20),
     tone: { type: String, enum: TONES, default: 'mint' },
     module: { type: String, maxlength: 20 }, // the category it belongs to
-    /** The place or event it opens. Optional. */
+    /** The place, stall or event it opens. Optional. */
     targetType: { type: String, enum: TARGET_TYPES },
     targetId: mongoose.Schema.Types.ObjectId,
     code: text(20),

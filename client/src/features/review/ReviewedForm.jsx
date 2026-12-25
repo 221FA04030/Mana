@@ -24,6 +24,7 @@ export const PhotosStep = ({
   photos,
   onPhotos,
   onBusy,
+  children,
 }) => (
   <>
     {hasUploads && (
@@ -55,17 +56,26 @@ export const PhotosStep = ({
         defaultValue={phone ?? undefined}
         error={errors.phone}
       />
+      {children}
     </StepCard>
   </>
 );
 
-/** Every form whose content an admin checks, step by step. `toBody(form, photos)` is what the API is sent. */
-export function ReviewedForm({ kind, item, toBody, ...wizard }) {
+/**
+ * Every form whose content an admin checks, step by step. `toBody(form, photos)` is what the API is sent, and
+ * `boxOf(field)` the box a problem belongs to where the two have different names.
+ */
+export function ReviewedForm({ kind, item, toBody, boxOf = (field) => field, ...wizard }) {
   const navigate = useNavigate();
   const save = useSaveReviewed(kind, item);
   const send = (form, photos, onError) =>
     save.mutate(toBody(form, photos), {
-      onError,
+      onError: (error) =>
+        onError({
+          fields: Object.fromEntries(
+            Object.entries(error.fields ?? {}).map(([field, said]) => [boxOf(field), said]),
+          ),
+        }),
       onSuccess: ({ data }) => {
         const [to, state] = afterSaving(kind.key, data, !item);
         navigate(to, { replace: true, state });

@@ -79,6 +79,7 @@ describe('offers', () => {
     ...signedIn,
     ...offer(),
     'GET /places/mine?page=1': list,
+    'GET /street-food/mine?page=1': page([]),
     'GET /events/mine?page=1': page([]),
     'POST /promotions': [201, { data: OFFER }],
   });

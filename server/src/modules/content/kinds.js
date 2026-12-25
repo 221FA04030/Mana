@@ -1,6 +1,8 @@
 import { REVIEW } from '../../db/fields.js';
 import { Event } from '../events/event.model.js';
 import { toEventCard } from '../events/event.view.js';
+import { isOpenJob, Job, openJobs } from '../jobs/job.model.js';
+import { toJobCard } from '../jobs/job.view.js';
 import { Listing } from '../listings/listing.model.js';
 import { toListingCard } from '../listings/listing.view.js';
 import { Place } from '../places/place.model.js';
@@ -9,6 +11,8 @@ import { Post } from '../posts/post.model.js';
 import { toPostCard } from '../posts/post.view.js';
 import { Promotion } from '../promotions/promotion.model.js';
 import { toPromotionCard } from '../promotions/promotion.view.js';
+import { StreetFoodListing } from '../streetfood/streetFood.model.js';
+import { toStallCard } from '../streetfood/streetFood.view.js';
 
 export const HIDDEN = 'hidden';
 
@@ -25,12 +29,26 @@ export const KINDS = {
     toCard: toPromotionCard,
     name: (d) => d.title,
   },
+  job: { Model: Job, owner: 'ownerId', live: REVIEW.APPROVED, toCard: toJobCard, name: (d) => d.title },
+  stall: {
+    Model: StreetFoodListing,
+    owner: 'ownerId',
+    live: REVIEW.APPROVED,
+    toCard: toStallCard,
+    name: (d) => d.name,
+  },
 };
-/** Leaves out events that are over and promotions that are not running. */
+/** Leaves out events that are over, promotions that are not running and jobs nobody can apply for. */
 export function currentOnly(kind, now) {
   if (kind === 'event') return { endsAt: { $gt: now } };
   if (kind === 'promotion') return { startsAt: { $lte: now }, endsAt: { $gt: now } };
+  if (kind === 'job') return openJobs(now);
   return {};
+}
+/** Whether something approved is over: its last day has passed, or the job was closed. */
+export function isOver(kind, doc, now = new Date()) {
+  if (kind === 'job') return !isOpenJob(doc, now);
+  return ['event', 'promotion'].includes(kind) && doc.endsAt <= now;
 }
 
 export const KIND_NAMES = Object.freeze(Object.keys(KINDS));

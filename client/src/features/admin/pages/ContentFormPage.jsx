@@ -69,6 +69,10 @@ function TargetSelect({ ownerId, fields, error }) {
   );
 }
 
+/** The API names one line of a box as items.0.price: its problem shows at the box. */
+const errorOf = (errors, name) =>
+  errors[name] ?? Object.entries(errors).find(([key]) => key.startsWith(`${name}.`))?.[1];
+
 function ContentForm({ module, item }) {
   const { user } = useMe();
   const navigate = useNavigate();
@@ -142,7 +146,7 @@ function ContentForm({ module, item }) {
               key={field.name}
               field={field}
               value={item?.fields[field.name] ?? (field.name === 'placement' ? asked : undefined)}
-              error={errors[field.name]}
+              error={errorOf(errors, field.name)}
             />
           ))}
         {uploads && (

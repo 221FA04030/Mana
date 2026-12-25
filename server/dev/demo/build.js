@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import { REVIEW } from '../../src/db/fields.js';
 import { Event } from '../../src/modules/events/event.model.js';
 import { Favourite } from '../../src/modules/favourites/favourite.model.js';
+import { Job, MONTHS_PAY } from '../../src/modules/jobs/job.model.js';
 import { Bike, Car, House, Product } from '../../src/modules/listings/listing.model.js';
 import { Notification } from '../../src/modules/notifications/notification.model.js';
 import { Place } from '../../src/modules/places/place.model.js';
@@ -12,9 +13,12 @@ import { Post } from '../../src/modules/posts/post.model.js';
 import { PostLike } from '../../src/modules/posts/postLike.model.js';
 import { Promotion } from '../../src/modules/promotions/promotion.model.js';
 import { Report } from '../../src/modules/reports/report.model.js';
+import { toStallDoc } from '../../src/modules/streetfood/moveOldStalls.js';
+import { StreetFoodListing } from '../../src/modules/streetfood/streetFood.model.js';
 import { User } from '../../src/modules/users/user.model.js';
 import { eventDetails, listingDetails, placeDetails, postDetails } from './content/details.js';
 import { EVENT_ROWS } from './content/events.js';
+import { JOBS } from './content/jobs.js';
 import { LISTINGS } from './content/listings.js';
 import { NEWS, NEWS_AUTHOR } from './content/news.js';
 import { PROMOTION_ROWS } from './content/offers.js';
@@ -28,7 +32,6 @@ const DAY = 24 * HOUR;
 const INDIA_AHEAD = 5.5 * HOUR;
 const LISTING_MODELS = { product: Product, bike: Bike, car: Car, house: House };
 const MODULE_OF_PLACE = {
-  'street-food': 'streetfood',
   restaurant: 'restaurants',
   hotel: 'hotels',
   service: 'services',
@@ -37,10 +40,15 @@ const MODULE_OF_PLACE = {
 /** Reserved for no one: +91 00000 000xx cannot be dialled, so a visitor never calls a stranger. */
 const phone = (i) => `+9100000000${String(i % 100).padStart(2, '0')}`;
 
+/** Street food was a type of place once, and keeps the ids it had then. */
+const ID_KIND = { stall: 'place' };
 /** The same key always gets the same id, so seeding again updates a record instead of adding another. */
 export const idOf = (kind, key) =>
   new mongoose.Types.ObjectId(
-    createHash('sha256').update(`mana-demo/${kind}/${key}`).digest('hex').slice(0, 24),
+    createHash('sha256')
+      .update(`mana-demo/${ID_KIND[kind] ?? kind}/${key}`)
+      .digest('hex')
+      .slice(0, 24),
   );
 
 const FEATURES = {
@@ -48,13 +56,19 @@ const FEATURES = {
   bike: 'Bike rentals',
   car: 'Car rentals',
   house: 'House rentals',
-  'street-food': 'Street food',
   restaurant: 'Restaurants',
   hotel: 'Hotels',
   service: 'Services',
   business: 'Local businesses',
 };
-const KINDS = { user: 'People', event: 'Events', promotion: 'Offers & ads', post: 'Community posts' };
+const KINDS = {
+  stall: 'Street food',
+  job: 'Jobs',
+  user: 'People',
+  event: 'Events',
+  promotion: 'Offers & ads',
+  post: 'Community posts',
+};
 const featureOf = (kind, doc, key) =>
   key.startsWith('news-') ? 'Demo news (as posts)' : (KINDS[kind] ?? FEATURES[doc.type]);
 
@@ -118,6 +132,21 @@ export function buildDemo({ now = Date.now(), passwordHash, withPhotos = true })
     const createdAt = ago(DAY + i * 17 * HOUR);
     const [ratingAverage, ratingCount] = rating ?? [undefined, 0];
     placeByKey.set(key, { owner, status, type: fields.type });
+    if (fields.type === 'street-food') {
+      const stall = toStallDoc({ ...fields, ...placeDetails({ key }), name: fields.name });
+      addContent(StreetFoodListing, 'stall', key, {
+        ...stall,
+        ownerId: userId(owner),
+        phone: phone(i),
+        ratingAverage,
+        ratingCount,
+        photoIds: withIds('stall', owner, key, names),
+        status,
+        createdAt,
+        updatedAt: createdAt,
+      });
+      return;
+    }
     addContent(Place, 'place', key, {
       ...fields,
       ...placeDetails({ key }),
@@ -129,6 +158,27 @@ export function buildDemo({ now = Date.now(), passwordHash, withPhotos = true })
       ratingCount,
       photoIds: withIds('place', owner, key, names),
       status,
+      createdAt,
+      updatedAt: createdAt,
+    });
+  });
+
+  JOBS.forEach(({ key, owner, salary, link, lastDay, ...fields }, i) => {
+    const createdAt = ago(5 * HOUR + i * 19 * HOUR);
+    const [salaryFrom, salaryTo, salaryPer] = salary;
+    addContent(Job, 'job', key, {
+      ...fields,
+      salaryFrom,
+      salaryTo,
+      salaryPer,
+      salaryMonthly: Math.round((salaryTo ?? salaryFrom) * MONTHS_PAY[salaryPer]),
+      ownerId: userId(owner),
+      phone: phone(i),
+      applyBy: link ? 'link' : 'mana',
+      applyUrl: link,
+      deadline: lastDay && new Date(midnight(now, lastDay + 1) - 1),
+      photoIds: [],
+      status: REVIEW.APPROVED,
       createdAt,
       updatedAt: createdAt,
     });
@@ -265,7 +315,7 @@ export function buildDemo({ now = Date.now(), passwordHash, withPhotos = true })
   };
   const SAVED = {
     user: [
-      ['place', 'idli-amma'],
+      ['stall', 'idli-amma'],
       ['place', 'spice-courtyard'],
       ['place', 'akshara-books'],
       ['place', 'cool-care'],
@@ -289,7 +339,7 @@ export function buildDemo({ now = Date.now(), passwordHash, withPhotos = true })
     teja: [
       ['listing', 'dslr'],
       ['event', 'hackathon'],
-      ['place', 'night-noodles'],
+      ['stall', 'night-noodles'],
     ],
     lavanya: [
       ['place', 'glow-studio'],

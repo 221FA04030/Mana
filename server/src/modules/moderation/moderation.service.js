@@ -4,17 +4,21 @@ import { canContent } from '../access/access.js';
 import { recordAudit } from '../audit/audit.js';
 import { HIDDEN, KINDS } from '../content/kinds.js';
 import { Event } from '../events/event.model.js';
+import { Job } from '../jobs/job.model.js';
 import { Listing } from '../listings/listing.model.js';
 import { notifyDecision } from '../notifications/notify.js';
 import { Place } from '../places/place.model.js';
 import { Promotion } from '../promotions/promotion.model.js';
+import { StreetFoodListing } from '../streetfood/streetFood.model.js';
 import { closeReports, Report, UNSETTLED } from '../reports/report.model.js';
 
 export async function getSummary() {
   const waiting = { status: REVIEW.PENDING };
   const [reported, ...queues] = await Promise.all([
     Report.distinct('targetId', { status: { $in: UNSETTLED } }),
-    ...[Place, Event, Promotion, Listing].map((Model) => Model.countDocuments(waiting)),
+    ...[Place, StreetFoodListing, Job, Event, Promotion, Listing].map((Model) =>
+      Model.countDocuments(waiting),
+    ),
   ]);
   return { reported: reported.length, waiting: queues.reduce((sum, n) => sum + n, 0) };
 }

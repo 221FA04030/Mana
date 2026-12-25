@@ -14,6 +14,7 @@ const SECTIONS = new Set([
   '/cars',
   '/houses',
   '/street-food',
+  '/jobs',
   '/restaurants',
   '/hotels',
   '/services',
@@ -29,10 +30,10 @@ const SECTIONS = new Set([
 ]);
 
 const ONE_TASK =
-  /^\/(search|activity|profile|profile\/(edit|security|permissions)|notifications|review|reports|login|signup|forgot-password|reset-password|community\/new|promotions\/new|ads\/new|rentals\/(new|manage)|(listings|places|events|offers)\/(new|[0-9a-f]{24}\/edit))$/;
+  /^\/(search|activity|profile|profile\/(edit|security|permissions)|notifications|review|reports|login|signup|forgot-password|reset-password|community\/new|promotions\/new|ads\/new|rentals\/(new|manage)|(listings|places|events|offers|jobs|street-food)\/(new|[0-9a-f]{24}\/edit)|jobs\/[0-9a-f]{24}\/applications)$/;
 
 const ITEM =
-  /^\/(posts|listings|places|events|offers|people|submissions\/(listing|place|event|promotion))\/[0-9a-f]{24}$/;
+  /^\/(posts|listings|places|events|offers|jobs|street-food|people|submissions\/(listing|place|event|promotion|job|stall))\/[0-9a-f]{24}$/;
 
 /** Whether the app has a page at this address (it still decides whether the item exists). */
 export const isAppPage = (path) =>

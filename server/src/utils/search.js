@@ -4,6 +4,8 @@ export const WORD_FIELDS = {
   listing: ['title', 'description', 'locality', 'address'],
   place: ['name', 'category', 'knownFor', 'description', 'locality', 'address'],
   event: ['name', 'description', 'venue', 'locality'],
+  job: ['title', 'company', 'category', 'description', 'locality'],
+  stall: ['name', 'vendorName', 'category', 'items.name', 'description', 'locality', 'address'],
   promotion: ['title', 'subtitle'],
   comment: ['text'],
   user: ['name', 'email'], // for staff only: members cannot search for people

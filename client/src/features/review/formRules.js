@@ -11,14 +11,16 @@ const locality = atLeast(1, 'common.chooseALocality');
 const isPast = (value) => new Date(value) <= new Date();
 const MOST_YEARS = 70;
 
+const upTo = (key) => (value, answers) =>
+  optionalRupees(value) !== true
+    ? t('common.useWholeRupees')
+    : !value || (answers[key] && Number(value) >= Number(answers[key])) || t('review.mustNotBeLowerThan');
+
 export const PLACE_RULES = {
   name: atLeast(2, 'review.enterTheName'),
   category: atLeast(2, 'review.sayWhatKindItIs'),
   priceFrom: optionalRupees,
-  priceTo: (value, { priceFrom }) =>
-    optionalRupees(value) !== true
-      ? t('common.useWholeRupees')
-      : !value || (priceFrom && Number(value) >= Number(priceFrom)) || t('review.mustNotBeLowerThan'),
+  priceTo: upTo('priceFrom'),
   experienceYears: (value) =>
     !value ||
     (isWhole(value) && Number(value) <= MOST_YEARS) ||
@@ -40,6 +42,31 @@ export const EVENT_RULES = {
   locality,
   price: optionalRupees,
   phone,
+};
+
+export const STALL_RULES = {
+  name: atLeast(2, 'review.enterTheName'),
+  category: atLeast(1, 'jobs.chooseACategory'),
+  priceFrom: optionalRupees,
+  priceTo: upTo('priceFrom'),
+  locality,
+  address: atLeast(3, 'review.enterTheAddress'),
+  phone,
+};
+
+export const JOB_RULES = {
+  title: atLeast(2, 'jobs.enterTheJobTitle'),
+  company: atLeast(2, 'jobs.enterTheCompanyName'),
+  category: atLeast(1, 'jobs.chooseACategory'),
+  employmentType: atLeast(1, 'jobs.chooseTheEmploymentType'),
+  experience: atLeast(1, 'jobs.chooseTheExperienceNeeded'),
+  description: atLeast(10, 'jobs.describeTheJob'),
+  salaryFrom: optionalRupees,
+  salaryTo: upTo('salaryFrom'),
+  locality,
+  applyUrl: (value) => /^(https:\/\/)?[^\s:/]+\.\S+$/.test(value) || t('jobs.enterAnAddressThatStarts'),
+  deadline: (value) => !value || !isPast(`${value}T23:59:59+05:30`) || t('review.thisDayHasAlreadyPassed'),
+  phone: (value, { email }) => (value || email ? phone(value) : t('jobs.giveAPhoneNumberOr')),
 };
 
 /** An offer for one of the person's own places or events already says who and where. */

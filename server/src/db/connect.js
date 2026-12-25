@@ -6,6 +6,8 @@ import '../modules/audit/audit.model.js';
 import '../modules/auth/session.model.js';
 import '../modules/events/event.model.js';
 import '../modules/favourites/favourite.model.js';
+import '../modules/jobs/job.model.js';
+import '../modules/jobs/jobApplication.model.js';
 import '../modules/listings/listing.model.js';
 import '../modules/moderation/note.model.js';
 import '../modules/notifications/notification.model.js';
@@ -18,6 +20,7 @@ import '../modules/providers/providerLike.model.js';
 import '../modules/providers/providerReview.model.js';
 import '../modules/reports/report.model.js';
 import '../modules/settings/settings.model.js';
+import '../modules/streetfood/streetFood.model.js';
 import '../modules/users/user.model.js';
 
 /** Connects and waits for every index: "one account per email" must hold before the first request. */

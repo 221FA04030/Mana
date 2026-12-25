@@ -4,6 +4,7 @@
  */
 import { Event } from '../src/modules/events/event.model.js';
 import { Bike, Car, House, Product } from '../src/modules/listings/listing.model.js';
+import { Job } from '../src/modules/jobs/job.model.js';
 import { Place } from '../src/modules/places/place.model.js';
 import { Comment } from '../src/modules/posts/comment.model.js';
 import { Post } from '../src/modules/posts/post.model.js';
@@ -11,6 +12,7 @@ import { Promotion } from '../src/modules/promotions/promotion.model.js';
 import { SUPER_ADMIN } from '../src/modules/access/permissions.js';
 import { hashPassword } from '../src/modules/auth/password.js';
 import { Report } from '../src/modules/reports/report.model.js';
+import { StreetFoodListing } from '../src/modules/streetfood/streetFood.model.js';
 import { ROLES, User } from '../src/modules/users/user.model.js';
 
 export const HOUR = 3_600_000;
@@ -143,17 +145,63 @@ export async function seedSampleData(now = Date.now()) {
       },
       { title: 'Single Room near RTC', price: 4500, kind: 'room', suits: 'bachelors', locality: 'Kothapet' },
     ]),
-    save(Place, approved, [
+    save(StreetFoodListing, approved, [
       {
-        type: 'street-food',
         name: 'Babai Tiffins',
-        category: 'Street Food',
-        knownFor: 'Punugulu',
+        vendorName: 'Babai',
+        category: 'tiffins',
+        items: [
+          { name: 'Punugulu', price: 30 },
+          { name: 'Idli, four', price: 35 },
+        ],
+        priceFrom: 30,
+        priceTo: 35,
         locality: 'Kothapet',
         address: 'Guntur Rd',
+        phone: PHONE,
         hours: '6 AM to 11 AM, every day',
         description: 'Hot punugulu and idli with ginger and coconut chutney.',
       },
+    ]),
+    save(Job, approved, [
+      {
+        title: 'Shop assistant',
+        company: 'Sri Venkateswara Silks',
+        category: 'retail_shops',
+        description: 'Show sarees to customers, keep the shelves tidy and help at the counter.',
+        responsibilities: 'Help customers choose\nKeep the shelves in order\nPack what is sold',
+        qualifications: '10th class or more\nSpeaks Telugu well',
+        experience: 'none',
+        employmentType: 'full_time',
+        salaryFrom: 10000,
+        salaryTo: 13000,
+        salaryPer: 'month',
+        salaryMonthly: 13000,
+        workingHours: '10 AM to 8 PM, Sunday off',
+        locality: 'Gandhi Chowk',
+        address: 'Main Road',
+        phone: PHONE,
+        applyBy: 'mana',
+        deadline: at(20 * DAY),
+      },
+      {
+        title: 'Web developer',
+        company: 'Pinakini Software',
+        category: 'software_it',
+        description: 'Build and look after websites for local businesses, with a small team.',
+        experience: 'under_2',
+        employmentType: 'full_time',
+        salaryFrom: 240000,
+        salaryTo: 360000,
+        salaryPer: 'year',
+        salaryMonthly: 30000,
+        locality: 'Bose Road',
+        email: 'jobs@sample.invalid',
+        applyBy: 'link',
+        applyUrl: 'https://example.com/jobs',
+      },
+    ]),
+    save(Place, approved, [
       {
         type: 'restaurant',
         name: 'Sai Andhra Spice',

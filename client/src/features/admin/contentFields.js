@@ -1,13 +1,15 @@
 import { LISTING_TYPES } from '../../config/listingTypes.js';
 import { EVENT_CATEGORIES } from '../../config/events.js';
+import { APPLY_BY, EMPLOYMENT_TYPES, EXPERIENCE, JOB_CATEGORIES, SALARY_PER } from '../../config/jobs.js';
 import { PLACE_TYPES } from '../../config/placeTypes.js';
+import { FOOD_CATEGORIES, menuToText, textToMenu } from '../../config/streetFood.js';
 import { TOPICS } from '../../config/topics.js';
 import { fromTimeBox, toDateBox, toTimeBox } from '../../lib/tenaliTime.js';
 import { t, withWords, words } from '../../i18n/t.js';
 
 /**
- * The boxes for editing any module's content. `kind` says how the box is read: text, number, boolean, time or
- * day. An empty optional box is left out. The API checks everything with the members' own rules.
+ * The boxes for editing any module's content. `kind` says how the box is read: text, number, boolean, time,
+ * day or menu. An empty optional box is left out. The API checks everything with the members' own rules.
  */
 const TITLE = {
   name: 'title',
@@ -128,10 +130,205 @@ export const FORMS = {
   cars: { purpose: 'listing', max: 8, fields: listing('car') },
   houses: { purpose: 'listing', max: 8, fields: listing('house') },
   restaurants: { purpose: 'place', max: 8, fields: place('restaurant') },
-  streetfood: { purpose: 'place', max: 8, fields: place('street-food') },
+  streetfood: {
+    purpose: 'stall',
+    max: 8,
+    fields: [
+      NAME,
+      {
+        name: 'vendorName',
+        get label() {
+          return t('streetfood.vendorNameOptional');
+        },
+        maxLength: 60,
+      },
+      {
+        name: 'category',
+        get label() {
+          return t('common.category');
+        },
+        options: FOOD_CATEGORIES,
+        initial: 'other',
+      },
+      {
+        name: 'items',
+        get label() {
+          return t('options.menuOptional');
+        },
+        kind: 'menu',
+        isLong: true,
+        maxLength: 6000,
+        get hint() {
+          return t('options.oneDishToALine');
+        },
+      },
+      {
+        name: 'priceFrom',
+        get label() {
+          return t('streetfood.priceFromOptional');
+        },
+        kind: 'number',
+      },
+      {
+        name: 'priceTo',
+        get label() {
+          return t('streetfood.upToOptional');
+        },
+        kind: 'number',
+      },
+      LOCALITY,
+      withWords(ADDRESS, {
+        get label() {
+          return t('options.address');
+        },
+      }),
+      {
+        name: 'hours',
+        get label() {
+          return t('common.openingHoursOptional');
+        },
+        maxLength: 120,
+      },
+      withWords(PHONE, {
+        get label() {
+          return t('common.phoneNumberOptional');
+        },
+      }),
+      ABOUT,
+    ],
+  },
   hotels: { purpose: 'place', max: 8, fields: place('hotel') },
   services: { purpose: 'place', max: 8, fields: place('service') },
   businesses: { purpose: 'place', max: 8, fields: place('business') },
+  jobs: {
+    purpose: 'job',
+    max: 1,
+    fields: [
+      TITLE,
+      {
+        name: 'company',
+        get label() {
+          return t('jobs.companyName');
+        },
+        maxLength: 100,
+      },
+      {
+        name: 'category',
+        get label() {
+          return t('common.category');
+        },
+        options: JOB_CATEGORIES,
+        initial: 'other',
+      },
+      {
+        name: 'employmentType',
+        get label() {
+          return t('jobs.employmentType');
+        },
+        options: EMPLOYMENT_TYPES,
+        initial: 'full_time',
+      },
+      {
+        name: 'experience',
+        get label() {
+          return t('jobs.experienceNeeded');
+        },
+        options: EXPERIENCE,
+        initial: 'none',
+      },
+      {
+        name: 'description',
+        get label() {
+          return t('jobs.jobDescription');
+        },
+        maxLength: 3000,
+        isLong: true,
+      },
+      {
+        name: 'responsibilities',
+        get label() {
+          return t('jobs.responsibilitiesOptional');
+        },
+        maxLength: 2000,
+        isLong: true,
+      },
+      {
+        name: 'qualifications',
+        get label() {
+          return t('jobs.qualificationsOptional');
+        },
+        maxLength: 2000,
+        isLong: true,
+      },
+      {
+        name: 'salaryFrom',
+        get label() {
+          return t('jobs.salaryFromOptional');
+        },
+        kind: 'number',
+      },
+      {
+        name: 'salaryTo',
+        get label() {
+          return t('jobs.upToOptional');
+        },
+        kind: 'number',
+      },
+      {
+        name: 'salaryPer',
+        get label() {
+          return t('jobs.salaryIsFor');
+        },
+        options: SALARY_PER,
+        initial: 'month',
+      },
+      {
+        name: 'workingHours',
+        get label() {
+          return t('jobs.workingHoursOptional');
+        },
+        maxLength: 120,
+      },
+      LOCALITY,
+      ADDRESS,
+      withWords(PHONE, {
+        get label() {
+          return t('common.phoneNumberOptional');
+        },
+      }),
+      {
+        name: 'email',
+        get label() {
+          return t('jobs.emailOptional');
+        },
+        type: 'email',
+        maxLength: 254,
+      },
+      {
+        name: 'applyBy',
+        get label() {
+          return t('jobs.howPeopleApply');
+        },
+        options: APPLY_BY,
+        initial: 'mana',
+      },
+      {
+        name: 'applyUrl',
+        get label() {
+          return t('jobs.pageWherePeopleApplyOptional');
+        },
+        type: 'url',
+        maxLength: 500,
+      },
+      {
+        name: 'deadline',
+        get label() {
+          return t('jobs.lastDayToApplyOptional');
+        },
+        kind: 'day',
+      },
+    ],
+  },
   events: {
     purpose: 'event',
     max: 8,
@@ -340,8 +537,14 @@ const READ = {
   boolean: (value) => value === 'true',
   time: (value) => fromTimeBox(value) || undefined,
   day: (value) => value || undefined,
+  menu: textToMenu,
 };
-const BOX = { time: ['datetime-local', toTimeBox], day: ['date', toDateBox], number: ['number'] };
+const BOX = {
+  time: ['datetime-local', toTimeBox],
+  day: ['date', toDateBox],
+  number: ['number'],
+  menu: [undefined, menuToText],
+};
 
 /** The box's own type and its first value. */
 export const boxFor = ({ kind = 'text', type, initial }, value) => {

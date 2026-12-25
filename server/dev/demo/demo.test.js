@@ -4,12 +4,15 @@ import { browser } from '../../test/helpers.js';
 import { connect } from '../../src/db/connect.js';
 import { hashPassword } from '../../src/modules/auth/password.js';
 import { eventBody } from '../../src/modules/events/event.schema.js';
+import { jobBody } from '../../src/modules/jobs/job.schema.js';
 import { listingBody } from '../../src/modules/listings/listing.schema.js';
 import { Place } from '../../src/modules/places/place.model.js';
 import { placeBody } from '../../src/modules/places/place.schema.js';
 import { Post } from '../../src/modules/posts/post.model.js';
 import { PostLike } from '../../src/modules/posts/postLike.model.js';
+import { stallBody } from '../../src/modules/streetfood/streetFood.schema.js';
 import { ownsPhoto } from '../../src/modules/uploads/cloudinary.js';
+import { dayInTenali } from '../../src/utils/tenaliTime.js';
 import { User } from '../../src/modules/users/user.model.js';
 import { buildDemo, idOf } from './build.js';
 import { clearDemo } from './clear.js';
@@ -20,7 +23,13 @@ import { seedDemo } from './seed.js';
 
 const PASSWORD = 'only for this test';
 const CALLABLE = '9876543210'; // the forms refuse the demo's undiallable numbers, on purpose
-const PURPOSES = { places: 'place', listings: 'listing', events: 'event', promotions: 'promotion' };
+const PURPOSES = {
+  places: 'place',
+  listings: 'listing',
+  events: 'event',
+  promotions: 'promotion',
+  streetfoodlistings: 'stall',
+};
 const NOT_IN_FORMS = ['_id', 'ownerId', 'status', 'reviewNote', 'isSample', 'createdAt', 'updatedAt'];
 const RATING = ['ratingAverage', 'ratingCount'];
 const of = (records, name) => records.filter(({ Model }) => Model.collection.name === name).map((r) => r.doc);
@@ -37,6 +46,11 @@ describe('demo content', () => {
 
   it('is what people could have entered on the site themselves', () => {
     for (const doc of of(records, 'places')) placeBody.parse(asForm(doc, RATING));
+    for (const doc of of(records, 'streetfoodlistings')) stallBody.parse(asForm(doc, RATING));
+    for (const doc of of(records, 'jobs')) {
+      const deadline = doc.deadline && dayInTenali(doc.deadline);
+      jobBody.parse({ ...asForm(doc, ['salaryMonthly']), deadline });
+    }
     for (const doc of of(records, 'listings')) listingBody.parse(asForm(doc));
     for (const doc of of(records, 'events').filter(({ endsAt }) => endsAt > new Date())) {
       const { startsAt, endsAt } = doc;
@@ -47,7 +61,15 @@ describe('demo content', () => {
   it('never repeats a record, a business name or a description', () => {
     const keys = records.map(({ Model, key }) => `${Model.collection.name} ${JSON.stringify(key)}`);
     expect(new Set(keys).size).toBe(keys.length);
-    const fields = ['places.name', 'places.description', 'events.description', 'listings.description'];
+    const fields = [
+      'places.name',
+      'places.description',
+      'streetfoodlistings.name',
+      'streetfoodlistings.description',
+      'jobs.description',
+      'events.description',
+      'listings.description',
+    ];
     for (const path of [...fields, 'posts.text']) {
       const [name, field] = path.split('.');
       const values = of(records, name).map((doc) => doc[field]);
@@ -65,7 +87,8 @@ describe('demo content', () => {
   });
 
   it('gives people with an approved place the owner role', () => {
-    const approved = of(records, 'places').filter(({ status }) => status === 'approved');
+    const businesses = [...of(records, 'places'), ...of(records, 'streetfoodlistings')];
+    const approved = businesses.filter(({ status }) => status === 'approved');
     const owners = new Set(approved.map(({ ownerId }) => String(ownerId)));
     for (const [key, [, role]] of Object.entries(PEOPLE)) {
       if (role !== 'admin') expect(role, key).toBe(owners.has(String(idOf('user', key))) ? 'owner' : 'user');
@@ -81,6 +104,7 @@ const AT_LEAST = {
   'Car rentals': 8,
   'House rentals': 10,
   'Street food': 8,
+  Jobs: 8,
   Restaurants: 10,
   Hotels: 8,
   Events: 10,
@@ -191,6 +215,8 @@ describe('seeding the demo database', () => {
     expect(await Post.find().lean()).toMatchObject([{ text: 'A real post', likeCount: 0 }]);
     for (const name of [
       'places',
+      'streetfoodlistings',
+      'jobs',
       'listings',
       'events',
       'promotions',

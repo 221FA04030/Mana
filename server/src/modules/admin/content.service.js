@@ -5,11 +5,13 @@ import { can } from '../access/access.js';
 import { contentPermission, MODULES, moduleOf } from '../access/permissions.js';
 import { DayCount } from '../analytics/analytics.model.js';
 import { recordAudit } from '../audit/audit.js';
-import { KINDS } from '../content/kinds.js';
+import { currentOnly, isOver, KINDS } from '../content/kinds.js';
 import { dropPhotos } from '../content/photos.js';
 import { Event } from '../events/event.model.js';
 import { eventBody } from '../events/event.schema.js';
 import { events } from '../events/events.service.js';
+import { jobBody } from '../jobs/job.schema.js';
+import { JOB_OPTIONAL, jobs } from '../jobs/jobs.service.js';
 import { listingBody } from '../listings/listing.schema.js';
 import { isRental } from '../listings/rentals.js';
 import { deleteListing } from '../listings/listings.service.js';
@@ -25,6 +27,8 @@ import { promotionBody } from '../promotions/promotion.schema.js';
 import { preparePromotion, PROMOTION_OPTIONAL, promotions } from '../promotions/promotions.service.js';
 import { Report, UNSETTLED } from '../reports/report.model.js';
 import { getHistory } from '../reports/cases.service.js';
+import { stallBody } from '../streetfood/streetFood.schema.js';
+import { STALL_OPTIONAL, streetFood } from '../streetfood/streetFood.service.js';
 import { largePhotos, ownsPhoto, photoUrl } from '../uploads/cloudinary.js';
 import { User } from '../users/user.model.js';
 import { toPage } from '../../utils/pages.js';
@@ -69,6 +73,8 @@ const RULES = {
     remove: events.remove,
   },
   promotion: { body: promotionBody, optional: PROMOTION_OPTIONAL, remove: promotions.remove },
+  job: { body: jobBody, optional: JOB_OPTIONAL, remove: jobs.remove },
+  stall: { body: stallBody, optional: STALL_OPTIONAL, remove: streetFood.remove },
 };
 /** Fields a form may fill in, for the page that shows and edits one item. */
 const EDITABLE = {
@@ -86,6 +92,18 @@ const EDITABLE = {
       ' ',
     ),
   promotion: ['placement', 'title', 'subtitle', 'startsAt', 'endsAt', ...PROMOTION_OPTIONAL],
+  job: [
+    'title',
+    'company',
+    'category',
+    'description',
+    'experience',
+    'employmentType',
+    'locality',
+    'applyBy',
+    ...JOB_OPTIONAL,
+  ],
+  stall: ['name', 'category', 'locality', 'address', ...STALL_OPTIONAL],
 };
 const gone = () => AppError.notFound('This is no longer here.');
 const hasDates = (kind) => ['event', 'promotion'].includes(kind);
@@ -99,10 +117,11 @@ const toRow = (doc, module, config) => {
     name: KINDS[kind].name(doc),
     imageUrl: photoUrl(config, doc.photoIds[0], { width: 240, height: 240 }),
     status: doc.status,
-    isEnded: hasDates(kind) ? doc.endsAt <= new Date() : false,
+    isEnded: isOver(kind, doc),
     locality: doc.locality ?? null,
     category: doc.category ?? null,
     price: doc.price ?? doc.priceFrom ?? null,
+    closedAs: doc.closedAs ?? null,
     available: doc.available ?? null,
     startsAt: doc.startsAt ?? null,
     endsAt: doc.endsAt ?? null,
@@ -140,10 +159,12 @@ async function filterFor(modules, { q, status, locality, owner }) {
   if (status === 'live') {
     filter.status = live;
     if (hasDates(kind)) filter.endsAt = { $gt: new Date() };
+    if (kind === 'job') Object.assign(filter, currentOnly(kind, new Date()));
   } else if (status === 'approved') {
     filter.status = kind === 'listing' ? { $in: [live, 'closed'] } : live;
   } else if (status === 'ended') {
     if (hasDates(kind)) filter.endsAt = { $lte: new Date() };
+    else if (kind === 'job') filter.$or = [{ closedAs: { $ne: null } }, { deadline: { $lte: new Date() } }];
     else filter.status = 'closed';
   } else if (status === 'reported') {
     filter._id = { $in: await Report.distinct('targetId', { kind, status: { $in: UNSETTLED } }) };
@@ -362,7 +383,7 @@ export async function updateContent(module, id, { version, item }, admin, config
   doc.set({ ...Object.fromEntries(RULES[kind].optional.map((name) => [name, undefined])), ...changes });
   const changed = doc.modifiedPaths({ includeChildren: false });
   // Someone who may not approve cannot put unchecked words on a page that was approved.
-  const isChecked = ['place', 'event', 'promotion'].includes(kind) || isRental(doc.type);
+  const isChecked = kind !== 'post' && (kind !== 'listing' || isRental(doc.type));
   const isApproved = [KINDS[kind].live, 'closed'].includes(doc.status);
   if (isChecked && isApproved && !can(admin, contentPermission(module, 'approve'))) {
     doc.status = 'pending';
@@ -382,6 +403,8 @@ export async function changeStatus(module, id, { step, note, version }, admin) {
   if (step === 'hide') return hide(kind, id, note, admin);
   if (step === 'restore') return restore(kind, id, admin);
 
+  if (kind === 'job' && ['close', 'reopen'].includes(step))
+    return jobs.setState(id, step === 'close' ? 'closed' : 'open', admin);
   if (kind !== 'listing') throw AppError.invalid('Only a listing can be marked sold or rented.');
   if (step === 'close' || step === 'reopen') {
     const [from, to] = LISTING_STEPS[step];

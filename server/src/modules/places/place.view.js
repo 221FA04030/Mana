@@ -17,7 +17,6 @@ const food = (d) => ({
 });
 
 const cardFields = {
-  'street-food': food,
   restaurant: food,
   hotel: (d) => ({
     category: d.category,

@@ -15,6 +15,7 @@ import { healthRoutes } from './modules/health/health.routes.js';
 import { heroRoutes } from './modules/hero/hero.routes.js';
 import { homeRoutes } from './modules/home/home.routes.js';
 import { eventsRoutes } from './modules/events/events.routes.js';
+import { jobsRoutes } from './modules/jobs/jobs.routes.js';
 import { listingsRoutes } from './modules/listings/listings.routes.js';
 import { moderationRoutes } from './modules/moderation/moderation.routes.js';
 import { notificationsRoutes } from './modules/notifications/notifications.routes.js';
@@ -30,6 +31,7 @@ import {
   withSettings,
 } from './modules/settings/settings.js';
 import { searchEngineRoutes, siteFiles, siteRoutes } from './modules/site/site.routes.js';
+import { streetFoodRoutes } from './modules/streetfood/streetFood.routes.js';
 import { uploadsRoutes } from './modules/uploads/uploads.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
 import { createMailer } from './utils/mailer.js';
@@ -40,6 +42,8 @@ const FEATURE_PATHS = {
   places: 'place',
   events: 'event',
   promotions: 'promotion',
+  jobs: 'job',
+  'street-food': 'stall',
 };
 
 /** Builds the app without connecting or listening, so tests can use it directly. */
@@ -87,6 +91,8 @@ export function createApp(
   app.use('/api/v1/places', placesRoutes(deps));
   app.use('/api/v1/events', eventsRoutes(deps));
   app.use('/api/v1/promotions', promotionsRoutes(deps));
+  app.use('/api/v1/jobs', jobsRoutes(deps));
+  app.use('/api/v1/street-food', streetFoodRoutes(deps));
   app.use('/api/v1/reports', reportsRoutes(deps));
   app.use('/api/v1/saved', favouritesRoutes(deps));
   app.use('/api/v1/notifications', notificationsRoutes(deps));

@@ -3,14 +3,20 @@ import { Icon } from './Icon.jsx';
 import { t } from '../i18n/t.js';
 
 /** Call and Directions, each only when there is something to call or go to. */
-export function ContactLinks({ phone, where, isMain = true }) {
+export function ContactLinks({
+  phone,
+  where,
+  isMain = true,
+  call = t('common.call'),
+  directions = t('common.directions'),
+}) {
   const destination = [...where.filter(Boolean), 'Tenali, Andhra Pradesh'].join(', ');
   return (
     <div className="flex gap-2">
       {phone && (
         <Button href={`tel:${phone}`} variant={isMain ? 'primary' : 'quiet'} size="lg" className="flex-1">
           <Icon name="call" size={18} />
-          {t('common.call')}
+          {call}
         </Button>
       )}
       {where[0] && (
@@ -23,7 +29,7 @@ export function ContactLinks({ phone, where, isMain = true }) {
           className="flex-1"
         >
           <Icon name="directions" size={18} />
-          {t('common.directions')}
+          {directions}
         </Button>
       )}
     </div>

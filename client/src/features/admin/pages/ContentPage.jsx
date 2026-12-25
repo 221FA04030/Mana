@@ -3,6 +3,8 @@ import { Button } from '../../../components/Button.jsx';
 import { Facts } from '../../../components/Facts.jsx';
 import { StateCard } from '../../../components/StateCard.jsx';
 import { LOCALITIES, localityName } from '../../../config/localities.js';
+import { JOB_CATEGORIES } from '../../../config/jobs.js';
+import { FOOD_CATEGORIES } from '../../../config/streetFood.js';
 import { can, canContent } from '../../../lib/access.js';
 import { formatDay, formatPrice } from '../../../lib/format.js';
 import { useMe } from '../../auth/useAuth.js';
@@ -82,7 +84,11 @@ function detailsFor(module) {
       { label: t('common.available'), cell: (row) => (row.available ? t('common.yes') : t('common.no')) },
     ];
   }
-  const kind = { label: t('common.kind'), cell: (row) => fromServer(row.category) ?? '-' };
+  const names = { jobs: JOB_CATEGORIES, streetfood: FOOD_CATEGORIES }[module] ?? {};
+  const kind = {
+    label: t('common.kind'),
+    cell: (row) => names[row.category] ?? fromServer(row.category) ?? '-',
+  };
   return module === 'hotels'
     ? [kind, locality, { ...price, label: t('admin.fromPerNight') }]
     : [kind, locality];

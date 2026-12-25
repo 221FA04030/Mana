@@ -256,16 +256,15 @@ const costOf = ({ priceFrom, priceTo }) =>
   priceFrom && [priceFrom, priceTo].filter(Boolean).map(formatPrice).join('–');
 
 export function FoodCard({ item }) {
-  const isStreet = item.type === 'street-food';
   const cost = costOf(item);
   return (
     <article className={`${card} flex h-full flex-col`}>
       <Cover
         src={item.imageUrl}
         alt={item.name}
-        icon={isStreet ? 'ramen_dining' : 'restaurant'}
+        icon="restaurant"
         tile="amber"
-        className={isStreet ? topPhoto : widePhoto}
+        className={widePhoto}
         foot={item.rating && <Stars value={item.rating} />}
       />
       <div className="flex flex-1 flex-col gap-0.5 p-3">

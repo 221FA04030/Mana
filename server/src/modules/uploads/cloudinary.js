@@ -7,7 +7,16 @@ const ON_ARRIVAL = 'c_limit,h_1600,q_auto,w_1600';
 const folderFor = (purpose, userId) => `mana/${purpose}/${userId}/`;
 
 /** What a photo is for; each has its own folder. */
-export const PHOTO_PURPOSES = Object.freeze(['avatar', 'post', 'listing', 'place', 'event', 'promotion']);
+export const PHOTO_PURPOSES = Object.freeze([
+  'avatar',
+  'post',
+  'listing',
+  'place',
+  'event',
+  'promotion',
+  'job',
+  'stall',
+]);
 
 const seconds = (now) => String(Math.floor(now / 1000));
 

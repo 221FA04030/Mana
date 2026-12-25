@@ -5,7 +5,6 @@ import { FeatureHead } from '../../components/FeatureHead.jsx';
 import { Filters, ListHead } from '../../components/Filters.jsx';
 import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
-import { LineTabs } from '../../components/LineTabs.jsx';
 import { PostButton } from '../../components/PostButton.jsx';
 import { GridCardSkeleton } from '../../components/GridCard.jsx';
 import { PickRail } from '../../components/PickRail.jsx';
@@ -33,7 +32,6 @@ const FILTERS = [
   'newOnly',
   'sort',
 ];
-const FOOD_TABS = words({ '/street-food': 'common.streetFood', '/restaurants': 'common.restaurants' });
 const SORTS = words({ '': 'common.newestFirst', rating: 'places.bestRated' });
 const PRICED_SORTS = withWords(
   SORTS,
@@ -91,7 +89,6 @@ export function PlacesPage({ typeKey }) {
         isRound
         action={<PostButton to={newPlace}>{type.add}</PostButton>}
       />
-      {FOOD_TABS[type.path] && <LineTabs label={t('places.food')} tabs={FOOD_TABS} />}
       <CategoryChips
         key={typeKey}
         typeKey={typeKey}

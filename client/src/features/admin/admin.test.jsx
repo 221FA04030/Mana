@@ -101,7 +101,7 @@ describe('dashboard', () => {
 describe('analytics', () => {
   it('draws what is known and names every feature, the home page too', async () => {
     const names =
-      'registrations active logins searches views posts comments listings places events offers reports moderation';
+      'registrations active logins searches views posts comments listings places jobs events offers reports moderation';
     const series = Object.fromEntries(names.split(' ').map((name) => [name, [null, 2]]));
     const rankings = {
       features: [{ module: 'home', count: 9 }],

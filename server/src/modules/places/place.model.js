@@ -11,14 +11,14 @@ import {
 } from '../../db/fields.js';
 import { STARS, starField } from '../providers/stats.js';
 
-export const PLACE_TYPES = Object.freeze(['street-food', 'restaurant', 'hotel', 'service', 'business']);
+export const PLACE_TYPES = Object.freeze(['restaurant', 'hotel', 'service', 'business']);
 
 /** What a hotel says it has. */
 export const AMENITIES = Object.freeze([
   ...['wifi', 'ac', 'parking', 'hot_water', 'tv', 'restaurant', 'breakfast', 'power_backup', 'lift'],
 ]);
 
-/** Somewhere to eat, stay, shop, or someone to call. */
+/** Somewhere to eat, stay, shop, or someone to call. Street food has a collection of its own. */
 const placeSchema = new mongoose.Schema(
   {
     ownerId: person,

@@ -14,5 +14,6 @@
   "andOthers": "{who} and {others} others",
   "whoLikedYourNoun": "{who} liked your {noun}",
   "whoCommentedOnYourNoun": "{who} commented on your {noun}",
-  "wasHiddenByAnAdmin": "was hidden by an admin"
+  "wasHiddenByAnAdmin": "was hidden by an admin",
+  "whoAppliedForYourJob": "{who} applied for your job"
 }

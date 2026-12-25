@@ -26,6 +26,7 @@ export const SECTIONS = [
   section('hotels', 'common.hotels', 'hotel', 'admin.hotel'),
   section('services', 'common.services', 'handyman', 'admin.service'),
   section('businesses', 'common.businesses', 'storefront', 'admin.business'),
+  section('jobs', 'common.jobs', 'work', 'jobs.job'),
   section('events', 'common.events', 'celebration', 'common.event'),
   section('offers', 'admin.offersAndAds', 'sell', 'common.promotion'),
 ];

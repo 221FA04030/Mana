@@ -51,7 +51,7 @@ export const can = (user, permission) => permissionsOf(user).has(permission);
 export const isStaff = (user) => permissionsOf(user).size > 0;
 export const isSuperAdmin = (user) => user?.role === SUPER_ADMIN;
 
-/** May this person do `action` to a stored post, listing, place, event or promotion? */
+/** May this person do `action` to a stored thing of this kind? */
 export function canContent(user, action, kind, doc) {
   const module = moduleOf(kind, doc?.type);
   return Boolean(module) && can(user, contentPermission(module, action));

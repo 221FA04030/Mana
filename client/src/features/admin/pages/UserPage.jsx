@@ -195,7 +195,7 @@ function Actions({ person }) {
   );
 }
 
-const KIND_OF = { community: 'post', events: 'event', offers: 'promotion' };
+const KIND_OF = { community: 'post', streetfood: 'stall', jobs: 'job', events: 'event', offers: 'promotion' };
 const OTHERS = words({ listing: 'common.listings', place: 'admin.places' });
 
 /** How much they published, each number leading to it where this administrator may look. */
@@ -210,6 +210,8 @@ function Published({ person }) {
           [t('common.posts'), formatNumber(counts.post)],
           [t('common.comments2'), formatNumber(counts.comment)],
           ...Object.entries(OTHERS).map(([kind, label]) => [label, formatNumber(counts[kind])]),
+          [t('common.streetFood'), formatNumber(counts.stall)],
+          [t('common.jobs'), formatNumber(counts.job)],
           [t('common.events'), formatNumber(counts.event)],
           [t('common.offers'), formatNumber(counts.promotion)],
         ]}

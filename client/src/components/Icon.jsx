@@ -1,3 +1,13 @@
+import breakfastDining from '@material-symbols/svg-400/outlined/breakfast_dining.svg?raw';
+import cake from '@material-symbols/svg-400/outlined/cake.svg?raw';
+import factory from '@material-symbols/svg-400/outlined/factory.svg?raw';
+import icecream from '@material-symbols/svg-400/outlined/icecream.svg?raw';
+import kebabDining from '@material-symbols/svg-400/outlined/kebab_dining.svg?raw';
+import localDrink from '@material-symbols/svg-400/outlined/local_drink.svg?raw';
+import lunchDining from '@material-symbols/svg-400/outlined/lunch_dining.svg?raw';
+import riceBowl from '@material-symbols/svg-400/outlined/rice_bowl.svg?raw';
+import takeoutDining from '@material-symbols/svg-400/outlined/takeout_dining.svg?raw';
+import tapas from '@material-symbols/svg-400/outlined/tapas.svg?raw';
 import confirmationNumber from '@material-symbols/svg-400/outlined/confirmation_number.svg?raw';
 import autoTransmission from '@material-symbols/svg-400/outlined/auto_transmission.svg?raw';
 import localGasStation from '@material-symbols/svg-400/outlined/local_gas_station.svg?raw';
@@ -159,6 +169,16 @@ import translate from '@material-symbols/svg-400/outlined/translate.svg?raw';
 
 /** The reference design's icons and the admin pages', bundled as paths: no icon font to download. */
 const SOURCES = {
+  breakfast_dining: breakfastDining,
+  cake,
+  factory,
+  icecream,
+  kebab_dining: kebabDining,
+  local_drink: localDrink,
+  lunch_dining: lunchDining,
+  rice_bowl: riceBowl,
+  takeout_dining: takeoutDining,
+  tapas,
   confirmation_number: confirmationNumber,
   ac_unit: acUnit,
   airline_seat_recline_normal: airlineSeatReclineNormal,

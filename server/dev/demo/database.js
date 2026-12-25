@@ -6,6 +6,7 @@
 import mongoose from 'mongoose';
 import { loadEnv } from '../../src/config/env.js';
 import { connect } from '../../src/db/connect.js';
+import { moveOldStalls } from '../../src/modules/streetfood/moveOldStalls.js';
 import { User } from '../../src/modules/users/user.model.js';
 
 export const DEMO_DATABASE = 'mana_demo';
@@ -37,6 +38,7 @@ export async function openDemoDatabase({ mongoUri }) {
   try {
     await connect(mongoUri, { dbName: DEMO_DATABASE });
     await assertDemoDatabase(mongoose.connection);
+    await moveOldStalls(); // from a seed made before street food had its own collection
   } catch (err) {
     console.error(`Could not open the demo database: ${err.message}`);
     if (err.name === 'MongooseServerSelectionError') {

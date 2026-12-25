@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { person } from '../../db/fields.js';
 
-export const SAVED_KINDS = Object.freeze(['listing', 'place', 'event']);
+export const SAVED_KINDS = Object.freeze(['listing', 'place', 'event', 'job', 'stall']);
 
 /** Something a person saved to find again. */
 const favouriteSchema = new mongoose.Schema(

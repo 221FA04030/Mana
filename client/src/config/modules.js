@@ -111,6 +111,18 @@ export const MODULES = [
     },
   },
   {
+    key: 'jobs',
+    path: '/jobs',
+    get label() {
+      return t('common.jobs');
+    },
+    icon: 'work',
+    tile: 'blue',
+    get about() {
+      return t('jobs.workAtShopsSchoolsAnd');
+    },
+  },
+  {
     key: 'businesses',
     path: '/businesses',
     get label() {

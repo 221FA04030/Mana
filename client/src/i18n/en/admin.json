@@ -472,7 +472,7 @@
   "deletedAComment": "Deleted a comment",
   "markedAvailable": "Marked available",
   "changedItsPlaceInThe": "Changed its place in the carousel",
-  "markedSoldOrRented": "Marked sold or rented",
+  "markedSoldOrRented": "Closed or marked sold or rented",
   "deleted": "Deleted",
   "hid": "Hid",
   "sentBack": "Sent back",
@@ -528,5 +528,8 @@
   "suspendedOnReason": "Suspended on {day}: {reason}",
   "moderationAbout": "Comments, and everything reported or hidden",
   "reportedAndHidden": "Reported and hidden content",
-  "labelHidden": "{label}, hidden"
+  "labelHidden": "{label}, hidden",
+  "foodStall2": "Food stall",
+  "job": "Job",
+  "jobsPostedEachDay": "Jobs posted each day"
 }

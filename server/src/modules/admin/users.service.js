@@ -13,6 +13,7 @@ import { forgetContent } from '../content/forget.js';
 import { dropPhotos } from '../content/photos.js';
 import { KIND_NAMES, KINDS } from '../content/kinds.js';
 import { Favourite } from '../favourites/favourite.model.js';
+import { JobApplication } from '../jobs/jobApplication.model.js';
 import { Notification } from '../notifications/notification.model.js';
 import { Comment } from '../posts/comment.model.js';
 import { Post } from '../posts/post.model.js';
@@ -292,6 +293,7 @@ export async function deleteUser(id, { email, note }, admin, config) {
     Notification.deleteMany({ userId: id }),
     Notification.updateMany({ actorIds: id }, { $pull: { actorIds: id } }),
     Report.deleteMany({ reporterId: id }),
+    JobApplication.deleteMany({ applicantId: id }),
     ActiveDay.deleteMany({ userId: id }),
     forgetContent(id),
   ]);

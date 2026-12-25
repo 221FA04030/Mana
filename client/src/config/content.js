@@ -26,6 +26,18 @@ export const CONTENT = {
       return t('common.event');
     },
   },
+  job: {
+    page: '/jobs',
+    get noun() {
+      return t('jobs.job');
+    },
+  },
+  stall: {
+    page: '/street-food',
+    get noun() {
+      return t('admin.foodStall');
+    },
+  },
   promotion: {
     page: '/offers',
     get noun() {

@@ -87,7 +87,7 @@ Vehicle, and exactly two categories, Bikes and Cars. Its parts are in `RentalPar
 filter asks for booked ones, and a card shows only facts its owner gave.
 
 Every other feature's list follows Buy & Sell: `FeatureHead`, an `isRound` search with the page's main button always beside it
-in the same row, `compact` chips, a round order, then `GridCard` in a `COMPACT_GRID` (its look is that of Rentals, `rental_refrence_image.png`): two to a row on phones, three from `md`, four from `lg`. The photo is on top under the heart, then name, price and badge, at most two facts, place and time. Local Services (`ProviderCard`, `local_service_card_reference.png`) and Events (`isWide`) stand one to a row on phones, in a `WIDE_GRID`. Each feature's card only says which facts go in; Search, Saved and a person's page use the same cards through `ContentCard`. An item's page is `PageTop`
+in the same row, `compact` chips, a round order, then `GridCard` in a `COMPACT_GRID` (its look is that of Rentals, `rental_refrence_image.png`): two to a row on phones, three from `md`, four from `lg`. The photo is on top under the heart, then name, price and badge, at most two facts, place and time. Local Services (`ProviderCard`, `local_service_card_reference.png`), Events and Jobs (`isWide`) stand one to a row on phones, in a `WIDE_GRID`. Each feature's card only says which facts go in; Search, Saved and a person's page use the same cards through `ContentCard`. An item's page is `PageTop`
 with `ItemActions`, a `hasDots` gallery and the cards of `DetailCards`: `Highlights`, `MapCard`, `FactGrid`, `IconGrid`.
 These cards are `panelClass`. What nobody gave is left out: owners of homes are not asked for bathrooms, area or amenities,
 and opening hours are free text, so no card says open or closed.
@@ -156,3 +156,7 @@ a top bar with search, and pages up to `max-w-admin` wide. Its building blocks a
 - `npm run test:design` opens every route at 320, 390, 768 and 1280 and measures it: type, font, colour, contrast,
   corners, field heights, headings, header and navigation, sideways scrolling. Look at `e2e/output/design/` too: it
   cannot judge spacing or balance. A new route must be added there.
+
+## Jobs and Street Food
+
+Two features of their own, made only of the shared parts above. Jobs (`features/jobs`, `config/jobs.js`) lists `JobCard`s one to a row on phones, like Events; Street Food (`features/streetfood`, `config/streetFood.js`) lists `StallCard`s two to a row, like Restaurants. Applying opens a `Dialog` that is a sheet on phones. Who applied is at `/jobs/:id/applications`, for the person who posted the job only. A missing logo or photo is `NoPhoto` with the category's icon, never a stock picture.

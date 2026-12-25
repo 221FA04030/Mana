@@ -166,8 +166,9 @@ export function sampleHome(locality) {
         id: 'f1',
         type: 'street-food',
         name: 'Babai Tiffins',
-        label: 'Street Food',
-        detail: 'Punugulu · Guntur Rd',
+        category: 'tiffins',
+        dishes: ['Punugulu'],
+        locality: 'Kothapet',
       },
       {
         id: 'f2',

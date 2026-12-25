@@ -1,11 +1,16 @@
 import { deletePhotos } from '../uploads/cloudinary.js';
 import { KINDS } from './kinds.js';
 
+/** Stalls that were once places keep their photos in that folder. */
+const FOLDERS = { stall: ['stall', 'place'] };
+
 /** Of these photos, the ones something published still shows. Each kind's photos are in a folder named after it. */
 async function stillUsed(photos) {
   const used = await Promise.all(
     Object.entries(KINDS).map(([kind, { Model }]) => {
-      const ids = photos.filter((photo) => photo.startsWith(`mana/${kind}/`));
+      const ids = photos.filter((photo) =>
+        (FOLDERS[kind] ?? [kind]).some((folder) => photo.startsWith(`mana/${folder}/`)),
+      );
       return ids.length ? Model.distinct('photoIds', { photoIds: { $in: ids } }) : [];
     }),
   );

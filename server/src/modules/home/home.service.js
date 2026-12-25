@@ -11,6 +11,8 @@ import { toPostCard } from '../posts/post.view.js';
 import { likedIds } from '../posts/posts.service.js';
 import { runningPromotions } from '../promotions/promotions.service.js';
 import { withLikes } from '../providers/engagement.service.js';
+import { StreetFoodListing } from '../streetfood/streetFood.model.js';
+import { NOT_ON_STALL_CARDS, toStallCard } from '../streetfood/streetFood.view.js';
 
 const NEWEST = { createdAt: -1 };
 
@@ -62,7 +64,9 @@ export async function getHome({ locality }, viewer, config, { isShown = () => tr
     listings('bike', 5),
     listings('car', 5),
     listings('house', 4),
-    places('street-food', 5),
+    ifShown('streetfood', () =>
+      nearFirst(StreetFoodListing, { status: REVIEW.APPROVED }, 5, locality, NOT_ON_STALL_CARDS),
+    ),
     places('restaurant', 5),
     places('hotel', 5),
     ifShown('events', () =>
@@ -90,7 +94,7 @@ export async function getHome({ locality }, viewer, config, { isShown = () => tr
     marketplace: show(toListingCard, products),
     rides: show(toListingCard, bikes, cars),
     homes: show(toListingCard, houses),
-    food: show(toPlaceCard, streetFood, restaurants),
+    food: [...show(toStallCard, streetFood), ...show(toPlaceCard, restaurants)],
     stays: show(toPlaceCard, hotels),
     events: show(toEventCard, events),
     services: await withLikes(show(toPlaceCard, services), viewer),

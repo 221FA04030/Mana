@@ -11,12 +11,17 @@ const TYPE_MODULES = {
   car: 'cars',
   house: 'houses',
   restaurant: 'restaurants',
-  'street-food': 'streetfood',
   hotel: 'hotels',
   service: 'services',
   business: 'businesses',
 };
-const KIND_MODULES = { post: 'community', event: 'events', promotion: 'offers' };
+const KIND_MODULES = {
+  post: 'community',
+  event: 'events',
+  job: 'jobs',
+  stall: 'streetfood',
+  promotion: 'offers',
+};
 export const moduleOf = (kind, type) => KIND_MODULES[kind] ?? TYPE_MODULES[type];
 
 /** Some groups name an action their own way: approving a business is "verify". */

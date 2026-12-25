@@ -15,7 +15,7 @@ import { User } from '../users/user.model.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const TIME_ZONE = 'Asia/Kolkata';
-const REVIEWED = ['place', 'event', 'promotion', 'listing'];
+const REVIEWED = ['place', 'stall', 'job', 'event', 'promotion', 'listing'];
 
 /** Numbers for the period and the one before, counted by the database. `type` splits a collection. */
 async function growth(Model, { start, end, before }, field) {
@@ -224,13 +224,27 @@ export async function getSeries(period, now = new Date()) {
     perDay(Place, period),
     perDay(KINDS.event.Model, period),
     perDay(KINDS.promotion.Model, period),
+    perDay(KINDS.stall.Model, period),
+    perDay(KINDS.job.Model, period),
     perDay(Report, period),
     perDay(AuditLog, period, { action: /^(content|comment|report)\./ }, 'at'),
   ]);
   const activeBy = new Map(active.map(({ _id, count }) => [_id, count]));
   const countBy = new Map(counted.map(({ _id, count }) => [`${_id.type} ${_id.day}`, count]));
   const tracked = (type) => known(labels, since, (label) => countBy.get(`${type} ${label}`));
-  const [registrations, posts, comments, listings, places, events, offers, reports, moderation] = made;
+  const [
+    registrations,
+    posts,
+    comments,
+    listings,
+    places,
+    events,
+    offers,
+    stalls,
+    jobs,
+    reports,
+    moderation,
+  ] = made;
   return {
     labels,
     trackedSince: since,
@@ -243,7 +257,8 @@ export async function getSeries(period, now = new Date()) {
       posts,
       comments,
       listings,
-      places,
+      places: places.map((count, i) => count + stalls[i]),
+      jobs,
       events,
       offers,
       reports,
@@ -283,11 +298,12 @@ export async function getRankings(viewer, { start, end, first, last }) {
           count: 1,
           name: { $ifNull: ['$doc.name', '$doc.title'] },
           type: '$doc.type',
+          kind: { $literal: kind },
         },
       },
     ]);
   const byAuthor = (field) => [{ $match: made }, { $project: { by: `$${field}` } }];
-  const [features, added, businesses, listings, people] = await Promise.all([
+  const [features, added, places, stalls, listings, people] = await Promise.all([
     DayCount.aggregate([
       { $match: { ...inPeriod, type: 'feature' } },
       { $group: { _id: '$key', count: { $sum: '$count' } } },
@@ -300,6 +316,7 @@ export async function getRankings(viewer, { start, end, first, last }) {
       }),
     ),
     mostViewed('place'),
+    mostViewed('stall'),
     mostViewed('listing'),
     can(viewer, 'users.view')
       ? Post.aggregate([
@@ -318,7 +335,7 @@ export async function getRankings(viewer, { start, end, first, last }) {
   return {
     features: features.map(({ _id, count }) => ({ module: _id, count })),
     added: added.sort((a, b) => b.count - a.count),
-    businesses,
+    businesses: [...places, ...stalls].sort((a, b) => b.count - a.count).slice(0, TOP),
     listings,
     people,
   };

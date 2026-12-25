@@ -8,7 +8,7 @@ import { PagedList } from '../../components/PagedList.jsx';
 import { cardClass, COMPACT_GRID } from '../../components/surfaces.js';
 import { usePages } from '../../lib/usePages.js';
 import { KINDS } from '../review/kinds.js';
-import { EventRow, ListingRow, PlaceRow, PostRow, PromotionRow } from './ActivityRow.jsx';
+import { EventRow, JobRow, ListingRow, PlaceRow, PostRow, PromotionRow, StallRow } from './ActivityRow.jsx';
 import { SignedIn } from './SignedIn.jsx';
 import { t } from '../../i18n/t.js';
 
@@ -134,6 +134,54 @@ const TABS = {
       to: '/places/new',
       get label() {
         return t('account.addBusiness');
+      },
+      icon: 'add',
+    },
+  },
+  jobs: {
+    get label() {
+      return t('common.jobs');
+    },
+    icon: 'work',
+    get title() {
+      return t('jobs.myPostedJobs');
+    },
+    list: mine(KINDS.job),
+    render: (item) => <JobRow item={item} />,
+    get empty() {
+      return t('jobs.youHaventPostedAJob');
+    },
+    get about() {
+      return t('jobs.findPeopleInTenaliTo');
+    },
+    action: {
+      to: '/jobs/new',
+      get label() {
+        return t('jobs.postAJob');
+      },
+      icon: 'add',
+    },
+  },
+  stalls: {
+    get label() {
+      return t('common.streetFood');
+    },
+    icon: 'ramen_dining',
+    get title() {
+      return t('streetfood.myStreetFood');
+    },
+    list: mine(KINDS.stall),
+    render: (item) => <StallRow item={item} />,
+    get empty() {
+      return t('streetfood.youHaventAddedAStall');
+    },
+    get about() {
+      return t('streetfood.helpPeopleInTenaliFind');
+    },
+    action: {
+      to: '/street-food/new',
+      get label() {
+        return t('options.addStall');
       },
       icon: 'add',
     },

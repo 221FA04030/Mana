@@ -14,5 +14,6 @@
   "andOthers": "{who}, మరో {others} మంది",
   "whoLikedYourNoun": "{who} మీ {noun}‌ను లైక్ చేశారు",
   "whoCommentedOnYourNoun": "{who} మీ {noun}‌పై కామెంట్ చేశారు",
-  "wasHiddenByAnAdmin": "ఇప్పుడు కనిపించదు, అడ్మిన్ దాచారు"
+  "wasHiddenByAnAdmin": "ఇప్పుడు కనిపించదు, అడ్మిన్ దాచారు",
+  "whoAppliedForYourJob": "{who} మీ ఉద్యోగానికి దరఖాస్తు చేశారు"
 }

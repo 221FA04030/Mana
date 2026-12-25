@@ -472,7 +472,7 @@
   "deletedAComment": "వ్యాఖ్య తొలగించారు",
   "markedAvailable": "అందుబాటులో ఉందని గుర్తించారు",
   "changedItsPlaceInThe": "క్యారౌసెల్‌లో స్థానం మార్చారు",
-  "markedSoldOrRented": "అమ్ముడైంది లేదా అద్దెకు వెళ్లింది అని గుర్తించారు",
+  "markedSoldOrRented": "మూసివేశారు, లేదా అమ్ముడైంది/అద్దెకు వెళ్లింది అని గుర్తించారు",
   "deleted": "తొలగించారు",
   "hid": "దాచారు",
   "sentBack": "తిరిగి పంపారు",
@@ -528,5 +528,8 @@
   "suspendedOnReason": "నిలిపివేసిన తేదీ {day}: {reason}",
   "moderationAbout": "కామెంట్‌లు, రిపోర్ట్ చేసినవి, దాచినవి అన్నీ",
   "reportedAndHidden": "రిపోర్ట్ చేసిన, దాచిన కంటెంట్",
-  "labelHidden": "{label}, దాచినవి"
+  "labelHidden": "{label}, దాచినవి",
+  "foodStall2": "ఫుడ్ స్టాల్",
+  "job": "ఉద్యోగం",
+  "jobsPostedEachDay": "ప్రతి రోజు పోస్ట్ చేసిన ఉద్యోగాలు"
 }

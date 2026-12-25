@@ -50,6 +50,15 @@ const MarketPage = lazyPage(() => import('../features/listings/MarketPage.jsx'),
 const NewRentalPage = lazyPage(() => import('../features/listings/RentalsPage.jsx'), 'NewRentalPage');
 const OldRentalPath = lazyPage(() => import('../features/listings/RentalsPage.jsx'), 'OldRentalPath');
 const RentalsPage = lazyPage(() => import('../features/listings/RentalsPage.jsx'), 'RentalsPage');
+const ApplicationsPage = lazyPage(() => import('../features/jobs/ApplicationsPage.jsx'), 'ApplicationsPage');
+const EditJobPage = lazyPage(() => import('../features/jobs/JobFormPage.jsx'), 'EditJobPage');
+const NewJobPage = lazyPage(() => import('../features/jobs/JobFormPage.jsx'), 'NewJobPage');
+const JobPage = lazyPage(() => import('../features/jobs/JobPage.jsx'), 'JobPage');
+const JobsPage = lazyPage(() => import('../features/jobs/JobsPage.jsx'), 'JobsPage');
+const EditStallPage = lazyPage(() => import('../features/streetfood/StallFormPage.jsx'), 'EditStallPage');
+const NewStallPage = lazyPage(() => import('../features/streetfood/StallFormPage.jsx'), 'NewStallPage');
+const StallPage = lazyPage(() => import('../features/streetfood/StallPage.jsx'), 'StallPage');
+const StreetFoodPage = lazyPage(() => import('../features/streetfood/StreetFoodPage.jsx'), 'StreetFoodPage');
 const NotificationsPage = lazyPage(
   () => import('../features/notifications/NotificationsPage.jsx'),
   'NotificationsPage',
@@ -121,6 +130,15 @@ const memberPages = [
   { path: 'places/new', element: <NewPlacePage /> },
   { path: 'places/:id', element: <PlacePage /> },
   { path: 'places/:id/edit', element: <EditPlacePage /> },
+  { path: 'street-food', element: <StreetFoodPage /> },
+  { path: 'street-food/new', element: <NewStallPage /> },
+  { path: 'street-food/:id', element: <StallPage /> },
+  { path: 'street-food/:id/edit', element: <EditStallPage /> },
+  { path: 'jobs', element: <JobsPage /> },
+  { path: 'jobs/new', element: <NewJobPage /> },
+  { path: 'jobs/:id', element: <JobPage /> },
+  { path: 'jobs/:id/edit', element: <EditJobPage /> },
+  { path: 'jobs/:id/applications', element: <ApplicationsPage /> },
   { path: 'promotions', element: <PromotionsPage /> },
   { path: 'promotions/new', element: <CreatePromotionPage /> },
   { path: 'ads', element: <AdsPage /> },

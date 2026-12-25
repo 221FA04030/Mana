@@ -20,6 +20,24 @@ export const KINDS = {
     list: 'events',
     key: 'event',
   },
+  job: {
+    get noun() {
+      return t('jobs.job');
+    },
+    api: '/jobs',
+    page: '/jobs',
+    list: 'jobs',
+    key: 'job',
+  },
+  stall: {
+    get noun() {
+      return t('admin.foodStall');
+    },
+    api: '/street-food',
+    page: '/street-food',
+    list: 'stalls',
+    key: 'stall',
+  },
   promotion: {
     get noun() {
       return t('common.promotion');

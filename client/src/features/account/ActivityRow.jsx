@@ -11,18 +11,21 @@ import { Photo } from '../../components/Photo.jsx';
 import { cardClass } from '../../components/surfaces.js';
 import { CONTENT } from '../../config/content.js';
 import { LISTING_TYPES } from '../../config/listingTypes.js';
+import { salaryOf } from '../../config/jobs.js';
+import { FOOD_CATEGORIES } from '../../config/streetFood.js';
 import { TOPICS } from '../../config/topics.js';
 import { apiSend } from '../../lib/api.js';
 import { formatDay, formatPrice, joinParts } from '../../lib/format.js';
 import { trackPath } from '../submissions/submission.js';
 import { useDelete } from '../submissions/useDelete.js';
 import { useAction } from '../auth/useAuth.js';
+import { JobActions } from '../jobs/JobTools.jsx';
 import { KINDS, STATUS } from '../review/kinds.js';
 import { counted, fromServer, t, words } from '../../i18n/t.js';
 import { localityName } from '../../config/localities.js';
 
-/** What else the owner can do with it. `toggle` is there only for a listing that is live or closed. */
-function ManageDialog({ title, page, track, toggle, onClose }) {
+/** What else the owner can do with it. `toggle` is there only for a listing that is live or closed, `tools(onClose)` for a job. */
+function ManageDialog({ title, page, track, toggle, tools, onClose }) {
   const setStatus = useAction((status) => apiSend('PATCH', `${page}/status`, { status }), {
     refresh: [['listing'], ['listings'], ['home'], ['search'], ['saved']],
     done: t('common.listingUpdatedSuccessfully'),
@@ -36,6 +39,7 @@ function ManageDialog({ title, page, track, toggle, onClose }) {
         <Button to={track} variant="quiet" size="lg">
           {t('account.trackStatus')}
         </Button>
+        {tools?.(onClose)}
         {toggle && (
           <Button
             variant="quiet"
@@ -70,6 +74,7 @@ function ActivityRow({
   page,
   track,
   toggle,
+  tools,
 }) {
   const [isManaging, setManaging] = useState(false);
   const remove = useDelete(kind, id);
@@ -135,6 +140,7 @@ function ActivityRow({
           page={page}
           track={track}
           toggle={toggle}
+          tools={tools}
           onClose={() => setManaging(false)}
         />
       )}
@@ -237,6 +243,36 @@ export const EventRow = ({ item }) => (
     icon="celebration"
     price={item.price === 0 ? t('common.free') : item.price && formatPrice(item.price)}
     about={joinParts(formatDay(item.startsAt), item.venue, localityName(item.locality))}
+  />
+);
+
+/** A job, with who applied. One that is closed or past its last day is not active any more. */
+export function JobRow({ item }) {
+  const isLive = item.status === 'approved';
+  const ended = item.closedAs === 'filled' ? t('jobs.filled') : t('jobs.closed');
+  return (
+    <ReviewedRow
+      item={item}
+      kind={KINDS.job}
+      icon="work"
+      price={salaryOf(item).join('–')}
+      about={joinParts(
+        item.company,
+        localityName(item.locality),
+        isLive && counted(item.applicationCount, 'application', 'applications'),
+      )}
+      tools={isLive && ((onDone) => <JobActions job={item} onDone={onDone} size="lg" />)}
+      {...(isLive && !item.isOpen && { status: ended, isLive: false })}
+    />
+  );
+}
+
+export const StallRow = ({ item }) => (
+  <ReviewedRow
+    item={item}
+    kind={KINDS.stall}
+    icon="ramen_dining"
+    about={joinParts(FOOD_CATEGORIES[item.category], item.address, localityName(item.locality))}
   />
 );
 

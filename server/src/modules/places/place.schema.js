@@ -59,7 +59,6 @@ const amenities = z
 export const placeBody = z.discriminatedUnion(
   'type',
   [
-    place('street-food', food).refine(...inOrder),
     place('restaurant', food).refine(...inOrder),
     place('hotel', { address, phone: optionalPhone, priceFrom: rate, priceTo: rate, amenities }).refine(
       ...inOrder,

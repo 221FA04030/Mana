@@ -114,52 +114,6 @@ const MENU = {
 };
 
 export const PLACE_TYPES = {
-  'street-food': {
-    path: '/street-food',
-    get title() {
-      return t('options.streetFoodInTenali');
-    },
-    get name() {
-      return t('common.streetFood');
-    },
-    get add() {
-      return t('options.addStall');
-    },
-    get about() {
-      return t('options.punuguluChaatAndLocalFavourites');
-    },
-    photo: 'pani-puri',
-    get noun() {
-      return t('options.streetFood');
-    },
-    get all() {
-      return t('options.allStreetFood');
-    },
-    get placeholder() {
-      return t('options.searchFoodStalls');
-    },
-    get popular() {
-      return t('options.popularStreetFood');
-    },
-    get price() {
-      return t('options.forOne');
-    },
-    get action() {
-      return t('options.addAFoodStall');
-    },
-    icon: 'ramen_dining',
-    tile: 'red',
-    get categoryHint() {
-      return t('options.forExampleTiffinsChaatBajji');
-    },
-    get empty() {
-      return t('options.noStreetFoodHereYet');
-    },
-    get details() {
-      return t('options.foodAndPrices');
-    },
-    fields: [KNOWN_FOR, ...PER_PERSON, MENU, ADDRESS, PHONE],
-  },
   restaurant: {
     path: '/restaurants',
     get title() {

@@ -31,6 +31,7 @@ const CHARTS = [
   ],
   ['common.listings', 'admin.buyAndSellAndRentals', ['common.listings', 'listings']],
   ['admin.businessRegistrations', 'admin.placesAddedEachDayShops', ['admin.places', 'places']],
+  ['common.jobs', 'admin.jobsPostedEachDay', ['common.jobs', 'jobs']],
   ['admin.eventsAndOffers', 'admin.addedEachDay', ['common.events', 'events'], ['common.offers', 'offers']],
   [
     'admin.reportsAndModeration',
@@ -110,7 +111,7 @@ export function AnalyticsPage() {
                 <BarList
                   items={linked(
                     rankings.businesses,
-                    ({ id, type }) => `/admin/${moduleOf('place', type)}/${id}`,
+                    ({ id, kind, type }) => `/admin/${moduleOf(kind ?? 'place', type)}/${id}`,
                   )}
                   unit={t('counts.views')}
                   empty={t('admin.noViewsWereCountedIn')}

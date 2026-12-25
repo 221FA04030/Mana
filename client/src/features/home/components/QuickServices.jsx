@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
+import briefcase from '../../../assets/lucide/briefcase.svg?raw';
 import calendarDays from '../../../assets/lucide/calendar-days.svg?raw';
 import carFront from '../../../assets/lucide/car-front.svg?raw';
+import chefHat from '../../../assets/lucide/chef-hat.svg?raw';
 import house from '../../../assets/lucide/house.svg?raw';
 import layoutGrid from '../../../assets/lucide/layout-grid.svg?raw';
 import shoppingBag from '../../../assets/lucide/shopping-bag.svg?raw';
@@ -54,6 +56,14 @@ const SERVICES = [
     icon: utensils,
   },
   {
+    modules: ['streetfood'],
+    to: '/street-food',
+    get label() {
+      return t('common.streetFood');
+    },
+    icon: chefHat,
+  },
+  {
     modules: ['events'],
     to: '/events',
     get label() {
@@ -68,6 +78,14 @@ const SERVICES = [
       return t('common.services');
     },
     icon: wrench,
+  },
+  {
+    modules: ['jobs'],
+    to: '/jobs',
+    get label() {
+      return t('common.jobs');
+    },
+    icon: briefcase,
   },
   {
     modules: [],
@@ -115,7 +133,7 @@ export function QuickServices() {
       <ul className="no-scrollbar relative flex gap-2 overflow-x-auto overscroll-x-contain px-4 pt-0.5 pb-3 text-center md:justify-between">
         {shown.map(({ to, label, icon }) => (
           <li key={label} className="shrink-0">
-            <Link to={to} className="group flex w-16 flex-col items-center gap-1.5 rounded-control lg:w-24">
+            <Link to={to} className="group flex w-16 flex-col items-center gap-1.5 rounded-control lg:w-22">
               <span className="flex h-13 w-13 items-center justify-center rounded-full border border-brand-green bg-mint-top shadow-card transition group-hover:bg-mint-hero group-active:scale-95 lg:h-16 lg:w-16">
                 <LucideIcon svg={icon} />
               </span>
