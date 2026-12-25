@@ -6,7 +6,7 @@ page is for; the brand, type, colour, spacing, controls and behaviour may not.
 The look comes from `Docs/home_page_refrence.png`: a light green ground (`page`), a header that fades into it with leaves
 and a pale landmark behind, white cards, green line icons, Plus Jakarta Sans, and the round MT mark with `ManaTenali`.
 
-Home follows `manatenali_homepage_Refrence.png`: header, hero, Quick Services, Community, then Buy & Sell, Bike & Car Rentals,
+Home follows `manatenali_homepage_Refrence.png`: header, hero, Quick Services, Community, Street Food Near You (a `Rail` of `StallCard`s), then Buy & Sell, Bike & Car Rentals,
 House Rentals, Food & Restaurants and Events, each a `TileGrid`: rentals and food, two to a row on phones, are the lists' own `GridCard`s, the rest are the tiles in `FeatureCards.jsx`; What's Happening and local
 businesses come last. Every section from Community on has a white icon in a green circle beside its title (`Section`). Its
 pictures are in `client/public/images/home` and are shown through `HomePicture`. They are decoration: one stands in for a

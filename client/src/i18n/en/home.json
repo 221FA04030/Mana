@@ -42,5 +42,7 @@
   "updatesFromYourTown": "Updates from your town",
   "event": "Event",
   "offer": "Offer",
-  "update": "Update"
+  "update": "Update",
+  "streetFoodNearYou": "Street Food Near You",
+  "discoverLocalStreetFood": "Discover local street food around Tenali"
 }

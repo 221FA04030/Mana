@@ -1,4 +1,5 @@
 import building from '../../../assets/lucide/building-2.svg?raw';
+import chefHat from '../../../assets/lucide/chef-hat.svg?raw';
 import users from '../../../assets/lucide/users.svg?raw';
 import { CardLink } from '../../../components/CardLink.jsx';
 import { useSwitchedOff } from '../../auth/useModules.js';
@@ -73,6 +74,24 @@ const CATEGORIES = [
     },
     width: WIDE,
     card: (post) => <PostCard post={post} />,
+  },
+  {
+    id: 'sec-street-food',
+    modules: ['streetfood'],
+    svg: chefHat,
+    get title() {
+      return t('home.streetFoodNearYou');
+    },
+    get about() {
+      return t('home.discoverLocalStreetFood');
+    },
+    seeAll: '/street-food',
+    items: ({ food = [] }) => ofType(food, 'street-food'),
+    get empty() {
+      return t('options.noStreetFoodHereYet');
+    },
+    width: 'w-pick',
+    card: (stall, savedIds) => <StallCard item={stall} savedIds={savedIds} />,
   },
   {
     id: 'sec-marketplace',
@@ -214,7 +233,7 @@ function CategorySection({ category, query: { data, isError } }) {
       >
         {(item) => (
           <li key={item.id} className={`shrink-0 ${width}`}>
-            {card(item)}
+            {card(item, savedIds)}
           </li>
         )}
       </Rail>
