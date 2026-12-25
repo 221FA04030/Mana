@@ -79,8 +79,6 @@
 
   /* Type: one size per role */
   --font-sans: 'Plus Jakarta Sans Variable', 'Anek Telugu Variable', system-ui, sans-serif;
-  --font-serif:
-    Georgia, 'Noto Serif', 'Anek Telugu Variable', serif; /* only the two words on Home's first slide */
   --font-mono: 'Space Mono', monospace;
   --text-micro: 0.625rem; /* 10: badges, a card's kind */
   --text-caption: 0.6875rem; /* 11: a card's small print, navigation labels */
@@ -93,8 +91,6 @@
 
   --text-figure: 1.5rem; /* 24: a number on the admin's cards */
   --text-input: 1rem; /* 16: typed text and buttons on the sign-in pages; phones zoom in on anything smaller */
-  --text-hero: clamp(1.375rem, 3.6vw, 2.25rem); /* Home's first slide: Discover */
-  --text-hero-name: clamp(2.125rem, 5.8vw, 3.75rem); /* and Tenali */
   --text-welcome: clamp(
     1.375rem,
     6.9vw,

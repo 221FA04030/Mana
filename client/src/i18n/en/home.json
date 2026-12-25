@@ -12,13 +12,6 @@
   "noBusinessesYet": "No businesses yet.",
   "month": "month",
   "viewEvent": "View Event",
-  "buyAndSellNearby": "Buy and sell nearby",
-  "mahatmaGandhiMarketTenali": "Mahatma Gandhi market, Tenali",
-  "eatLikeALocal": "Eat like a local",
-  "anAndhraMealOnA": "An Andhra meal on a banana leaf",
-  "findFood": "Find food",
-  "foodShopsRentalsEvents": "Food • Shops • Rentals • Events",
-  "exploreNow": "Explore Now",
   "nOfCount": "{n} of {count}",
   "slides": "Slides",
   "pauseSlides": "Pause slides",
@@ -40,5 +33,6 @@
   "offer": "Offer",
   "update": "Update",
   "streetFoodNearYou": "Street Food Near You",
-  "discoverLocalStreetFood": "Discover local street food around Tenali"
+  "discoverLocalStreetFood": "Discover local street food around Tenali",
+  "beautifulPlacesInTenali": "Beautiful Places in Tenali"
 }

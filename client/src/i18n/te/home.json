@@ -12,13 +12,6 @@
   "noBusinessesYet": "వ్యాపారాలు ఇంకా లేవు.",
   "month": "నెలకు",
   "viewEvent": "ఈవెంట్ చూడండి",
-  "buyAndSellNearby": "దగ్గర్లోనే కొనండి, అమ్మండి",
-  "mahatmaGandhiMarketTenali": "మహాత్మా గాంధీ మార్కెట్, తెనాలి",
-  "eatLikeALocal": "మన ఊరి రుచులు",
-  "anAndhraMealOnA": "అరటి ఆకులో ఆంధ్ర భోజనం",
-  "findFood": "ఆహారం వెతకండి",
-  "foodShopsRentalsEvents": "ఆహారం • షాపులు • అద్దెలు • ఈవెంట్లు",
-  "exploreNow": "ఇప్పుడే చూడండి",
   "nOfCount": "{count}‌లో {n}",
   "slides": "స్లైడ్‌లు",
   "pauseSlides": "స్లైడ్‌లు ఆపండి",
@@ -40,5 +33,6 @@
   "offer": "ఆఫర్",
   "update": "అప్‌డేట్",
   "streetFoodNearYou": "మీ దగ్గర్లో స్ట్రీట్ ఫుడ్",
-  "discoverLocalStreetFood": "తెనాలి చుట్టుపక్కల స్థానిక స్ట్రీట్ ఫుడ్ చూడండి"
+  "discoverLocalStreetFood": "తెనాలి చుట్టుపక్కల స్థానిక స్ట్రీట్ ఫుడ్ చూడండి",
+  "beautifulPlacesInTenali": "తెనాలిలోని అందమైన ప్రదేశాలు"
 }

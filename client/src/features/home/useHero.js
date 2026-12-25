@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { apiGet } from '../../lib/api.js';
 
 /**
- * The events, offers and advertisements in Home's hero. Its key starts with "home", so whatever refreshes
+ * What the top of Home shows: advertisements, offers and events, or photographs of Tenali. Its key starts with "home", so whatever refreshes
  * Home refreshes this. Asked for again every few minutes, so that what has ended leaves an open page too.
  */
 export const useHero = () =>

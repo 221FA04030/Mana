@@ -228,29 +228,56 @@ describe('Home hero', () => {
       .getAllByRole('group', { name: / of / })
       .map((slide) => within(slide).getByRole('link').getAttribute('href'));
 
-  it('starts with Tenali, then each promotion with its kind, words and button, in the order given', async () => {
+  it('shows each promotion with its kind, words and button, in the order given, and nothing else', async () => {
     open('/', homeIs({}), null, SLIDES);
-    await screen.findByText('Sankranti Sambaralu');
+    await screen.findAllByText('Sankranti Sambaralu');
     const hero = screen.getByRole('region', { name: 'Events and promotions' });
-    expect(hrefs(hero)).toEqual(['/explore', '/events/e1', '/offers/o1', '/offers/a1']);
-    const slides = within(hero).getAllByRole('group', { name: / of 4/ });
-    expect(slides[0]).toHaveTextContent('DiscoverTenaliFood • Shops • Rentals • EventsExplore Now');
-    expect(slides[1]).toHaveTextContent('EventSankranti SambaraluJan 14 · 6:00 PM · Kaviraja ParkSee event');
-    expect(slides[2]).toHaveTextContent('OfferBiryani for twoWeekday lunchView offer');
-    expect(slides[3]).toHaveTextContent('AdNew silksOn Main RoadShop now');
-    expect(hero.querySelectorAll('[data-current]')).toHaveLength(4);
+    expect(hrefs(hero)).toEqual(['/events/e1', '/offers/o1', '/offers/a1']);
+    const slides = within(hero).getAllByRole('group', { name: / of 3/ });
+    expect(slides[0]).toHaveTextContent('EventSankranti SambaraluJan 14 · 6:00 PM · Kaviraja ParkSee event');
+    expect(slides[1]).toHaveTextContent('OfferBiryani for twoWeekday lunchView offer');
+    expect(slides[2]).toHaveTextContent('AdNew silksOn Main RoadShop now');
+    expect(hero.querySelectorAll('[data-current]')).toHaveLength(3);
+    expect(screen.queryByText('Beautiful Places in Tenali')).not.toBeInTheDocument();
   });
 
-  it('shows the town itself when there is nothing to promote, or it cannot be loaded', async () => {
-    const town = ['/explore', '/marketplace', '/restaurants'];
-    const hero = () => screen.getByRole('region', { name: 'Events and promotions' });
+  const PLACES = [
+    { id: 's1', type: 'sight', title: 'Tenali Town Church', imageUrl: 'https://res.cloudinary.com/demo/s1' },
+    { id: 's2', type: 'sight', title: 'Statue Junction', imageUrl: 'https://res.cloudinary.com/demo/s2' },
+  ];
+
+  it('shows photographs of Tenali with only a name and the town on them', async () => {
+    open('/', homeIs({}), null, PLACES);
+    expect(await screen.findByRole('heading', { name: 'Beautiful Places in Tenali' })).toBeInTheDocument();
+    const section = screen.getByRole('region', { name: 'Beautiful Places in Tenali' });
+    const slides = within(section).getAllByRole('group', { name: / of 2/ });
+    expect(slides.map((slide) => slide.textContent)).toEqual([
+      'Tenali Town ChurchTenali, Andhra Pradesh',
+      'Statue JunctionTenali, Andhra Pradesh',
+    ]);
+    expect(within(section).queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Events and promotions' })).not.toBeInTheDocument();
+  });
+
+  it('has no dots, copy or pause button for a single slide', async () => {
+    open('/', homeIs({}), null, PLACES.slice(0, 1));
+    expect(await screen.findAllByText('Tenali Town Church')).toHaveLength(1);
+    expect(document.querySelector('[data-current]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Pause slides' })).not.toBeInTheDocument();
+  });
+
+  it('leaves nothing behind when there is nothing to show, or it cannot be loaded', async () => {
+    const isGone = async () => {
+      await screen.findByText('Events in Tenali');
+      await waitFor(() => expect(document.querySelector('main .aspect-hero')).toBeNull());
+      expect(document.querySelector('[aria-roledescription="carousel"]')).toBeNull();
+      expect(screen.queryByText('Beautiful Places in Tenali')).not.toBeInTheDocument();
+    };
     open('/', homeIs({}));
-    await screen.findByText('Eat like a local');
-    expect(hrefs(hero())).toEqual(town);
+    await isGone();
     cleanup();
     open('/', homeIs({}), null, () => json({ error: { message: 'Not found' } }, 404));
-    await screen.findByText('Eat like a local');
-    expect(hrefs(hero())).toEqual(town);
+    await isGone();
   });
 
   it('moves on by itself until paused', async () => {

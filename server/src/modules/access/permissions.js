@@ -19,6 +19,7 @@ export const PERMISSION_GROUPS = Object.freeze({
   businesses: { label: 'Businesses', actions: ['view', 'create', 'update', 'delete', 'verify'] },
   events: { label: 'Events', actions: CONTENT },
   offers: { label: 'Offers & Ads', actions: CONTENT },
+  sights: { label: 'Places on Home', actions: ['view', 'create', 'update', 'delete'] },
   reports: { label: 'Reports', actions: ['view', 'investigate', 'resolve'] },
   announcements: { label: 'Announcements', actions: ['view', 'send'] },
   analytics: { label: 'Analytics', actions: ['view', 'export'] },
@@ -84,6 +85,7 @@ export const DEFAULT_ROLES = Object.freeze([
     permissions: [
       ...without(group('users'), 'users.delete'),
       ...every(MODULE_NAMES, ...CONTENT),
+      ...group('sights'),
       ...group('reports'),
       ...group('announcements'),
       ...group('analytics'),
@@ -101,10 +103,11 @@ export const DEFAULT_ROLES = Object.freeze([
   {
     key: 'content_manager',
     name: 'Content Manager',
-    description: 'Looks after community posts, events and offers.',
+    description: 'Looks after community posts, events, offers and the places on Home.',
     permissions: [
       ...every(['community', 'events', 'offers'], 'view', 'create', 'update', 'delete'),
       ...every(['events', 'offers'], 'approve'),
+      ...group('sights'),
       'businesses.view',
       'businesses.update',
     ],

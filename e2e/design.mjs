@@ -241,6 +241,7 @@ async function adminRoutes(made) {
     rentals: ['/admin/rentals', '/admin/rentals?module=cars&status=rejected'],
     promotions: ['/admin/promotions', '/admin/promotions?tab=featured', '/admin/promotions?q=zzz'],
     'promotions/new': ['/admin/promotions/new'],
+    places: ['/admin/places'],
     approvals: ['/admin/approvals', '/admin/approvals?status=rejected'],
     reports: ['/admin/reports'],
     'reports/:kind/:id': [`/admin/reports/${reported.kind}/${reported.id}`],
@@ -294,8 +295,6 @@ function measure(isMember, isAdmin) {
     'welcome',
     'display',
     'figure',
-    'hero',
-    'hero-name',
   ].map((n) => px(`--text-${n}`));
   const radii = [px('--radius-control'), px('--radius-card'), px('--radius-panel')];
   const fieldHeight = Number(px(isMember ? '--spacing-control' : '--spacing-control-lg'));
@@ -322,8 +321,7 @@ function measure(isMember, isAdmin) {
     if (ownText || el.matches('input:not([type=checkbox], [type=file]), select, textarea')) {
       if (!sizes.includes(String(Math.round(parseFloat(style.fontSize) * 10) / 10)))
         wrong(`text size ${style.fontSize}`, el);
-      if (!/^"?(Plus Jakarta Sans|Space Mono)/.test(style.fontFamily) && !el.matches('.font-serif'))
-        wrong(`font ${style.fontFamily}`, el);
+      if (!/^"?(Plus Jakarta Sans|Space Mono)/.test(style.fontFamily)) wrong(`font ${style.fontFamily}`, el);
       const ink = rgba(style.color);
       if (!known(ink)) wrong(`text colour ${style.color}`, el);
       // Contrast, wherever the text sits on one plain colour.

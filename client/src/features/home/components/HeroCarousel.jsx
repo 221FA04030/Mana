@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom';
 import { Badge } from '../../../components/Badge.jsx';
 import { Icon } from '../../../components/Icon.jsx';
 import { Photo } from '../../../components/Photo.jsx';
-import { SitePhoto } from '../../../components/SitePhoto.jsx';
+import { Skeleton } from '../../../components/Skeleton.jsx';
 import { formatEventTime, joinParts } from '../../../lib/format.js';
 import { useHero } from '../useHero.js';
-import { HomePicture } from './HomePicture.jsx';
-import { localityName } from '../../../config/localities.js';
+import { Section } from './Section.jsx';
+import { SightSlide } from './SightSlide.jsx';
 import { fromServer, t } from '../../../i18n/t.js';
 
 const EVERY_MS = 5000;
@@ -45,120 +45,73 @@ const TYPES = {
 const FRAME = 'aspect-hero overflow-hidden rounded-panel bg-tile-green shadow-card md:aspect-hero-wide';
 const SHADE =
   'absolute inset-0 flex flex-col justify-end bg-linear-to-t from-scrim/85 via-scrim/40 to-transparent p-4 md:p-8';
-const SIDE_SHADE =
-  'absolute inset-0 flex flex-col items-start justify-center bg-linear-to-r from-forest/90 via-forest/50 via-45% to-transparent to-75% px-5 text-on-color md:px-12';
 const PILL =
   'mt-2.5 inline-flex max-w-full items-center gap-1 self-start rounded-full bg-lime-banner px-3.5 py-1.5 text-small font-bold text-on-lime md:mt-5 md:px-5 md:py-2.5 md:text-reading';
 
-/** The two that follow the first when nobody has anything to promote: photographs of the town itself. */
-const AROUND_TOWN = [
-  {
-    id: 'market',
-    to: '/marketplace',
-    get title() {
-      return t('home.buyAndSellNearby');
-    },
-    get text() {
-      return t('home.mahatmaGandhiMarketTenali');
-    },
-    get cta() {
-      return t('common.buyAndSell');
-    },
-  },
-  {
-    id: 'meals',
-    to: '/restaurants',
-    get title() {
-      return t('home.eatLikeALocal');
-    },
-    get text() {
-      return t('home.anAndhraMealOnA');
-    },
-    get cta() {
-      return t('home.findFood');
-    },
-  },
-];
-
-const DiscoverTenali = (rest) => (
-  <div className="relative h-full w-full shrink-0 snap-start snap-always" {...rest}>
-    <Link to="/explore" draggable={false} className="block h-full rounded-panel -outline-offset-4">
-      <HomePicture
-        name="tenali-hero"
-        isMain
-        className="h-full w-full object-cover object-right md:object-right-top"
-      />
-      <span className={SIDE_SHADE}>
-        <span className="font-serif text-hero leading-tight font-bold">{t('navigation.discover')}</span>
-        <span className="font-serif text-hero-name leading-none font-bold text-lime-banner italic">
-          {localityName('Tenali')}
+/** An event, offer or advertisement: its photo, what it is, its words, and the way to its page. */
+function PromotionSlide({ slide, isMain }) {
+  const { label, page, icon, tile } = TYPES[slide.type];
+  const text = joinParts(slide.startsAt && formatEventTime(slide.startsAt), slide.text);
+  return (
+    <Link to={page + slide.id} draggable={false} className="block h-full rounded-panel -outline-offset-4">
+      <Photo src={slide.imageUrl} icon={icon} tile={tile} isMain={isMain} className="h-full w-full" />
+      <span className={SHADE}>
+        <span className="absolute top-3 left-3">
+          <Badge tone="leaf">{label}</Badge>
         </span>
-        <span className="mt-2 text-caption font-semibold xs:text-small md:text-lead">
-          {t('home.foodShopsRentalsEvents')}
+        <span className="line-clamp-1 text-headline leading-tight font-extrabold break-words text-on-color xs:line-clamp-2">
+          {slide.title}
         </span>
+        <span className="mt-0.5 line-clamp-1 text-small font-medium text-on-color">{text}</span>
         <span className={PILL}>
-          {t('home.exploreNow')}
+          <span className="truncate">{fromServer(slide.cta)}</span>
           <Icon name="arrow_forward" size={16} />
         </span>
       </span>
     </Link>
-  </div>
-);
-
-function Slide({ slide, ...rest }) {
-  const { label, page, icon, tile } = TYPES[slide.type] ?? {};
-  const text = joinParts(slide.startsAt && formatEventTime(slide.startsAt), slide.text);
-  return (
-    <div className="relative h-full w-full shrink-0 snap-start snap-always" {...rest}>
-      <Link
-        to={slide.to ?? page + slide.id}
-        draggable={false}
-        className="block h-full rounded-panel -outline-offset-4"
-      >
-        {label ? (
-          <Photo src={slide.imageUrl} icon={icon} tile={tile} className="h-full w-full" />
-        ) : (
-          <SitePhoto
-            name={slide.id}
-            alt=""
-            sizes="(min-width: 64rem) 62rem, calc(100vw - 2rem)"
-            className="h-full w-full"
-          />
-        )}
-        <span className={SHADE}>
-          {label && (
-            <span className="absolute top-3 left-3">
-              <Badge tone="leaf">{label}</Badge>
-            </span>
-          )}
-          <span className="line-clamp-1 text-headline leading-tight font-extrabold break-words text-on-color xs:line-clamp-2">
-            {slide.title}
-          </span>
-          <span className="mt-0.5 line-clamp-1 text-small font-medium text-on-color">{text}</span>
-          <span className={PILL}>
-            <span className="truncate">{fromServer(slide.cta)}</span>
-            <Icon name="arrow_forward" size={16} />
-          </span>
-        </span>
-      </Link>
-    </div>
   );
 }
 
-/** Home's hero: Tenali first, then approved events, offers and advertisements as the server orders them. */
+const Slide = ({ slide, isMain, ...rest }) => (
+  <div className="relative h-full w-full shrink-0 snap-start snap-always" {...rest}>
+    {slide.type === 'sight' ? (
+      <SightSlide name={slide.title} imageUrl={slide.imageUrl} isMain={isMain} />
+    ) : (
+      <PromotionSlide slide={slide} isMain={isMain} />
+    )}
+  </div>
+);
+
+/**
+ * The top of Home. The server decides what is there: advertisements, offers and events while any are running, else the
+ * administrators' photographs of Tenali under a heading. With neither, or if it cannot be loaded, there is nothing at all.
+ */
 export function HeroCarousel() {
-  const { data, isPending } = useHero();
-  if (isPending) return <Slides slides={[]} />;
-  return <Slides slides={data?.length ? data : AROUND_TOWN} />;
+  const { data: slides, isPending } = useHero();
+  if (isPending)
+    return (
+      <div className="px-4">
+        <Skeleton className="aspect-hero md:aspect-hero-wide" />
+      </div>
+    );
+  if (!slides?.length) return null;
+  const key = slides.map(({ id }) => id).join(); // other slides start again from the first
+  if (slides[0].type !== 'sight')
+    return <Slides key={key} slides={slides} label={t('home.eventsAndPromotions')} />;
+  return (
+    <Section id="sec-sights" title={t('home.beautifulPlacesInTenali')} icon="photo_camera">
+      <Slides key={key} slides={slides} />
+    </Section>
+  );
 }
 
 /**
- * Slides that change by themselves. The strip is the browser's own sideways scrolling, so a
+ * Slides that change by themselves. `label` names them where no heading does. The strip is the browser's own sideways scrolling, so a
  * finger moves it as it moves everything else on the phone. A copy of the first slide follows the last:
  * once the strip rests there it is put back to the start unseen, and the round has no jump.
  */
-function Slides({ slides }) {
-  const count = slides.length + 1;
+function Slides({ slides, label }) {
+  const count = slides.length;
   const hasMany = count > 1;
   const strip = useRef(null);
   const settle = useRef(null);
@@ -230,8 +183,8 @@ function Slides({ slides }) {
 
   return (
     <section
-      aria-roledescription="carousel"
-      aria-label={t('home.eventsAndPromotions')}
+      aria-roledescription={label && 'carousel'}
+      aria-label={label}
       className="flex flex-col gap-2 px-4"
       onPointerEnter={(e) => e.pointerType === 'mouse' && hold()}
       onPointerLeave={(e) => e.pointerType === 'mouse' && letGo(0)}
@@ -251,35 +204,32 @@ function Slides({ slides }) {
           onBlur={() => letGo(0)}
           className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-panel -outline-offset-2"
         >
-          <DiscoverTenali {...place(1)} />
           {slides.map((slide, i) => (
-            <Slide key={slide.id} slide={slide} {...place(i + 2)} />
+            <Slide key={slide.id} slide={slide} isMain={i === 0} {...place(i + 1)} />
           ))}
-          {hasMany && <DiscoverTenali inert aria-hidden="true" />}
+          {hasMany && <Slide slide={slides[0]} isMain inert aria-hidden="true" />}
         </div>
       </div>
-      <div className="relative flex h-4 items-center justify-center gap-1.5">
-        {hasMany && (
-          <>
-            {[{ id: 'tenali' }, ...slides].map(({ id }, i) => (
-              <span
-                key={id}
-                aria-hidden="true"
-                data-current={i === current}
-                className={`h-1.5 rounded-full transition-all duration-300 ${i === current ? 'w-6 bg-brand-green' : 'w-3 bg-border-strong'}`}
-              />
-            ))}
-            <button
-              type="button"
-              aria-label={isPlaying ? t('home.pauseSlides') : t('home.playSlides')}
-              onClick={() => setPlaying(!isPlaying)}
-              className="absolute right-0 inline-flex h-control w-control items-center justify-center rounded-full text-brand-green-dark transition active:scale-95"
-            >
-              <Icon name={isPlaying ? 'pause' : 'play_arrow'} size={20} />
-            </button>
-          </>
-        )}
-      </div>
+      {hasMany && (
+        <div className="relative flex h-4 items-center justify-center gap-1.5">
+          {slides.map(({ id }, i) => (
+            <span
+              key={id}
+              aria-hidden="true"
+              data-current={i === current}
+              className={`h-1.5 rounded-full transition-all duration-300 ${i === current ? 'w-6 bg-brand-green' : 'w-3 bg-border-strong'}`}
+            />
+          ))}
+          <button
+            type="button"
+            aria-label={isPlaying ? t('home.pauseSlides') : t('home.playSlides')}
+            onClick={() => setPlaying(!isPlaying)}
+            className="absolute right-0 inline-flex h-control w-control items-center justify-center rounded-full text-brand-green-dark transition active:scale-95"
+          >
+            <Icon name={isPlaying ? 'pause' : 'play_arrow'} size={20} />
+          </button>
+        </div>
+      )}
     </section>
   );
 }

@@ -129,7 +129,7 @@ describe('the hero', () => {
     expect(await getHero(config, {}, endsAt)).toEqual([]);
   });
 
-  it('puts featured first, then priority, then the newest; older records count as neither', async () => {
+  it('puts promotions first, then offers, then events; in each, featured, then priority, then the newest', async () => {
     const old = await stored(Event, { title: 'Old record', createdAt: from(-9) });
     const unset = { isFeatured: 1, carouselPriority: 1 };
     await Event.collection.updateOne({ _id: old._id }, { $unset: unset });
@@ -138,7 +138,25 @@ describe('the hero', () => {
     await stored(Event, { title: 'Priority 9', carouselPriority: 9, createdAt: from(-8) });
     await stored(Promotion, { title: 'Featured', isFeatured: true, createdAt: from(-8) });
     await stored(Event, { title: 'Featured 5', isFeatured: true, carouselPriority: 5, createdAt: from(-8) });
-    expect(await titles()).toEqual(['Featured 5', 'Featured', 'Priority 9', 'Newest', 'Plain', 'Old record']);
+    await stored(Promotion, { title: 'Oldest ad', placement: 'banner', createdAt: from(-20) });
+    expect(await titles()).toEqual([
+      'Oldest ad',
+      'Featured',
+      'Newest',
+      'Plain',
+      'Featured 5',
+      'Priority 9',
+      'Old record',
+    ]);
+  });
+
+  it('keeps an advertisement in, however many offers there are', async () => {
+    const offer = { isFeatured: true, carouselPriority: 100 };
+    await Promise.all(
+      Array.from({ length: 45 }, (_, i) => stored(Promotion, { title: `Offer ${i}`, ...offer })),
+    );
+    await stored(Promotion, { title: 'Ad', placement: 'banner', createdAt: from(-20) });
+    expect((await titles())[0]).toBe('Ad');
   });
 
   it('keeps to the days an admin chose', async () => {

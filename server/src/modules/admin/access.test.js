@@ -26,6 +26,7 @@ const PAGES = {
   '/audit/export': 'audit.export',
   '/settings': 'settings.view',
   '/comments': 'community.view',
+  '/sights': 'sights.view',
   ...Object.fromEntries(MODULE_NAMES.map((name) => [`/content/${name}`, contentPermission(name, 'view')])),
 };
 

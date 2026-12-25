@@ -175,12 +175,8 @@ async function checkBehaviour(browser) {
     shortcuts.join(' '),
   );
   check(
-    'the hero shows the town when there is nothing to promote',
-    (
-      await page.$$(
-        'main [aria-label="Slides"] > :not([inert]) a:is([href="/marketplace"], [href="/restaurants"])',
-      )
-    ).length === 2,
+    'nothing stands above the services when there is nothing to promote and no place to show',
+    (await page.$('main .aspect-hero, main [aria-label="Slides"], #sec-sights')) === null,
   );
 
   await page.evaluate(() => window.scrollTo(0, 0));

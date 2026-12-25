@@ -3,6 +3,7 @@ import { currentOnly } from '../content/kinds.js';
 import { Event } from '../events/event.model.js';
 import { Promotion } from '../promotions/promotion.model.js';
 import { withLiveTarget } from '../promotions/promotions.service.js';
+import { sightSlides } from '../sights/sights.service.js';
 import { photoUrl } from '../uploads/cloudinary.js';
 
 export const MOST_SLIDES = 10;
@@ -10,9 +11,16 @@ export const MOST_SLIDES = 10;
 const CANDIDATES = 40;
 const PHOTO = { width: 1200, height: 632 };
 
-/** Featured first, then the admins' priority, then the newest. Mana Tenali sells no places in the hero. */
+const TYPES = ['ad', 'offer', 'event'];
+/**
+ * Promotions (advertisements), then offers, then events. Within each kind: featured first, then the admins'
+ * priority, then the newest. Nobody can pay to be higher.
+ */
 const inOrder = (a, b) =>
-  b.isFeatured - a.isFeatured || b.carouselPriority - a.carouselPriority || b.createdAt - a.createdAt;
+  TYPES.indexOf(a.slide.type) - TYPES.indexOf(b.slide.type) ||
+  b.doc.isFeatured - a.doc.isFeatured ||
+  b.doc.carouselPriority - a.doc.carouselPriority ||
+  b.doc.createdAt - a.doc.createdAt;
 
 const find = (Model, kind, now) =>
   Model.aggregate([
@@ -33,7 +41,8 @@ const find = (Model, kind, now) =>
         carouselPriority: { $ifNull: ['$carouselPriority', 0] },
       },
     },
-    { $sort: { isFeatured: -1, carouselPriority: -1, createdAt: -1, _id: -1 } },
+    // By placement first, so that many offers never leave the advertisements ("banner") out.
+    { $sort: { placement: 1, isFeatured: -1, carouselPriority: -1, createdAt: -1, _id: -1 } },
     { $limit: CANDIDATES },
   ]);
 
@@ -49,7 +58,11 @@ const promotionSlide = (d) =>
     ? { type: 'offer', title: d.title, text: d.subtitle, cta: 'View offer' }
     : { type: 'ad', title: d.title, text: d.subtitle, cta: d.ctaText ?? 'Learn more' };
 
-/** What Home's hero shows now: approved, running, with a photo. Empty when there is nothing. */
+/**
+ * What the top of Home shows now: what is approved, running and has a photo, or, when there is no such thing, the
+ * admins' photographs of Tenali. Empty when there are none of those either. Worked out on every request, so
+ * something that starts, ends or is deleted counts at once.
+ */
 export async function getHero(config, { events = true, promotions = true } = {}, now = new Date()) {
   if (!config.cloudinary) return []; // no photo can be shown
   const [eventDocs, promotionDocs] = await Promise.all([
@@ -60,8 +73,9 @@ export async function getHero(config, { events = true, promotions = true } = {},
     ...eventDocs.map((doc) => ({ doc, slide: eventSlide(doc) })),
     ...promotionDocs.map((doc) => ({ doc, slide: promotionSlide(doc) })),
   ];
+  if (!slides.length) return sightSlides(config, MOST_SLIDES);
   return slides
-    .sort((a, b) => inOrder(a.doc, b.doc))
+    .sort(inOrder)
     .slice(0, MOST_SLIDES)
     .map(({ doc, slide }) => ({
       id: String(doc._id),

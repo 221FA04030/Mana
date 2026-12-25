@@ -35,7 +35,6 @@
   "Full access to everything, including roles, security settings and audit logs.": "బాధ్యతలు, భద్రతా సెట్టింగ్‌లు, ఆడిట్ లాగ్‌లతో సహా అన్నింటికీ పూర్తి అనుమతి.",
   "Handles reports, approvals and unsuitable content.": "రిపోర్ట్‌లు, ఆమోదాలు, అనుచిత కంటెంట్ చూసుకుంటారు.",
   "Helps members: sees account details and what people report.": "సభ్యులకు సహాయం చేస్తారు: ఖాతా వివరాలు, రిపోర్ట్‌లు చూడగలరు.",
-  "Looks after community posts, events and offers.": "కమ్యూనిటీ పోస్టులు, ఈవెంట్‌లు, ఆఫర్లు చూసుకుంటారు.",
   "Reads analytics. Cannot change anything.": "గణాంకాలు చూడగలరు. ఏదీ మార్చలేరు.",
   "Reviews, verifies and updates businesses and places.": "వ్యాపారాలు, ప్రదేశాలను పరిశీలించి, ధృవీకరించి, అప్‌డేట్ చేస్తారు.",
   "Runs the platform day to day. Cannot change roles or protected security settings.": "రోజువారీ నిర్వహణ చూసుకుంటారు. బాధ్యతలు, భద్రతా సెట్టింగ్‌లు మార్చలేరు.",
@@ -290,5 +289,10 @@
   "Only an announcement that was sent can be archived.": "పంపిన ప్రకటనను మాత్రమే ఆర్కైవ్ చేయవచ్చు.",
   "This person cannot be contacted.": "ఈ వ్యక్తిని సంప్రదించలేరు.",
   "You cannot block yourself.": "మిమ్మల్ని మీరు బ్లాక్ చేసుకోలేరు.",
-  "Sign out and in again with Google, then delete your account within 15 minutes.": "Google‌తో సైన్ అవుట్ అయి మళ్లీ సైన్ ఇన్ చేసి, 15 నిమిషాల్లోపు మీ ఖాతా తొలగించండి."
+  "Sign out and in again with Google, then delete your account within 15 minutes.": "Google‌తో సైన్ అవుట్ అయి మళ్లీ సైన్ ఇన్ చేసి, 15 నిమిషాల్లోపు మీ ఖాతా తొలగించండి.",
+  "Places on Home": "హోమ్‌లోని ప్రదేశాలు",
+  "Enter the place name": "ప్రదేశం పేరు రాయండి",
+  "Add a photo of the place": "ప్రదేశం ఫొటోను జోడించండి",
+  "This place is no longer here.": "ఈ ప్రదేశం ఇప్పుడు ఇక్కడ లేదు.",
+  "Looks after community posts, events, offers and the places on Home.": "కమ్యూనిటీ పోస్టులు, ఈవెంట్‌లు, ఆఫర్లు, హోమ్‌లోని ప్రదేశాలను చూసుకుంటారు."
 }

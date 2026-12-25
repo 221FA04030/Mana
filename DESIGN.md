@@ -8,7 +8,9 @@ and a pale landmark behind, white cards, green line icons, Plus Jakarta Sans, an
 
 Home follows `manatenali_homepage_Refrence.png`: header, hero, Quick Services, Community, Street Food Near You (a `Rail` of `StallCard`s), then Buy & Sell, Bike & Car Rentals,
 House Rentals, Food & Restaurants (a `Rail` too) and Events, the others each a `TileGrid`: rentals, two to a row on phones, are the list's own `GridCard`s, the rest are the tiles in `FeatureCards.jsx`; What's Happening and local
-businesses come last. Every section from Community on has a white icon in a green circle beside its title (`Section`). Its
+businesses come last. The top of Home is one carousel, `HeroCarousel`: running promotions,
+offers and events, else the admins' Places (`SightSlide`: a photo with a pin, its name and the town, no link) under the heading
+Beautiful Places in Tenali, else nothing. Every section from Community on has a white icon in a green circle beside its title (`Section`). Its
 pictures are in `client/public/images/home` and are shown through `HomePicture`. They are decoration: one stands in for a
 missing photo only when the item's own words name it (`features/home/happenings.js`), and nothing is ever made up.
 
@@ -19,7 +21,6 @@ All in `client/src/styles/index.css`. Nothing else decides a colour, size, corne
 | What                                | Use                                                                                                                                                                                          |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sign-in pages only                  | `text-welcome` (22 to 28 with the screen) heading, `text-input` (16) fields and buttons, `h-control-lg` (52), the `leaf` colours, `sky`, `dew`, `bark`, `shadow-leaf` and the `auth-*` sizes |
-| Home's first slide                  | `text-hero`, `text-hero-name` in `font-serif`: the words Discover Tenali, nowhere else                                                                                                       |
 | Page heading                        | `text-headline` (20), through `PageHeading`                                                                                                                                                  |
 | Section heading, dialog title       | `text-title` (17), through `SectionHeading`                                                                                                                                                  |
 | Banner and offer titles, the brand  | `text-lead` (15)                                                                                                                                                                             |

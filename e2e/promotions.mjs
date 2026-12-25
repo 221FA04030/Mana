@@ -1,5 +1,5 @@
 /**
- * Events & Promotions on a phone, from the form to Home's hero: the built site on the real API and its throwaway
+ * What the top of Home shows: Events & Promotions from the form to the slide, and the admins' Places when there are none. The built site on the real API and its throwaway
  * sample database. `npm run build` first, then `node e2e/promotions.mjs`. Photo uploads are answered here, so
  * nothing reaches Cloudinary. Screenshots go to e2e/output/promotions/.
  */
@@ -113,18 +113,36 @@ const type = async (page, fields) => {
 const setBox = (page, name, value) =>
   page.$eval(`input[name="${name}"]`, (box, v) => void (box.value = v), value);
 const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
-/** The slides people published: not the first, of Tenali, nor the town's own photographs. */
+/** The slides of what is promoted. */
 const slides = (page) =>
   page.$$eval(`${STRIP} > [role="group"]:not([inert])`, (all) =>
     all
-      .map((s) => ({ text: s.innerText, href: s.querySelector('a').getAttribute('href') }))
-      .filter(({ href }) => /^\/(events|offers)\//.test(href)),
+      .map((s) => ({ text: s.innerText, href: s.querySelector('a')?.getAttribute('href') }))
+      .filter(({ href }) => href),
   );
 const home = async (page) => {
   await go(page, '/');
   return slides(page);
 };
-const isFallback = async (page) => (await page.$(`${STRIP} a[href="/marketplace"]`)) !== null;
+const PLACES = '#sec-sights';
+/** What each place on Home says, line by line. */
+const places = (page) =>
+  page.$$eval(`${PLACES} [aria-label="Slides"] > [role="group"]:not([inert])`, (all) =>
+    all.map((s) => s.innerText.split('\n').filter(Boolean).join('|')),
+  );
+const isEmpty = async (page) => (await page.$(`${STRIP}, ${PLACES}, main .aspect-hero`)) === null;
+const isPlaces = async (page) => (await places(page)).length === 2 && (await page.$(HERO)) === null;
+const isPromotions = async (page) => (await page.$(PLACES)) === null && (await page.$$(STRIP)).length === 1;
+const resize = (page, width) => {
+  const isPhone = width < 768;
+  return page.setViewport({
+    width,
+    height: 844,
+    isMobile: isPhone,
+    hasTouch: isPhone,
+    deviceScaleFactor: isPhone ? 2 : 1,
+  });
+};
 const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
 async function attach(page, kind) {
@@ -213,7 +231,7 @@ async function swipe(page, by) {
   await session.detach();
 }
 
-/** With four slides: moves by itself, pauses, follows a finger, goes round, plays again. */
+/** With three slides: moves by itself, pauses, follows a finger, goes round, plays again. */
 async function checkMovement(page) {
   await go(page, '/');
   const place = () => page.$eval(STRIP, (s) => Math.round((s.scrollLeft / s.clientWidth) * 100) / 100);
@@ -235,8 +253,6 @@ async function checkMovement(page) {
   check('the hero pauses', (await place()) === 1, String(await place()));
   await swipe(page, -220);
   await step('it follows a swipe', 2, 3000);
-  await swipe(page, -220);
-  await step('and the next', 3, 3000);
   await swipe(page, -220);
   await step('after the last slide comes the first', 0, 3000);
   await swipe(page, -220);
@@ -262,17 +278,16 @@ async function checkAdmin(admin, visitor, ids) {
   const order = async () =>
     (await home(visitor)).map(({ href }) => ids.find(([, id]) => href.endsWith(id))?.[0]);
   const [event, offer] = ids.map(([, id]) => id);
-  check('the newest is first until an admin says otherwise', (await order()).join() === 'ad,offer,event');
+  const isInOrder = async (name) => {
+    const now = await order();
+    check(name, now.join() === 'ad,offer,event', now.join());
+  };
+  await isInOrder('promotions come before offers, and offers before events');
   await rank(`events/${event}`, { featured: true, priority: 80 });
   await admin.screenshot({ path: `${OUT}admin-item.png`, fullPage: true });
-  let now = await order();
-  check('a featured event comes first', now.join() === 'event,ad,offer', now.join());
-  await rank(`offers/${offer}`, { featured: false, priority: 50 });
-  now = await order();
-  check('a higher priority comes before a lower one', now.join() === 'event,offer,ad', now.join());
+  await isInOrder('a featured event stays after them');
   await rank(`offers/${offer}`, { featured: true, priority: 90, until: day(2) });
-  now = await order();
-  check('priority ranks what is featured', now.join() === 'offer,event,ad', now.join());
+  await isInOrder('and so does a featured offer');
 
   for (const [tab, wanted] of [
     ['all', ['Sankranti Sambaralu', 'Biryani for two', 'New silk collection']],
@@ -289,6 +304,119 @@ async function checkAdmin(admin, visitor, ids) {
   await admin.screenshot({ path: `${OUT}admin-create.png` });
 }
 
+/** The admin's Places: photographs of Tenali that Home shows when nothing is promoted. */
+const pressIn = (page, scope, name) =>
+  page.evaluate(
+    (where, text) =>
+      [...document.querySelectorAll(`${where} button`)]
+        .find((b) => b.innerText.trim().endsWith(text) && !b.disabled)
+        .click(), // not a tap: the message about the last change may be over it for a moment
+    scope,
+    name,
+  );
+const FORM = 'dialog[open]:has(form)';
+const cardOf = (name) => `main article[aria-label="${name}"]`;
+
+async function choosePhoto(admin, photo) {
+  choosing = photo;
+  await (await admin.waitForSelector(`${FORM} input[type="file"]`)).uploadFile(photoFile(photo));
+  await admin.waitForSelector(`${FORM} img[src^="blob:"]`);
+}
+const saved = (admin) => admin.waitForFunction((form) => !document.querySelector(form), {}, FORM);
+
+async function addPlace(admin, name, photo) {
+  await go(admin, '/admin/places');
+  await pressIn(admin, 'main', 'Add Place');
+  await admin.waitForSelector(`${FORM} input[name="name"]`);
+  await admin.type(`${FORM} input[name="name"]`, name);
+  await choosePhoto(admin, photo);
+  await admin.screenshot({ path: `${OUT}place-form.png` });
+  await pressIn(admin, FORM, 'Publish');
+  await saved(admin);
+  await admin.waitForSelector(cardOf(name));
+}
+
+async function checkPlaces(admin, visitor) {
+  await go(admin, '/admin/places');
+  await see(admin, 'No places yet');
+  await addPlace(admin, 'Gandhi Chowk', 'gandhi-chowk');
+  await home(visitor);
+  let shown = await places(visitor);
+  check('a published place is on Home', shown.join() === 'Gandhi Chowk|Tenali, Andhra Pradesh', shown.join());
+  check('one place has no dots', (await visitor.$(`${PLACES} [data-current]`)) === null);
+
+  await pressIn(admin, cardOf('Gandhi Chowk'), 'Edit');
+  await admin.waitForSelector(`${FORM} input[name="name"]`);
+  await admin.locator(`${FORM} input[name="name"]`).fill('Statue Junction');
+  await choosePhoto(admin, 'bose-road');
+  await pressIn(admin, FORM, 'Save changes');
+  await saved(admin);
+  await admin.waitForSelector(cardOf('Statue Junction'));
+  await home(visitor);
+  const [name] = await places(visitor);
+  const picture = await visitor.$eval(`${PLACES} img`, (img) => [img.currentSrc, img.naturalWidth]);
+  const [id] = [...stored].find(([, photo]) => photo === 'bose-road');
+  check('its new name and photo follow', name.startsWith('Statue Junction') && picture[0].endsWith(id), name);
+  check('the photo loads', picture[1] > 0);
+
+  await addPlace(admin, 'Market Complex', 'market');
+  await home(visitor);
+  shown = await places(visitor);
+  check('the newest place is first', shown.length === 2 && shown[0].startsWith('Market'), shown.join());
+  await admin.screenshot({ path: `${OUT}admin-places.png`, fullPage: true });
+  check('the Places page fits the phone', await fits(admin));
+
+  /** Presses a button of the place's card and waits for the API's answer. */
+  const change = (button) =>
+    Promise.all([
+      admin.waitForResponse((r) => r.url().includes('/admin/sights/') && r.request().method() === 'PATCH'),
+      pressIn(admin, cardOf('Statue Junction'), button),
+    ]);
+  await change('Unpublish');
+  await home(visitor);
+  check('an unpublished place leaves Home', (await places(visitor)).length === 1);
+  await admin.waitForFunction(
+    (card) => document.querySelector(card).innerText.includes('Not published'),
+    {},
+    cardOf('Statue Junction'),
+  );
+  await change('Publish');
+
+  for (const width of [320, 390, 768, 1280]) {
+    await resize(visitor, width);
+    await home(visitor);
+    const look = await visitor.$eval(PLACES, (section) => {
+      const box = section.querySelector('[aria-label="Slides"]').getBoundingClientRect();
+      const text = section
+        .querySelector('[role="group"] [role="group"] > span')
+        .lastChild.getBoundingClientRect();
+      const services = document.querySelector('#sec-services').getBoundingClientRect();
+      return {
+        height: Math.round(box.height),
+        inside: text.left >= box.left && text.right <= box.right && text.bottom <= box.bottom,
+        above: section.getBoundingClientRect().bottom <= services.top,
+      };
+    });
+    const isGood = look.inside && look.above && look.height < 844 * 0.6 && (await fits(visitor));
+    check(`places look right at ${width}`, isGood, JSON.stringify(look));
+    await visitor.screenshot({ path: `${OUT}places-${width}.png` });
+  }
+  await resize(visitor, 390);
+}
+
+async function deletePlaces(admin, visitor) {
+  for (const name of ['Market Complex', 'Statue Junction']) {
+    await go(admin, '/admin/places');
+    await pressIn(admin, cardOf(name), 'Delete');
+    await admin.waitForSelector('dialog[open]');
+    await pressIn(admin, 'dialog[open]', 'Yes, delete');
+    await admin.waitForFunction((card) => !document.querySelector(card), {}, cardOf(name));
+  }
+  await home(visitor);
+  check('with nothing left, Home hides the section', await isEmpty(visitor));
+  await visitor.screenshot({ path: `${OUT}home-empty.png` });
+}
+
 mkdirSync(OUT, { recursive: true });
 let browser;
 try {
@@ -301,8 +429,8 @@ try {
   ];
 
   await home(visitor);
-  check('the town shows when there is nothing to promote', await isFallback(visitor));
-  await visitor.screenshot({ path: `${OUT}home-empty.png` });
+  check('the section is hidden when there is nothing at all', await isEmpty(visitor));
+  await checkPlaces(admin, visitor);
   await create(author, '/events');
   await type(author, {
     name: 'Sankranti Sambaralu',
@@ -317,7 +445,7 @@ try {
   await attach(author, 'event');
   const event = await send(author, 'event');
   await home(visitor);
-  check('an event is hidden while it waits for approval', await isFallback(visitor));
+  check('an event is hidden while it waits for approval', await isPlaces(visitor));
   await go(visitor, event);
   await see(visitor, 'This event is no longer here');
   await approve(admin, event);
@@ -327,6 +455,7 @@ try {
     /EVENT[\s\S]*Sankranti Sambaralu/i.test(only?.text) && !rest.length,
     only?.text,
   );
+  check('and takes the place of the photographs', await isPromotions(visitor));
   await visitor.screenshot({ path: `${OUT}home-event.png` });
   await visitor.$eval(`${STRIP} a[href^="/events/"]`, (a) => a.click());
   await see(visitor, 'Town youth club');
@@ -378,7 +507,7 @@ try {
     );
   }
   const drawn = await visitor.$$eval(`${STRIP} img`, (imgs) => imgs.map((img) => img.src));
-  check('every slide has its photo', drawn.length === 5, String(drawn.length));
+  check('every slide has its photo', drawn.length === 4, String(drawn.length));
   await go(visitor, ad);
   const link = await visitor.$eval('main a[target="_blank"]', (a) => [a.innerText.trim(), a.href]);
   check(
@@ -410,14 +539,7 @@ try {
   ]);
   await checkMovement(visitor);
   for (const width of [320, 360, 390, 430, 768, 1280]) {
-    const isPhone = width < 768;
-    await visitor.setViewport({
-      width,
-      height: 844,
-      isMobile: isPhone,
-      hasTouch: isPhone,
-      deviceScaleFactor: 1,
-    });
+    await resize(visitor, width);
     await home(visitor);
     const inside = await visitor.$$eval(`${STRIP} > [role="group"] a > span`, (shades) =>
       shades.every((shade) => {
@@ -432,13 +554,7 @@ try {
     check(`the words fit the slides at ${width}`, inside && (await fits(visitor)));
     await visitor.screenshot({ path: `${OUT}home-${width}.png` });
   }
-  await visitor.setViewport({
-    width: 390,
-    height: 844,
-    isMobile: true,
-    hasTouch: true,
-    deviceScaleFactor: 2,
-  });
+  await resize(visitor, 390);
 
   await go(author, ad);
   await press(author, 'Delete');
@@ -457,7 +573,8 @@ try {
   await press(author, 'Yes, delete');
   await author.waitForFunction(() => location.pathname === '/activity');
   await home(visitor);
-  check('Gandhi Chowk is back when nothing is left', await isFallback(visitor));
+  check('the places are back when no promotion is left', await isPlaces(visitor));
+  await deletePlaces(admin, visitor);
 } catch (err) {
   failures.push(`stopped early: ${err.stack}`);
 } finally {

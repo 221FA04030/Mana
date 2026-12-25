@@ -45,6 +45,15 @@ const MENU = SECTIONS.flatMap((item) => {
   if (!list) return [item];
   return item.key === list.parts[0] ? [list] : [];
 });
+/** Photographs of Tenali for Home. The API calls them sights: a place, to it, is a restaurant, hotel or business. */
+const PLACES = {
+  to: '/admin/places',
+  get label() {
+    return t('admin.places');
+  },
+  icon: 'photo_camera',
+  need: 'sights.view',
+};
 /** Modules whose content an administrator approves. */
 const APPROVES = SECTIONS.filter(({ key }) => key !== 'community').map(({ key }) =>
   contentPermission(key, 'approve'),
@@ -97,6 +106,7 @@ export const NAV = [
         need: 'roles.view',
       },
       ...MENU,
+      PLACES,
     ],
   },
   {

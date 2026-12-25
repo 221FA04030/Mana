@@ -18,6 +18,7 @@ import { CasePage, ReportsPage } from './pages/ReportsPage.jsx';
 import { RolePage, RolesPage } from './pages/RolesPage.jsx';
 import { AdminSearchPage } from './pages/SearchPage.jsx';
 import { SettingsPage } from './pages/SettingsPage.jsx';
+import { SightsPage } from './pages/SightsPage.jsx';
 import { UserPage } from './pages/UserPage.jsx';
 import { NewUserPage, UsersPage } from './pages/UsersPage.jsx';
 
@@ -63,6 +64,7 @@ const pages = [
   { path: 'rentals', element: <ContentPage key="rentals" module="rentals" /> },
   { path: 'promotions', element: <PromotionsPage /> },
   { path: 'promotions/new', element: <CreatePromotionPage /> },
+  { path: 'places', element: <SightsPage /> },
   { path: 'approvals', element: <ApprovalsPage /> },
   { path: 'reports', element: <ReportsPage /> },
   { path: 'reports/:kind/:id', element: <CasePage /> },

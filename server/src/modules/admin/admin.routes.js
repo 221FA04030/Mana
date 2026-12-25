@@ -46,6 +46,7 @@ import { TARGET_KINDS } from '../reports/targets.js';
 import { deleteComment, listAllComments } from '../posts/posts.service.js';
 import { readSettings } from '../settings/settings.js';
 import { PROTECTED_SETTINGS, Setting } from '../settings/settings.model.js';
+import { createSight, deleteSight, listSights, updateSight } from '../sights/sights.service.js';
 import { approvableBy, listApprovals } from './approvals.service.js';
 import * as content from './content.service.js';
 import { csvLine, startCsv } from './csv.js';
@@ -182,6 +183,16 @@ const announcementBody = z
       ctx.addIssue({ code: 'custom', path: ['actionText'], message: 'Say what the button says' });
   });
 const announcementsQuery = z.object({ ...pageField, view: z.enum(['archived']).optional() });
+
+const sightFields = {
+  name: requiredText(80, 'Enter the place name', 2),
+  photoId: z.string('Add a photo of the place').min(1, 'Add a photo of the place').max(200),
+};
+const newSight = z.strictObject({ ...sightFields, isActive: z.boolean().default(true) });
+const sightChanges = z
+  .strictObject({ ...sightFields, isActive: z.boolean() })
+  .partial()
+  .refine((changes) => Object.keys(changes).length, 'Nothing was changed.');
 
 const settingsBody = z
   .strictObject({
@@ -656,6 +667,21 @@ export function adminRoutes({ config, limits, settings }) {
   );
   router.delete('/announcements/:id', need('announcements.send'), withId, async (req, res) => {
     await deleteDraft(id(req), req.user, config);
+    done(res);
+  });
+
+  /* The photographs of Tenali that Home shows when there is nothing to promote. Its pages call them "Places". */
+  router.get('/sights', need('sights.view'), validQuery(z.object(pageField)), async (req, res) => {
+    res.json(await listSights(req.valid.query, config));
+  });
+  router.post('/sights', need('sights.create'), validBody(newSight), async (req, res) => {
+    res.status(201).json({ data: await createSight(req.valid.body, req.user, config) });
+  });
+  router.patch('/sights/:id', need('sights.update'), withId, validBody(sightChanges), async (req, res) => {
+    res.json({ data: await updateSight(id(req), req.valid.body, req.user, config) });
+  });
+  router.delete('/sights/:id', need('sights.delete'), withId, async (req, res) => {
+    await deleteSight(id(req), req.user, config);
     done(res);
   });
 
