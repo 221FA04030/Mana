@@ -4,11 +4,18 @@ import { useNavigate } from 'react-router-dom';
 import { apiSend } from '../../lib/api.js';
 import { showToast } from '../../lib/toast.js';
 import { useMe } from '../auth/useAuth.js';
-import { hearAndroid, isAndroidApp } from './androidPush.js';
+import { hearAndroid, isAndroidApp, phoneState } from './androidPush.js';
 import { listen } from './live.js';
 import { canPushHere, registerDevice } from './push.js';
 import { useOfferPush, usePreferences, usePushPermission } from './usePreferences.js';
 import { labelOf } from './words.js';
+
+/** TEMPORARY, with phoneState: the answer goes to the server's log. */
+const tellState = (reason, targetId) =>
+  phoneState()
+    .then((state) => apiSend('POST', '/notifications/phone-report', { ...state, reason, targetId }))
+    .catch(() => {});
+const SETTLE_MS = 1500; // Android needs a moment to put a message in its list
 
 /** Keeps the bell and the list up to date while someone is signed in. Draws nothing itself. */
 export function LiveNews() {
@@ -48,15 +55,28 @@ export function LiveNews() {
     const report = ({ type, targetId }, what) =>
       apiSend('POST', '/notifications/push-report', { type, targetId, what }).then(refresh, () => {});
     return hearAndroid({
-      onNews: (news, isShown) => (isShown ? report(news, 'shown') : refresh()),
+      onNews: (news, isShown) => {
+        if (isShown) report(news, 'shown');
+        else refresh();
+        setTimeout(() => tellState('received', news.targetId), SETTLE_MS);
+      },
       onOpen: (news) => {
         const { url } = news;
         if (!/^\/(?!\/)/.test(url ?? '')) return; // only ever a page of this site
         navigate(url);
         report(news, 'opened');
+        tellState('pressed', news.targetId);
       },
     });
   }, [id, client, navigate]);
+
+  useEffect(() => {
+    if (!id || !isAndroidApp()) return undefined;
+    const onResume = () => tellState('resumed');
+    tellState('started');
+    window.addEventListener('manaresume', onResume);
+    return () => window.removeEventListener('manaresume', onResume);
+  }, [id]);
 
   const permission = usePushPermission();
   const isAllowed = permission === 'granted';

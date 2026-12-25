@@ -48,6 +48,7 @@ function open(preferences = {}) {
     'GET /notifications/preferences': [200, { data }],
     'PATCH /notifications/preferences': [200, { data: { ...data, pushEnabled: true, pushChosen: true } }],
     'POST /notifications/devices': [204],
+    'POST /notifications/phone-report': [204],
   });
 }
 
@@ -58,6 +59,10 @@ describe('the Android app', () => {
     await waitFor(() => expect(sent('PATCH', '/notifications/preferences')).toEqual([{ pushEnabled: true }]));
     expect(sent('POST', '/notifications/devices')[0]).toMatchObject({ token: TOKEN, app: 'android' });
     expect(asked).toHaveBeenCalledTimes(1);
+    expect(sent('POST', '/notifications/phone-report')[0]).toMatchObject({
+      reason: 'started',
+      version: 'before 1.3',
+    });
   });
 
   it('takes no for an answer', async () => {
