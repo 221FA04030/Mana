@@ -8,13 +8,14 @@ import { forgetContent } from '../content/forget.js';
 import { dropPhotos } from '../content/photos.js';
 import { isSavedBy } from '../favourites/favourite.model.js';
 import { assertMayUsePhotos } from '../uploads/ownPhotos.js';
+import { AUTHOR_FIELDS } from '../users/user.view.js';
 import { Listing } from './listing.model.js';
 import { NOT_ON_LISTING_CARDS, toListing, toListingCard } from './listing.view.js';
 import { rentalTypesOn } from './rentals.service.js';
 import { isRental, PRICE_FOR } from './rentals.js';
 
-const OWNER = { path: 'ownerId', select: 'name avatarId locality createdAt' };
-const SELLER = { path: 'ownerId', select: 'name avatarId' };
+const OWNER = { path: 'ownerId', select: `${AUTHOR_FIELDS} locality createdAt` };
+const SELLER = { path: 'ownerId', select: AUTHOR_FIELDS };
 /** Filters that simply equal the field of the same name. */
 const SAME = 'type locality condition category furnishing fuel gearbox kind brand'.split(' ');
 const NEWEST = { createdAt: -1, _id: -1 };

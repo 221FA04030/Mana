@@ -7,6 +7,10 @@ const TONES = {
   amber: 'bg-tile-amber text-gold-ink',
   red: 'bg-coral-flash text-coral-deep',
   gray: 'bg-tile-gray text-ink',
+  /** For RoleBadge alone. */
+  sky: 'bg-badge-blue-soft text-badge-blue-ink',
+  official: 'bg-badge-blue text-on-color',
+  forest: 'bg-forest text-on-color dark:bg-forest-soft',
   /** On a photo. */
   leaf: 'bg-surface text-brand-green-dark shadow-card',
   dark: 'bg-scrim/75 text-on-color',

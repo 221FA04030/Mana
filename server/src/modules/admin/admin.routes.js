@@ -328,6 +328,9 @@ export function adminRoutes({ config, limits, settings }) {
   router.get('/users/:id/history', need('users.view'), withId, async (req, res) => {
     res.json({ data: await users.getUserHistory(id(req)) });
   });
+  router.get('/users/:id/role-history', need('users.view'), withId, async (req, res) => {
+    res.json({ data: await users.getRoleHistory(id(req)) });
+  });
   router.patch('/users/:id', need('users.update'), withId, validBody(userChanges), async (req, res) => {
     await users.updateUser(id(req), req.valid.body, req.user);
     done(res);
@@ -396,7 +399,7 @@ export function adminRoutes({ config, limits, settings }) {
 
   /* Roles */
   router.get('/roles', need('roles.view'), async (_req, res) => {
-    res.json({ data: { roles: await roles.listRolesWithCounts(), groups: PERMISSION_GROUPS } });
+    res.json({ data: { ...(await roles.listRolesWithCounts()), groups: PERMISSION_GROUPS } });
   });
   router.post('/roles', need('roles.create'), sensitive, validBody(roleBody), async (req, res) => {
     res.status(201).json({ data: await roles.createRole(req.valid.body, req.user) });

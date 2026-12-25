@@ -19,6 +19,7 @@ export const FeedPost = memo(function FeedPost({ post, isFeed = false }) {
     <article className={`flex h-full flex-col overflow-hidden ${cardClass}`}>
       <div className="flex items-start justify-between gap-2 p-3">
         <Author
+          isPoster
           person={post.author}
           note={
             isFeed

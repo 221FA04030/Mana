@@ -336,5 +336,19 @@
   "perDay": "/day",
   "perMonth": "/month",
   "optionalWord": "optional",
-  "jobs": "Jobs"
+  "jobs": "Jobs",
+  "roleMember": "Member",
+  "roleCreator": "Creator",
+  "roleTrusted": "Trusted Contributor",
+  "roleBusiness": "Business",
+  "roleModerator": "Moderator",
+  "roleAdmin": "Admin",
+  "roleOfficial": "Official",
+  "postedByMember": "Posted by Member",
+  "postedByCreator": "Posted by Creator",
+  "postedByTrusted": "Posted by Trusted Contributor",
+  "postedByBusiness": "Posted by Business",
+  "postedByModerator": "Posted by Moderator",
+  "postedByAdmin": "Posted by Admin",
+  "postedByOfficial": "Posted by Official"
 }

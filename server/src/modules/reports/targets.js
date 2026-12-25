@@ -1,9 +1,9 @@
 import { KINDS } from '../content/kinds.js';
 import { Comment } from '../posts/comment.model.js';
 import { User } from '../users/user.model.js';
-import { toAuthor } from '../users/user.view.js';
+import { AUTHOR_FIELDS, toAuthor } from '../users/user.view.js';
 
-const AUTHOR = { path: 'authorId', select: 'name avatarId' };
+const AUTHOR = { path: 'authorId', select: AUTHOR_FIELDS };
 
 /** Everything that can be reported: what people publish, what they write under it, and people themselves. */
 export const TARGETS = {

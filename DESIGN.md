@@ -42,32 +42,33 @@ All in `client/src/styles/index.css`. Nothing else decides a colour, size, corne
 
 In `client/src/components`. Use these; do not redraw them on a page.
 
-| Need                                     | Component                                                                                                                    |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Page frame, item page, written text      | `Page`, `DetailLayout`, `Description`                                                                                        |
-| Headings; the top of a page              | `PageHeading`, `SectionHeading`; `PageTop` (Back arrow and title)                                                            |
-| Any button or link that looks like one   | `Button` (`primary`, `quiet`, `chosen`, `soft`, `danger`, `text`, `bright` on a photo; `sm`, `md`, `lg`; `isBusy`)           |
-| A link in text                           | `TextLink`                                                                                                                   |
-| Forms                                    | `Form`, `Field`, `Select`, `TextArea`, `CheckGroup`, `LocalitySelect`, `PasswordField`, `PhotoPicker`, `Switch`, `FormError` |
-| Cards                                    | `ContentCard` or the kind's own card; `CardLink` and `cardClass` for a new kind                                              |
-| Category links                           | `IconLinkCard`, `IconTile`                                                                                                   |
-| Badge, rating, one-line message          | `Badge`, `Rating`, `Notice`                                                                                                  |
-| Sideways row of cards on Home            | `Rail`, moved only by the person; the next card always shows                                                                 |
-| Top of a feature's page or form          | `FeatureHead`: the way back, title, one line and a small photo; the main action is `PostButton`, beside the search           |
-| Way back, on every page but Home         | `BackButton`, inside `PageTop` and `FeatureHead`: the previous page, or Home                                                 |
-| Something sent in, and where it stands   | `SuccessScreen` and `Timeline` on `/submissions/:kind/:id`; forms get there with `afterSaving`                               |
-| A post just published                    | `PostShared`: its status card; `Tick` is the green tick                                                                      |
-| How a change went                        | `Toaster`, shown by itself: give `useAction` or `useAdminAction` a `done`                                                    |
-| Menu                                     | `MenuDrawer`; its parts are in `navItems.js`                                                                                 |
-| Search, filters, order                   | `Filters` (search box, filter dialog, chosen filters), `ListHead`                                                            |
-| One choice from a row                    | `Chips` (`pill` or `tile`), `LineTabs` between pages (`TypeTabs` in the admin)                                               |
-| Sideways row of what stands out          | `PickRail`; it is simply not there when it has nothing to show                                                               |
-| An item's main facts                     | `SpecTiles`, then `Facts`; parts of the page are `Part`                                                                      |
-| An item's photos; no photo               | `Gallery`; `NoPhoto`, which is plainly a sign and never a stock picture                                                      |
-| Loading, empty page, empty part, failure | `Skeleton`, `Spinner`, `StateCard`, `EmptyNote`, `LoadError`                                                                 |
-| Card columns                             | `CARD_GRID`, `WIDE_GRID`, `COMPACT_GRID`                                                                                     |
-| Changing or deleting one's own           | `EditButton` beside `DeleteButton`, which asks first; `useDelete` for anything published                                     |
-| Icons                                    | `Icon` only (Material Symbols). No typed symbols                                                                             |
+| Need                                     | Component                                                                                                                        |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Page frame, item page, written text      | `Page`, `DetailLayout`, `Description`                                                                                            |
+| Headings; the top of a page              | `PageHeading`, `SectionHeading`; `PageTop` (Back arrow and title)                                                                |
+| Any button or link that looks like one   | `Button` (`primary`, `quiet`, `chosen`, `soft`, `danger`, `text`, `bright` on a photo; `sm`, `md`, `lg`; `isBusy`)               |
+| A link in text                           | `TextLink`                                                                                                                       |
+| Forms                                    | `Form`, `Field`, `Select`, `TextArea`, `CheckGroup`, `LocalitySelect`, `PasswordField`, `PhotoPicker`, `Switch`, `FormError`     |
+| Cards                                    | `ContentCard` or the kind's own card; `CardLink` and `cardClass` for a new kind                                                  |
+| Category links                           | `IconLinkCard`, `IconTile`                                                                                                       |
+| Badge, rating, one-line message          | `Badge`, `Rating`, `Notice`                                                                                                      |
+| Who someone is, beside their name        | `RoleBadge` (Member, Creator, Admin…), or `Author` with `isPoster` for "Posted by Creator". Looks are in `config/publicRoles.js` |
+| Sideways row of cards on Home            | `Rail`, moved only by the person; the next card always shows                                                                     |
+| Top of a feature's page or form          | `FeatureHead`: the way back, title, one line and a small photo; the main action is `PostButton`, beside the search               |
+| Way back, on every page but Home         | `BackButton`, inside `PageTop` and `FeatureHead`: the previous page, or Home                                                     |
+| Something sent in, and where it stands   | `SuccessScreen` and `Timeline` on `/submissions/:kind/:id`; forms get there with `afterSaving`                                   |
+| A post just published                    | `PostShared`: its status card; `Tick` is the green tick                                                                          |
+| How a change went                        | `Toaster`, shown by itself: give `useAction` or `useAdminAction` a `done`                                                        |
+| Menu                                     | `MenuDrawer`; its parts are in `navItems.js`                                                                                     |
+| Search, filters, order                   | `Filters` (search box, filter dialog, chosen filters), `ListHead`                                                                |
+| One choice from a row                    | `Chips` (`pill` or `tile`), `LineTabs` between pages (`TypeTabs` in the admin)                                                   |
+| Sideways row of what stands out          | `PickRail`; it is simply not there when it has nothing to show                                                                   |
+| An item's main facts                     | `SpecTiles`, then `Facts`; parts of the page are `Part`                                                                          |
+| An item's photos; no photo               | `Gallery`; `NoPhoto`, which is plainly a sign and never a stock picture                                                          |
+| Loading, empty page, empty part, failure | `Skeleton`, `Spinner`, `StateCard`, `EmptyNote`, `LoadError`                                                                     |
+| Card columns                             | `CARD_GRID`, `WIDE_GRID`, `COMPACT_GRID`                                                                                         |
+| Changing or deleting one's own           | `EditButton` beside `DeleteButton`, which asks first; `useDelete` for anything published                                         |
+| Icons                                    | `Icon` only (Material Symbols). No typed symbols                                                                                 |
 
 The sign-in, sign-up and password pages stand outside the main layout (`AuthLayout`) and use one size up:
 `<PageHeading size="lg">`, `AuthInput`, `<Button variant="leaf" size="xl">`. Nothing else does, but for the name on a service provider's page. They carry the ManaTenali

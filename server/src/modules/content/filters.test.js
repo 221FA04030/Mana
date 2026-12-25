@@ -98,7 +98,13 @@ describe('the optional details people can filter by', () => {
     expect(await names('/listings?type=car&fuel=electric&gearbox=automatic')).toEqual(['Nexon']);
     expect(await names('/listings?type=car&fuel=diesel')).toEqual([]);
     const { body } = await client.get(`${API}/listings?type=car`).expect(200);
-    expect(Object.keys(body.data[0].seller).sort()).toEqual(['avatarUrl', 'id', 'name']);
+    expect(Object.keys(body.data[0].seller).sort()).toEqual([
+      'attribution',
+      'avatarUrl',
+      'id',
+      'name',
+      'role',
+    ]);
     await client
       .put(`${API}/listings/${added.id}`)
       .send({ ...car, phone: PHONE })

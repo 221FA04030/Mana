@@ -127,6 +127,22 @@ export async function getUserHistory(id) {
   }));
 }
 
+/** Every role this account has been given: by whom, when, and from what to what. */
+export async function getRoleHistory(id) {
+  const rows = await AuditLog.find({ targetUserId: id, action: 'role.assign', result: 'success' })
+    .sort({ at: -1 })
+    .limit(50)
+    .lean();
+  return rows.map(({ _id, actorName, detail, note, at }) => ({
+    id: String(_id),
+    by: actorName,
+    from: detail?.from ?? null,
+    to: detail?.to ?? null,
+    note: note ?? null,
+    at,
+  }));
+}
+
 async function findFor(id, admin, what) {
   const user = await User.findById(id);
   if (!user) throw gone();

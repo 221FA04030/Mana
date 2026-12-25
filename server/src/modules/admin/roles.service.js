@@ -1,6 +1,6 @@
 import { AppError } from '../../utils/AppError.js';
 import { findRole, holdsAll, isSuperAdmin, listRoles } from '../access/access.js';
-import { ALL_PERMISSIONS, SUPER_ADMIN } from '../access/permissions.js';
+import { ALL_PERMISSIONS, MEMBER_ROLES, SUPER_ADMIN } from '../access/permissions.js';
 import { Role } from '../access/role.model.js';
 import { recordAudit } from '../audit/audit.js';
 import { User } from '../users/user.model.js';
@@ -13,13 +13,15 @@ export function withView(permissions) {
   return ALL_PERMISSIONS.filter((name) => chosen.has(name));
 }
 
+/** The roles that open the admin pages, then the ones that are only a badge. */
 export async function listRolesWithCounts() {
   const [roles, rows] = await Promise.all([
     listRoles(),
     User.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]),
   ]);
   const countOf = new Map(rows.map(({ _id, count }) => [_id, count]));
-  return roles.map((role) => ({ ...role, userCount: countOf.get(role.key) ?? 0 }));
+  const withCount = (role) => ({ ...role, userCount: countOf.get(role.key) ?? 0 });
+  return { roles: roles.map(withCount), badges: MEMBER_ROLES.map((key) => withCount({ key })) };
 }
 
 /** Nobody can make, change or remove a role that allows more than they may do themselves. */

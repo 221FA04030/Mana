@@ -125,6 +125,35 @@ describe('content permissions', () => {
 });
 
 describe('giving roles', () => {
+  it('gives a badge that opens nothing, and keeps who gave it and when', async () => {
+    const boss = await as('super_admin');
+    const { client, id } = await memberAs({ name: 'Kiran' });
+    for (const role of ['creator', 'trusted', 'owner', 'official']) {
+      await setRole(boss, id, role).expect(204);
+      await client.get(`${API}/overview`).expect(403);
+      await setRole({ client }, id, 'admin').expect(403);
+    }
+    const { badges } = (await boss.client.get(`${API}/roles`)).body.data;
+    expect(badges.find(({ key }) => key === 'official').userCount).toBe(1);
+    await setRole(boss, id, 'user').expect(204);
+    const { body } = await boss.client.get(`${API}/users/${id}/role-history`).expect(200);
+    expect(body.data.map(({ from, to }) => [from, to])).toEqual([
+      ['official', 'user'],
+      ['owner', 'official'],
+      ['trusted', 'owner'],
+      ['creator', 'trusted'],
+      ['user', 'creator'],
+    ]);
+    expect(body.data[0]).toMatchObject({ by: 'Staff super_admin', at: expect.any(String) });
+    await client.get(`${API}/users/${id}/role-history`).expect(403);
+  });
+
+  it('is not for moderators or ordinary administrators', async () => {
+    const { id } = await memberAs({});
+    for (const role of ['moderator', 'admin']) await setRole(await as(role), id, 'creator').expect(403);
+    expect(await roleOf(id)).toBe('user');
+  });
+
   it('lets a Super Admin give and take back access, and writes it down', async () => {
     const boss = await as('super_admin');
     const { client, id } = await memberAs({ name: 'Kiran' });

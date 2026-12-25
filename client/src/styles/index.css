@@ -52,6 +52,10 @@
   --color-tile-blue: #eaf7e5;
   --color-tile-amber: #f9f0df;
   --color-tile-gray: #f0f6ee;
+  /* The badges of Moderator and Official: the only blue beside a name */
+  --color-badge-blue: #1f5fa8;
+  --color-badge-blue-soft: #e3eefb;
+  --color-badge-blue-ink: #1b4f8c;
   --color-ink: #202820;
   --color-ink-muted: #647167;
   --color-border: #e2ebdf;
@@ -188,6 +192,9 @@
   --color-coral-red: #ff8f85;
   --color-coral-deep: #ffaca4;
   --color-gold-ink: #f3d793;
+  --color-badge-blue: #2563a8;
+  --color-badge-blue-soft: #1c2f45;
+  --color-badge-blue-ink: #a9cdf5;
   --color-chart-1: #45b56b;
   --color-chart-2: #6ba8ee;
   --color-chart-3: #e08a45;

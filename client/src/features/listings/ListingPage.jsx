@@ -91,6 +91,7 @@ function Listing({ listing }) {
       <Part title={listing.type === 'product' ? t('listings.seller') : t('common.owner')}>
         <div className="rounded-card border border-border bg-surface p-3">
           <Author
+            isPoster
             person={listing.owner}
             note={localityName(listing.owner.locality) ?? t('listings.seeTheirOtherListings')}
           />

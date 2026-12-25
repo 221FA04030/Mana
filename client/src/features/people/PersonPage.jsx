@@ -10,6 +10,7 @@ import { PageTop } from '../../components/PageTop.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { Photo } from '../../components/Photo.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
+import { RoleBadge } from '../../components/RoleBadge.jsx';
 import { cardClass, COMPACT_GRID, WIDE_GRID } from '../../components/surfaces.js';
 import { apiGet } from '../../lib/api.js';
 import { joinParts } from '../../lib/format.js';
@@ -33,7 +34,8 @@ function Person({ person }) {
     <div className="flex flex-col gap-4">
       <div className={`flex items-center gap-3 p-4 ${cardClass}`}>
         <Photo src={person.avatarUrl} icon="person_fill" tile="green" className="h-16 w-16 rounded-full" />
-        <div className="min-w-0">
+        <div className="flex min-w-0 flex-col items-start gap-1.5">
+          <RoleBadge person={person} />
           <p className="text-small text-ink-muted">
             {joinParts(
               localityName(person.locality),

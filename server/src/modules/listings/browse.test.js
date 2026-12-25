@@ -23,7 +23,7 @@ describe('what the category pages ask for', () => {
     expect(body.data[0]).toMatchObject({
       category: 'furniture',
       photoCount: 0,
-      seller: { id, name: 'Ravi Teja', avatarUrl: null },
+      seller: { id, name: 'Ravi Teja', avatarUrl: null, role: 'user' },
     });
     expect(JSON.stringify(body)).not.toMatch(/98765|example\.com/);
   });

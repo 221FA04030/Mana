@@ -336,5 +336,19 @@
   "perDay": "/రోజు",
   "perMonth": "/నెల",
   "optionalWord": "ఐచ్ఛికం",
-  "jobs": "ఉద్యోగాలు"
+  "jobs": "ఉద్యోగాలు",
+  "roleMember": "సభ్యులు",
+  "roleCreator": "క్రియేటర్",
+  "roleTrusted": "నమ్మకమైన సభ్యులు",
+  "roleBusiness": "వ్యాపారం",
+  "roleModerator": "మోడరేటర్",
+  "roleAdmin": "అడ్మిన్",
+  "roleOfficial": "అధికారిక",
+  "postedByMember": "పోస్ట్ చేసింది: సభ్యులు",
+  "postedByCreator": "పోస్ట్ చేసింది: క్రియేటర్",
+  "postedByTrusted": "పోస్ట్ చేసింది: నమ్మకమైన సభ్యులు",
+  "postedByBusiness": "పోస్ట్ చేసింది: వ్యాపారం",
+  "postedByModerator": "పోస్ట్ చేసింది: మోడరేటర్",
+  "postedByAdmin": "పోస్ట్ చేసింది: అడ్మిన్",
+  "postedByOfficial": "పోస్ట్ చేసింది: అధికారిక"
 }

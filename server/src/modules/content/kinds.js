@@ -13,6 +13,7 @@ import { Promotion } from '../promotions/promotion.model.js';
 import { toPromotionCard } from '../promotions/promotion.view.js';
 import { StreetFoodListing } from '../streetfood/streetFood.model.js';
 import { toStallCard } from '../streetfood/streetFood.view.js';
+import { AUTHOR_FIELDS } from '../users/user.view.js';
 
 export const HIDDEN = 'hidden';
 
@@ -56,7 +57,7 @@ export const KIND_NAMES = Object.freeze(Object.keys(KINDS));
 /** Runs a query for cards; a post's card needs its author, and one whose author is gone is left out. */
 export async function findDocs(kind, query) {
   if (kind !== 'post') return query.lean();
-  const posts = await query.populate({ path: 'authorId', select: 'name avatarId' }).lean();
+  const posts = await query.populate({ path: 'authorId', select: AUTHOR_FIELDS }).lean();
   return posts.filter((post) => post.authorId);
 }
 

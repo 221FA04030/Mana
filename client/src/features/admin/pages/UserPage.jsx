@@ -8,6 +8,7 @@ import { Field, FormError, Select, TextArea } from '../../../components/Field.js
 import { LocalitySelect } from '../../../components/LocalitySelect.jsx';
 import { Notice } from '../../../components/Notice.jsx';
 import { Photo } from '../../../components/Photo.jsx';
+import { BADGE_ROLES } from '../../../config/publicRoles.js';
 import { can } from '../../../lib/access.js';
 import { apiSend } from '../../../lib/api.js';
 import { formatDay, timeAgo } from '../../../lib/format.js';
@@ -20,38 +21,67 @@ import { roleName, useRoleNames } from './UsersPage.jsx';
 import { fromServer, t, words } from '../../../i18n/t.js';
 import { localityName } from '../../../config/localities.js';
 
-function RoleDialog({ person, onClose }) {
+/** Chooses a role, then says what it changes before anything is saved. `start` is a choice already made. */
+function RoleDialog({ person, start, onClose }) {
   const roles = useRoleNames();
   const { user } = useMe();
+  const [wanted, setWanted] = useState(start);
+  const [isAsking, setAsking] = useState(Boolean(start));
   const assign = useAdminAction((body) => apiSend('PUT', `/admin/users/${person.id}/role`, body));
   const options = Object.fromEntries(
     Object.entries(roles).filter(([key]) => key !== 'super_admin' || user.role === 'super_admin'),
   );
+  if (isAsking) {
+    const from = fromServer(person.roleName) ?? roleName(roles, person.role);
+    const to = roleName(roles, wanted.role);
+    return (
+      <ConfirmDialog
+        key="confirm"
+        title={t('admin.makeNameRole', { name: person.name, role: to })}
+        confirm={t('admin.saveRole')}
+        action={assign}
+        onClose={start ? onClose : () => setAsking(false)}
+        onConfirm={() => assign.mutate(wanted, { onSuccess: onClose })}
+      >
+        <p>{t('admin.roleNowAndAfter', { name: person.name, from, to })}</p>
+        {!Object.hasOwn(BADGE_ROLES, wanted.role) && <Notice>{t('admin.thisRoleOpensAdmin')}</Notice>}
+      </ConfirmDialog>
+    );
+  }
   function onSubmit(event) {
     event.preventDefault();
     const { role, note } = Object.fromEntries(new FormData(event.currentTarget));
-    assign.mutate({ role, note: note.trim() || undefined }, { onSuccess: onClose });
+    if (role === person.role) return onClose();
+    setWanted({ role, note: note.trim() || undefined });
+    setAsking(true);
   }
   return (
-    <Dialog title={t('admin.roleOfName', { name: person.name })} onClose={onClose}>
+    <Dialog key="choose" title={t('admin.roleOfName', { name: person.name })} onClose={onClose}>
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3">
         <Select
           label={t('admin.role')}
           name="role"
           options={options}
-          defaultValue={person.role}
-          error={assign.error?.fields?.role}
+          defaultValue={wanted?.role ?? person.role}
           hint={t('admin.itCountsAtOnceYou')}
         />
-        <TextArea label={t('admin.whyOptional')} name="note" rows={3} maxLength={300} />
-        <FormError error={assign.error} />
-        <Button type="submit" size="lg" isBusy={assign.isPending}>
-          {t('admin.saveRole')}
+        <TextArea
+          label={t('admin.whyOptional')}
+          name="note"
+          rows={3}
+          maxLength={300}
+          defaultValue={wanted?.note}
+        />
+        <Button type="submit" size="lg">
+          {t('admin.continueToConfirm')}
         </Button>
       </form>
     </Dialog>
   );
 }
+
+/** Takes a role back: the person is a member again. */
+const RevokeDialog = (props) => <RoleDialog {...props} start={{ role: 'user' }} />;
 
 function EditDialog({ person, onClose }) {
   const save = useAdminAction((body) => apiSend('PATCH', `/admin/users/${person.id}`, body));
@@ -131,7 +161,13 @@ function DeleteDialog({ person, onClose }) {
   );
 }
 
-const DIALOGS = { role: RoleDialog, edit: EditDialog, suspend: SuspendDialog, delete: DeleteDialog };
+const DIALOGS = {
+  role: RoleDialog,
+  revoke: RevokeDialog,
+  edit: EditDialog,
+  suspend: SuspendDialog,
+  delete: DeleteDialog,
+};
 
 function Actions({ person }) {
   const [open, setOpen] = useState(null);
@@ -154,6 +190,11 @@ function Actions({ person }) {
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
         {may.assign && <Button onClick={() => setOpen('role')}>{t('admin.changeRole')}</Button>}
+        {may.assign && person.role !== 'user' && (
+          <Button variant="quiet" onClick={() => setOpen('revoke')}>
+            {t('admin.removeRole')}
+          </Button>
+        )}
         {may.update && (
           <Button variant="quiet" onClick={() => setOpen('edit')}>
             {t('admin.edit')}
@@ -253,6 +294,30 @@ function History({ id }) {
   );
 }
 
+/** Who gave this person each role, when, and why. */
+function RoleHistory({ id }) {
+  const roles = useRoleNames();
+  const query = useAdmin(`/users/${id}/role-history`);
+  const nameOf = (key) => (key ? roleName(roles, key) : '-');
+  return (
+    <Panel title={t('admin.roleHistory')} about={t('admin.whoGaveRoles')}>
+      <Loaded query={query} title={t('admin.theHistory')} height="h-24">
+        {(rows) => (
+          <Timeline
+            empty={t('admin.roleNeverChanged')}
+            items={rows.map(({ id: key, by, from, to, note, at }) => ({
+              id: key,
+              title: t('admin.roleFromTo', { from: nameOf(from), to: nameOf(to) }),
+              note,
+              when: `${by}, ${formatMoment(at)}`,
+            }))}
+          />
+        )}
+      </Loaded>
+    </Panel>
+  );
+}
+
 function Person({ person }) {
   const roles = useRoleNames();
   const { suspension, activeDays } = person;
@@ -310,6 +375,7 @@ function Person({ person }) {
         </Panel>
         <Published person={person} />
       </div>
+      <RoleHistory id={person.id} />
       <History id={person.id} />
     </>
   );

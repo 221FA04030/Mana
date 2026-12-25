@@ -3,6 +3,7 @@ import { Button } from '../../../components/Button.jsx';
 import { Field, Form, FormError } from '../../../components/Field.jsx';
 import { LocalitySelect } from '../../../components/LocalitySelect.jsx';
 import { StateCard } from '../../../components/StateCard.jsx';
+import { BADGE_ROLES } from '../../../config/publicRoles.js';
 import { can } from '../../../lib/access.js';
 import { apiSend } from '../../../lib/api.js';
 import { formatDay, timeAgo } from '../../../lib/format.js';
@@ -11,17 +12,16 @@ import { DataTable, NameCell } from '../ui/DataTable.jsx';
 import { AdminHead, FilterBar, Loaded, Pager, Panel, StatusBadge } from '../ui/parts.jsx';
 import { useAdmin, useAdminAction, useListQuery } from '../useAdmin.jsx';
 import { formatNumber, USER_STATUS } from '../words.js';
-import { fromServer, t, words } from '../../../i18n/t.js';
+import { fromServer, t } from '../../../i18n/t.js';
 
 const FILTERS = ['q', 'role', 'status', 'verified', 'joinedFrom', 'joinedTo', 'sort'];
-export const MEMBER_ROLES = words({ user: 'admin.user', owner: 'admin.businessOwner' });
 
 /** Role names by key. Without permission to see roles, only the built-in words are known. */
 export function useRoleNames() {
   const { user } = useMe();
   const { data } = useAdmin('/roles', {}, { enabled: can(user, 'roles.view') });
   return {
-    ...MEMBER_ROLES,
+    ...BADGE_ROLES,
     ...Object.fromEntries((data?.data.roles ?? []).map(({ key, name }) => [key, name])),
   };
 }

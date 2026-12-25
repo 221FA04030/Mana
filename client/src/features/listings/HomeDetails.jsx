@@ -8,10 +8,12 @@ import { Notice } from '../../components/Notice.jsx';
 import { Description, DetailLayout, Part } from '../../components/Page.jsx';
 import { Photo } from '../../components/Photo.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
+import { RoleBadge } from '../../components/RoleBadge.jsx';
 import { LeadPrice } from '../../components/SummaryCard.jsx';
 import { panelClass } from '../../components/surfaces.js';
 import { FURNISHING, LISTING_TYPES } from '../../config/listingTypes.js';
-import { formatPrice, timeAgo } from '../../lib/format.js';
+import { postedBy } from '../../config/publicRoles.js';
+import { formatPrice, joinParts, timeAgo } from '../../lib/format.js';
 import { ModerationTools } from '../moderation/ModerationTools.jsx';
 import { OwnerContact } from './OwnerContact.jsx';
 import { OwnerTools } from './ListingActions.jsx';
@@ -46,10 +48,13 @@ const Owner = ({ owner }) => (
     />
     <span className="min-w-0 flex-1">
       <span className="block text-small text-ink-muted">{t('common.owner')}</span>
-      <span className="block truncate text-lead leading-tight font-bold">{owner.name}</span>
-      {owner.locality && (
-        <span className="block truncate text-small text-ink-muted">{localityName(owner.locality)}</span>
-      )}
+      <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+        <span className="max-w-full truncate text-lead leading-tight font-bold">{owner.name}</span>
+        <RoleBadge person={owner} />
+      </span>
+      <span className="block text-small text-ink-muted">
+        {joinParts(postedBy(owner), localityName(owner.locality))}
+      </span>
     </span>
     <Icon name="chevron_right" size={22} className="text-ink-muted" />
   </Link>

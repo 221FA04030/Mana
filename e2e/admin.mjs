@@ -121,8 +121,9 @@ try {
   await go(boss, `/admin/users/${me.id}`);
   await press(boss, 'Change role');
   await boss.select('dialog[open] select[name="role"]', 'custom_shop_desk');
+  await press(boss, 'Continue');
   await press(boss, 'Save role');
-  await boss.waitForFunction(() => !document.querySelector('dialog[open] select'));
+  await boss.waitForFunction(() => !document.querySelector('dialog[open]'));
   await go(member, '/admin/businesses');
   await see(member, 'Tenali Book House');
   check('a new role works on the next request', true);

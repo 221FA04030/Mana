@@ -66,8 +66,8 @@ const group = (name) => PERMISSION_GROUPS[name].actions.map((action) => `${name}
 const without = (list, ...left) => list.filter((permission) => !left.includes(permission));
 
 export const SUPER_ADMIN = 'super_admin';
-/** What a person is without any admin access. "owner" marks members with a business and grants nothing. */
-export const MEMBER_ROLES = Object.freeze(['user', 'owner']);
+/** What a person is without any admin access. All but "user" are a badge (see publicRoles.js) and grant nothing. */
+export const MEMBER_ROLES = Object.freeze(['user', 'creator', 'trusted', 'owner', 'official']);
 
 /** Built-in roles. Their permissions are the starting point; a Super Admin can change all but the first. */
 export const DEFAULT_ROLES = Object.freeze([

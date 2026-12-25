@@ -7,12 +7,13 @@ import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
 import { forgetContent } from '../content/forget.js';
 import { dropPhotos } from '../content/photos.js';
 import { assertMayUsePhotos } from '../uploads/ownPhotos.js';
+import { AUTHOR_FIELDS } from '../users/user.view.js';
 import { Comment } from './comment.model.js';
 import { Post } from './post.model.js';
 import { toComment, toPost } from './post.view.js';
 import { PostLike } from './postLike.model.js';
 
-const AUTHOR = { path: 'authorId', select: 'name avatarId' };
+const AUTHOR = { path: 'authorId', select: AUTHOR_FIELDS };
 const NEWEST = { createdAt: -1, _id: -1 };
 const MOST_LIKED = { likeCount: -1, commentCount: -1, _id: -1 };
 /** "Popular" is about now: a month-old favourite must not stay on top for ever. */

@@ -148,6 +148,7 @@ describe('people', () => {
       ...staff(['users.view', 'users.suspend']),
       'GET /admin/users/u2': person(),
       'GET /admin/users/u2/history': [200, { data: [] }],
+      'GET /admin/users/u2/role-history': [200, { data: [] }],
     });
     expect(await screen.findByText(/can look at this account but not change it/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Suspend' })).not.toBeInTheDocument();
@@ -159,6 +160,7 @@ describe('people', () => {
       ...staff(['users.view', 'users.suspend']),
       'GET /admin/users/u2': person({ may: { ...NOTHING, suspend: true } }),
       'GET /admin/users/u2/history': [200, { data: [] }],
+      'GET /admin/users/u2/role-history': [200, { data: [] }],
       'POST /admin/users/u2/suspend': () =>
         isConfirmed ? [204] : [403, { error: { code: 'confirm_needed', message: 'Confirm your password.' } }],
       'POST /auth/confirm': () => {
@@ -186,6 +188,7 @@ describe('people', () => {
       ...staff(['users.view', 'users.delete']),
       'GET /admin/users/u2': person({ may: { ...NOTHING, delete: true } }),
       'GET /admin/users/u2/history': [200, { data: [] }],
+      'GET /admin/users/u2/role-history': [200, { data: [] }],
       'GET /admin/users': [200, { data: [], meta: { ...meta, total: 0 } }],
       'DELETE /admin/users/u2': [204],
     });
@@ -201,6 +204,28 @@ describe('people', () => {
 });
 
 describe('roles', () => {
+  it('asks before a role is given, and shows who gave the ones before', async () => {
+    const { user, sent } = openApp('/admin/users/u2', {
+      ...staff(['users.view', 'roles.assign']),
+      'GET /admin/users/u2': person({ may: { ...NOTHING, assign: true } }),
+      'GET /admin/users/u2/history': [200, { data: [] }],
+      'GET /admin/users/u2/role-history': [
+        200,
+        { data: [{ id: 'h1', by: 'Boss', from: 'creator', to: 'user', note: null, at: KIRAN.createdAt }] },
+      ],
+      'PUT /admin/users/u2/role': [204],
+    });
+    expect(await screen.findByText('Creator → Member')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Remove role' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Change role' }));
+    await user.selectOptions(screen.getByLabelText('Role'), 'trusted');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.getByRole('heading', { name: 'Make Kiran Trusted Contributor?' })).toBeInTheDocument();
+    expect(sent('PUT', '/admin/users/u2/role')).toEqual([]);
+    await user.click(screen.getByRole('button', { name: 'Save role' }));
+    await waitFor(() => expect(sent('PUT', '/admin/users/u2/role')).toEqual([{ role: 'trusted' }]));
+  });
+
   const groups = {
     bikes: { label: 'Bike Rentals', actions: ['view', 'approve'] },
     users: { label: 'Users', actions: ['view'] },

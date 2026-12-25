@@ -30,7 +30,13 @@ describe('posts', () => {
       likedByMe: false,
       canDelete: false,
     });
-    expect(seen.author).toEqual({ id, name: 'Ravi Teja', avatarUrl: null });
+    expect(seen.author).toEqual({
+      id,
+      name: 'Ravi Teja',
+      avatarUrl: null,
+      role: 'user',
+      attribution: 'Posted by Member',
+    });
     expect((await get(client, post.id)).canDelete).toBe(true);
   });
 
@@ -170,11 +176,57 @@ describe('posts', () => {
   });
 });
 
+describe('who a post is by', () => {
+  it('follows the role on the account, on old posts too, and never what the request says', async () => {
+    const { client, id } = await signUp();
+    await client.post(POSTS).send({ text: 'Trust me', role: 'official' }).expect(400);
+    await client
+      .post(POSTS)
+      .send({ text: 'Trust me', author: { role: 'admin' } })
+      .expect(400);
+    const post = await create(client);
+    await client.post(`${POSTS}/${post.id}/comments`).send({ text: 'First' }).expect(201);
+    const shown = {
+      user: ['user', 'Posted by Member'],
+      creator: ['creator', 'Posted by Creator'],
+      trusted: ['trusted', 'Posted by Trusted Contributor'],
+      owner: ['business_owner', 'Posted by Business'],
+      moderator: ['moderator', 'Posted by Moderator'],
+      admin: ['admin', 'Posted by Admin'],
+      super_admin: ['admin', 'Posted by Admin'],
+      official: ['official', 'Posted by Official'],
+      support: ['user', 'Posted by Member'], // which staff someone is stays inside the admin pages
+      custom_desk: ['user', 'Posted by Member'],
+    };
+    for (const [stored, [role, attribution]] of Object.entries(shown)) {
+      await User.updateOne({ _id: id }, { role: stored });
+      const visitor = await member();
+      const read = async (path) => (await visitor.get(`/api/v1${path}`).expect(200)).body.data;
+      const [one, list, comments, home] = await Promise.all([
+        read(`/posts/${post.id}`),
+        read('/posts'),
+        read(`/posts/${post.id}/comments`),
+        read('/home'),
+      ]);
+      for (const { author } of [one, list[0], comments[0], home.community[0]])
+        expect(author, stored).toMatchObject({ role, attribution });
+    }
+  });
+});
+
 describe('public profile and reports', () => {
   it('shows a person without their email', async () => {
     const { id } = await signUp();
     const { body } = await (await member()).get(`/api/v1/users/${id}`).expect(200);
-    expect(Object.keys(body.data).sort()).toEqual(['avatarUrl', 'id', 'joinedAt', 'locality', 'name']);
+    expect(Object.keys(body.data).sort()).toEqual([
+      'attribution',
+      'avatarUrl',
+      'id',
+      'joinedAt',
+      'locality',
+      'name',
+      'role',
+    ]);
   });
 
   it('keeps one report per person per item', async () => {

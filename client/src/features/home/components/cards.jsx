@@ -5,10 +5,12 @@ import { Icon } from '../../../components/Icon.jsx';
 import { NoPhoto } from '../../../components/NoPhoto.jsx';
 import { Photo } from '../../../components/Photo.jsx';
 import { RatingCount } from '../../../components/Stars.jsx';
+import { RoleBadge } from '../../../components/RoleBadge.jsx';
 import { cardClass } from '../../../components/surfaces.js';
 import { dayAndMonth, formatPrice, formatShortDay, joinParts, timeAgo } from '../../../lib/format.js';
 import { LikeButton } from '../../community/LikeButton.jsx';
 import { ProviderLikeButton } from '../../providers/ProviderLikeButton.jsx';
+import { postedBy } from '../../../config/publicRoles.js';
 import { fromServer, t } from '../../../i18n/t.js';
 import { localityName } from '../../../config/localities.js';
 
@@ -53,9 +55,14 @@ export function PostCard({ post }) {
             className="h-9 w-9 rounded-full"
           />
           <div className="min-w-0">
-            <h3 className="truncate text-body leading-tight font-bold text-ink">{post.author.name}</h3>
-            <p className={`${small} truncate`}>
-              {joinParts(localityName(post.locality), timeAgo(post.createdAt))}
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <h3 className="max-w-full truncate text-body leading-tight font-bold text-ink">
+                {post.author.name}
+              </h3>
+              <RoleBadge person={post.author} />
+            </div>
+            <p className={`${small} mt-0.5 line-clamp-2`}>
+              {joinParts(postedBy(post.author), localityName(post.locality), timeAgo(post.createdAt))}
             </p>
           </div>
         </div>

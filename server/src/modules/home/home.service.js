@@ -11,6 +11,7 @@ import { toPostCard } from '../posts/post.view.js';
 import { likedIds } from '../posts/posts.service.js';
 import { runningPromotions } from '../promotions/promotions.service.js';
 import { withLikes } from '../providers/engagement.service.js';
+import { AUTHOR_FIELDS } from '../users/user.view.js';
 import { StreetFoodListing } from '../streetfood/streetFood.model.js';
 import { NOT_ON_STALL_CARDS, toStallCard } from '../streetfood/streetFood.view.js';
 
@@ -82,7 +83,7 @@ export async function getHome({ locality }, viewer, config, { isShown = () => tr
   ]);
   const [liked] = await Promise.all([
     likedIds(posts, viewer),
-    Post.populate(posts, { path: 'authorId', select: 'name avatarId' }),
+    Post.populate(posts, { path: 'authorId', select: AUTHOR_FIELDS }),
   ]);
 
   const show = (toView, ...lists) => lists.flat().map((doc) => toView(doc, config));

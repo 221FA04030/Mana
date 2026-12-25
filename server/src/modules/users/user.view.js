@@ -1,3 +1,4 @@
+import { attributionOf, publicRoleOf } from '../access/publicRoles.js';
 import { photoUrl } from '../uploads/cloudinary.js';
 
 /** For staff: what the admin pages may show and do. The API checks every request again by itself. */
@@ -18,10 +19,16 @@ export const toPrivateUser = (user, config) => ({
   lastLoginAt: user.lastLoginAt ?? null,
 });
 
+/** What toAuthor needs of an account: every query that fills in an author selects this. */
+export const AUTHOR_FIELDS = 'name avatarId role';
+
+/** Someone beside what they published. `role` is their public one, as it is now. */
 export const toAuthor = (user, config) => ({
   id: String(user._id),
   name: user.name,
   avatarUrl: photoUrl(config, user.avatarId, { width: 80, height: 80 }),
+  role: publicRoleOf(user.role),
+  attribution: attributionOf(user.role),
 });
 
 /** The public profile. Never the email. */

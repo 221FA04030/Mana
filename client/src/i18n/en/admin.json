@@ -378,8 +378,6 @@
   "countOfTheLatestLast": "{count} of the latest, last {activeDays}",
   "noneCountedYet": "None counted yet",
   "thisAccount": "This account",
-  "user": "User",
-  "businessOwner": "Business owner",
   "notSeenYet": "Not seen yet",
   "addAUser": "Add a user",
   "everyoneWithAnAccount": "Everyone with an account",
@@ -570,5 +568,17 @@
   "archivedAnAnnouncement": "Archived an announcement",
   "broughtBackAnAnnouncement": "Brought back an archived announcement",
   "notToYourself": "You do not get it yourself, as the one who sends it. To try it on your own phone, choose yourself by name.",
-  "nobodyHasPush": "None of these people has push notifications turned on, so no phone was reached. They see it in the app."
+  "nobodyHasPush": "None of these people has push notifications turned on, so no phone was reached. They see it in the app.",
+  "continueToConfirm": "Continue",
+  "makeNameRole": "Make {name} {role}?",
+  "roleNowAndAfter": "{name} is {from} now and will be {to}. Their badge changes on everything they already posted too.",
+  "thisRoleOpensAdmin": "This role opens the admin pages. Give it only to someone you trust with them.",
+  "removeRole": "Remove role",
+  "roleHistory": "Role history",
+  "whoGaveRoles": "Who changed this person's role, and when.",
+  "roleNeverChanged": "The role has not been changed yet.",
+  "roleFromTo": "{from} → {to}",
+  "publicBadges": "Public badges",
+  "publicBadgesAbout": "What everyone sees beside a name. These open no admin pages. To give one, find the person under Users and change their role.",
+  "findPeople": "Find people"
 }

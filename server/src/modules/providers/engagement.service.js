@@ -5,12 +5,12 @@ import { getPage } from '../../utils/pages.js';
 import { canContent } from '../access/access.js';
 import { recordAudit } from '../audit/audit.js';
 import { Place } from '../places/place.model.js';
-import { toAuthor } from '../users/user.view.js';
+import { AUTHOR_FIELDS, toAuthor } from '../users/user.view.js';
 import { ProviderLike } from './providerLike.model.js';
 import { ProviderReview } from './providerReview.model.js';
 import { STARS, starField, toSummary } from './stats.js';
 
-const CUSTOMER = { path: 'customerId', select: 'name avatarId' };
+const CUSTOMER = { path: 'customerId', select: AUTHOR_FIELDS };
 const NEWEST = { createdAt: -1, _id: -1 };
 const DUPLICATE_KEY = 11000;
 const gone = () => AppError.notFound('This service is no longer here.');

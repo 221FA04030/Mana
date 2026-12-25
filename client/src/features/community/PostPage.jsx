@@ -31,6 +31,7 @@ function Post({ post }) {
       <article className={`flex flex-col gap-3 p-4 ${cardClass}`}>
         <div className="flex items-start justify-between gap-2">
           <Author
+            isPoster
             person={post.author}
             note={joinParts(
               localityName(post.locality),

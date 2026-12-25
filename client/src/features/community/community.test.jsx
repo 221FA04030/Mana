@@ -5,7 +5,7 @@ import { openApp, RAVI, SIGNED_OUT } from '../../test/openApp.jsx';
 const page = (data, hasMore = false, number = 1) => [200, { data, meta: { page: number, hasMore } }];
 const POST = {
   id: 'p1',
-  author: { id: 'u2', name: 'Lakshmi Prasanna', avatarUrl: null },
+  author: { id: 'u2', name: 'Lakshmi Prasanna', avatarUrl: null, role: 'creator' },
   locality: 'Kothapet',
   createdAt: new Date().toISOString(),
   text: 'Badminton on Sunday?',
@@ -47,6 +47,8 @@ describe('community feed', () => {
     });
     await user.click(await screen.findByRole('button', { name: 'Show more' }));
     expect(await screen.findByText('Second post')).toBeInTheDocument();
+    expect(screen.getAllByText('Creator')).toHaveLength(2);
+    expect(screen.getAllByText(/^Posted by Creator · /)).toHaveLength(2);
     expect(screen.getAllByText('Badminton on Sunday?')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument();
   });

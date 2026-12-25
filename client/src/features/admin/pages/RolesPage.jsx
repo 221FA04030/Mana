@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '../../../components/Badge.jsx';
-import { Button } from '../../../components/Button.jsx';
+import { Button, TextLink } from '../../../components/Button.jsx';
 import { Field, FormError, TextArea } from '../../../components/Field.jsx';
 import { Notice } from '../../../components/Notice.jsx';
+import { RoleBadge } from '../../../components/RoleBadge.jsx';
 import { StateCard } from '../../../components/StateCard.jsx';
 import { can } from '../../../lib/access.js';
 import { apiSend } from '../../../lib/api.js';
@@ -20,6 +21,37 @@ const mayChange = (user, role) =>
   role.key !== user.role &&
   (user.role === 'super_admin' || (!role.isBuiltIn && role.permissions.every((name) => can(user, name))));
 
+/** The roles that are only a badge beside a name, and how many people have each. */
+function Badges({ badges }) {
+  const { user } = useMe();
+  const mayFind = can(user, 'users.view');
+  return (
+    <Panel
+      title={t('admin.publicBadges')}
+      about={t('admin.publicBadgesAbout')}
+      action={
+        mayFind && (
+          <Button variant="quiet" to="/admin/users">
+            {t('admin.findPeople')}
+          </Button>
+        )
+      }
+    >
+      <ul className="flex flex-wrap gap-x-5 gap-y-2">
+        {badges.map(({ key, userCount }) => {
+          const people = counted(userCount, 'person', 'people', formatNumber(userCount));
+          return (
+            <li key={key} className="flex items-center gap-2 text-small">
+              <RoleBadge person={{ role: key === 'owner' ? 'business_owner' : key }} />
+              {mayFind ? <TextLink to={`/admin/users?role=${key}`}>{people}</TextLink> : people}
+            </li>
+          );
+        })}
+      </ul>
+    </Panel>
+  );
+}
+
 export function RolesPage() {
   const { user } = useMe();
   const query = useAdmin('/roles');
@@ -29,45 +61,48 @@ export function RolesPage() {
         {can(user, 'roles.create') && <Button to="/admin/roles/new">{t('admin.newRole')}</Button>}
       </AdminHead>
       <Loaded query={query} title={t('admin.theRoles')}>
-        {({ roles, groups }) => {
+        {({ roles, badges = [], groups }) => {
           const total = Object.values(groups).reduce((sum, { actions }) => sum + actions.length, 0);
           return (
-            <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {roles.map((role) => (
-                <li key={role.key} className="min-w-0">
-                  <Panel title={fromServer(role.name)} className="h-full">
-                    <p className="text-body text-ink-muted">{fromServer(role.description)}</p>
-                    <p className="flex flex-wrap gap-2">
-                      <Badge>{role.isBuiltIn ? t('admin.builtIn') : t('admin.custom')}</Badge>
-                      <Badge tone="green">
-                        {t('admin.countOfTotalPermissions', { count: role.permissions.length, total })}
-                      </Badge>
-                      <Badge tone="blue">
-                        {counted(role.userCount, 'person', 'people', formatNumber(role.userCount))}
-                      </Badge>
-                    </p>
-                    <span className="mt-auto flex flex-wrap gap-2">
-                      <Button
-                        to={`/admin/roles/${role.key}`}
-                        variant="quiet"
-                        aria-label={t('admin.openName', { name: fromServer(role.name) })}
-                      >
-                        {mayChange(user, role) ? t('admin.edit') : t('common.view')}
-                      </Button>
-                      {can(user, 'users.view') && (
+            <>
+              <Badges badges={badges} />
+              <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {roles.map((role) => (
+                  <li key={role.key} className="min-w-0">
+                    <Panel title={fromServer(role.name)} className="h-full">
+                      <p className="text-body text-ink-muted">{fromServer(role.description)}</p>
+                      <p className="flex flex-wrap gap-2">
+                        <Badge>{role.isBuiltIn ? t('admin.builtIn') : t('admin.custom')}</Badge>
+                        <Badge tone="green">
+                          {t('admin.countOfTotalPermissions', { count: role.permissions.length, total })}
+                        </Badge>
+                        <Badge tone="blue">
+                          {counted(role.userCount, 'person', 'people', formatNumber(role.userCount))}
+                        </Badge>
+                      </p>
+                      <span className="mt-auto flex flex-wrap gap-2">
                         <Button
-                          to={`/admin/users?role=${role.key}`}
-                          variant="text"
-                          aria-label={t('admin.peopleWithName', { name: fromServer(role.name) })}
+                          to={`/admin/roles/${role.key}`}
+                          variant="quiet"
+                          aria-label={t('admin.openName', { name: fromServer(role.name) })}
                         >
-                          {t('admin.whoHasIt')}
+                          {mayChange(user, role) ? t('admin.edit') : t('common.view')}
                         </Button>
-                      )}
-                    </span>
-                  </Panel>
-                </li>
-              ))}
-            </ul>
+                        {can(user, 'users.view') && (
+                          <Button
+                            to={`/admin/users?role=${role.key}`}
+                            variant="text"
+                            aria-label={t('admin.peopleWithName', { name: fromServer(role.name) })}
+                          >
+                            {t('admin.whoHasIt')}
+                          </Button>
+                        )}
+                      </span>
+                    </Panel>
+                  </li>
+                ))}
+              </ul>
+            </>
           );
         }}
       </Loaded>
