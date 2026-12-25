@@ -24,7 +24,10 @@ export function start(config, onStop = () => {}) {
     console.log(`Mana Tenali API on http://localhost:${config.port}`);
   });
   const realtime = createRealtime(server, config);
-  const broadcaster = createBroadcaster({ push: createPush(config.firebase), emit: realtime.emit });
+  const push = createPush(config.firebase);
+  if (push) push.check();
+  else console.log('Push notifications: off, no Firebase service account is set');
+  const broadcaster = createBroadcaster({ push, emit: realtime.emit });
   startNews(broadcaster);
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, () => {

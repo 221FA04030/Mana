@@ -20,12 +20,14 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export function createPush(firebase) {
   if (!firebase) return null;
   let messaging;
+  let credential;
   async function connect() {
     const [{ cert, initializeApp }, { getMessaging }] = await Promise.all([
       import('firebase-admin/app'),
       import('firebase-admin/messaging'),
     ]);
-    return getMessaging(initializeApp({ credential: cert(firebase.serviceAccount) }, 'mana-push'));
+    credential = cert(firebase.serviceAccount);
+    return getMessaging(initializeApp({ credential }, 'mana-push'));
   }
 
   async function sendSome(messages) {
@@ -60,6 +62,18 @@ export function createPush(firebase) {
   }
 
   return {
+    /** Signs in to Firebase once and says in the log how that went, so that a wrong key shows before it is needed. */
+    async check() {
+      const project = firebase.serviceAccount.project_id;
+      try {
+        messaging ??= connect();
+        await messaging;
+        await credential.getAccessToken();
+        console.log(`Push notifications: ready, Firebase project ${project}`);
+      } catch (err) {
+        console.error(`Push notifications: Firebase refused the key of project ${project}:`, err.message);
+      }
+    },
     async send(messages) {
       const results = [];
       for (let i = 0; i < messages.length; i += MOST_AT_ONCE)

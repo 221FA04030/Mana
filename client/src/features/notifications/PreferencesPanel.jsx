@@ -20,7 +20,8 @@ const CHOICES = [
 
 /** What keeps push messages from this browser, in words; nothing when they can come. */
 function problemOf(values, permission) {
-  if (!canPushHere(values)) return t('notifications.pushNotSetUp');
+  if (!values.hasPush) return t('notifications.pushNeedsServerKey');
+  if (!canPushHere(values)) return t('notifications.pushOnlyInApp');
   return {
     unsupported: isAndroidApp() ? t('notifications.pushNeedsNewApp') : t('notifications.pushUnsupported'),
     denied: isAndroidApp() ? t('notifications.pushBlockedOnPhone') : t('notifications.pushBlocked'),

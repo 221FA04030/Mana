@@ -40,16 +40,16 @@ never sleeps.
 
 Set these in the host's dashboard, never in a file that is committed.
 
-| Name                                                                   | Value                                                                                                                                   |
-| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `APP_ORIGIN`                                                           | The site's address, for example `https://example.com`. Must be https, without a path.                                                   |
-| `MONGODB_URI`                                                          | The Atlas connection string, including a database name.                                                                                 |
-| `TRUST_PROXY`                                                          | How many proxies the host puts in front, usually `1`. Too low and all visitors share one limit; too high and limits can be dodged.      |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | All three or none.                                                                                                                      |
-| `GOOGLE_CLIENT_ID`                                                     | Optional.                                                                                                                               |
-| `FIREBASE_SERVICE_ACCOUNT`                                             | The private key file's JSON, on one line or in base64. A secret: only ever here.                                                        |
-| `FIREBASE_WEB_CONFIG`                                                  | The web app's config as JSON (`apiKey`, `projectId`, `messagingSenderId`, `appId`), or that in base64.                                  |
-| `FIREBASE_VAPID_KEY`                                                   | The public key of the Web Push certificate. It and the web config go together. The Android app needs neither, only the service account. |
+| Name                                                                   | Value                                                                                                                                                                          |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `APP_ORIGIN`                                                           | The site's address, for example `https://example.com`. Must be https, without a path.                                                                                          |
+| `MONGODB_URI`                                                          | The Atlas connection string, including a database name.                                                                                                                        |
+| `TRUST_PROXY`                                                          | How many proxies the host puts in front, usually `1`. Too low and all visitors share one limit; too high and limits can be dodged.                                             |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | All three or none.                                                                                                                                                             |
+| `GOOGLE_CLIENT_ID`                                                     | Optional.                                                                                                                                                                      |
+| `FIREBASE_SERVICE_ACCOUNT`                                             | The private key file's JSON, on one line or in base64. A secret: only ever here. Or instead `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` from it. |
+| `FIREBASE_WEB_CONFIG`                                                  | The web app's config as JSON (`apiKey`, `projectId`, `messagingSenderId`, `appId`), or that in base64.                                                                         |
+| `FIREBASE_VAPID_KEY`                                                   | The public key of the Web Push certificate. It and the web config go together. The Android app needs neither, only the service account.                                        |
 
 Most hosts set `PORT` themselves. The image sets `NODE_ENV=production`. A wrong setting stops the start with a message that
 names it.

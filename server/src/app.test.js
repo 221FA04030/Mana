@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { browser, member, useDatabase } from '../test/helpers.js';
 import { loadEnv } from './config/env.js';
@@ -74,6 +75,23 @@ describe('loadEnv', () => {
   ])('names a bad %s', (name, bad) =>
     expect(() => loadEnv({ MONGODB_URI, ...bad })).toThrow(new RegExp(name)),
   );
+
+  it('takes the Firebase key as one value or as three, however it was pasted', () => {
+    const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+    const pem = privateKey.export({ type: 'pkcs8', format: 'pem' });
+    const parts = { FIREBASE_PROJECT_ID: 'mana', FIREBASE_CLIENT_EMAIL: 'x@mana.example' };
+    const account = { project_id: 'mana', client_email: 'x@mana.example', private_key: pem.trim() };
+    const oneLine = pem.trim().replaceAll('\n', '\\n');
+    for (const key of [pem, oneLine, `"${oneLine}"`, `"${oneLine}",`]) {
+      const { firebase } = loadEnv({ MONGODB_URI, ...parts, FIREBASE_PRIVATE_KEY: key });
+      expect(firebase.serviceAccount).toEqual(account);
+    }
+    const whole = loadEnv({ MONGODB_URI, FIREBASE_SERVICE_ACCOUNT: JSON.stringify(account) });
+    expect(whole.firebase.serviceAccount).toEqual(account);
+    expect(loadEnv({ MONGODB_URI }).firebase).toBeUndefined();
+    expect(() => loadEnv({ MONGODB_URI, ...parts })).toThrow(/FIREBASE_PRIVATE_KEY: is missing/);
+    expect(() => loadEnv({ MONGODB_URI, ...parts, FIREBASE_PRIVATE_KEY: 'abc' })).toThrow(/no readable/);
+  });
 
   it('serves the website in production unless another host does', () => {
     const production = { MONGODB_URI, NODE_ENV: 'production', APP_ORIGIN: 'https://example.com' };

@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { createPrivateKey } from 'node:crypto';
 import { z } from 'zod';
 
 const BUILT_CLIENT = fileURLToPath(new URL('../../../client/dist', import.meta.url));
@@ -38,6 +39,10 @@ const schema = z
     BREVO_API_KEY: optional,
     MAIL_FROM: z.preprocess((value) => (value === '' ? undefined : value), z.email().optional()),
     /** Push notifications. The first is a secret; the other two are what browsers are given. */
+    /** The secret may also come as the three values in it that matter, as many guides show it. */
+    FIREBASE_PROJECT_ID: optional,
+    FIREBASE_CLIENT_EMAIL: optional,
+    FIREBASE_PRIVATE_KEY: optional,
     FIREBASE_SERVICE_ACCOUNT: jsonObject('must be the service account JSON, or that in base64'),
     FIREBASE_WEB_CONFIG: jsonObject('must be the web app config as JSON, or that in base64'),
     FIREBASE_VAPID_KEY: optional,
@@ -51,13 +56,21 @@ const schema = z
       ctx.addIssue({ code: 'custom', path: ['BREVO_API_KEY, MAIL_FROM'], message: 'set both or neither' });
     }
     // The service account is enough for the Android app; browsers need the other two as well.
+    const parts = ['FIREBASE_PROJECT_ID', 'FIREBASE_CLIENT_EMAIL', 'FIREBASE_PRIVATE_KEY'];
+    const missing = parts.filter((name) => !env[name]);
+    if (!env.FIREBASE_SERVICE_ACCOUNT && missing.length && missing.length < parts.length) {
+      missing.forEach((name) => ctx.addIssue({ code: 'custom', path: [name], message: 'is missing' }));
+    }
+    const account = serviceAccount(env);
+    if (account && !isPrivateKey(account.private_key)) {
+      const name = env.FIREBASE_SERVICE_ACCOUNT ? 'FIREBASE_SERVICE_ACCOUNT' : 'FIREBASE_PRIVATE_KEY';
+      const message = 'has no readable private key: copy private_key whole, from BEGIN to END';
+      ctx.addIssue({ code: 'custom', path: [name], message });
+    }
     const forBrowsers = [env.FIREBASE_WEB_CONFIG, env.FIREBASE_VAPID_KEY];
-    if (forBrowsers.some(Boolean) && !(env.FIREBASE_SERVICE_ACCOUNT && forBrowsers.every(Boolean))) {
+    if (forBrowsers.some(Boolean) && !(account && forBrowsers.every(Boolean))) {
       const message = 'the web config and the VAPID key need each other and the service account';
       ctx.addIssue({ code: 'custom', path: ['FIREBASE_*'], message });
-    }
-    if (env.FIREBASE_SERVICE_ACCOUNT && !env.FIREBASE_SERVICE_ACCOUNT.private_key) {
-      ctx.addIssue({ code: 'custom', path: ['FIREBASE_SERVICE_ACCOUNT'], message: 'has no private_key' });
     }
     // This one goes to every browser: only the names Firebase's web config has, so no secret can slip in.
     if (env.FIREBASE_WEB_CONFIG && !webConfig(env.FIREBASE_WEB_CONFIG)) {
@@ -68,6 +81,34 @@ const schema = z
       ctx.addIssue({ code: 'custom', path: ['APP_ORIGIN'], message: 'must be https in production' });
     }
   });
+
+/** Dashboards keep a key's line breaks as \\n, and people copy the quotes around it as well. */
+const asPem = (key) =>
+  String(key ?? '')
+    .trim()
+    .replace(/^"|",?$/g, '')
+    .replaceAll('\\n', '\n');
+
+/** The Firebase service account, in one value or in three; undefined when it is not set. */
+function serviceAccount(env) {
+  const whole = env.FIREBASE_SERVICE_ACCOUNT;
+  if (whole) return { ...whole, private_key: asPem(whole.private_key) };
+  const { FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY } = env;
+  if (!FIREBASE_PROJECT_ID || !FIREBASE_CLIENT_EMAIL || !FIREBASE_PRIVATE_KEY) return undefined;
+  return {
+    project_id: FIREBASE_PROJECT_ID,
+    client_email: FIREBASE_CLIENT_EMAIL,
+    private_key: asPem(FIREBASE_PRIVATE_KEY),
+  };
+}
+
+function isPrivateKey(pem) {
+  try {
+    return Boolean(createPrivateKey(pem));
+  } catch {
+    return false;
+  }
+}
 
 /** Only what a browser needs, and null when some of it is missing. */
 function webConfig({ apiKey, projectId, messagingSenderId, appId }) {
@@ -83,6 +124,7 @@ export function loadEnv(source = process.env) {
     throw new Error(`Invalid environment: ${problems}`);
   }
   const env = result.data;
+  const account = serviceAccount(env);
   return {
     isProduction: env.NODE_ENV === 'production',
     port: env.PORT,
@@ -99,8 +141,8 @@ export function loadEnv(source = process.env) {
       apiSecret: env.CLOUDINARY_API_SECRET,
     },
     mail: env.BREVO_API_KEY && { apiKey: env.BREVO_API_KEY, from: env.MAIL_FROM },
-    firebase: env.FIREBASE_SERVICE_ACCOUNT && {
-      serviceAccount: env.FIREBASE_SERVICE_ACCOUNT,
+    firebase: account && {
+      serviceAccount: account,
       web: env.FIREBASE_WEB_CONFIG && webConfig(env.FIREBASE_WEB_CONFIG),
       vapidKey: env.FIREBASE_VAPID_KEY,
     },

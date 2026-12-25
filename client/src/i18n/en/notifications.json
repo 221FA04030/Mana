@@ -41,11 +41,12 @@
   "pushNotificationsAbout": "Also when ManaTenali is not open. Off stops them on all your devices.",
   "allowOnThisDevice": "Allow on this device",
   "announcementsAlwaysCome": "Announcements from ManaTenali always show up in your notifications.",
-  "pushNotSetUp": "Push notifications are not available yet.",
   "pushUnsupported": "This browser cannot show push notifications. On an iPhone, add ManaTenali to the Home Screen first.",
   "pushBlocked": "Notifications are blocked for this site. Allow them in your browser settings.",
   "pushNotAllowed": "Notifications were not allowed, so nothing changed.",
   "pushFailed": "Push notifications could not be set up. Please try again.",
   "pushNeedsNewApp": "Push notifications need the latest version of the app. Please update it.",
-  "pushBlockedOnPhone": "Notifications are blocked. Allow them for this app in your phone settings."
+  "pushBlockedOnPhone": "Notifications are blocked. Allow them for this app in your phone settings.",
+  "pushNeedsServerKey": "The server has no Firebase key, so push notifications cannot be sent. It needs FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY.",
+  "pushOnlyInApp": "Push notifications work in the Android app. They are not set up for browsers."
 }

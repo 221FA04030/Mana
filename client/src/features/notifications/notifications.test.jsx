@@ -71,7 +71,7 @@ describe('notifications', () => {
     await user.click(await screen.findByRole('switch', { name: /^Offer Notifications/ }));
     await waitFor(() => expect(sent('PATCH', '/notifications/preferences')).toEqual([{ offers: false }]));
     expect(screen.getByRole('switch', { name: /^Push Notifications/ })).toBeDisabled();
-    expect(screen.getByText('Push notifications are not available yet.')).toBeInTheDocument();
+    expect(screen.getByText(/^The server has no Firebase key/)).toBeInTheDocument();
   });
 
   it('asks signed-out people to sign in', async () => {
