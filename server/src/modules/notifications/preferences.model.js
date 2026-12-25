@@ -10,8 +10,8 @@ const preferencesSchema = new mongoose.Schema(
     events: on,
     offers: on,
     promotions: on,
-    /** Messages outside the app, on the devices in PushDevice. Off until the person asks for them. */
-    pushEnabled: { type: Boolean, default: false },
+    /** Messages outside the app, on the devices in PushDevice. Not set until the person chose, which means off. */
+    pushEnabled: Boolean,
   },
   { timestamps: true },
 );

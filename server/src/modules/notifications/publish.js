@@ -14,11 +14,14 @@ export const whenQueued = (listener) => {
 };
 export const wakeBroadcaster = () => onQueued();
 
+/** Whether it is new: the same key is never queued twice. */
 async function queue(key, job) {
   try {
-    await Broadcast.updateOne({ key }, { $setOnInsert: job }, { upsert: true });
+    const { upsertedCount } = await Broadcast.updateOne({ key }, { $setOnInsert: job }, { upsert: true });
+    return upsertedCount > 0;
   } catch (err) {
     if (err.code !== DUPLICATE_KEY) throw err; // the same news from another request
+    return false;
   }
 }
 
@@ -49,10 +52,17 @@ async function queueEvent(event, now) {
   const told = await Broadcast.findOne({ targetId: event._id, reason: { $ne: 'reminder' } })
     .sort({ createdAt: -1 })
     .lean();
-  if (!told) await queue(`${event._id}:new`, { ...base, reason: 'new' });
-  else if (told.status === 'queued') await Broadcast.updateOne({ _id: told._id }, { facts: base.facts });
-  else if (!same(base.facts, told.facts))
-    await queue(`${event._id}:changed:${event.updatedAt.getTime()}`, { ...base, reason: 'changed' });
+  let outcome = 'nothing sent, people were already told';
+  if (!told) {
+    if (await queue(`${event._id}:new`, { ...base, reason: 'new' })) outcome = 'notification queued';
+  } else if (told.status === 'queued') {
+    await Broadcast.updateOne({ _id: told._id }, { facts: base.facts });
+    outcome = 'its notification is still queued';
+  } else if (!same(base.facts, told.facts)) {
+    const key = `${event._id}:changed:${event.updatedAt.getTime()}`;
+    if (await queue(key, { ...base, reason: 'changed' })) outcome = 'new time or place, notification queued';
+  }
+  console.log(`Event …${String(event._id).slice(-6)} is published: ${outcome}`);
   await queueReminder(event, now);
 }
 

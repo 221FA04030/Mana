@@ -110,8 +110,13 @@ export function notificationsRoutes({ config }) {
     done(res);
   });
 
-  const preferencesOf = async (userId) => ({
-    ...toPreferences(await NotificationPreferences.findOne({ userId }).lean()),
+  const preferencesOf = async (userId) => {
+    const stored = await NotificationPreferences.findOne({ userId }).lean();
+    return { ...toPreferences(stored), ...pushFor(stored) };
+  };
+  const pushFor = (stored) => ({
+    /** The Android app asks those who never chose. */
+    pushChosen: typeof stored?.pushEnabled === 'boolean',
     /** What a browser needs to sign up for push messages. All of it is public; null when Firebase is not set up. */
     hasPush: Boolean(config.firebase),
     pushSetup: config.firebase?.web

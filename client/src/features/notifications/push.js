@@ -82,6 +82,28 @@ export async function askForPush(setup) {
   }
 }
 
+const ASKED = 'mana.push.asked';
+/** Once on each phone. After "Don't allow" the switch in Settings is there. */
+function isFirstTime() {
+  try {
+    if (localStorage.getItem(ASKED)) return false;
+    localStorage.setItem(ASKED, '1');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The Android app asks by itself; browsers only after a press. Answers whether push messages now come here. */
+export async function offerPush() {
+  if ((await androidPermission()) === 'default') {
+    if (!isFirstTime() || (await askAndroid()) !== 'granted') return false;
+  }
+  if ((await androidPermission()) !== 'granted') return false;
+  await registerDevice();
+  return true;
+}
+
 export async function forgetDevice() {
   const token = remembered();
   if (token) await apiSend('DELETE', '/notifications/devices', { token });

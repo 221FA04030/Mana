@@ -35,7 +35,7 @@ async function nextPeople(job, news) {
   }
   const who = news.audience
     ? audienceFilter(news.audience, news.senderId)
-    : { _id: { $ne: news.ownerId }, status: { $ne: 'suspended' } };
+    : { ...(news.leaveOut && { _id: { $ne: news.leaveOut } }), status: { $ne: 'suspended' } };
   const people = await User.find(after ? { $and: [who, { _id: after }] } : who)
     .sort({ _id: 1 })
     .limit(BATCH)
@@ -63,7 +63,7 @@ async function save({ type, kind, targetId, reason, startedAt: at }, ids) {
 function toMessage({ type, targetId, reason }, news, { fcmToken, app, language }) {
   const words = news.words(language);
   const priority = news.priority ?? 'normal';
-  const about = { type, reason, targetId: String(targetId), url: news.url, priority };
+  const about = { type, reason, targetId: String(targetId), name: news.name, url: news.url, priority };
   if (app === 'android') {
     return {
       token: fcmToken,
@@ -89,7 +89,10 @@ const NOTHING = { devices: 0, accepted: 0, failed: 0, unknown: 0 };
 
 async function pushTo(push, job, news, ids, told) {
   const about = `Push ${job.type} …${String(job.targetId).slice(-6)}`;
-  if (!push) return NOTHING;
+  if (!push) {
+    console.warn(`${about}: ${told} people, no push because Firebase is not set up`);
+    return NOTHING;
+  }
   if (!ids.length) {
     console.log(`${about}: ${told} people, none has push turned on`);
     return NOTHING;
@@ -109,7 +112,10 @@ async function pushTo(push, job, news, ids, told) {
     ...found.filter((device) => !isLive(device)), // signed out there
     ...devices.filter((_, i) => results[i] === 'gone'),
   ];
-  if (gone.length) await PushDevice.deleteMany({ _id: { $in: gone.map(({ _id }) => _id) } });
+  if (gone.length) {
+    await PushDevice.deleteMany({ _id: { $in: gone.map(({ _id }) => _id) } });
+    console.log(`${about}: forgot ${gone.length} devices that signed out or whose token is no longer valid`);
+  }
   const count = (...names) => results.filter((result) => names.includes(result)).length;
   const pushed = {
     devices: devices.length,

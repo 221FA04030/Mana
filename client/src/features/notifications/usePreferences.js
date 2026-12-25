@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { apiGet, apiSend } from '../../lib/api.js';
 import { useAction } from '../auth/useAuth.js';
-import { askForPush, forgetDevice, pushPermission } from './push.js';
+import { askForPush, forgetDevice, offerPush, pushPermission } from './push.js';
 import { t } from '../../i18n/t.js';
 
 const KEY = ['notification-preferences'];
@@ -31,6 +31,28 @@ export const usePreferences = (options) =>
     queryFn: ({ signal }) => apiGet('/notifications/preferences', { signal }),
     ...options,
   });
+
+let offering = null;
+/** In the Android app: asks someone who never chose whether push messages may come. A choice made before stays. */
+export function useOfferPush(isWanted) {
+  const client = useQueryClient();
+  useEffect(() => {
+    if (!isWanted || offering) return;
+    offering = offerPush()
+      .then(async (isOn) => {
+        if (isOn)
+          client.setQueryData(
+            KEY,
+            await apiSend('PATCH', '/notifications/preferences', { pushEnabled: true }),
+          );
+      })
+      .catch((error) => console.error('Push messages could not be set up:', error))
+      .finally(() => {
+        offering = null;
+        client.invalidateQueries({ queryKey: PERMISSION });
+      });
+  }, [isWanted, client]);
+}
 
 /** Changes some of them: `{ events: false }`. Turning push messages on asks the browser first. */
 export function useChangePreferences(pushSetup) {

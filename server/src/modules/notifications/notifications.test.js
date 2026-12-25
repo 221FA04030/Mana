@@ -55,7 +55,7 @@ const news = async (who = ravi) => (await who.client.get(API).expect(200)).body.
 const unread = async (who = ravi) => (await who.client.get(`${API}/unread`)).body.data.count;
 
 describe('news', () => {
-  it('tells everyone but its owner about a new event, once', async () => {
+  it('tells everyone about a new event, once, also whoever added it', async () => {
     const event = await makeEvent();
     await publish('event', event);
     await publish('event', event);
@@ -69,7 +69,7 @@ describe('news', () => {
         isNew: true,
       },
     ]);
-    expect(await news(sita)).toEqual([]);
+    expect(await news(sita)).toHaveLength(1);
     expect(await unread()).toBe(1);
   });
 
@@ -84,6 +84,23 @@ describe('news', () => {
     await event.set({ venue: 'School ground' }).save();
     await publish('event', event);
     expect(await news()).toMatchObject([{ reason: 'changed', message: 'School ground', isNew: true }]);
+    expect(await news(sita)).toMatchObject([{ reason: 'new' }]);
+  });
+
+  it('comes only once an event is approved, and once however often that is asked for', async () => {
+    const event = await makeEvent({ status: 'pending' });
+    await publish('event', event);
+    await event.set({ status: 'rejected' }).save();
+    await publish('event', event);
+    expect(await Broadcast.countDocuments()).toBe(0);
+    await event.set({ status: 'approved' }).save();
+    await Promise.all([1, 2, 3].map(() => notifyPublished('event', event._id)));
+    await Promise.all([createBroadcaster().run(), createBroadcaster().run()]); // as after a restart
+    await event.set({ status: 'hidden' }).save();
+    await event.set({ status: 'approved' }).save();
+    await publish('event', event);
+    expect(await Broadcast.countDocuments({ reason: 'new' })).toBe(1);
+    expect(await Notification.countDocuments({ userId: ravi.id })).toBe(1);
   });
 
   it('reminds only those who saved the event', async () => {
@@ -153,10 +170,38 @@ describe('push messages', () => {
     expect(sent).toEqual([]);
     await ravi.client.patch(`${API}/preferences`).send({ pushEnabled: true }).expect(200);
     await publish('event', await makeEvent({ name: 'Second fair' }), { push });
-    expect(sent).toMatchObject([{ token: TOKEN, data: { title: 'New event: Second fair' } }]);
+    expect(sent).toMatchObject([
+      { token: TOKEN, data: { title: 'New event in Tenali!', name: 'Second fair' } },
+    ]);
     expect(await PushDevice.countDocuments()).toBe(0);
     const job = await Broadcast.findOne({ 'push.devices': 1 }).lean();
     expect(job.push).toMatchObject({ accepted: 0, failed: 1 });
+  });
+
+  it('reach every phone of every person who wants them, also of whoever added the event', async () => {
+    await sita.client.patch(`${API}/preferences`).send({ offers: false }).expect(200);
+    const before = await ravi.client.get(`${API}/preferences`).expect(200);
+    expect(before.body.data).toMatchObject({ pushEnabled: false, pushChosen: false });
+    const owner = await memberAs({ name: 'Kiran' }, { firebase });
+    for (const [{ client }, tokens] of [
+      [ravi, ['ravi-first-phone-token', 'ravi-second-phone-token']],
+      [owner, ['kiran-only-phone-token']],
+    ]) {
+      const { body } = await client.patch(`${API}/preferences`).send({ pushEnabled: true }).expect(200);
+      expect(body.data).toMatchObject({ pushEnabled: true, pushChosen: true });
+      for (const token of tokens)
+        await client.post(`${API}/devices`).send({ token, app: 'android' }).expect(204);
+    }
+    const event = await makeEvent({ ownerId: owner.user._id });
+    await publish('event', event, { push });
+    await publish('event', event, { push });
+    expect(sent.map(({ token }) => token).sort()).toEqual([
+      'kiran-only-phone-token',
+      'ravi-first-phone-token',
+      'ravi-second-phone-token',
+    ]);
+    const { body } = await sita.client.get(`${API}/preferences`).expect(200);
+    expect(body.data).toMatchObject({ offers: false, pushChosen: false }); // another choice is not this one
   });
 
   it('follow the phone to whoever is signed in on it, and stop with the sign-out', async () => {
@@ -182,8 +227,18 @@ describe('push messages', () => {
     expect(sent).toMatchObject([
       {
         token: TOKEN,
-        notification: { title: 'New event: Village fair' },
-        data: { url: `/events/${event._id}` },
+        notification: {
+          title: 'New event in Tenali!',
+          body: expect.stringMatching(
+            /^Village fair is happening on \d+ \w+\. Check out the event on ManaTenali\.$/,
+          ),
+        },
+        data: {
+          type: 'event',
+          targetId: String(event._id),
+          name: 'Village fair',
+          url: `/events/${event._id}`,
+        },
         android: { priority: 'high', notification: { channelId: 'news' } },
       },
     ]);

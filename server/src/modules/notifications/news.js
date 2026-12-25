@@ -9,7 +9,7 @@ const LOCALES = { en: 'en-IN', te: 'te-IN' };
 /** Push messages are shown by the browser, which cannot ask the app for its words. */
 const WORDS = {
   en: {
-    new: 'New event',
+    new: 'New event in Tenali!',
     changed: 'Event updated',
     reminder: 'Coming up soon',
     offer: 'New offer',
@@ -18,7 +18,7 @@ const WORDS = {
     urgent: 'Urgent',
   },
   te: {
-    new: 'కొత్త ఈవెంట్',
+    new: 'తెనాలిలో కొత్త ఈవెంట్!',
     changed: 'ఈవెంట్‌లో మార్పు',
     reminder: 'త్వరలో ప్రారంభం',
     offer: 'కొత్త ఆఫర్',
@@ -39,6 +39,23 @@ const moment = (date, language) =>
     minute: '2-digit',
   }).format(date);
 
+const NEW_EVENT = {
+  en: (name, day) => `${name} is happening on ${day}. Check out the event on ManaTenali.`,
+  te: (name, day) => `${name} – ${day}. ManaTenaliలో ఈవెంట్ చూడండి.`,
+};
+const dayOf = (date, language) =>
+  new Intl.DateTimeFormat(LOCALES[language], {
+    timeZone: 'Asia/Kolkata',
+    day: 'numeric',
+    month: 'long',
+  }).format(date);
+
+function eventWords(doc, reason, language) {
+  const title = WORDS[language][reason];
+  if (reason === 'new') return { title, body: NEW_EVENT[language](doc.name, dayOf(doc.startsAt, language)) };
+  return { title: `${title}: ${doc.name}`, body: `${moment(doc.startsAt, language)} · ${doc.venue}` };
+}
+
 async function eventNews({ targetId, reason, facts }, settings) {
   const now = new Date();
   const doc = isOn(settings, 'events') && (await Event.findById(targetId).lean());
@@ -49,11 +66,9 @@ async function eventNews({ targetId, reason, facts }, settings) {
   return {
     name: doc.name,
     url: `/events/${targetId}`,
-    ownerId: doc.ownerId,
-    words: (language) => ({
-      title: `${WORDS[language][reason]}: ${doc.name}`,
-      body: `${moment(doc.startsAt, language)} · ${doc.venue}`,
-    }),
+    // Whoever added it hears that it is published, like everyone else, but not of a change to it.
+    leaveOut: reason === 'new' ? undefined : doc.ownerId,
+    words: (language) => eventWords(doc, reason, language),
   };
 }
 
@@ -65,7 +80,7 @@ async function promotionNews({ targetId, type }, settings) {
   return {
     name: doc.title,
     url: `/offers/${targetId}`,
-    ownerId: doc.ownerId,
+    leaveOut: doc.ownerId,
     words: (language) => ({
       title: `${WORDS[language][type]}: ${doc.title}`,
       body: short([doc.businessName, doc.subtitle].filter(Boolean).join(' · ')),

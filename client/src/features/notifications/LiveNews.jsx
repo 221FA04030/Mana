@@ -4,10 +4,10 @@ import { useNavigate } from 'react-router-dom';
 import { apiSend } from '../../lib/api.js';
 import { showToast } from '../../lib/toast.js';
 import { useMe } from '../auth/useAuth.js';
-import { hearAndroid } from './androidPush.js';
+import { hearAndroid, isAndroidApp } from './androidPush.js';
 import { listen } from './live.js';
 import { canPushHere, registerDevice } from './push.js';
-import { usePreferences, usePushPermission } from './usePreferences.js';
+import { useOfferPush, usePreferences, usePushPermission } from './usePreferences.js';
 import { labelOf } from './words.js';
 
 /** Keeps the bell and the list up to date while someone is signed in. Draws nothing itself. */
@@ -58,8 +58,11 @@ export function LiveNews() {
     });
   }, [id, client, navigate]);
 
-  const isAllowed = usePushPermission() === 'granted';
-  const { data } = usePreferences({ enabled: Boolean(id) && isAllowed });
+  const permission = usePushPermission();
+  const isAllowed = permission === 'granted';
+  const mayOffer = isAndroidApp() && (isAllowed || permission === 'default');
+  const { data } = usePreferences({ enabled: Boolean(id) && (isAllowed || mayOffer) });
+  useOfferPush(Boolean(id) && mayOffer && data?.data.hasPush && data.data.pushChosen === false);
   const wanted = isAllowed && data?.data.pushEnabled && canPushHere(data.data);
   const setup = data?.data.pushSetup;
   useEffect(() => {
