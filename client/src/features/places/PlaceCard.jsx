@@ -1,11 +1,9 @@
-import { CardLink } from '../../components/CardLink.jsx';
 import { cardClass } from '../../components/surfaces.js';
-import { BusinessCard, FoodCard, ServiceRow, StayCard } from '../home/components/cards.jsx';
+import { ServiceRow } from '../home/components/cards.jsx';
+import { PlaceListCard } from './PlaceListCard.jsx';
 
-const CARDS = { restaurant: FoodCard, hotel: StayCard, business: BusinessCard };
-
-/** Any place, opening its page. A service can be called and liked from its card, so there only the name is the link. */
-export function PlaceCard({ item }) {
+/** A place in a sideways row: its list's card, or for a service a smaller one, which can be called and liked too. */
+export function PlaceCard({ item, savedIds }) {
   if (item.type === 'service') {
     return (
       <div className={`h-full ${cardClass}`}>
@@ -13,10 +11,5 @@ export function PlaceCard({ item }) {
       </div>
     );
   }
-  const Card = CARDS[item.type];
-  return (
-    <CardLink to={`/places/${item.id}`}>
-      <Card item={item} />
-    </CardLink>
-  );
+  return <PlaceListCard item={item} savedIds={savedIds} />;
 }

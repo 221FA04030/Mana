@@ -28,7 +28,7 @@ const NothingFound = ({ query }) => (
 const CategoryChip = ({ module }) => (
   <Link
     to={module.path}
-    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-body font-bold ${TILE_CLASSES[module.tile]}`}
+    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-body font-bold ${TILE_CLASSES.green}`}
   >
     <Icon name={module.icon} size={16} />
     <span className="text-ink">{module.label}</span>

@@ -54,5 +54,6 @@
   "closePostStatus": "Close post status",
   "postSubmittedSuccessfully": "Post submitted successfully!",
   "postPublishedSuccessfully": "Post published successfully!",
-  "yourPostIsNowVisible": "Your post is now visible to the ManaTenali community."
+  "yourPostIsNowVisible": "Your post is now visible to the ManaTenali community.",
+  "postsNoun": "posts"
 }

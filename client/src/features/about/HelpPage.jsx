@@ -1,6 +1,7 @@
 import { TextLink } from '../../components/Button.jsx';
-import { Page, Part } from '../../components/Page.jsx';
+import { Page } from '../../components/Page.jsx';
 import { PageTop } from '../../components/PageTop.jsx';
+import { Panel } from '../../components/Panel.jsx';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { t, words } from '../../i18n/t.js';
 
@@ -50,14 +51,14 @@ export function HelpPage() {
     <Page width="reading">
       <PageTop title={t('navigation.help')} />
       {ANSWERS.map(({ title, text, to, link }) => (
-        <Part key={title} title={title}>
+        <Panel key={title} title={title}>
           <p className="text-reading leading-relaxed">{text}</p>
           {to && (
             <p className="text-body">
               <TextLink to={to}>{link}</TextLink>
             </p>
           )}
-        </Part>
+        </Panel>
       ))}
     </Page>
   );

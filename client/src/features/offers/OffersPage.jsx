@@ -26,7 +26,6 @@ function PromotionList({ placement, photo, about, name, title = name, heading, n
         values={words}
         onApply={setWords}
         isWordsOnly
-        isRound
         action={<PostButton to={to}>{add}</PostButton>}
       />
       <PromotionTabs />

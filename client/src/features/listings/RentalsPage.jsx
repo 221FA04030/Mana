@@ -101,19 +101,12 @@ export function RentalsPage() {
         onApply={applyFilters}
         hasPrices
         isSheet
-        isRound
         hasSmallHint
         action={<PostVehicle to={typeKey ? `/listings/new?type=${typeKey}` : '/rentals/new'} />}
       />
       <Categories types={types} current={typeKey} linkTo={linkTo} />
       <SampleNotice />
-      <ListHead
-        title={t('listings.vehiclesForRent')}
-        sorts={PRICE_SORTS}
-        values={values}
-        onApply={apply}
-        isRound
-      />
+      <ListHead title={t('listings.vehiclesForRent')} sorts={PRICE_SORTS} values={values} onApply={apply} />
       <PagedList
         pages={rentals}
         className={COMPACT_GRID}

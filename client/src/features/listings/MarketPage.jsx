@@ -103,7 +103,6 @@ export function MarketPage() {
         hidden={['view', 'category']}
         hasPrices
         isSheet
-        isRound
         action={
           <Button to={NEW_ITEM} size="lg" className="shrink-0 whitespace-nowrap shadow-card">
             <Icon name="add" size={20} />
@@ -145,7 +144,6 @@ export function MarketPage() {
             sorts={view === 'latest' ? undefined : PRICE_SORTS}
             values={values}
             onApply={apply}
-            isRound
           />
           <PagedList
             pages={listings}

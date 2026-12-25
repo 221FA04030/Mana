@@ -13,7 +13,6 @@ import { EVENT_CATEGORIES, EVENTS } from '../../config/events.js';
 import { useFilters, withFilter } from '../../lib/useFilters.js';
 import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { EventCard } from '../home/components/cards.jsx';
 import { useSavedIds } from '../listings/useSavedIds.js';
 import { PromotionTabs } from '../promotions/PromotionTabs.jsx';
 import { EventListCard } from './EventListCard.jsx';
@@ -43,7 +42,6 @@ export function EventsPage() {
         hidden={['when', 'category']}
         isSheet
         placeholder={t('events.searchEventsVenues')}
-        isRound
         action={<PostButton to="/events/new">{t('common.addEvent')}</PostButton>}
       />
       <PromotionTabs />
@@ -69,7 +67,7 @@ export function EventsPage() {
           path="/events"
           query={{ when: 'today' }}
         >
-          {(item) => <EventCard item={item} />}
+          {(item) => <EventListCard item={item} savedIds={savedIds} isWide={false} />}
         </PickRail>
       )}
       <ListHead title={EVENT_CATEGORIES[values.category] ?? t('events.upcomingEvents')} />

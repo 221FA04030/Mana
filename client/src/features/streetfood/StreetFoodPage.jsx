@@ -45,7 +45,6 @@ export function StreetFoodPage() {
         onApply={apply}
         hidden={['category']}
         isSheet
-        isRound
         action={<PostButton to="/street-food/new">{t('options.addStall')}</PostButton>}
       />
       <Chips
@@ -84,7 +83,6 @@ export function StreetFoodPage() {
         sorts={PRICE_SORTS}
         values={values}
         onApply={apply}
-        isRound
       />
       <PagedList
         pages={stalls}

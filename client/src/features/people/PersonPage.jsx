@@ -10,7 +10,7 @@ import { PageTop } from '../../components/PageTop.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { Photo } from '../../components/Photo.jsx';
 import { ReportButton } from '../../components/ReportButton.jsx';
-import { COMPACT_GRID, WIDE_GRID } from '../../components/surfaces.js';
+import { cardClass, COMPACT_GRID, WIDE_GRID } from '../../components/surfaces.js';
 import { apiGet } from '../../lib/api.js';
 import { joinParts } from '../../lib/format.js';
 import { usePages } from '../../lib/usePages.js';
@@ -31,7 +31,7 @@ function Person({ person }) {
   const posts = usePages(['posts'], '/posts', { author: person.id });
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
+      <div className={`flex items-center gap-3 p-4 ${cardClass}`}>
         <Photo src={person.avatarUrl} icon="person_fill" tile="green" className="h-16 w-16 rounded-full" />
         <div className="min-w-0">
           <p className="text-small text-ink-muted">

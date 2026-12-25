@@ -45,7 +45,6 @@ export function HousesPage() {
         hidden={[chips.name]}
         hasPrices
         isSheet
-        isRound
         action={<PostButton to={NEW_HOME}>{type.add}</PostButton>}
       />
       <Chips
@@ -58,7 +57,6 @@ export function HousesPage() {
       <ListHead
         title={chips.options[values.kind] ?? t('listings.homesToRent')}
         sorts={PRICE_SORTS}
-        isRound
         values={values}
         onApply={apply}
       />

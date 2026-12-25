@@ -1,19 +1,16 @@
 import { Badge } from '../../components/Badge.jsx';
 import { CardLink } from '../../components/CardLink.jsx';
-import { HeadingMark, SectionHeading } from '../../components/Heading.jsx';
+import { SectionHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { IconTile } from '../../components/IconTile.jsx';
 import { cardClass } from '../../components/surfaces.js';
 import { Link } from 'react-router-dom';
 import { t } from '../../i18n/t.js';
 
-/** A part of Profile under its marked heading. */
+/** A part of Profile under its heading. */
 export const ProfileSection = ({ id, title, children }) => (
   <section aria-labelledby={id} className="flex min-w-0 flex-col gap-3">
-    <div className="flex items-center gap-2.5">
-      <HeadingMark />
-      <SectionHeading id={id}>{title}</SectionHeading>
-    </div>
+    <SectionHeading id={id}>{title}</SectionHeading>
     {children}
   </section>
 );

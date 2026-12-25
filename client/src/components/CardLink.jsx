@@ -10,10 +10,10 @@ export const CardLink = ({ to, children }) => (
 );
 
 /** A card that leads somewhere, with its icon, name and an optional line about it. */
-export const IconLinkCard = ({ to, icon, tile, label, about }) => (
+export const IconLinkCard = ({ to, icon, label, about }) => (
   <CardLink to={to}>
     <span className={`flex h-full items-center gap-3 p-3 ${cardClass}`}>
-      <IconTile icon={icon} tile={tile} />
+      <IconTile icon={icon} tile="green" />
       <span className="min-w-0">
         <span className="block text-reading font-bold">{label}</span>
         {about && <span className="block text-small text-ink-muted">{about}</span>}

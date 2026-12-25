@@ -18,10 +18,10 @@ export function ExplorePage() {
       />
       <ul className={CARD_GRID}>
         {modules.map((module) => {
-          const { key, label, icon, tile, about } = module;
+          const { key, label, icon, about } = module;
           return (
             <li key={key}>
-              <IconLinkCard to={module.path} icon={icon} tile={tile} label={label} about={about} />
+              <IconLinkCard to={module.path} icon={icon} label={label} about={about} />
             </li>
           );
         })}

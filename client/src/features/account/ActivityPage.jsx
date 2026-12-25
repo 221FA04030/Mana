@@ -5,7 +5,8 @@ import { ContentCard, isWideCard } from '../../components/ContentCard.jsx';
 import { SectionHeading } from '../../components/Heading.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
-import { cardClass, COMPACT_GRID } from '../../components/surfaces.js';
+import { StateCard } from '../../components/StateCard.jsx';
+import { COMPACT_GRID } from '../../components/surfaces.js';
 import { usePages } from '../../lib/usePages.js';
 import { KINDS } from '../review/kinds.js';
 import { EventRow, JobRow, ListingRow, PlaceRow, PostRow, PromotionRow, StallRow } from './ActivityRow.jsx';
@@ -306,14 +307,9 @@ const Action = ({ action }) => (
 );
 
 const Empty = ({ tab }) => (
-  <div className={`flex flex-col items-center gap-2 px-6 py-8 text-center ${cardClass}`}>
-    <span className="mb-1 inline-flex h-20 w-20 items-center justify-center rounded-full bg-tile-green text-brand-green">
-      <Icon name={tab.icon} size={40} />
-    </span>
-    <p className="text-title leading-tight font-extrabold">{tab.empty}</p>
-    <p className="mb-2 max-w-sm text-body text-ink-muted">{tab.about}</p>
-    <Action action={tab.action} />
-  </div>
+  <StateCard icon={tab.icon} title={tab.empty} action={<Action action={tab.action} />}>
+    {tab.about}
+  </StateCard>
 );
 
 /** The heading counts what has loaded; "20+" says there is more to show. */

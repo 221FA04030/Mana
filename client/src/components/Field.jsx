@@ -92,36 +92,31 @@ export const TextArea = ({ label, error, hint, icon, count, isLabelHidden, ...in
 );
 
 /**
- * A labelled choice. `options` is { value: 'Label' }. With an `icon` beside its label, or a `mark`
- * inside the box, it has an arrow to match.
+ * A labelled choice. `options` is { value: 'Label' }. `icon` stands beside its label, `mark` inside the box.
  */
 export const Select = ({ label, options, error, hint, icon, mark, ...select }) => (
   <LabelledControl label={label} error={error} hint={hint} icon={icon}>
-    {({ className, ...props }) => {
-      const isStyled = icon || mark;
-      const own = isStyled ? `appearance-none pr-10 ${mark ? 'pl-10' : ''}` : '';
-      const control = (
-        <select {...props} className={`${className} ${own}`} {...select}>
+    {({ className, ...props }) => (
+      <span className="relative block">
+        {mark && <Mark name={mark} />}
+        <select
+          {...props}
+          className={`${className} appearance-none pr-10 ${mark ? 'pl-10' : ''}`}
+          {...select}
+        >
           {Object.entries(options).map(([value, text]) => (
             <option key={value} value={value}>
               {text}
             </option>
           ))}
         </select>
-      );
-      if (!isStyled) return control;
-      return (
-        <span className="relative block">
-          {mark && <Mark name={mark} />}
-          {control}
-          <Icon
-            name="keyboard_arrow_down"
-            size={22}
-            className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-brand-green"
-          />
-        </span>
-      );
-    }}
+        <Icon
+          name="keyboard_arrow_down"
+          size={22}
+          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-brand-green"
+        />
+      </span>
+    )}
   </LabelledControl>
 );
 

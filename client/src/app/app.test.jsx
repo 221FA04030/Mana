@@ -49,6 +49,7 @@ describe('Home', () => {
     expect(headings).toEqual([
       'Quick Services',
       'Community',
+      'Street Food Near You',
       'Buy & Sell',
       'Bike & Car Rentals',
       'House Rentals',

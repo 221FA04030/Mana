@@ -86,11 +86,15 @@ Rentals (`/rentals`, drawn from `rental_refrence_image.png`) has `RentalHero` as
 Vehicle, and exactly two categories, Bikes and Cars. Its parts are in `RentalParts.jsx`. The kind of vehicle and the rental duration are in the filters, not in chips. Only free vehicles show unless the Availability
 filter asks for booked ones, and a card shows only facts its owner gave.
 
-Every other feature's list follows Buy & Sell: `FeatureHead`, an `isRound` search with the page's main button always beside it
+Every other feature's list follows Buy & Sell: `FeatureHead`, a round search with the page's main button always beside it
 in the same row, `compact` chips, a round order, then `GridCard` in a `COMPACT_GRID` (its look is that of Rentals, `rental_refrence_image.png`): two to a row on phones, three from `md`, four from `lg`. The photo is on top under the heart, then name, price and badge, at most two facts, place and time. Local Services (`ProviderCard`, `local_service_card_reference.png`), Events and Jobs (`isWide`) stand one to a row on phones, in a `WIDE_GRID`. Each feature's card only says which facts go in; Search, Saved and a person's page use the same cards through `ContentCard`. An item's page is `PageTop`
 with `ItemActions`, a `hasDots` gallery and the cards of `DetailCards`: `Highlights`, `MapCard`, `FactGrid`, `IconGrid`.
 These cards are `panelClass`. What nobody gave is left out: owners of homes are not asked for bathrooms, area or amenities,
 and opening hours are free text, so no card says open or closed.
+A sideways row (`PickRail`) shows its list's own card, upright; only services have a smaller one (`ServiceRow`). Community has the
+same top as the other lists. No heading has a bar or an icon of its own in front of it but Home's sections and `PickRail`.
+Category icons are green (`IconLinkCard`), a `StateCard` is a white card with its icon in a green circle, and a page of text
+stands in `Panel`s.
 Every form that adds something is a `Wizard` of three or four steps, each a `StepCard`, its labels through `AskLabel`.
 
 A service provider's page (`features/providers`, drawn from `Docs/service_refrence_image.png`) is a `'bleed'` page that only

@@ -86,7 +86,6 @@ export function PlacesPage({ typeKey }) {
         hidden={['category']}
         hasPrices={Boolean(type.price)}
         isSheet
-        isRound
         action={<PostButton to={newPlace}>{type.add}</PostButton>}
       />
       <CategoryChips
@@ -104,7 +103,7 @@ export function PlacesPage({ typeKey }) {
           query={{ type: typeKey, sort: 'rating' }}
           keep={({ rating }) => rating}
         >
-          {(item) => <PlaceCard item={item} />}
+          {(item) => <PlaceCard item={item} savedIds={savedIds} />}
         </PickRail>
       )}
       {!isFiltered && typeKey === 'service' && rated.length > 0 && (
@@ -115,7 +114,7 @@ export function PlacesPage({ typeKey }) {
           path="/places"
           query={{ type: typeKey, newOnly: 'true', sort: 'newest' }}
         >
-          {(item) => <PlaceCard item={item} />}
+          {(item) => <PlaceCard item={item} savedIds={savedIds} />}
         </PickRail>
       )}
       <ListHead
@@ -123,7 +122,6 @@ export function PlacesPage({ typeKey }) {
         sorts={type.sorts ?? (type.price ? PRICED_SORTS : SORTS)}
         values={values}
         onApply={apply}
-        isRound
       />
       <PagedList
         pages={places}

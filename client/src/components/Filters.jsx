@@ -76,8 +76,7 @@ const nameOf = ({ filters }, name, value) => {
  * Search within one list, and its other filters in a dialog. What is chosen shows below, each part with its own
  * way off. `values` come from the address, so a filtered list can be shared and Back undoes a filter. `hidden`
  * names what the page shows as chips or an order of its own. With an `action`, a page's
- * main button stands beside the search and the filters open from inside the box. `isRound` gives the search box round ends;
- * `hasSmallHint` fits a longer placeholder in it on phones.
+ * main button stands beside the search and the filters open from inside the box. `hasSmallHint` fits a longer placeholder in it on phones.
  */
 export function Filters({
   noun,
@@ -89,7 +88,6 @@ export function Filters({
   hidden = [],
   placeholder = t('common.searchNoun', { noun }),
   isSheet = false,
-  isRound = false,
   hasSmallHint = false,
   action,
 }) {
@@ -123,7 +121,7 @@ export function Filters({
             defaultValue={q}
             aria-label={t('common.searchNoun', { noun })}
             placeholder={placeholder}
-            className={`${isRound ? inputClass.replace('rounded-control', 'rounded-full') : inputClass} ${hasSmallHint ? 'pl-10' : 'pl-11'} ${action && !isWordsOnly ? (hasSmallHint ? 'pr-9' : 'pr-11') : ''} text-ellipsis shadow-card placeholder:text-ink-muted ${hasSmallHint ? 'placeholder:text-caption placeholder:tracking-tight sm:placeholder:text-reading' : ''}`}
+            className={`${inputClass.replace('rounded-control', 'rounded-full')} ${hasSmallHint ? 'pl-10' : 'pl-11'} ${action && !isWordsOnly ? (hasSmallHint ? 'pr-9' : 'pr-11') : ''} text-ellipsis shadow-card placeholder:text-ink-muted ${hasSmallHint ? 'placeholder:text-caption placeholder:tracking-tight sm:placeholder:text-reading' : ''}`}
           />
           {action && !isWordsOnly && (
             <button
@@ -194,18 +192,18 @@ export const PRICE_SORTS = words({
   price_high: 'common.priceHighToLow',
 });
 
-/** The main list's heading, with the order it is in where there is a choice. `isRound` is the outlined pill. */
-export function ListHead({ title, sorts, values, onApply, isRound = false }) {
+/** The main list's heading, with the order it is in where there is a choice. */
+export function ListHead({ title, sorts, values, onApply }) {
   return (
     <div className="flex min-h-control items-center justify-between gap-3">
       <SectionHeading>{title}</SectionHeading>
       {sorts && (
-        <span className={`relative ${isRound ? 'shrink-0' : 'max-w-1/2'}`}>
+        <span className="relative shrink-0">
           <select
             aria-label={t('common.order')}
             value={values.sort ?? ''}
             onChange={(event) => onApply(withFilter(values, 'sort', event.target.value))}
-            className={`h-control max-w-full border bg-surface font-semibold text-ink ${isRound ? 'appearance-none rounded-full border-brand-green pr-9 pl-4 text-small' : 'rounded-control border-border px-3 text-body'}`}
+            className="h-control max-w-full appearance-none rounded-full border border-brand-green bg-surface pr-9 pl-4 text-small font-semibold text-ink"
           >
             {Object.entries(sorts).map(([value, label]) => (
               <option key={value} value={value}>
@@ -213,13 +211,11 @@ export function ListHead({ title, sorts, values, onApply, isRound = false }) {
               </option>
             ))}
           </select>
-          {isRound && (
-            <Icon
-              name="keyboard_arrow_down"
-              size={18}
-              className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
-            />
-          )}
+          <Icon
+            name="keyboard_arrow_down"
+            size={18}
+            className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
+          />
         </span>
       )}
     </div>

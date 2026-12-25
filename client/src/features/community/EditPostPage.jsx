@@ -33,7 +33,13 @@ function EditForm({ id, user }) {
 export function EditPostPage() {
   const { id } = useParams();
   return (
-    <SignedIn title={t('community.editPost')} icon="forum" reason={t('community.signInToEditYour')}>
+    <SignedIn
+      title={t('community.editPost')}
+      icon="forum"
+      reason={t('community.signInToEditYour')}
+      about={t('community.shareUpdatesNewsEventsOr')}
+      photo="gandhi-chowk"
+    >
       {(user) => <EditForm id={id} user={user} />}
     </SignedIn>
   );

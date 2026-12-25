@@ -19,7 +19,7 @@ import { isRental } from '../../config/rentals.js';
 import { apiGet } from '../../lib/api.js';
 import { formatPrice, joinParts, timeAgo } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { ListingCard } from '../home/components/cards.jsx';
+import { ListingCard } from '../../components/ContentCard.jsx';
 import { ModerationTools } from '../moderation/ModerationTools.jsx';
 import { LeafyTop } from '../providers/ProviderBackdrop.jsx';
 import { HomeDetails } from './HomeDetails.jsx';

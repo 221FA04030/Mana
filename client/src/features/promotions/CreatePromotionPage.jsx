@@ -20,9 +20,9 @@ export const CreatePromotionPage = () => (
   >
     {() => (
       <ul className="grid gap-3 sm:grid-cols-2">
-        {PROMOTION_KINDS.map(({ key, path, create, icon, tile }) => (
+        {PROMOTION_KINDS.map(({ key, path, create, icon }) => (
           <li key={key}>
-            <IconLinkCard to={`${path}/new`} icon={icon} tile={tile} label={create} about={ABOUT[key]} />
+            <IconLinkCard to={`${path}/new`} icon={icon} label={create} about={ABOUT[key]} />
           </li>
         ))}
       </ul>

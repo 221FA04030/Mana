@@ -1,20 +1,20 @@
 import { useLocality } from '../../app/LocalityContext.jsx';
-import { BackButton } from '../../components/BackButton.jsx';
 import { Button } from '../../components/Button.jsx';
 import { Chips, toChips } from '../../components/Chips.jsx';
-import { ListHead } from '../../components/Filters.jsx';
-import { PageHeading } from '../../components/Heading.jsx';
-import { Icon } from '../../components/Icon.jsx';
-import { IconTile } from '../../components/IconTile.jsx';
+import { Filters, ListHead } from '../../components/Filters.jsx';
+import { FeatureHead } from '../../components/FeatureHead.jsx';
 import { Page } from '../../components/Page.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
-import { CARD_GRID, cardClass, WIDE_GRID } from '../../components/surfaces.js';
+import { PostButton } from '../../components/PostButton.jsx';
+import { StateCard } from '../../components/StateCard.jsx';
+import { WIDE_GRID } from '../../components/surfaces.js';
 import { ALL_TENALI, localityName } from '../../config/localities.js';
 import { TOPIC_ICONS, TOPICS } from '../../config/topics.js';
 import { useFilters, withFilter } from '../../lib/useFilters.js';
 import { usePages } from '../../lib/usePages.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { EventCard } from '../home/components/cards.jsx';
+import { EventListCard } from '../events/EventListCard.jsx';
+import { useSavedIds } from '../listings/useSavedIds.js';
 import { Composer } from './Composer.jsx';
 import { FeedPost } from './FeedPost.jsx';
 import { PostShared } from './PostShared.jsx';
@@ -30,54 +30,26 @@ const CHIPS = words({
 });
 const CHIP_ICONS = { ...TOPIC_ICONS, [EVENTS]: 'celebration' };
 
-const Top = ({ where }) => (
-  <header className="flex flex-col gap-1">
-    <div className="flex items-center gap-2">
-      <BackButton />
-      <span className="max-xs:hidden">
-        <IconTile icon="groups" tile="green" size="sm" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <PageHeading>{t('navigation.community')}</PageHeading>
-      </div>
-      <Button to="/community/new" className="shrink-0 whitespace-nowrap">
-        <Icon name="add" size={18} />
-        {t('common.createPost')}
-      </Button>
-    </div>
-    <p className="text-body text-ink-muted">{t('community.askShareAndHelpOut', { where })}</p>
-  </header>
-);
-
-const Empty = ({ icon, title, children, action }) => (
-  <div className={`flex flex-col items-center gap-2 px-6 py-10 text-center ${cardClass}`}>
-    <span className="mb-1 inline-flex h-20 w-20 items-center justify-center rounded-full bg-tile-green text-brand-green">
-      <Icon name={icon} size={40} />
-    </span>
-    <p className="text-title leading-tight font-extrabold">{title}</p>
-    <p className="max-w-sm text-body text-ink-muted">{children}</p>
-    <div className="mt-2 flex flex-wrap justify-center gap-2">{action}</div>
-  </div>
-);
-
 function Events() {
   const events = usePages(['events'], '/events');
+  const savedIds = useSavedIds();
   return (
     <PagedList
       pages={events}
-      className={CARD_GRID}
+      className={WIDE_GRID}
+      isWide
       errorTitle={t('common.eventsDidntLoad')}
       empty={
-        <Empty
+        <StateCard
           icon="celebration"
           title={t('community.noEventsYet')}
           action={<Button to="/events/new">{t('common.addEvent')}</Button>}
         >
           {t('common.invitePeopleToAFestival')}
-        </Empty>
+        </StateCard>
       }
     >
-      {(event) => <EventCard item={event} />}
+      {(event) => <EventListCard item={event} savedIds={savedIds} />}
     </PagedList>
   );
 }
@@ -105,7 +77,7 @@ function Posts({ words, setWords }) {
         className={WIDE_GRID}
         errorTitle={t('common.postsDidntLoad')}
         empty={
-          <Empty
+          <StateCard
             icon="forum"
             title={isFiltered ? t('community.noPostsMatch') : t('community.noPostsHereYet')}
             action={
@@ -125,7 +97,7 @@ function Posts({ words, setWords }) {
             }
           >
             {t('community.beTheFirstAskA')}
-          </Empty>
+          </StateCard>
         }
       >
         {(post) => <FeedPost post={post} isFeed />}
@@ -144,9 +116,24 @@ export function CommunityPage() {
   const isEvents = topic === EVENTS;
   return (
     <Page>
-      <Top where={localityName(locality === ALL_TENALI ? 'Tenali' : locality)} />
+      <FeatureHead
+        photo="gandhi-chowk"
+        title={t('navigation.community')}
+        about={t('community.askShareAndHelpOut', {
+          where: localityName(locality === ALL_TENALI ? 'Tenali' : locality),
+        })}
+      />
+      <Filters
+        noun={t('community.postsNoun')}
+        values={words}
+        onApply={(next) => setWords(isEvents ? withFilter(next, 'topic', '') : next)}
+        hidden={['topic']}
+        isWordsOnly
+        action={<PostButton to="/community/new">{t('common.createPost')}</PostButton>}
+      />
       <Chips
         label={t('community.topics')}
+        look="compact"
         options={toChips(chips, CHIP_ICONS)}
         value={topic}
         onPick={(next) => setWords(next === EVENTS ? { topic: next } : withFilter(words, 'topic', next))}

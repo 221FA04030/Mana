@@ -28,20 +28,11 @@ function SignInCard({ icon, reason }) {
 }
 
 /**
- * A page that needs an account: `children(user)` shows only to someone signed in. `isMarked` draws the green bar.
+ * A page that needs an account: `children(user)` shows only to someone signed in.
  * `hasOwnTop`: what it shows then has its own heading and way back. `about` is a line under the title of a form or a
  * choice, which then stands in the middle of the page with it; `photo` is beside them.
  */
-export function SignedIn({
-  title,
-  icon,
-  reason,
-  isMarked = false,
-  hasOwnTop = false,
-  about,
-  photo,
-  children,
-}) {
+export function SignedIn({ title, icon, reason, hasOwnTop = false, about, photo, children }) {
   usePageTitle(title);
   const { user, isError, error, refetch } = useMe();
   let content;
@@ -62,7 +53,7 @@ export function SignedIn({
   }
   return (
     <Page>
-      {!(hasOwnTop && user) && <PageTop title={title} isMarked={isMarked} />}
+      {!(hasOwnTop && user) && <PageTop title={title} />}
       {content}
     </Page>
   );

@@ -54,5 +54,6 @@
   "closePostStatus": "పోస్ట్ స్థితిని మూసివేయండి",
   "postSubmittedSuccessfully": "పోస్ట్ పంపబడింది!",
   "postPublishedSuccessfully": "పోస్ట్ ప్రచురితమైంది!",
-  "yourPostIsNowVisible": "మీ పోస్ట్ ఇప్పుడు మన తెనాలి కమ్యూనిటీకి కనిపిస్తోంది."
+  "yourPostIsNowVisible": "మీ పోస్ట్ ఇప్పుడు మన తెనాలి కమ్యూనిటీకి కనిపిస్తోంది.",
+  "postsNoun": "పోస్ట్‌లు"
 }

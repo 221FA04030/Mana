@@ -12,7 +12,8 @@ import { ReportButton } from '../../components/ReportButton.jsx';
 import { EVENT_CATEGORIES, EVENTS } from '../../config/events.js';
 import { formatEventSpan, formatPhone, formatPrice } from '../../lib/format.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { DateBlock, EventCard } from '../home/components/cards.jsx';
+import { EventListCard } from './EventListCard.jsx';
+import { DateBlock } from '../home/components/cards.jsx';
 import { LeafyTop } from '../providers/ProviderBackdrop.jsx';
 import { isLive, KINDS } from '../review/kinds.js';
 import { ReviewTools } from '../review/ReviewTools.jsx';
@@ -127,7 +128,7 @@ export function EventPage() {
               query={{}}
               keep={(item) => item.id !== data.id}
             >
-              {(item) => <EventCard item={item} />}
+              {(item) => <EventListCard item={item} isWide={false} />}
             </PickRail>
           </>
         )}

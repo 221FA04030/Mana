@@ -1,77 +1,21 @@
 import { Link } from 'react-router-dom';
 import { Badge } from '../../../components/Badge.jsx';
 import { Button } from '../../../components/Button.jsx';
-import { CardLink } from '../../../components/CardLink.jsx';
 import { Icon } from '../../../components/Icon.jsx';
 import { NoPhoto } from '../../../components/NoPhoto.jsx';
 import { Photo } from '../../../components/Photo.jsx';
-import { Rating } from '../../../components/Rating.jsx';
 import { RatingCount } from '../../../components/Stars.jsx';
 import { cardClass } from '../../../components/surfaces.js';
-import {
-  dayAndMonth,
-  formatPrice,
-  formatShortDay,
-  formatTime,
-  joinParts,
-  timeAgo,
-} from '../../../lib/format.js';
-import { FUELS, FURNISHING, GEARBOXES } from '../../../config/listingTypes.js';
-import { AMENITIES } from '../../../config/placeTypes.js';
+import { dayAndMonth, formatPrice, formatShortDay, joinParts, timeAgo } from '../../../lib/format.js';
 import { LikeButton } from '../../community/LikeButton.jsx';
 import { ProviderLikeButton } from '../../providers/ProviderLikeButton.jsx';
 import { fromServer, t } from '../../../i18n/t.js';
 import { localityName } from '../../../config/localities.js';
 
 const card = `overflow-hidden ${cardClass}`;
-const topPhoto = 'aspect-4/3 w-full';
-const widePhoto = 'aspect-video w-full';
 const eyebrow = 'block text-micro font-bold uppercase';
 const heading = 'text-body font-bold text-ink';
 const small = 'text-caption text-ink-muted';
-const price = 'font-extrabold text-brand-green tabular-nums';
-
-const CONDITIONS = {
-  new: {
-    get label() {
-      return t('common.new');
-    },
-    tone: 'green',
-  },
-  like_new: {
-    get label() {
-      return t('common.likeNew');
-    },
-    tone: 'green',
-  },
-  good: {
-    get label() {
-      return t('common.good');
-    },
-    tone: 'blue',
-  },
-  fair: {
-    get label() {
-      return t('common.fair');
-    },
-    tone: 'amber',
-  },
-};
-
-/** A card's photo with short labels laid over its corners. */
-function Cover({ corner, foot, className = topPhoto, ...photo }) {
-  return (
-    <div className="relative">
-      {photo.src ? (
-        <Photo iconSize={40} className={className} {...photo} />
-      ) : (
-        <NoPhoto icon={photo.icon} className={className} />
-      )}
-      {corner && <span className="absolute top-2 left-2 flex">{corner}</span>}
-      {foot && <span className="absolute right-2 bottom-2 flex">{foot}</span>}
-    </div>
-  );
-}
 
 /** A small fact with its icon, on one line. */
 const Meta = ({ icon, children }) => (
@@ -79,12 +23,6 @@ const Meta = ({ icon, children }) => (
     <Icon name={icon} size={14} className="text-brand-green" />
     <span className="truncate">{children}</span>
   </p>
-);
-
-const Stars = ({ value }) => (
-  <span className="rounded-full bg-surface px-2 py-1 text-caption leading-none shadow-card">
-    <Rating value={value} />
-  </span>
 );
 
 function Count({ icon, value, label }) {
@@ -147,177 +85,6 @@ export function PostCard({ post }) {
   );
 }
 
-const LISTING_CARDS = { product: ProductCard, bike: RideCard, car: RideCard, house: HomeRentalCard };
-
-/** Any marketplace or rental listing, opening its page. */
-export function ListingCard({ item, rentedBy }) {
-  const Card = LISTING_CARDS[item.type];
-  return (
-    <CardLink to={`/listings/${item.id}`}>
-      <Card item={item} rentedBy={rentedBy} />
-    </CardLink>
-  );
-}
-
-function ProductCard({ item }) {
-  const condition = CONDITIONS[item.condition];
-  return (
-    <article className={`${card} flex h-full flex-col`}>
-      <Cover
-        src={item.imageUrl}
-        alt={item.title}
-        icon="sell"
-        tile="green"
-        corner={condition && <Badge tone="leaf">{condition.label}</Badge>}
-      />
-      <div className="flex flex-1 flex-col gap-0.5 p-3">
-        <p className={`text-lead ${price}`}>{formatPrice(item.price)}</p>
-        <h3 className={`${heading} line-clamp-2 leading-tight`}>{item.title}</h3>
-        <div className="mt-auto pt-1.5">
-          <Meta icon="location_on">
-            {joinParts(localityName(item.locality), item.createdAt && timeAgo(item.createdAt))}
-          </Meta>
-          {item.seller && <Meta icon="person">{item.seller.name}</Meta>}
-        </div>
-      </div>
-    </article>
-  );
-}
-
-/** `rentedBy` shows the price for an "hour", "week" or "month" instead of a day. */
-function RideCard({ item, rentedBy }) {
-  const other = { hour: item.pricePerHour, week: item.pricePerWeek, month: item.pricePerMonth }[rentedBy];
-  const isCar = item.type === 'car';
-  const isBooked = item.isAvailable === false;
-  return (
-    <article className={`${card} flex h-full flex-col`}>
-      <Cover
-        src={item.imageUrl}
-        alt={item.name}
-        icon={isCar ? 'directions_car' : 'two_wheeler'}
-        tile="green"
-        corner={
-          <Badge tone={isBooked ? 'dark' : 'leaf'}>
-            {isBooked ? t('common.booked') : t('common.available')}
-          </Badge>
-        }
-      />
-      <div className="flex flex-1 flex-col gap-0.5 p-3">
-        <h3 className={`${heading} line-clamp-2 leading-tight`}>{item.name}</h3>
-        <p className={`text-lead ${price}`}>
-          {other
-            ? `${formatPrice(other)}/${t(`listings.${rentedBy}`)}`
-            : `${formatPrice(item.pricePerDay)}${t('common.perDay')}`}
-        </p>
-        {!other && item.pricePerHour && (
-          <p className="text-small font-semibold text-ink tabular-nums">
-            {t('home.priceperhourHour', { pricePerHour: formatPrice(item.pricePerHour) })}
-          </p>
-        )}
-        <div className="mt-auto flex flex-col gap-0.5 pt-1.5">
-          {isCar && !isBooked && <Meta icon="airline_seat_recline_normal">{fromServer(item.label)}</Meta>}
-          {(item.fuel || item.gearbox) && (
-            <Meta icon="local_gas_station">{joinParts(FUELS[item.fuel], GEARBOXES[item.gearbox])}</Meta>
-          )}
-          <Meta icon={isCar ? 'person' : 'location_on'}>{localityName(fromServer(item.note))}</Meta>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function HomeRentalCard({ item }) {
-  return (
-    <article className={`${card} flex h-full flex-col`}>
-      <Cover
-        src={item.imageUrl}
-        alt={item.title}
-        icon="home_work"
-        tile="green"
-        className={widePhoto}
-        corner={item.tag && <Badge tone="leaf">{fromServer(item.tag)}</Badge>}
-      />
-      <div className="flex flex-1 flex-col gap-1 p-3">
-        <p className={`text-title ${price}`}>
-          {formatPrice(item.rentPerMonth)}
-          <span className="text-small font-semibold text-ink-muted"> {t('home.month2')}</span>
-        </p>
-        <h3 className="line-clamp-2 text-reading leading-tight font-bold text-ink">{item.title}</h3>
-        <div className="mt-auto flex flex-wrap gap-x-3 gap-y-0.5 pt-1">
-          <Meta icon="location_on">{item.address}</Meta>
-          {item.furnishing && <Meta icon="weekend">{FURNISHING[item.furnishing]}</Meta>}
-        </div>
-      </div>
-    </article>
-  );
-}
-
-const costOf = ({ priceFrom, priceTo }) =>
-  priceFrom && [priceFrom, priceTo].filter(Boolean).map(formatPrice).join('–');
-
-export function FoodCard({ item }) {
-  const cost = costOf(item);
-  return (
-    <article className={`${card} flex h-full flex-col`}>
-      <Cover
-        src={item.imageUrl}
-        alt={item.name}
-        icon="restaurant"
-        tile="amber"
-        className={widePhoto}
-        foot={item.rating && <Stars value={item.rating} />}
-      />
-      <div className="flex flex-1 flex-col gap-0.5 p-3">
-        <span className={`${eyebrow} truncate text-brand-green`}>{item.label}</span>
-        <h3 className="text-reading leading-tight font-bold text-ink">{item.name}</h3>
-        <p className={`${small} line-clamp-2`}>{item.detail}</p>
-        <div className="mt-auto flex flex-wrap gap-x-3 gap-y-0.5 pt-1.5">
-          {cost && <Meta icon="currency_rupee">{t('home.costForOne', { cost })}</Meta>}
-          {item.hours && <Meta icon="schedule">{item.hours}</Meta>}
-        </div>
-      </div>
-    </article>
-  );
-}
-
-export function StayCard({ item }) {
-  const cost = costOf(item);
-  return (
-    <article className={`${card} flex h-full flex-col`}>
-      <Cover
-        src={item.imageUrl}
-        alt={item.name}
-        icon="hotel"
-        tile="blue"
-        className={widePhoto}
-        foot={item.rating && <Stars value={item.rating} />}
-      />
-      <div className="flex flex-1 flex-col gap-0.5 p-3">
-        <span className={`${eyebrow} truncate text-brand-green`}>
-          {fromServer(item.category) ?? t('home.stayInTenali')}
-        </span>
-        <h3 className="text-reading leading-tight font-bold text-ink">{item.name}</h3>
-        <Meta icon="location_on">{item.address}</Meta>
-        {item.amenities?.length > 0 && (
-          <ul aria-label={t('common.whatItHas')} className="mt-1.5 flex flex-wrap gap-1.5">
-            {item.amenities.slice(0, 4).map((key) => (
-              <li key={key}>
-                <Badge tone="green">{AMENITIES[key]?.label ?? key}</Badge>
-              </li>
-            ))}
-          </ul>
-        )}
-        {cost && (
-          <p className={`mt-auto pt-2 text-lead ${price}`}>
-            {cost}
-            <span className="text-small font-semibold text-ink-muted"> {t('common.aNight')}</span>
-          </p>
-        )}
-      </div>
-    </article>
-  );
-}
-
 /** The day an event starts, the way a wall calendar shows it. */
 export function DateBlock({ iso }) {
   const { month, day } = dayAndMonth(iso);
@@ -329,31 +96,6 @@ export function DateBlock({ iso }) {
       <span className="text-micro font-bold text-coral-red uppercase">{month}</span>
       <span className="text-headline font-extrabold text-ink tabular-nums">{day}</span>
     </time>
-  );
-}
-
-export function EventCard({ item }) {
-  const entry = item.price === 0 ? t('common.free') : item.price && formatPrice(item.price);
-  const isOn = new Date(item.startsAt) <= new Date() && new Date(item.endsAt) > new Date();
-  return (
-    <CardLink to={`/events/${item.id}`}>
-      <article className={`${card} flex h-full flex-col`}>
-        <Cover
-          src={item.imageUrl}
-          alt={item.name}
-          icon="celebration"
-          tile="amber"
-          className={widePhoto}
-          corner={<DateBlock iso={item.startsAt} />}
-          foot={entry && <Badge tone="leaf">{entry}</Badge>}
-        />
-        <div className="flex flex-1 flex-col gap-1 p-3">
-          <h3 className="line-clamp-2 text-reading leading-tight font-bold text-ink">{item.name}</h3>
-          <Meta icon="schedule">{isOn ? t('common.onNow') : formatTime(item.startsAt)}</Meta>
-          <Meta icon="location_on">{joinParts(item.venue, localityName(item.locality))}</Meta>
-        </div>
-      </article>
-    </CardLink>
   );
 }
 

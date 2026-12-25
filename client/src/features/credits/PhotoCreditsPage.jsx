@@ -1,6 +1,7 @@
 import { Page } from '../../components/Page.jsx';
 import { PageTop } from '../../components/PageTop.jsx';
 import { SitePhoto } from '../../components/SitePhoto.jsx';
+import { cardClass } from '../../components/surfaces.js';
 import { HOME_PHOTOS, PHOTOS } from '../../config/photos.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { t } from '../../i18n/t.js';
@@ -33,7 +34,7 @@ export function PhotoCreditsPage() {
       <p className="max-w-prose text-reading text-ink-muted">
         {t('credits.thesePhotographsComeFromWikimedia')}
       </p>
-      <ul className="divide-y divide-border border-y border-border">
+      <ul className={`divide-y divide-border px-4 ${cardClass}`}>
         {Object.entries(PHOTOS).map(([name, credit]) => (
           <Credit key={name} {...credit}>
             <SitePhoto name={name} sizes="96px" alt="" className={thumbnail} />

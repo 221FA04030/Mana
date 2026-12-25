@@ -40,7 +40,6 @@ export function JobsPage() {
         onApply={apply}
         hidden={['category']}
         isSheet
-        isRound
         action={<PostButton to="/jobs/new">{t('jobs.postJob')}</PostButton>}
       />
       <Chips
@@ -55,7 +54,6 @@ export function JobsPage() {
         sorts={JOB_SORTS}
         values={values}
         onApply={apply}
-        isRound
       />
       <PagedList
         pages={jobs}

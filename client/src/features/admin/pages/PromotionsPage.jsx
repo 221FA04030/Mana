@@ -166,9 +166,9 @@ export function CreatePromotionPage() {
       <AdminHead title={t('common.createPromotion')} about={t('admin.itWaitsForApprovalAs')} />
       <ul className="grid gap-3 sm:grid-cols-3">
         {PROMOTION_KINDS.filter(({ key }) => canContent(user, moduleFor(key), 'create')).map(
-          ({ key, create, about, icon, tile }) => (
+          ({ key, create, about, icon }) => (
             <li key={key}>
-              <IconLinkCard to={FORM[key]} icon={icon} tile={tile} label={create} about={about} />
+              <IconLinkCard to={FORM[key]} icon={icon} label={create} about={about} />
             </li>
           ),
         )}
