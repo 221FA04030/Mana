@@ -64,6 +64,7 @@ const token = z
   .regex(/^[\w:.%-]+$/, 'Not a device token');
 const deviceBody = z.strictObject({
   token,
+  app: z.enum(['web', 'android']).default('web'),
   platform: z.string().trim().max(60).optional(),
   language: z.enum(['en', 'te']).default('en'),
 });
@@ -112,7 +113,10 @@ export function notificationsRoutes({ config }) {
   const preferencesOf = async (userId) => ({
     ...toPreferences(await NotificationPreferences.findOne({ userId }).lean()),
     /** What a browser needs to sign up for push messages. All of it is public; null when Firebase is not set up. */
-    pushSetup: config.firebase ? { config: config.firebase.web, vapidKey: config.firebase.vapidKey } : null,
+    hasPush: Boolean(config.firebase),
+    pushSetup: config.firebase?.web
+      ? { config: config.firebase.web, vapidKey: config.firebase.vapidKey }
+      : null,
   });
   router.get('/preferences', async (req, res) => {
     res.json({ data: await preferencesOf(req.user._id) });
@@ -135,8 +139,9 @@ export function notificationsRoutes({ config }) {
   router.post('/push-report', validBody(reportBody), async (req, res) => {
     const { type, targetId, what } = req.valid.body;
     const line = { userId: req.user._id, type, targetId };
+    // The Android app only knows when a message was pressed, and then it was shown as well.
+    await Notification.updateOne({ ...line, shownAt: null }, { shownAt: new Date() });
     if (what === 'opened') await Notification.updateOne(line, { isRead: true });
-    else await Notification.updateOne({ ...line, shownAt: null }, { shownAt: new Date() });
     done(res);
   });
 

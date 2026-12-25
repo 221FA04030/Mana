@@ -1,11 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { apiSend } from '../../lib/api.js';
 import { showToast } from '../../lib/toast.js';
 import { useMe } from '../auth/useAuth.js';
+import { hearAndroid } from './androidPush.js';
 import { listen } from './live.js';
-import { pushPermission, registerDevice } from './push.js';
-import { usePreferences } from './usePreferences.js';
+import { canPushHere, registerDevice } from './push.js';
+import { usePreferences, usePushPermission } from './usePreferences.js';
 import { labelOf } from './words.js';
 
 /** Keeps the bell and the list up to date while someone is signed in. Draws nothing itself. */
@@ -39,14 +41,32 @@ export function LiveNews() {
     return () => worker.removeEventListener('message', hear);
   }, [client, navigate]);
 
-  const { data } = usePreferences({ enabled: Boolean(id) && pushPermission() === 'granted' });
-  const setup = data?.data.pushEnabled ? data.data.pushSetup : null;
-  const key = setup?.vapidKey;
+  // The same in the Android app.
   useEffect(() => {
-    if (key && pushPermission() === 'granted')
+    if (!id) return undefined;
+    const refresh = () => client.invalidateQueries({ queryKey: ['notifications'] });
+    return hearAndroid({
+      onNews: refresh,
+      onOpen: ({ type, targetId, url }) => {
+        if (!/^\/(?!\/)/.test(url ?? '')) return; // only ever a page of this site
+        navigate(url);
+        apiSend('POST', '/notifications/push-report', { type, targetId, what: 'opened' }).then(
+          refresh,
+          () => {}, // it stays unread
+        );
+      },
+    });
+  }, [id, client, navigate]);
+
+  const isAllowed = usePushPermission() === 'granted';
+  const { data } = usePreferences({ enabled: Boolean(id) && isAllowed });
+  const wanted = isAllowed && data?.data.pushEnabled && canPushHere(data.data);
+  const setup = data?.data.pushSetup;
+  useEffect(() => {
+    if (id && wanted)
       registerDevice(setup).catch((error) => console.error('Push messages not renewed:', error));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `setup` is a new object each time it is read; its key is not
-  }, [id, key]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `setup` is a new object each time it is read; the server restarts for a new one
+  }, [id, wanted]);
 
   return null;
 }

@@ -158,4 +158,25 @@ describe('push messages', () => {
     const job = await Broadcast.findOne({ 'push.devices': 1 }).lean();
     expect(job.push).toMatchObject({ accepted: 0, failed: 1 });
   });
+
+  it('are in Android’s own form for the app, and count as shown once pressed', async () => {
+    await ravi.client.patch(`${API}/preferences`).send({ pushEnabled: true }).expect(200);
+    await ravi.client.post(`${API}/devices`).send({ token: TOKEN, app: 'android' }).expect(204);
+    const event = await makeEvent();
+    await publish('event', event, { push });
+    expect(sent).toMatchObject([
+      {
+        token: TOKEN,
+        notification: { title: 'New event: Village fair' },
+        data: { url: `/events/${event._id}` },
+        android: { notification: { channelId: 'news' } },
+      },
+    ]);
+    const report = { type: 'event', targetId: String(event._id), what: 'opened' };
+    await ravi.client.post(`${API}/push-report`).send(report).expect(204);
+    expect(await Notification.findOne({ userId: ravi.id }).lean()).toMatchObject({
+      isRead: true,
+      shownAt: expect.any(Date),
+    });
+  });
 });

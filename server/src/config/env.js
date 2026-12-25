@@ -50,9 +50,11 @@ const schema = z
     if (Boolean(env.BREVO_API_KEY) !== Boolean(env.MAIL_FROM)) {
       ctx.addIssue({ code: 'custom', path: ['BREVO_API_KEY, MAIL_FROM'], message: 'set both or neither' });
     }
-    const firebase = [env.FIREBASE_SERVICE_ACCOUNT, env.FIREBASE_WEB_CONFIG, env.FIREBASE_VAPID_KEY];
-    if (firebase.some(Boolean) && !firebase.every(Boolean)) {
-      ctx.addIssue({ code: 'custom', path: ['FIREBASE_*'], message: 'set all three values or none' });
+    // The service account is enough for the Android app; browsers need the other two as well.
+    const forBrowsers = [env.FIREBASE_WEB_CONFIG, env.FIREBASE_VAPID_KEY];
+    if (forBrowsers.some(Boolean) && !(env.FIREBASE_SERVICE_ACCOUNT && forBrowsers.every(Boolean))) {
+      const message = 'the web config and the VAPID key need each other and the service account';
+      ctx.addIssue({ code: 'custom', path: ['FIREBASE_*'], message });
     }
     if (env.FIREBASE_SERVICE_ACCOUNT && !env.FIREBASE_SERVICE_ACCOUNT.private_key) {
       ctx.addIssue({ code: 'custom', path: ['FIREBASE_SERVICE_ACCOUNT'], message: 'has no private_key' });
@@ -99,7 +101,7 @@ export function loadEnv(source = process.env) {
     mail: env.BREVO_API_KEY && { apiKey: env.BREVO_API_KEY, from: env.MAIL_FROM },
     firebase: env.FIREBASE_SERVICE_ACCOUNT && {
       serviceAccount: env.FIREBASE_SERVICE_ACCOUNT,
-      web: webConfig(env.FIREBASE_WEB_CONFIG),
+      web: env.FIREBASE_WEB_CONFIG && webConfig(env.FIREBASE_WEB_CONFIG),
       vapidKey: env.FIREBASE_VAPID_KEY,
     },
   };

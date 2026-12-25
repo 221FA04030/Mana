@@ -55,7 +55,14 @@ describe('notifications', () => {
   });
 
   it('can be switched off by kind, and say when push messages are not possible', async () => {
-    const data = { events: true, offers: true, promotions: true, pushEnabled: false, pushSetup: null };
+    const data = {
+      events: true,
+      offers: true,
+      promotions: true,
+      pushEnabled: false,
+      hasPush: false,
+      pushSetup: null,
+    };
     const { sent, user } = openApp('/profile/permissions', {
       ...signedIn,
       'GET /notifications/preferences': [200, { data }],

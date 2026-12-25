@@ -1,0 +1,21 @@
+{
+  "name": "mana-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The Android app: the live website in a native shell. Its packages are kept apart from the website's.",
+  "scripts": {
+    "sync": "cap sync android",
+    "apk": "node build.mjs debug",
+    "apk:release": "node build.mjs release"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/push-notifications": "^8.1.4",
+    "@capacitor/share": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
+    "typescript": "^5.9.3"
+  }
+}

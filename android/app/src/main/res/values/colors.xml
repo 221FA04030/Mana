@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From client/src/styles/index.css. -->
+<resources>
+    <color name="brand_green">#00880C</color>
+    <color name="forest">#003D25</color>
+    <color name="cream">#FFFDF5</color>
+</resources>

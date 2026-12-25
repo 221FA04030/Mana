@@ -1,6 +1,7 @@
 import { getLanguage, t } from '../../i18n/t.js';
 import { ApiError, apiSend } from '../../lib/api.js';
 import { deviceName } from '../account/deviceName.js';
+import { androidPermission, androidToken, askAndroid, isAndroidApp } from './androidPush.js';
 
 const STORE = 'mana.push';
 
@@ -10,8 +11,14 @@ const isPossible = () =>
   'serviceWorker' in navigator &&
   window.isSecureContext;
 
-/** What this browser allows: 'granted', 'denied', 'default' (it asks first) or 'unsupported'. */
-export const pushPermission = () => (isPossible() ? Notification.permission : 'unsupported');
+/** What this browser or the Android app allows: 'granted', 'denied', 'default' (it asks first) or 'unsupported'. */
+export async function pushPermission() {
+  if (isAndroidApp()) return androidPermission();
+  return isPossible() ? Notification.permission : 'unsupported';
+}
+
+/** Whether push messages can come here at all. The app needs nothing from the server; a browser needs its setup. */
+export const canPushHere = ({ hasPush, pushSetup }) => hasPush && (isAndroidApp() || Boolean(pushSetup));
 
 function remembered() {
   try {
@@ -44,11 +51,18 @@ async function getAddress({ config, vapidKey }) {
 
 /** Tells the server where to reach this browser. Done at every visit, because the address can change. */
 export async function registerDevice(setup) {
-  const token = await getAddress(setup);
+  await saveAddress(isAndroidApp() ? await androidToken(renewAddress) : await getAddress(setup));
+}
+
+const renewAddress = (token) =>
+  saveAddress(token).catch((error) => console.error('Push messages not renewed:', error));
+
+async function saveAddress(token) {
   const old = remembered();
   if (old && old !== token) await apiSend('DELETE', '/notifications/devices', { token: old });
   await apiSend('POST', '/notifications/devices', {
     token,
+    app: isAndroidApp() ? 'android' : 'web',
     platform: deviceName(navigator.userAgent)?.slice(0, 60),
     language: getLanguage(),
   });
@@ -57,7 +71,7 @@ export async function registerDevice(setup) {
 
 /** Call straight from a press: browsers refuse to ask at any other time. */
 export async function askForPush(setup) {
-  const answer = await Notification.requestPermission();
+  const answer = await (isAndroidApp() ? askAndroid() : Notification.requestPermission());
   if (answer !== 'granted') throw new ApiError(t('notifications.pushNotAllowed'), 400);
   try {
     await registerDevice(setup);

@@ -45,5 +45,7 @@
   "pushUnsupported": "This browser cannot show push notifications. On an iPhone, add ManaTenali to the Home Screen first.",
   "pushBlocked": "Notifications are blocked for this site. Allow them in your browser settings.",
   "pushNotAllowed": "Notifications were not allowed, so nothing changed.",
-  "pushFailed": "Push notifications could not be set up. Please try again."
+  "pushFailed": "Push notifications could not be set up. Please try again.",
+  "pushNeedsNewApp": "Push notifications need the latest version of the app. Please update it.",
+  "pushBlockedOnPhone": "Notifications are blocked. Allow them for this app in your phone settings."
 }

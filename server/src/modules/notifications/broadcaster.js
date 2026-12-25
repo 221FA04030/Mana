@@ -60,21 +60,30 @@ async function save({ type, kind, targetId, reason, startedAt: at }, ids) {
   }
 }
 
-const toMessage = ({ type, targetId, reason }, news, { fcmToken, language }) => ({
-  token: fcmToken,
-  // Data only: push-sw.js decides how it looks, and shows nothing while the app itself is on the screen.
-  data: {
-    ...news.words(language),
-    type,
-    reason,
-    targetId: String(targetId),
-    url: news.url,
-    priority: news.priority ?? 'normal',
-  },
-  webpush: {
-    headers: { TTL: String(PUSH_LIVES_S), Urgency: news.priority === 'urgent' ? 'high' : 'normal' },
-  },
-});
+function toMessage({ type, targetId, reason }, news, { fcmToken, app, language }) {
+  const words = news.words(language);
+  const priority = news.priority ?? 'normal';
+  const about = { type, reason, targetId: String(targetId), url: news.url, priority };
+  if (app === 'android') {
+    return {
+      token: fcmToken,
+      // Android shows it by itself, also when the app is closed, but not while the app is on the screen.
+      notification: words,
+      data: about,
+      android: {
+        priority: priority === 'normal' ? 'normal' : 'high',
+        ttl: PUSH_LIVES_S * 1000,
+        notification: { channelId: 'news', tag: `${type}:${targetId}` }, // later news takes its place
+      },
+    };
+  }
+  return {
+    token: fcmToken,
+    // Data only: push-sw.js decides how it looks, and shows nothing while the site itself is on the screen.
+    data: { ...words, ...about },
+    webpush: { headers: { TTL: String(PUSH_LIVES_S), Urgency: priority === 'urgent' ? 'high' : 'normal' } },
+  };
+}
 
 const NOTHING = { devices: 0, accepted: 0, failed: 0, unknown: 0 };
 
