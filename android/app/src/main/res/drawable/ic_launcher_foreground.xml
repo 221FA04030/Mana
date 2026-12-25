@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The pin from client/public/favicon.svg, inside the part of the icon every phone shows. -->
+<!-- The letters and leaves of MtLogo (client/src/components/Logo.jsx), inside the part of the icon every phone shows. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <group android:scaleX="2.4" android:scaleY="2.4" android:translateX="15.6" android:translateY="15.6">
-        <path android:fillColor="#FFFFFF" android:pathData="M16 7a7 7 0 0 0-7 7c0 5 7 11 7 11s7-6 7-11a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
+    <group android:scaleX="0.58" android:scaleY="0.58" android:translateX="18.2" android:translateY="20.4">
+        <path android:pathData="M72.65 47H97.65M85.15 47L77.76 79" android:strokeColor="@color/leaf_lime" android:strokeWidth="10.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M26.26 79L33.65 47L43.53 67L62.65 47L55.26 79" android:strokeColor="#FFFFFF" android:strokeWidth="10.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:fillColor="@color/leaf_lime" android:pathData="M83 40C72 38 68 31 69 24C78 24 84 30 83 40z" />
+        <path android:fillColor="@color/leaf_lime" android:pathData="M84 40C84 29 91 22 102 22C103 32 96 40 84 40z" />
     </group>
 </vector>

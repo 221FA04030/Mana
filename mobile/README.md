@@ -1,4 +1,4 @@
-# Mana Self-CHI for Android
+# ManaTenali for Android
 
 A native Android app that shows the live website, https://mana-self-chi.vercel.app. It has no copy of the site
 inside: when the website is deployed, the app shows the new version by itself. The app needs a new APK only when

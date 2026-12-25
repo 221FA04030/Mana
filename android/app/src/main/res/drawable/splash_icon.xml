@@ -1,8 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- client/public/favicon.svg, sized for the splash screen: phones show the middle two thirds. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="288dp" android:height="288dp" android:viewportWidth="72" android:viewportHeight="72">
-    <group android:translateX="20" android:translateY="20">
-        <path android:fillColor="@color/brand_green" android:pathData="M10 0h12a10 10 0 0 1 10 10v12a10 10 0 0 1-10 10h-12a10 10 0 0 1-10-10v-12a10 10 0 0 1 10-10Z" />
-        <path android:fillColor="#FFFFFF" android:pathData="M16 7a7 7 0 0 0-7 7c0 5 7 11 7 11s7-6 7-11a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
+<!-- MtLogo (client/src/components/Logo.jsx), sized for the splash screen: phones show the middle two thirds. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="288dp" android:height="288dp" android:viewportWidth="230.4" android:viewportHeight="230.4">
+    <group android:translateX="55.2" android:translateY="55.2">
+        <path android:pathData="M0 60a60 60 0 1 0 120 0a60 60 0 1 0 -120 0Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="120" android:endY="120" android:startColor="@color/leaf_lime" android:endColor="@color/leaf" />
+            </aapt:attr>
+        </path>
+        <path android:fillColor="#FFFFFF" android:pathData="M4.5 60a55.5 55.5 0 1 0 111 0a55.5 55.5 0 1 0 -111 0Z" />
+        <path android:pathData="M7.5 60a52.5 52.5 0 1 0 105 0a52.5 52.5 0 1 0 -105 0Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="radial" android:centerX="49.5" android:centerY="39" android:gradientRadius="84" android:startColor="@color/leaf_deep" android:endColor="@color/forest" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M72.65 47H97.65M85.15 47L77.76 79" android:strokeColor="@color/leaf_lime" android:strokeWidth="10.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M26.26 79L33.65 47L43.53 67L62.65 47L55.26 79" android:strokeColor="#FFFFFF" android:strokeWidth="10.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:fillColor="@color/leaf_lime" android:pathData="M83 40C72 38 68 31 69 24C78 24 84 30 83 40z" />
+        <path android:fillColor="@color/leaf_lime" android:pathData="M84 40C84 29 91 22 102 22C103 32 96 40 84 40z" />
     </group>
 </vector>

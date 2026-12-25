@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The pin of the launcher icon, white on nothing, as Android wants it in the status bar. -->
+<!-- The logo (ic_launcher_monochrome), white on nothing, as Android wants it in the status bar. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <group android:translateX="-4" android:translateY="-4">
-        <path android:fillColor="#FFFFFF" android:pathData="M16 7a7 7 0 0 0-7 7c0 5 7 11 7 11s7-6 7-11a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
+    <group android:scaleX="0.25" android:scaleY="0.25" android:translateX="-4" android:translateY="-1.2">
+        <path android:pathData="M23.26 79L30.65 47L40.53 67L59.65 47L52.26 79" android:strokeColor="#FFFFFF" android:strokeWidth="10.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M76.65 47H101.65M89.15 47L81.76 79" android:strokeColor="#FFFFFF" android:strokeWidth="10.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:fillColor="#FFFFFF" android:pathData="M87 40C76 38 72 31 73 24C82 24 88 30 87 40z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M88 40C88 29 95 22 106 22C107 32 100 40 88 40z" />
     </group>
 </vector>

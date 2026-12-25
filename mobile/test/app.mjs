@@ -321,7 +321,7 @@ try {
   shell(`am force-stop ${APP}`);
   open();
   await attach();
-  check('starting without a connection is explained', await see("Can't reach Mana Tenali"));
+  check('starting without a connection is explained', await see("Can't reach ManaTenali"));
   shot('09-offline');
   await wait(6000); // the page tries once by itself; after that it waits for a tap
   adb('reverse', 'tcp:4195', 'tcp:4195');

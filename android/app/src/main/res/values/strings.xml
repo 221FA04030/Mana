@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Mana Self-CHI</string>
-    <string name="title_activity_main">Mana Self-CHI</string>
+    <string name="app_name">ManaTenali</string>
+    <string name="title_activity_main">ManaTenali</string>
     <string name="package_name">com.manatenali.selfchi</string>
     <string name="custom_url_scheme">com.manatenali.selfchi</string>
 </resources>

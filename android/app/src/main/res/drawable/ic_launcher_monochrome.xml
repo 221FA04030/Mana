@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The logo in one colour, for phones with themed icons. The letters stand a little apart, or they would run together. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.55" android:scaleY="0.55" android:translateX="18.5" android:translateY="22">
+        <path android:pathData="M23.26 79L30.65 47L40.53 67L59.65 47L52.26 79" android:strokeColor="#FFFFFF" android:strokeWidth="10.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M76.65 47H101.65M89.15 47L81.76 79" android:strokeColor="#FFFFFF" android:strokeWidth="10.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:fillColor="#FFFFFF" android:pathData="M87 40C76 38 72 31 73 24C82 24 88 30 87 40z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M88 40C88 29 95 22 106 22C107 32 100 40 88 40z" />
+    </group>
+</vector>

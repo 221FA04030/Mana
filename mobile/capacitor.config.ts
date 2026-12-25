@@ -8,7 +8,7 @@ const url = process.env.MANA_APP_URL ?? 'https://mana-self-chi.vercel.app';
 
 const config: CapacitorConfig = {
   appId: 'com.manatenali.selfchi',
-  appName: 'Mana Self-CHI',
+  appName: 'ManaTenali',
   webDir: 'www',
   // Capacitor would write device tokens to the phone's log. What matters is there under "ManaPush".
   loggingBehavior: 'none',
