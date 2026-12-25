@@ -71,7 +71,7 @@ function toMessage({ type, targetId, reason }, news, { fcmToken, app, language }
       notification: words,
       data: about,
       android: {
-        priority: priority === 'normal' ? 'normal' : 'high',
+        priority: 'high', // people see every one of these; a sleeping phone may hold back anything less
         ttl: PUSH_LIVES_S * 1000,
         notification: { channelId: 'news', tag: `${type}:${targetId}` }, // later news takes its place
       },
@@ -87,8 +87,13 @@ function toMessage({ type, targetId, reason }, news, { fcmToken, app, language }
 
 const NOTHING = { devices: 0, accepted: 0, failed: 0, unknown: 0 };
 
-async function pushTo(push, job, news, ids) {
-  if (!push || !ids.length) return NOTHING;
+async function pushTo(push, job, news, ids, told) {
+  const about = `Push ${job.type} …${String(job.targetId).slice(-6)}`;
+  if (!push) return NOTHING;
+  if (!ids.length) {
+    console.log(`${about}: ${told} people, none has push turned on`);
+    return NOTHING;
+  }
   const found = await PushDevice.find({ userId: { $in: ids }, enabled: true }).lean();
   const sessions = await Session.find({
     _id: { $in: found.map(({ sessionId }) => sessionId) },
@@ -106,12 +111,14 @@ async function pushTo(push, job, news, ids) {
   ];
   if (gone.length) await PushDevice.deleteMany({ _id: { $in: gone.map(({ _id }) => _id) } });
   const count = (...names) => results.filter((result) => names.includes(result)).length;
-  return {
+  const pushed = {
     devices: devices.length,
     accepted: count('accepted'),
     failed: count('failed', 'gone'),
     unknown: count('unknown'),
   };
+  console.log(`${about}: ${told} people, ${ids.length} want push, ${JSON.stringify(pushed)}`);
+  return pushed;
 }
 
 /**
@@ -193,6 +200,7 @@ export function createBroadcaster({ push = null, emit = () => {} } = {}) {
         job,
         news,
         people.filter(({ pushEnabled }) => pushEnabled).map(({ id }) => id),
+        told.length,
       );
       job = await step(job, {
         $set: { lastUserId: last, attempts: 0, leaseUntil: new Date(Date.now() + LEASE_MS) },

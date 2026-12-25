@@ -95,7 +95,10 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         whitenStatusIcons();
-        if (getBridge() != null) handler.post(saveSignIn);
+        if (getBridge() == null) return;
+        handler.post(saveSignIn);
+        // The WebView does not tell the page itself. Someone may come from the phone's settings (usePreferences.js).
+        if (isPageReady) getBridge().triggerWindowJSEvent("manaresume");
     }
 
     @Override

@@ -217,6 +217,7 @@ function SendDialog({ item, onClose }) {
         </p>
       )}
       <p>{t('admin.itShowsInTheirNotifications')}</p>
+      {item.audience.kind !== 'people' && <p>{t('admin.notToYourself')}</p>}
       <AnnouncementView item={item} />
     </ConfirmDialog>
   );
@@ -452,6 +453,9 @@ function Delivery({ item, hasPush }) {
         ))}
       </ul>
       {!hasPush && <Notice>{t('admin.pushIsNotSetUp')}</Notice>}
+      {hasPush && item.status === 'sent' && push?.devices === 0 && (
+        <Notice>{t('admin.nobodyHasPush')}</Notice>
+      )}
     </Panel>
   );
 }

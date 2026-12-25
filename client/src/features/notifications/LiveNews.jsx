@@ -45,15 +45,15 @@ export function LiveNews() {
   useEffect(() => {
     if (!id) return undefined;
     const refresh = () => client.invalidateQueries({ queryKey: ['notifications'] });
+    const report = ({ type, targetId }, what) =>
+      apiSend('POST', '/notifications/push-report', { type, targetId, what }).then(refresh, () => {});
     return hearAndroid({
-      onNews: refresh,
-      onOpen: ({ type, targetId, url }) => {
+      onNews: (news) => report(news, 'shown'),
+      onOpen: (news) => {
+        const { url } = news;
         if (!/^\/(?!\/)/.test(url ?? '')) return; // only ever a page of this site
         navigate(url);
-        apiSend('POST', '/notifications/push-report', { type, targetId, what: 'opened' }).then(
-          refresh,
-          () => {}, // it stays unread
-        );
+        report(news, 'opened');
       },
     });
   }, [id, client, navigate]);

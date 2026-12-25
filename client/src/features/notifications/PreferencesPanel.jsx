@@ -2,7 +2,7 @@ import { Button } from '../../components/Button.jsx';
 import { Notice } from '../../components/Notice.jsx';
 import { Loaded, Panel } from '../../components/Panel.jsx';
 import { Switch } from '../../components/Switch.jsx';
-import { isAndroidApp } from './androidPush.js';
+import { canOpenSettings, isAndroidApp, openSettings } from './androidPush.js';
 import { canPushHere } from './push.js';
 import { useUnread } from './useUnread.js';
 import { useChangePreferences, usePreferences, usePushPermission } from './usePreferences.js';
@@ -50,21 +50,16 @@ function Preferences({ values }) {
         <Switch
           label={t('notifications.pushNotifications')}
           hint={t('notifications.pushNotificationsAbout')}
-          isOn={pushEnabled}
-          // On for the account, it can always be switched off, also where this browser cannot show them.
-          disabled={change.isPending || (!pushEnabled && Boolean(problem || !permission))}
+          // On only where they really come: the account wants them and this device allows them.
+          isOn={pushEnabled && isAllowed && !problem}
+          disabled={change.isPending || Boolean(problem || !permission)}
           onChange={(isOn) => change.mutate({ pushEnabled: isOn })}
         />
       </div>
       {problem && <Notice>{problem}</Notice>}
-      {!problem && permission && pushEnabled && !isAllowed && (
-        <Button
-          variant="soft"
-          className="self-start"
-          isBusy={change.isPending}
-          onClick={() => change.mutate({ pushEnabled: true })}
-        >
-          {t('notifications.allowOnThisDevice')}
+      {permission === 'denied' && canOpenSettings() && (
+        <Button variant="soft" className="self-start" onClick={openSettings}>
+          {t('notifications.openPhoneSettings')}
         </Button>
       )}
       <p className="text-small text-ink-muted">{t('notifications.announcementsAlwaysCome')}</p>

@@ -15,9 +15,27 @@ const hasPlugin = () => Boolean(native()?.PluginHeaders?.some(({ name }) => name
 const call = (method, options = {}) => native().nativePromise(PLUGIN, method, options);
 
 const STATES = { granted: 'granted', denied: 'denied' };
+/** What the app's own plugin offers since version 1.3 (WebsitePlugin.java). */
+const canWebsite = (method) =>
+  Boolean(
+    native()
+      ?.PluginHeaders?.find(({ name }) => name === 'Website')
+      ?.methods.some(({ name }) => name === method),
+  );
+const website = (method, options = {}) => native().nativePromise('Website', method, options);
+const log = (text) => canWebsite('logPush') && website('logPush', { text }).catch(() => {});
+
+export const canOpenSettings = () => canWebsite('openNotificationSettings');
+export const openSettings = () => website('openNotificationSettings');
+
 const stateOf = ({ receive }) => STATES[receive] ?? 'default';
-export const androidPermission = async () =>
-  hasPlugin() ? stateOf(await call('checkPermissions')) : 'unsupported';
+export async function androidPermission() {
+  if (!hasPlugin()) return 'unsupported';
+  const state = stateOf(await call('checkPermissions'));
+  // Before Android 13 there is no permission, only the switch in the phone's settings.
+  if (state !== 'granted' || !canWebsite('areNotificationsOn')) return state;
+  return (await website('areNotificationsOn')).isOn ? 'granted' : 'denied';
+}
 export const askAndroid = async () => stateOf(await call('requestPermissions'));
 
 let waiting = [];
@@ -33,9 +51,13 @@ function listenForTokens() {
     return all.length > 0;
   };
   native().addListener(PLUGIN, 'registration', ({ value }) => {
+    log(`Firebase gave this phone the token …${value.slice(-6)}`);
     if (!settle('resolve', value)) onNewToken(value); // Firebase changed it while the app was open
   });
-  native().addListener(PLUGIN, 'registrationError', ({ error }) => settle('reject', new Error(error)));
+  native().addListener(PLUGIN, 'registrationError', ({ error }) => {
+    log(`Firebase gave no token: ${error}`);
+    settle('reject', new Error(error));
+  });
 }
 
 /** This phone's address for push messages. `onChange` hears of a new one that comes later. */
@@ -55,15 +77,14 @@ export async function androidToken(onChange) {
 let handlers = {};
 let isHearing = false;
 /**
- * `onNews` when a message comes while the app is on the screen, where Android does not show it; `onOpen(data)` when
- * someone pressed one, also when that is what started the app. Answers a function that stops it.
+ * `onNews(data)` when a message comes while the app is on the screen; `onOpen(data)` when someone pressed one, also when that is what started the app. Answers a function that stops it.
  */
 export function hearAndroid(now) {
   if (!hasPlugin()) return () => {};
   handlers = now;
   if (!isHearing) {
     isHearing = true;
-    native().addListener(PLUGIN, 'pushNotificationReceived', () => handlers.onNews?.());
+    native().addListener(PLUGIN, 'pushNotificationReceived', ({ data }) => handlers.onNews?.(data ?? {}));
     native().addListener(PLUGIN, 'pushNotificationActionPerformed', ({ notification }) =>
       handlers.onOpen?.(notification.data ?? {}),
     );

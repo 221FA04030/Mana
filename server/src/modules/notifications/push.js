@@ -10,6 +10,16 @@ const PASSING = /server-unavailable|internal-error|rate-exceeded|quota|unknown-e
 /** It may have gone out or not. */
 const UNCLEAR = /unknown-error|network|timeout/;
 
+const MOST_LOGGED = 20;
+/** Firebase's message ids and refusals, for the log. A device is named by the end of its token only. */
+function logAnswers(messages, responses) {
+  responses.slice(0, MOST_LOGGED).forEach(({ success, messageId, error }, n) => {
+    const device = `device …${messages[n].token.slice(-6)}`;
+    if (success) console.log(`Push accepted by Firebase for ${device}: ${messageId}`);
+    else console.warn(`Push refused by Firebase for ${device}: ${error?.code ?? 'unknown-error'}`);
+  });
+}
+
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -38,7 +48,9 @@ export function createPush(firebase) {
     for (let attempt = 0; left.length; attempt += 1) {
       let codes;
       try {
-        const { responses } = await client.sendEach(left.map((i) => messages[i]));
+        const batch = left.map((i) => messages[i]);
+        const { responses } = await client.sendEach(batch);
+        logAnswers(batch, responses);
         codes = responses.map(({ success, error }) => (success ? null : (error?.code ?? 'unknown-error')));
       } catch (err) {
         console.error('Push messages not sent:', err.message);

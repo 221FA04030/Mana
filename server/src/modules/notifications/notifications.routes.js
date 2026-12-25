@@ -130,6 +130,8 @@ export function notificationsRoutes({ config }) {
   router.post('/devices', validBody(deviceBody), async (req, res) => {
     if (!config.firebase) throw AppError.unavailable('Push notifications are not available yet.');
     await registerDevice(req.valid.body, req);
+    const { app, token: address } = req.valid.body;
+    console.log(`Push device registered: ${app} …${address.slice(-6)}, user …${req.user.id.slice(-6)}`);
     done(res);
   });
   router.delete('/devices', validBody(z.strictObject({ token })), async (req, res) => {

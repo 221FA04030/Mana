@@ -63,7 +63,7 @@ async function saveAddress(token) {
   await apiSend('POST', '/notifications/devices', {
     token,
     app: isAndroidApp() ? 'android' : 'web',
-    platform: deviceName(navigator.userAgent)?.slice(0, 60),
+    platform: isAndroidApp() ? 'Android app' : deviceName(navigator.userAgent)?.slice(0, 60),
     language: getLanguage(),
   });
   remember(token);

@@ -10,6 +10,8 @@ const config: CapacitorConfig = {
   appId: 'com.manatenali.selfchi',
   appName: 'Mana Self-CHI',
   webDir: 'www',
+  // Capacitor would write device tokens to the phone's log. What matters is there under "ManaPush".
+  loggingBehavior: 'none',
   server: {
     url,
     cleartext: url.startsWith('http://'),
@@ -25,8 +27,8 @@ const config: CapacitorConfig = {
   // MainActivity turns the ones on the green status bar white.
   plugins: {
     SystemBars: { insetsHandling: 'disable', style: 'LIGHT' },
-    // While the app is on the screen, the website tells the news itself.
-    PushNotifications: { presentationOptions: [] },
+    // Android shows nothing by itself while the app is on the screen, so the plugin does.
+    PushNotifications: { presentationOptions: ['alert', 'sound'] },
   },
 };
 

@@ -35,6 +35,11 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 Or send the file to the phone, open it, and allow installing from that app.
 
+## Push notifications
+
+`adb logcat -s ManaPush` says what happens on the phone: the token, a message that came while the app was open, and
+whether it was shown. The server's log says which phones registered and what Firebase answered.
+
 ## Release APK
 
 Needed for the Play Store and for giving the app to the public. Make a key once, outside the project, and back it up:

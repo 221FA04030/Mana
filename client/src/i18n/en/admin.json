@@ -568,5 +568,7 @@
   "pushIsNotSetUp": "Push notifications are not set up on the server, so announcements only show inside the app.",
   "sendingStopped": "Sending stopped after several tries. Try again to reach the rest; nobody gets it twice.",
   "archivedAnAnnouncement": "Archived an announcement",
-  "broughtBackAnAnnouncement": "Brought back an archived announcement"
+  "broughtBackAnAnnouncement": "Brought back an archived announcement",
+  "notToYourself": "You do not get it yourself, as the one who sends it. To try it on your own phone, choose yourself by name.",
+  "nobodyHasPush": "None of these people has push notifications turned on, so no phone was reached. They see it in the app."
 }

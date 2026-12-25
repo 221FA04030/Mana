@@ -159,6 +159,21 @@ describe('push messages', () => {
     expect(job.push).toMatchObject({ accepted: 0, failed: 1 });
   });
 
+  it('follow the phone to whoever is signed in on it, and stop with the sign-out', async () => {
+    const kiran = await memberAs({ name: 'Kiran' }, { firebase });
+    for (const { client } of [ravi, kiran]) {
+      await client.patch(`${API}/preferences`).send({ pushEnabled: true }).expect(200);
+      await client.post(`${API}/devices`).send({ token: TOKEN, app: 'android' }).expect(204);
+    }
+    expect(await PushDevice.find().lean()).toMatchObject([{ userId: kiran.user._id }]);
+    await publish('event', await makeEvent(), { push });
+    expect(sent).toHaveLength(1);
+    await kiran.client.post(`${API}/devices`).send({ token: TOKEN, app: 'android' }).expect(204);
+    await kiran.client.post('/api/v1/auth/logout').expect(204);
+    await publish('event', await makeEvent({ name: 'Second fair' }), { push });
+    expect(sent).toHaveLength(1);
+  });
+
   it('are in Android’s own form for the app, and count as shown once pressed', async () => {
     await ravi.client.patch(`${API}/preferences`).send({ pushEnabled: true }).expect(200);
     await ravi.client.post(`${API}/devices`).send({ token: TOKEN, app: 'android' }).expect(204);
@@ -169,7 +184,7 @@ describe('push messages', () => {
         token: TOKEN,
         notification: { title: 'New event: Village fair' },
         data: { url: `/events/${event._id}` },
-        android: { notification: { channelId: 'news' } },
+        android: { priority: 'high', notification: { channelId: 'news' } },
       },
     ]);
     const report = { type: 'event', targetId: String(event._id), what: 'opened' };
