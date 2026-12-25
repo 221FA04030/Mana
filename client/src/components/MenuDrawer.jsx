@@ -23,7 +23,7 @@ const Top = ({ user, onClose, children }) => (
       <div className="flex items-center gap-2.5">
         <MtLogo className="h-9 w-9 shrink-0" />
         <p className="min-w-0 flex-1">
-          <span className="block text-title leading-tight font-extrabold">{t('common.manatenali')}</span>
+          <span className="block text-lead leading-tight font-extrabold">{t('common.manatenali')}</span>
           <span className="block text-caption font-medium">{t('common.discoverConnectEngage')}</span>
         </p>
         <button
@@ -93,7 +93,7 @@ export function MenuDrawer() {
         }}
         onClose={() => isOpen && close()} // the browser closed it by itself
         onClick={(event) => event.target === drawer.current && close()}
-        className="m-0 h-dvh max-h-none w-[min(20rem,75vw)] flex-col overflow-hidden bg-surface p-0 text-ink backdrop:bg-scrim/50 open:flex motion-safe:transition-transform motion-safe:duration-200 motion-safe:starting:open:-translate-x-full"
+        className="m-0 h-dvh max-h-none w-[clamp(13.5rem,60vw,17rem)] flex-col overflow-hidden bg-surface p-0 text-ink backdrop:bg-scrim/50 open:flex motion-safe:transition-transform motion-safe:duration-200 motion-safe:starting:open:-translate-x-full"
       >
         {isOpen && (
           <>
