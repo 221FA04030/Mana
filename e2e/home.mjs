@@ -168,7 +168,7 @@ async function checkBehaviour(browser) {
   const page = await openPage(browser, 390, { reduced: true });
   await page.goto(URL_, { waitUntil: 'networkidle0' });
   const shortcuts = await page.$$eval('#sec-services li a', (all) => all.map((a) => a.getAttribute('href')));
-  check('8 services', shortcuts.length === 8, String(shortcuts.length));
+  check('10 services', shortcuts.length === 10, String(shortcuts.length));
   check(
     'every service opens a page',
     shortcuts.every((href) => /^\/[a-z-]+(\?type=(bike|car))?$/.test(href)),
