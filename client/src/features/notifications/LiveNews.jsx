@@ -48,7 +48,7 @@ export function LiveNews() {
     const report = ({ type, targetId }, what) =>
       apiSend('POST', '/notifications/push-report', { type, targetId, what }).then(refresh, () => {});
     return hearAndroid({
-      onNews: (news) => report(news, 'shown'),
+      onNews: (news, isShown) => (isShown ? report(news, 'shown') : refresh()),
       onOpen: (news) => {
         const { url } = news;
         if (!/^\/(?!\/)/.test(url ?? '')) return; // only ever a page of this site

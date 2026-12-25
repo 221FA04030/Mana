@@ -74,17 +74,25 @@ export async function androidToken(onChange) {
   return token;
 }
 
+/** Before 1.3 the app showed nothing while it was open, and Android shows nothing once someone blocked it. */
+const isShownWhileOpen = async () =>
+  canWebsite('areNotificationsOn') && (await androidPermission()) === 'granted';
+
 let handlers = {};
 let isHearing = false;
 /**
- * `onNews(data)` when a message comes while the app is on the screen; `onOpen(data)` when someone pressed one, also when that is what started the app. Answers a function that stops it.
+ * `onNews(data, isShown)` when a message comes while the app is on the screen; `onOpen(data)` when someone pressed one,
+ * also when that is what started the app. Answers a function that stops it.
  */
 export function hearAndroid(now) {
   if (!hasPlugin()) return () => {};
   handlers = now;
   if (!isHearing) {
     isHearing = true;
-    native().addListener(PLUGIN, 'pushNotificationReceived', ({ data }) => handlers.onNews?.(data ?? {}));
+    native().addListener(PLUGIN, 'pushNotificationReceived', async ({ data }) => {
+      const isShown = await isShownWhileOpen().catch(() => false);
+      handlers.onNews?.(data ?? {}, isShown);
+    });
     native().addListener(PLUGIN, 'pushNotificationActionPerformed', ({ notification }) =>
       handlers.onOpen?.(notification.data ?? {}),
     );

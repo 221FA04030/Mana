@@ -141,7 +141,7 @@ export function notificationsRoutes({ config }) {
   router.post('/push-report', validBody(reportBody), async (req, res) => {
     const { type, targetId, what } = req.valid.body;
     const line = { userId: req.user._id, type, targetId };
-    // The Android app only knows when a message was pressed, and then it was shown as well.
+    // The Android app hears of a message shown while it was hidden only when it is pressed.
     await Notification.updateOne({ ...line, shownAt: null }, { shownAt: new Date() });
     if (what === 'opened') await Notification.updateOne(line, { isRead: true });
     done(res);
