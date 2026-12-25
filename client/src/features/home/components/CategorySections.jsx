@@ -1,3 +1,5 @@
+import building from '../../../assets/lucide/building-2.svg?raw';
+import users from '../../../assets/lucide/users.svg?raw';
 import { CardLink } from '../../../components/CardLink.jsx';
 import { useSwitchedOff } from '../../auth/useModules.js';
 import { RentalCard } from '../../listings/RentalCard.jsx';
@@ -57,6 +59,7 @@ const CATEGORIES = [
   {
     id: 'sec-community',
     modules: ['community'],
+    svg: users,
     get title() {
       return t('navigation.community');
     },
@@ -170,6 +173,7 @@ const CATEGORIES = [
 const LOCAL_BUSINESSES = {
   id: 'sec-local',
   modules: ['businesses'],
+  svg: building,
   get title() {
     return t('navigation.localBusinesses');
   },
@@ -188,7 +192,7 @@ const LOCAL_BUSINESSES = {
 function CategorySection({ category, query: { data, isError } }) {
   const off = useSwitchedOff();
   const savedIds = useSavedIds();
-  const { id, modules, icon, title, about, seeAll, items, empty, width, card, grid, Tile } = category;
+  const { id, modules, icon, svg, title, about, seeAll, items, empty, width, card, grid, Tile } = category;
   // When Home's data did not load, What's Happening says so, once for the page.
   if (modules.every((name) => off.includes(name)) || (isError && !data)) return null;
   if (Tile) {
@@ -201,7 +205,7 @@ function CategorySection({ category, query: { data, isError } }) {
     );
   }
   return (
-    <Section id={id} title={title} about={about} seeAll={seeAll} isMarked>
+    <Section id={id} title={title} about={about} seeAll={seeAll} svg={svg}>
       <Rail
         items={data ? items(data) : []}
         isLoading={!data}

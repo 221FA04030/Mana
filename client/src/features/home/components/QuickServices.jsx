@@ -10,6 +10,7 @@ import users from '../../../assets/lucide/users.svg?raw';
 import utensils from '../../../assets/lucide/utensils.svg?raw';
 import wrench from '../../../assets/lucide/wrench.svg?raw';
 import { useSwitchedOff } from '../../auth/useModules.js';
+import { LucideIcon } from './LucideIcon.jsx';
 import { Section } from './Section.jsx';
 import { t } from '../../../i18n/t.js';
 
@@ -97,23 +98,6 @@ const SERVICES = [
   },
 ];
 
-/** A Lucide icon, drawn from its file. Decorative: the label beside it names the link. */
-const LucideIcon = ({ svg }) => (
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="h-6 w-6 shrink-0 text-brand-green lg:h-7 lg:w-7"
-    dangerouslySetInnerHTML={{
-      __html: svg.slice(svg.indexOf('>', svg.indexOf('<svg')) + 1, svg.lastIndexOf('</svg>')),
-    }}
-  />
-);
-
 /**
  * One row of round buttons, from Docs/quick_service_refrence_image.png: phones swipe it, wider screens show them all.
  * Each name stands under its circle. Every category is under More.
@@ -135,7 +119,7 @@ export function QuickServices() {
           <li key={label} className="shrink-0">
             <Link to={to} className="group flex w-16 flex-col items-center gap-1.5 rounded-control lg:w-22">
               <span className="flex h-13 w-13 items-center justify-center rounded-full border border-brand-green bg-mint-top shadow-card transition group-hover:bg-mint-hero group-active:scale-95 lg:h-16 lg:w-16">
-                <LucideIcon svg={icon} />
+                <LucideIcon svg={icon} className="h-6 w-6 text-brand-green lg:h-7 lg:w-7" />
               </span>
               <span className="text-micro leading-tight font-bold text-balance text-ink lg:text-small">
                 {label}

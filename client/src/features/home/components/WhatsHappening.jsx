@@ -1,3 +1,4 @@
+import megaphone from '../../../assets/lucide/megaphone.svg?raw';
 import { Badge } from '../../../components/Badge.jsx';
 import { CardLink } from '../../../components/CardLink.jsx';
 import { Icon } from '../../../components/Icon.jsx';
@@ -50,7 +51,7 @@ export function WhatsHappening({ query: { data, isError, error, refetch } }) {
       title={t('home.whatsHappeningInTenali')}
       about={t('home.eventsOffersAndLocalUpdates')}
       seeAll="/promotions"
-      isMarked
+      svg={megaphone}
     >
       {isError && !data ? (
         <div className="px-4">

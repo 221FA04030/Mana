@@ -8,7 +8,7 @@ and a pale landmark behind, white cards, green line icons, Plus Jakarta Sans, an
 
 Home follows `manatenali_homepage_Refrence.png`: header, hero, Quick Services, Community, then Buy & Sell, Bike & Car Rentals,
 House Rentals, Food & Restaurants and Events, each a `TileGrid`: rentals and food, two to a row on phones, are the lists' own `GridCard`s, the rest are the tiles in `FeatureCards.jsx`; What's Happening and local
-businesses come last. Its
+businesses come last. Every section from Community on has a white icon in a green circle beside its title (`Section`). Its
 pictures are in `client/public/images/home` and are shown through `HomePicture`. They are decoration: one stands in for a
 missing photo only when the item's own words name it (`features/home/happenings.js`), and nothing is ever made up.
 

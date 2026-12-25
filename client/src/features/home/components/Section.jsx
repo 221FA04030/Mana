@@ -3,34 +3,20 @@ import { EmptyNote } from '../../../components/EmptyNote.jsx';
 import { SectionHeading } from '../../../components/Heading.jsx';
 import { Icon } from '../../../components/Icon.jsx';
 import { pulseClass } from '../../../components/Skeleton.jsx';
+import { LucideIcon } from './LucideIcon.jsx';
 import { t } from '../../../i18n/t.js';
 
-/** A Home section with its title, an optional line about it, and the way to its own page. `isMarked` draws the green bar beside it, `icon` a round green picture instead. */
-export function Section({
-  id,
-  title,
-  about,
-  seeAll,
-  seeAllLabel = t('common.seeAll'),
-  isMarked = false,
-  icon,
-  children,
-}) {
+/** A Home section with its title, an optional line about it, and the way to its own page. `icon`, or a Lucide file as `svg`, stands beside it in a green circle. */
+export function Section({ id, title, about, seeAll, seeAllLabel = t('common.seeAll'), icon, svg, children }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3 px-4">
-        {isMarked && (
-          <span
-            aria-hidden="true"
-            className="h-9 w-1.5 shrink-0 rounded-full bg-linear-to-b from-brand-green from-60% to-mint-hero"
-          />
-        )}
-        {icon && (
+        {(icon || svg) && (
           <span
             aria-hidden="true"
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-green text-on-color"
           >
-            <Icon name={icon} size={22} />
+            {svg ? <LucideIcon svg={svg} className="h-5.5 w-5.5" /> : <Icon name={icon} size={22} />}
           </span>
         )}
         <div className="min-w-0 flex-1">
