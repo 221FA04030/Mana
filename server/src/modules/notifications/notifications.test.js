@@ -171,7 +171,7 @@ describe('push messages', () => {
     await ravi.client.patch(`${API}/preferences`).send({ pushEnabled: true }).expect(200);
     await publish('event', await makeEvent({ name: 'Second fair' }), { push });
     expect(sent).toMatchObject([
-      { token: TOKEN, data: { title: 'New event in Tenali!', name: 'Second fair' } },
+      { token: TOKEN, data: { title: 'New Event in Tenali!', eventTitle: 'Second fair' } },
     ]);
     expect(await PushDevice.countDocuments()).toBe(0);
     const job = await Broadcast.findOne({ 'push.devices': 1 }).lean();
@@ -246,15 +246,17 @@ describe('push messages', () => {
       {
         token: TOKEN,
         notification: {
-          title: 'New event in Tenali!',
+          title: 'New Event in Tenali!',
           body: expect.stringMatching(
-            /^Village fair is happening on \d+ \w+\. Check out the event on ManaTenali\.$/,
+            /^Village fair is happening on \w+ \d+\. Check out the event on ManaTenali\.$/,
           ),
         },
         data: {
           type: 'event',
           targetId: String(event._id),
-          name: 'Village fair',
+          eventId: String(event._id),
+          eventTitle: 'Village fair',
+          notificationType: 'event_new',
           url: `/events/${event._id}`,
         },
         android: { priority: 'high', notification: { channelId: 'news' } },

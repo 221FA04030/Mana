@@ -82,7 +82,9 @@ export function LiveNews() {
   const isAllowed = permission === 'granted';
   const mayOffer = isAndroidApp() && (isAllowed || permission === 'default');
   const { data } = usePreferences({ enabled: Boolean(id) && (isAllowed || mayOffer) });
-  useOfferPush(Boolean(id) && mayOffer && data?.data.hasPush && data.data.pushChosen === false);
+  // Someone who wants them may be on a new phone, or have installed the app again: Android then has to be asked anew.
+  const isMissing = data?.data.pushChosen === false || (data?.data.pushEnabled && !isAllowed);
+  useOfferPush(Boolean(id) && mayOffer && data?.data.hasPush && isMissing);
   const wanted = isAllowed && data?.data.pushEnabled && canPushHere(data.data);
   const setup = data?.data.pushSetup;
   useEffect(() => {

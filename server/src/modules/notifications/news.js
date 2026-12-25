@@ -9,7 +9,7 @@ const LOCALES = { en: 'en-IN', te: 'te-IN' };
 /** Push messages are shown by the browser, which cannot ask the app for its words. */
 const WORDS = {
   en: {
-    new: 'New event in Tenali!',
+    new: 'New Event in Tenali!',
     changed: 'Event updated',
     reminder: 'Coming up soon',
     offer: 'New offer',
@@ -44,7 +44,7 @@ const NEW_EVENT = {
   te: (name, day) => `${name} – ${day}. ManaTenaliలో ఈవెంట్ చూడండి.`,
 };
 const dayOf = (date, language) =>
-  new Intl.DateTimeFormat(LOCALES[language], {
+  new Intl.DateTimeFormat(language === 'en' ? 'en-US' : LOCALES[language], {
     timeZone: 'Asia/Kolkata',
     day: 'numeric',
     month: 'long',

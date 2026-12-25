@@ -63,7 +63,15 @@ async function save({ type, kind, targetId, reason, startedAt: at }, ids) {
 function toMessage({ type, targetId, reason }, news, { fcmToken, app, language }) {
   const words = news.words(language);
   const priority = news.priority ?? 'normal';
-  const about = { type, reason, targetId: String(targetId), name: news.name, url: news.url, priority };
+  const about = {
+    type,
+    reason,
+    targetId: String(targetId),
+    ...(type === 'event' && { eventId: String(targetId), eventTitle: news.name }),
+    notificationType: `${type}_${reason}`,
+    url: news.url,
+    priority,
+  };
   if (app === 'android') {
     return {
       token: fcmToken,

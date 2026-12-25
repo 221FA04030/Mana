@@ -33,7 +33,7 @@ export const usePreferences = (options) =>
   });
 
 let offering = null;
-/** In the Android app: asks someone who never chose whether push messages may come. A choice made before stays. */
+/** In the Android app: asks whether push messages may come. Not for someone who switched them off. */
 export function useOfferPush(isWanted) {
   const client = useQueryClient();
   useEffect(() => {

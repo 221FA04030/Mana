@@ -65,6 +65,13 @@ describe('the Android app', () => {
     });
   });
 
+  it('asks again on a new phone, or after the app was installed again', async () => {
+    phone = { receive: 'prompt', answer: 'granted' };
+    const { sent } = open({ pushChosen: true, pushEnabled: true });
+    await waitFor(() => expect(sent('POST', '/notifications/devices')).not.toHaveLength(0));
+    expect(asked).toHaveBeenCalledTimes(1);
+  });
+
   it('takes no for an answer', async () => {
     phone = { receive: 'prompt', answer: 'prompt' };
     const { sent } = open();
@@ -74,8 +81,8 @@ describe('the Android app', () => {
     expect(sent('PATCH', '/notifications/preferences')).toEqual([]);
   });
 
-  it('leaves someone alone who switched it off', async () => {
-    phone = { receive: 'granted' };
+  it.each(['granted', 'prompt'])('leaves someone alone who switched it off (%s)', async (receive) => {
+    phone = { receive };
     const { sent } = open({ pushChosen: true });
     const isRead = ([url]) => url === '/api/v1/notifications/preferences';
     await waitFor(() => expect(fetch.mock.calls.some(isRead)).toBe(true));
