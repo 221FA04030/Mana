@@ -93,7 +93,7 @@ export function MenuDrawer() {
         }}
         onClose={() => isOpen && close()} // the browser closed it by itself
         onClick={(event) => event.target === drawer.current && close()}
-        className="m-0 h-dvh max-h-none w-[min(22rem,82vw)] flex-col overflow-hidden bg-surface p-0 text-ink backdrop:bg-scrim/50 open:flex motion-safe:transition-transform motion-safe:duration-200 motion-safe:starting:open:-translate-x-full"
+        className="m-0 h-dvh max-h-none w-[min(17rem,76vw)] flex-col overflow-hidden bg-surface p-0 text-ink backdrop:bg-scrim/50 open:flex motion-safe:transition-transform motion-safe:duration-200 motion-safe:starting:open:-translate-x-full"
       >
         {isOpen && (
           <>
