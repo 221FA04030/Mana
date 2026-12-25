@@ -6,7 +6,7 @@ import { HIDDEN, KINDS } from '../content/kinds.js';
 import { Event } from '../events/event.model.js';
 import { Job } from '../jobs/job.model.js';
 import { Listing } from '../listings/listing.model.js';
-import { notifyDecision } from '../notifications/notify.js';
+import { notifyPublished } from '../notifications/publish.js';
 import { Place } from '../places/place.model.js';
 import { Promotion } from '../promotions/promotion.model.js';
 import { StreetFoodListing } from '../streetfood/streetFood.model.js';
@@ -24,7 +24,7 @@ export async function getSummary() {
 }
 
 /** Hiding and bringing back anything people publish, which needs the approving permission for its module. */
-async function change(kind, id, isRight, update, admin, { outcome, note, action }) {
+async function change(kind, id, isRight, update, admin, { note, action }) {
   const { Model, owner, name } = KINDS[kind];
   const doc = await Model.findById(id).lean();
   if (doc && !canContent(admin, 'approve', kind, doc)) throw AppError.forbidden();
@@ -32,7 +32,6 @@ async function change(kind, id, isRight, update, admin, { outcome, note, action 
   if (!done?.matchedCount) {
     throw AppError.notFound('This is no longer here, or someone has already dealt with it.');
   }
-  await notifyDecision({ kind, targetId: id, ownerId: doc[owner], actorId: admin._id, outcome, note });
   await recordAudit(admin, {
     action,
     targetKind: kind,
@@ -48,8 +47,8 @@ const keepsNote = (kind) => kind !== 'post';
 
 export async function hide(kind, id, note, admin) {
   const update = { $set: { status: HIDDEN, ...(keepsNote(kind) && { reviewNote: note }) } };
-  const news = { outcome: 'hidden', note, action: 'content.hide' };
-  await change(kind, id, (doc) => doc.status !== HIDDEN, update, admin, news);
+  const record = { note, action: 'content.hide' };
+  await change(kind, id, (doc) => doc.status !== HIDDEN, update, admin, record);
   await closeReports(id);
 }
 
@@ -59,6 +58,6 @@ export async function restore(kind, id, admin) {
     $set: { status: KINDS[kind].live },
     ...(keepsNote(kind) && { $unset: { reviewNote: 1 } }),
   };
-  const news = { outcome: 'restored', action: 'content.restore' };
-  await change(kind, id, (doc) => doc.status === HIDDEN, update, admin, news);
+  await change(kind, id, (doc) => doc.status === HIDDEN, update, admin, { action: 'content.restore' });
+  await notifyPublished(kind, id);
 }

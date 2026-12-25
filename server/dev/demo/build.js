@@ -297,7 +297,7 @@ export function buildDemo({ now = Date.now(), passwordHash, withPhotos = true })
     });
     return _id;
   };
-  const postIds = [...POSTS, HIDDEN_POST].map((row, i) =>
+  [...POSTS, HIDDEN_POST].forEach((row, i) =>
     addPost(
       `post-${i}`,
       ago(25 * MINUTE + i * i * 40 * MINUTE + i * HOUR),
@@ -363,34 +363,12 @@ export function buildDemo({ now = Date.now(), passwordHash, withPhotos = true })
     const key = { userId: userId(name), type, targetId };
     add(Notification, key, { ...key, kind, at: ago(hoursAgo * HOUR), ...more }, 'Notifications');
   };
-  const from = (...names) => ({ actorIds: names.map(userId) });
-  const userPosts = POSTS.flatMap(([author], i) => (author === 'user' ? [postIds[i]] : []));
-  notify('user', 'like', 'post', userPosts[0], 1, from('teja', 'gopi', 'swathi'));
-  notify('user', 'comment', 'post', userPosts[0], 2, from('teja', 'jyothi'));
-  notify('user', 'comment', 'post', userPosts[1], 30, { ...from('meena', 'imran'), isRead: true });
-  notify('user', 'decision', 'place', idOf('place', 'sent-back'), 26, {
-    outcome: 'rejected',
-    note: PLACES.find(({ key }) => key === 'sent-back').reviewNote,
-  });
-  notify('user', 'decision', 'event', idOf('event', 'back-trip'), 50, {
-    outcome: 'rejected',
-    note: EVENT_ROWS.find(({ key }) => key === 'back-trip').reviewNote,
-    isRead: true,
-  });
-  notify('owner', 'decision', 'place', idOf('place', 'swarna-jewels'), 20, { outcome: 'approved' });
-  notify('owner', 'decision', 'event', idOf('event', 'food-carnival'), 44, {
-    outcome: 'approved',
-    isRead: true,
-  });
-  notify('owner', 'comment', 'post', postIds[5], 5, from('meena'));
-  notify('ravi', 'decision', 'place', idOf('place', 'hidden-shop'), 70, {
-    outcome: 'hidden',
-    note: PLACES.find(({ key }) => key === 'hidden-shop').reviewNote,
-  });
-  notify('ravi', 'decision', 'post', postIds.at(-1), 90, {
-    outcome: 'hidden',
-    note: 'This looks like a scam.',
-  });
+  const EVENTS = EVENT_ROWS.filter(({ status = 'approved' }) => status === 'approved').slice(0, 3);
+  for (const name of ['user', 'owner', 'ravi']) {
+    EVENTS.forEach(({ key }, n) =>
+      notify(name, 'event', 'event', idOf('event', key), n * 20 + 2, n === 2 && { isRead: true }),
+    );
+  }
 
   const report = (name, kind, key, reason, note, hoursAgo, status = 'open') => {
     const targetId = idOf(kind, key);

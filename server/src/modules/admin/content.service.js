@@ -17,6 +17,7 @@ import { isRental } from '../listings/rentals.js';
 import { deleteListing } from '../listings/listings.service.js';
 import { decide } from '../moderation/decide.js';
 import { hide, restore } from '../moderation/moderation.service.js';
+import { notifyPublished } from '../notifications/publish.js';
 import { Place } from '../places/place.model.js';
 import { placeBody } from '../places/place.schema.js';
 import { places } from '../places/places.service.js';
@@ -389,6 +390,7 @@ export async function updateContent(module, id, { version, item }, admin, config
     doc.status = 'pending';
   }
   await doc.save();
+  await notifyPublished(kind, id); // the time or place of a live event may have changed
   await dropPhotos(config, dropped);
   await recordAudit(admin, { ...audited(kind, doc), action: 'content.update', detail: { changed } });
 }

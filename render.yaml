@@ -43,3 +43,9 @@ services:
         sync: false
       - key: MAIL_FROM # a sender address verified in Brevo
         sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT # push notifications, a secret; set all three FIREBASE values or none
+        sync: false
+      - key: FIREBASE_WEB_CONFIG
+        sync: false
+      - key: FIREBASE_VAPID_KEY
+        sync: false

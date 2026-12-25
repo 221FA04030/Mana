@@ -32,6 +32,9 @@ never sleeps.
 3. **Cloudinary**, for photos: cloud name, API key and API secret. Without it, photo uploads are switched off.
 4. **Google sign-in**, optional: an OAuth client ID of type "Web application", with the site's address under
    "Authorised JavaScript origins". Without it, the Google button is not shown.
+5. **Firebase**, optional, for push notifications: in the Firebase console create a project and add a Web app. Copy its
+   config, create a key pair under Project settings, Cloud Messaging, Web Push certificates, and generate a private key
+   under Service accounts. Without it, notifications only show inside the app.
 
 ## Settings
 
@@ -44,13 +47,17 @@ Set these in the host's dashboard, never in a file that is committed.
 | `TRUST_PROXY`                                                          | How many proxies the host puts in front, usually `1`. Too low and all visitors share one limit; too high and limits can be dodged. |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | All three or none.                                                                                                                 |
 | `GOOGLE_CLIENT_ID`                                                     | Optional.                                                                                                                          |
+| `FIREBASE_SERVICE_ACCOUNT`                                             | The private key file's JSON, on one line or in base64. A secret: only ever here.                                                   |
+| `FIREBASE_WEB_CONFIG`                                                  | The web app's config as JSON (`apiKey`, `projectId`, `messagingSenderId`, `appId`), or that in base64.                             |
+| `FIREBASE_VAPID_KEY`                                                   | The public key of the Web Push certificate. All three `FIREBASE` values or none.                                                   |
 
 Most hosts set `PORT` themselves. The image sets `NODE_ENV=production`. A wrong setting stops the start with a message that
 names it.
 
 Health check address: `/api/v1/health`. It answers 200 only while the database is connected.
 
-Run **one instance**. Rate limits are counted in memory, so a second instance would count separately.
+Run **one instance**. Rate limits are counted in memory, so a second instance would count separately. Live
+notifications also reach only the people connected to the instance that sends them.
 
 ## After the first start
 

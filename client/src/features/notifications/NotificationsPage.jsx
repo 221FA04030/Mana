@@ -1,106 +1,158 @@
-import { useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Badge } from '../../components/Badge.jsx';
+import { Button } from '../../components/Button.jsx';
+import { Dialog } from '../../components/Dialog.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { PagedList } from '../../components/PagedList.jsx';
 import { StateCard } from '../../components/StateCard.jsx';
-import { CONTENT } from '../../config/content.js';
 import { apiSend } from '../../lib/api.js';
-import { timeAgo } from '../../lib/format.js';
+import { formatEventTime, joinParts, timeAgo } from '../../lib/format.js';
 import { usePages } from '../../lib/usePages.js';
-import { SUBMITTED, trackPath } from '../submissions/submission.js';
 import { SignedIn } from '../account/SignedIn.jsx';
 import { useAction } from '../auth/useAuth.js';
-import { t, words } from '../../i18n/t.js';
+import { goneTitle, labelOf, NEWS_ICONS, pageOf, PRIORITIES, PRIORITY_TONES } from './words.js';
+import { t } from '../../i18n/t.js';
 
-const OUTCOMES = words({
-  approved: 'notifications.wasApprovedAndIsLive',
-  rejected: 'notifications.needsChangesBeforeItCan',
-  hidden: 'notifications.wasHiddenByAnAdmin',
-  restored: 'notifications.isVisibleAgain',
-});
-const ICONS = {
-  like: 'favorite_fill',
-  comment: 'chat_bubble',
-  application: 'work',
-  decision: 'check',
-  announcement: 'campaign',
-};
-
-function sentence({ type, targetName, kind, actor, others, outcome }) {
-  if (type === 'announcement') return targetName;
-  const { noun } = CONTENT[kind];
-  if (type === 'decision') return t('notifications.yourNounOutcome', { noun, outcome: OUTCOMES[outcome] });
-  let who = actor?.name ?? t('notifications.someone');
-  if (others)
-    who = t(others === 1 ? 'notifications.andOneOther' : 'notifications.andOthers', { who, others });
-  if (type === 'application') return t('notifications.whoAppliedForYourJob', { who });
-  return t(type === 'like' ? 'notifications.whoLikedYourNoun' : 'notifications.whoCommentedOnYourNoun', {
-    who,
-    noun,
-  });
-}
+const refresh = [['notifications']];
+const roundButton =
+  'relative inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-muted hover:bg-surface-soft disabled:opacity-60';
+/** Important and urgent messages stand out from events and offers, read or not. */
+const EDGES = { important: 'border-l-4 border-l-warning', urgent: 'border-l-4 border-l-coral-red' };
 
 function News({ item }) {
-  const { type, kind, targetId, targetName, canOpen, note, at, isNew } = item;
-  const box = `flex items-start gap-3 rounded-card border border-border p-3 shadow-card transition-colors ${canOpen ? 'hover:border-border-strong' : ''} ${isNew ? 'bg-tile-green' : 'bg-surface'}`;
-  const content = (
-    <>
-      <Icon name={ICONS[type]} size={20} className="mt-0.5 shrink-0 text-brand-green" />
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-reading font-bold break-words">
+  const { id, type, title, message, startsAt, priority, canOpen, at, isNew } = item;
+  const read = useAction(() => apiSend('POST', `/notifications/${id}/read`), { refresh, isQuiet: true });
+  const remove = useAction(() => apiSend('DELETE', `/notifications/${id}`), {
+    refresh,
+    done: t('notifications.deleted'),
+  });
+  const name = title ?? goneTitle();
+  const about = joinParts(startsAt && formatEventTime(startsAt), message);
+  return (
+    <article
+      className={`relative flex items-start gap-3 rounded-card border border-border py-3 pr-1.5 pl-3 shadow-card transition-colors ${canOpen ? 'hover:border-border-strong' : ''} ${isNew ? 'bg-tile-green' : 'bg-surface'} ${EDGES[priority] ?? ''}`}
+    >
+      <Icon name={NEWS_ICONS[type]} size={22} className="mt-0.5 text-brand-green" />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p className="flex flex-wrap items-center gap-1.5 text-small font-semibold text-ink-muted">
+          {labelOf(item)}
+          {PRIORITY_TONES[priority] && <Badge tone={PRIORITY_TONES[priority]}>{PRIORITIES[priority]}</Badge>}
+        </p>
+        <p className={`text-reading break-words ${isNew ? 'font-bold' : 'font-semibold'}`}>
           {isNew && <span className="sr-only">{t('notifications.new')} </span>}
-          {sentence(item)}
-        </span>
-        {type !== 'announcement' && <span className="truncate text-body">{targetName}</span>}
-        {note && (
-          <span className="text-body break-words">
-            {type !== 'announcement' && t('notifications.reason') + ' '}
-            {note}
-          </span>
+          {canOpen ? (
+            <Link
+              to={pageOf(item)}
+              onClick={() => isNew && read.mutate()}
+              className="before:absolute before:inset-0 before:rounded-card"
+            >
+              {name}
+            </Link>
+          ) : (
+            name
+          )}
+        </p>
+        {about && <p className="line-clamp-2 text-body break-words">{about}</p>}
+        <p className="text-small text-ink-muted">{timeAgo(at)}</p>
+      </div>
+      {/* Above the link that covers the card. */}
+      <div className="flex shrink-0">
+        {isNew && (
+          <button
+            type="button"
+            title={t('notifications.markAsRead')}
+            aria-label={t('notifications.markTitleAsRead', { title: name })}
+            disabled={read.isPending}
+            onClick={() => read.mutate()}
+            className={roundButton}
+          >
+            <Icon name="check" size={20} />
+          </button>
         )}
-        <span className="text-small text-ink-muted">{timeAgo(at)}</span>
-      </span>
-    </>
-  );
-  // An admin's decision opens the whole story: the reason, and what to do next.
-  const isDecision = type === 'decision' && Object.hasOwn(SUBMITTED, kind);
-  let to = canOpen && kind && `${CONTENT[kind].page}/${targetId}`;
-  if (isDecision) to = trackPath(kind, targetId);
-  if (type === 'application') to += '/applications';
-  return canOpen ? (
-    <Link to={to} className={box}>
-      {content}
-    </Link>
-  ) : (
-    <div className={box}>{content}</div>
+        <button
+          type="button"
+          title={t('common.delete')}
+          aria-label={t('notifications.deleteTitle', { title: name })}
+          disabled={remove.isPending}
+          onClick={() => remove.mutate()}
+          className={roundButton}
+        >
+          <Icon name="delete" size={18} />
+        </button>
+      </div>
+    </article>
   );
 }
 
-/** The person's own notifications, marked read once they are seen. */
+function ClearDialog({ until, onClose }) {
+  const clear = useAction(() => apiSend('POST', '/notifications/clear', { until }), {
+    refresh,
+    done: t('notifications.cleared'),
+  });
+  return (
+    <Dialog title={t('notifications.clearHistoryQuestion')} onClose={onClose}>
+      <p className="text-body">{t('notifications.clearHistoryAbout')}</p>
+      <div className="flex justify-end gap-2">
+        <Button variant="quiet" size="lg" onClick={onClose}>
+          {t('common.cancel')}
+        </Button>
+        <Button
+          variant="danger"
+          size="lg"
+          isBusy={clear.isPending}
+          onClick={() => clear.mutate(undefined, { onSuccess: onClose })}
+        >
+          {t('notifications.yesClear')}
+        </Button>
+      </div>
+    </Dialog>
+  );
+}
+
+/** The person's own notifications, and what can be done with all of them. */
 export function NotificationList() {
   const news = usePages(['notifications', 'list'], '/notifications', {}, { staleTime: 0 });
-  const { mutate: markRead } = useAction((until) => apiSend('POST', '/notifications/read', { until }), {
-    refresh: [['notifications', 'unread']], // not the list: what is new stays marked while it is read
-    isQuiet: true,
+  const [isClearing, setClearing] = useState(false);
+  const until = news.items[0]?.at; // what comes in meanwhile is left alone
+  const readAll = useAction(() => apiSend('POST', '/notifications/read', { until }), {
+    refresh,
+    done: t('notifications.allRead'),
   });
-  const newest = news.items[0];
-  const until = newest?.isNew && !news.isFetching ? newest.at : null;
-  useEffect(() => {
-    if (until) markRead(until);
-  }, [until, markRead]);
   return (
-    <PagedList
-      pages={news}
-      className="flex flex-col gap-2"
-      errorTitle={t('notifications.notificationsDidntLoad')}
-      empty={
-        <StateCard icon="notifications" title={t('notifications.nothingNewYet')}>
-          {t('notifications.likesCommentsAndDecisionsAbout')}
-        </StateCard>
-      }
-    >
-      {(item) => <News item={item} />}
-    </PagedList>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        {until && (
+          <>
+            {news.items.some(({ isNew }) => isNew) && (
+              <Button variant="soft" isBusy={readAll.isPending} onClick={() => readAll.mutate()}>
+                {t('notifications.markAllAsRead')}
+              </Button>
+            )}
+            <Button variant="quiet" aria-haspopup="dialog" onClick={() => setClearing(true)}>
+              {t('notifications.clearHistory')}
+            </Button>
+          </>
+        )}
+        <Button to="/profile/permissions" variant="quiet">
+          <Icon name="settings" size={18} />
+          {t('notifications.preferences')}
+        </Button>
+      </div>
+      <PagedList
+        pages={news}
+        className="flex flex-col gap-2"
+        errorTitle={t('notifications.notificationsDidntLoad')}
+        empty={
+          <StateCard icon="notifications" title={t('notifications.nothingNewYet')}>
+            {t('notifications.whatShowsUpHere')}
+          </StateCard>
+        }
+      >
+        {(item) => <News item={item} />}
+      </PagedList>
+      {isClearing && <ClearDialog until={until} onClose={() => setClearing(false)} />}
+    </div>
   );
 }
 
@@ -108,7 +160,7 @@ export const NotificationsPage = () => (
   <SignedIn
     title={t('navigation.notifications')}
     icon="notifications"
-    reason={t('notifications.signInToSeeLikes')}
+    reason={t('notifications.whatShowsUpHere')}
   >
     {() => <NotificationList />}
   </SignedIn>

@@ -6,7 +6,6 @@ import { getPage } from '../../utils/pages.js';
 import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
 import { forgetContent } from '../content/forget.js';
 import { dropPhotos } from '../content/photos.js';
-import { notifyActivity } from '../notifications/notify.js';
 import { assertMayUsePhotos } from '../uploads/ownPhotos.js';
 import { Comment } from './comment.model.js';
 import { Post } from './post.model.js';
@@ -115,16 +114,6 @@ async function findLive(id) {
   return post;
 }
 
-/** Tells the author, unless they did it themselves. */
-const tellAuthor = (type, post, actor) =>
-  notifyActivity({
-    type,
-    kind: 'post',
-    targetId: post._id,
-    ownerId: post.authorId,
-    actorId: actor._id,
-  });
-
 async function addToCount(postId, field, amount) {
   const options = { returnDocument: 'after', timestamps: false };
   const post = await Post.findByIdAndUpdate(postId, { $inc: { [field]: amount } }, options).lean();
@@ -144,13 +133,12 @@ const addLike = (like) =>
 
 /** The count moves only when a like is really added or removed, so double taps are harmless. */
 export async function setLike(postId, user, liked) {
-  const post = await findLive(postId);
+  await findLive(postId);
   const like = { postId, userId: user._id };
   let change = 0;
   if (liked && (await addLike(like))) change = 1;
   if (!liked) change = -(await PostLike.deleteOne(like)).deletedCount;
   const likeCount = await addToCount(postId, 'likeCount', change);
-  if (change === 1) await tellAuthor('like', post, user);
   return { likedByMe: liked, likeCount };
 }
 
@@ -186,10 +174,9 @@ export async function listAllComments({ page, q, post }, config) {
 }
 
 export async function addComment(postId, text, author, config) {
-  const post = await findLive(postId);
+  await findLive(postId);
   const comment = await Comment.create({ postId, text, authorId: author._id });
   await addToCount(postId, 'commentCount', 1);
-  await tellAuthor('comment', post, author);
   return toComment({ ...comment.toObject(), authorId: author }, config, { canEdit: true, canDelete: true });
 }
 

@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Badge } from '../../components/Badge.jsx';
-import { Button } from '../../components/Button.jsx';
 import { Panel } from '../../components/Panel.jsx';
-import { useUnread } from '../notifications/useUnread.js';
+import { PreferencesPanel } from '../notifications/PreferencesPanel.jsx';
 import { AccountFrame } from './AccountFrame.jsx';
 import { t, words } from '../../i18n/t.js';
 
@@ -39,18 +38,6 @@ function useMicrophone() {
   return state;
 }
 
-function Alerts() {
-  const count = useUnread();
-  return (
-    <Panel title={t('account.alerts')} action={<Badge tone="green">{t('account.on')}</Badge>}>
-      <p className="text-body">{t('account.newsAboutYourPostsComments')}</p>
-      <Button to="/notifications" variant="quiet" className="self-start">
-        {count ? t('account.seeCountNew', { count }) : t('account.seeNotifications')}
-      </Button>
-    </Panel>
-  );
-}
-
 function Microphone() {
   const state = useMicrophone();
   const [label, tone, about] = MICROPHONE[state] ?? [];
@@ -65,7 +52,7 @@ export const PermissionsPage = () => (
   <AccountFrame title={t('settings.permissions')}>
     {() => (
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        <Alerts />
+        <PreferencesPanel />
         <Microphone />
       </div>
     )}

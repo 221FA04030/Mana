@@ -1,15 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Badge } from '../../../components/Badge.jsx';
 import { Button } from '../../../components/Button.jsx';
 import { Dialog } from '../../../components/Dialog.jsx';
 import { Field, FormError, Select, TextArea } from '../../../components/Field.jsx';
 import { LocalitySelect } from '../../../components/LocalitySelect.jsx';
+import { Notice } from '../../../components/Notice.jsx';
+import { PhotoPicker } from '../../../components/PhotoPicker.jsx';
 import { Skeleton } from '../../../components/Skeleton.jsx';
 import { StateCard } from '../../../components/StateCard.jsx';
 import { can } from '../../../lib/access.js';
 import { apiSend } from '../../../lib/api.js';
-import { useMe } from '../../auth/useAuth.js';
-import { AdminHead, ConfirmDialog, Loaded, Pager, Panel, StatusBadge } from '../ui/parts.jsx';
+import { useAuthOptions, useMe } from '../../auth/useAuth.js';
+import { AnnouncementView } from '../../notifications/AnnouncementView.jsx';
+import { ANNOUNCEMENT_TYPES, PRIORITIES, PRIORITY_TONES } from '../../notifications/words.js';
+import { AdminHead, ConfirmDialog, Loaded, MetricCard, Pager, Panel, StatusBadge } from '../ui/parts.jsx';
 import { PersonPicker } from '../ui/PersonPicker.jsx';
 import { useAdmin, useAdminAction, useListQuery } from '../useAdmin.jsx';
 import { DRAFTS, formatMoment, formatNumber } from '../words.js';
@@ -35,6 +41,9 @@ function describe({ kind, role, locality, userIds }, roles) {
 function DraftDialog({ draft, onClose }) {
   const { user } = useMe();
   const roles = useRoleNames();
+  const hasUploads = useAuthOptions()?.uploads;
+  const [photos, setPhotos] = useState(draft?.photos ?? []);
+  const [isUploading, setUploading] = useState(false);
   const [kind, setKind] = useState(draft?.audience.kind ?? 'everyone');
   const [people, setPeople] = useState(
     (draft?.audience.userIds ?? []).map((id) => ({ id, name: t('admin.chosenEarlier') })),
@@ -49,11 +58,12 @@ function DraftDialog({ draft, onClose }) {
   const who = Object.fromEntries(Object.entries(WHO).filter(([key]) => key !== 'people' || mayPick));
   function onSubmit(event) {
     event.preventDefault();
-    const { title, body, role, locality } = Object.fromEntries(new FormData(event.currentTarget));
+    const { role, locality, ...fields } = Object.fromEntries(new FormData(event.currentTarget));
     const extra = { role: { role }, locality: { locality }, people: { userIds: people.map(({ id }) => id) } }[
       kind
     ];
-    save.mutate({ title, body, audience: { kind, ...extra } }, { onSuccess: onClose });
+    const photoIds = photos.map(({ id }) => id);
+    save.mutate({ ...fields, photoIds, audience: { kind, ...extra } }, { onSuccess: onClose });
   }
   return (
     <Dialog title={draft ? t('admin.editTheDraft') : t('admin.newAnnouncement')} onClose={onClose}>
@@ -68,10 +78,51 @@ function DraftDialog({ draft, onClose }) {
         <TextArea
           label={t('common.message')}
           name="body"
-          rows={4}
-          maxLength={300}
+          rows={6}
+          maxLength={2000}
           defaultValue={draft?.body}
           error={errors.body}
+        />
+        <div className="grid grid-cols-2 gap-3">
+          <Select
+            label={t('admin.announcementType')}
+            name="type"
+            options={ANNOUNCEMENT_TYPES}
+            defaultValue={draft?.type ?? 'general'}
+            error={errors.type}
+          />
+          <Select
+            label={t('admin.priority')}
+            name="priority"
+            options={PRIORITIES}
+            defaultValue={draft?.priority ?? 'normal'}
+            error={errors.priority}
+          />
+        </div>
+        {hasUploads && (
+          <PhotoPicker
+            purpose="announcement"
+            max={1}
+            photos={photos}
+            onChange={setPhotos}
+            onBusy={setUploading}
+            hint={t('admin.oneImageOptional')}
+          />
+        )}
+        <Field
+          label={t('admin.buttonText')}
+          name="actionText"
+          maxLength={30}
+          defaultValue={draft?.actionText ?? ''}
+          error={errors.actionText}
+        />
+        <Field
+          label={t('admin.buttonLink')}
+          name="actionUrl"
+          maxLength={500}
+          hint={t('admin.buttonLinkHint')}
+          defaultValue={draft?.actionUrl ?? ''}
+          error={errors.actionUrl}
         />
         <Select
           label={t('admin.whoGetsIt')}
@@ -122,7 +173,7 @@ function DraftDialog({ draft, onClose }) {
         )}
         <FormError error={save.error} />
         <p className="text-small text-ink-muted">{t('admin.savingSendsNothingYetYou')}</p>
-        <Button type="submit" size="lg" isBusy={save.isPending}>
+        <Button type="submit" size="lg" isBusy={save.isPending} disabled={isUploading}>
           {t('admin.saveDraft')}
         </Button>
       </form>
@@ -148,14 +199,16 @@ function SendDialog({ item, onClose }) {
     t('admin.announcementSentSuccessfully'),
   );
   const count = counted.data?.data.count;
+  const isForAll = item.audience.kind === 'everyone';
   return (
     <ConfirmDialog
-      title={t('admin.sendTitle', { title: item.title })}
+      title={isForAll ? t('admin.sendToAllUsers') : t('admin.sendTitle', { title: item.title })}
       confirm={t('admin.sendNow')}
       action={send}
       onClose={onClose}
       onConfirm={() => send.mutate(undefined, { onSuccess: onClose })}
     >
+      {isForAll && <p className="text-ink">{t('admin.sureToSendToAll')}</p>}
       {count === undefined ? (
         <Skeleton className="h-5" />
       ) : (
@@ -164,6 +217,7 @@ function SendDialog({ item, onClose }) {
         </p>
       )}
       <p>{t('admin.itShowsInTheirNotifications')}</p>
+      <AnnouncementView item={item} />
     </ConfirmDialog>
   );
 }
@@ -203,21 +257,144 @@ const DeleteDialog = (props) => (
   />
 );
 
-const DIALOGS = { send: SendDialog, withdraw: WithdrawDialog, delete: DeleteDialog };
+const ArchiveDialog = ({ item, onClose }) => {
+  const isArchived = !item.isArchived;
+  const archive = useAdminAction(() =>
+    apiSend('POST', `/admin/announcements/${item.id}/archive`, { isArchived }),
+  );
+  return (
+    <ConfirmDialog
+      title={isArchived ? t('admin.archiveThisAnnouncement') : t('admin.bringBackThisAnnouncement')}
+      confirm={isArchived ? t('admin.archive') : t('admin.bringBack')}
+      action={archive}
+      onClose={onClose}
+      onConfirm={() => archive.mutate(undefined, { onSuccess: onClose })}
+    >
+      <p>{isArchived ? t('admin.archivingAbout') : t('admin.bringingBackAbout')}</p>
+    </ConfirmDialog>
+  );
+};
+
+const DIALOGS = { send: SendDialog, withdraw: WithdrawDialog, delete: DeleteDialog, archive: ArchiveDialog };
+
+/** While one is on its way, its numbers are read again every few seconds. */
+const EVERY_MS = 4000;
+const whileSending = {
+  refetchInterval: ({ state }) =>
+    [state.data?.data ?? []].flat().some(({ status }) => status === 'sending') && EVERY_MS,
+};
+
+/** What can be done with an announcement where it stands now, with the dialogs that ask first. */
+function Tools({ item, onDeleted }) {
+  const [open, setOpen] = useState(null);
+  const Open = DIALOGS[open];
+  const close = () => setOpen(null);
+  const { status } = item;
+  const isDraft = status === 'draft';
+  const canSend = isDraft || status === 'failed';
+  return (
+    <span className="mt-auto flex flex-wrap gap-2">
+      {canSend && (
+        <Button onClick={() => setOpen('send')}>
+          {status === 'failed'
+            ? t('common.tryAgain')
+            : item.audience.kind === 'everyone'
+              ? t('admin.sendToAllUsers')
+              : t('common.send')}
+        </Button>
+      )}
+      {isDraft && (
+        <>
+          <Button variant="quiet" onClick={() => setOpen('draft')}>
+            {t('admin.edit')}
+          </Button>
+          <Button variant="quiet" onClick={() => setOpen('delete')}>
+            {t('common.delete')}
+          </Button>
+        </>
+      )}
+      {['sending', 'sent', 'failed'].includes(status) && (
+        <Button variant="quiet" onClick={() => setOpen('withdraw')}>
+          {t('admin.withdraw')}
+        </Button>
+      )}
+      {['sent', 'failed', 'withdrawn'].includes(status) && (
+        <Button variant="quiet" onClick={() => setOpen('archive')}>
+          {item.isArchived ? t('admin.bringBack') : t('admin.archive')}
+        </Button>
+      )}
+      {open === 'draft' && <DraftDialog draft={item} onClose={close} />}
+      {Open && (
+        <Open
+          item={item}
+          onClose={() => {
+            close();
+            if (open === 'delete') onDeleted?.();
+          }}
+        />
+      )}
+    </span>
+  );
+}
+
+const Marks = ({ item }) => (
+  <span className="flex flex-wrap items-center gap-1.5">
+    <Badge tone="green">{ANNOUNCEMENT_TYPES[item.type]}</Badge>
+    {PRIORITY_TONES[item.priority] && (
+      <Badge tone={PRIORITY_TONES[item.priority]}>{PRIORITIES[item.priority]}</Badge>
+    )}
+  </span>
+);
+
+const share = ({ read, recipients }) => recipients > 0 && ` (${Math.round((read / recipients) * 100)}%)`;
+
+function AnnouncementCard({ item, roles, maySend }) {
+  return (
+    <Panel title={item.title} action={<StatusBadge status={item.status} words={DRAFTS} />} className="h-full">
+      <Marks item={item} />
+      <p className="line-clamp-3 text-body break-words whitespace-pre-line">{item.body}</p>
+      <p className="text-small text-ink-muted">
+        {t('admin.audienceByCreatedbySentat', {
+          audience: describe(item.audience, roles),
+          createdBy: item.createdBy,
+          sentAt: formatMoment(item.sentAt ?? item.createdAt),
+        })}
+      </p>
+      {['sending', 'sent', 'failed'].includes(item.status) && (
+        <p className="text-body font-semibold">
+          {t('admin.deliveredAndRead', {
+            recipients: formatNumber(item.recipients),
+            read: formatNumber(item.read),
+            share: share(item),
+          })}
+        </p>
+      )}
+      <Link
+        to={`/admin/announcements/${item.id}`}
+        className="self-start text-body font-bold text-brand-green hover:underline"
+      >
+        {t('admin.viewDetails')}
+      </Link>
+      {maySend && <Tools item={item} />}
+    </Panel>
+  );
+}
 
 export function AnnouncementsPage() {
   const { user } = useMe();
   const roles = useRoleNames();
-  const [values, set] = useListQuery([]);
-  const query = useAdmin('/announcements', values);
-  const [open, setOpen] = useState(null);
+  const [values, set] = useListQuery(['view']);
+  const query = useAdmin('/announcements', values, whileSending);
+  const [isWriting, setWriting] = useState(false);
   const maySend = can(user, 'announcements.send');
-  const Open = DIALOGS[open?.what];
-  const close = () => setOpen(null);
+  const isArchive = values.view === 'archived';
   return (
     <>
       <AdminHead title={t('admin.announcements')} about={t('admin.shortMessagesToMembersIn')}>
-        {maySend && <Button onClick={() => setOpen({ what: 'draft' })}>{t('admin.newAnnouncement')}</Button>}
+        <Button variant="quiet" onClick={() => set({ view: isArchive ? undefined : 'archived' })}>
+          {isArchive ? t('admin.currentAnnouncements') : t('admin.archived')}
+        </Button>
+        {maySend && <Button onClick={() => setWriting(true)}>{t('admin.newAnnouncement')}</Button>}
       </AdminHead>
       <Loaded query={query} title={t('admin.theAnnouncements')}>
         {(data, { meta }) => (
@@ -229,64 +406,93 @@ export function AnnouncementsPage() {
               <ul className="grid gap-3 xl:grid-cols-2">
                 {data.map((item) => (
                   <li key={item.id} className="min-w-0">
-                    <Panel
-                      title={item.title}
-                      action={<StatusBadge status={item.status} words={DRAFTS} />}
-                      className="h-full"
-                    >
-                      <p className="text-body break-words whitespace-pre-line">{item.body}</p>
-                      <p className="text-small text-ink-muted">
-                        {t('admin.audienceByCreatedbySentat', {
-                          audience: describe(item.audience, roles),
-                          createdBy: item.createdBy,
-                          sentAt: formatMoment(item.sentAt ?? item.createdAt),
-                        })}
-                      </p>
-                      {item.status === 'sent' && (
-                        <p className="text-body font-semibold">
-                          {t('admin.deliveredAndRead', {
-                            recipients: formatNumber(item.recipients),
-                            read: formatNumber(item.read),
-                            share:
-                              item.recipients > 0 && ` (${Math.round((item.read / item.recipients) * 100)}%)`,
-                          })}
-                        </p>
-                      )}
-                      {maySend && (
-                        <span className="mt-auto flex flex-wrap gap-2">
-                          {item.status === 'draft' && (
-                            <>
-                              <Button onClick={() => setOpen({ what: 'send', item })}>
-                                {t('common.send')}
-                              </Button>
-                              <Button variant="quiet" onClick={() => setOpen({ what: 'draft', item })}>
-                                {t('admin.edit')}
-                              </Button>
-                              <Button variant="quiet" onClick={() => setOpen({ what: 'delete', item })}>
-                                {t('common.delete')}
-                              </Button>
-                            </>
-                          )}
-                          {item.status === 'sent' && (
-                            <Button variant="quiet" onClick={() => setOpen({ what: 'withdraw', item })}>
-                              {t('admin.withdraw')}
-                            </Button>
-                          )}
-                        </span>
-                      )}
-                    </Panel>
+                    <AnnouncementCard item={item} roles={roles} maySend={maySend} />
                   </li>
                 ))}
               </ul>
             ) : (
-              <StateCard icon="campaign" title={t('admin.noAnnouncementsYet')} />
+              <StateCard
+                icon="campaign"
+                title={isArchive ? t('admin.nothingArchived') : t('admin.noAnnouncementsYet')}
+              />
             )}
             <Pager meta={{ ...meta, total: undefined }} onPage={(page) => set({ page })} />
           </>
         )}
       </Loaded>
-      {open?.what === 'draft' && <DraftDialog draft={open.item} onClose={close} />}
-      {Open && <Open item={open.item} onClose={close} />}
+      {isWriting && <DraftDialog onClose={() => setWriting(false)} />}
+    </>
+  );
+}
+
+/** Only what is known: Firebase says that it took a message, never that it arrived. */
+function Delivery({ item, hasPush }) {
+  const push = item.delivery?.push;
+  const cards = [
+    [t('admin.recipients'), 'group', item.recipients, t('admin.recipientsAbout')],
+    [t('admin.haveRead'), 'visibility', item.read],
+    ...(push
+      ? [
+          [t('admin.pushDevices'), 'devices', push.devices, t('admin.pushDevicesAbout')],
+          [t('admin.pushAccepted'), 'check', push.accepted, t('admin.pushAcceptedAbout')],
+          [t('admin.pushShown'), 'notifications', push.shown, t('admin.pushShownAbout')],
+          [t('admin.pushFailed'), 'close', push.failed],
+          [t('admin.pushUnknown'), 'help', push.unknown, t('admin.pushUnknownAbout')],
+        ]
+      : []),
+  ];
+  return (
+    <Panel title={t('admin.delivery')}>
+      {item.status === 'failed' && <Notice tone="error">{t('admin.sendingStopped')}</Notice>}
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        {cards.map(([label, icon, value, note]) => (
+          <li key={label}>
+            <MetricCard label={label} icon={icon} value={value} note={note} />
+          </li>
+        ))}
+      </ul>
+      {!hasPush && <Notice>{t('admin.pushIsNotSetUp')}</Notice>}
+    </Panel>
+  );
+}
+
+export function AnnouncementDetailPage() {
+  const { id } = useParams();
+  const { user } = useMe();
+  const roles = useRoleNames();
+  const navigate = useNavigate();
+  const query = useAdmin(`/announcements/${id}`, {}, whileSending);
+  return (
+    <>
+      <AdminHead title={t('notifications.announcement')}>
+        <Button to="/admin/announcements" variant="quiet">
+          {t('admin.allAnnouncements')}
+        </Button>
+      </AdminHead>
+      <Loaded query={query} title={t('admin.theAnnouncements')}>
+        {(item, { meta }) => (
+          <div className="grid items-start gap-4 xl:grid-cols-2">
+            <AnnouncementView item={item} />
+            <div className="flex min-w-0 flex-col gap-4">
+              <Panel title={t('common.details')} action={<StatusBadge status={item.status} words={DRAFTS} />}>
+                <p className="text-body">{describe(item.audience, roles)}</p>
+                <p className="text-small text-ink-muted">
+                  {t('admin.writtenByWhen', { name: item.createdBy, when: formatMoment(item.createdAt) })}
+                </p>
+                {item.sentAt && item.sentBy && (
+                  <p className="text-small text-ink-muted">
+                    {t('admin.sentByWhen', { name: item.sentBy, when: formatMoment(item.sentAt) })}
+                  </p>
+                )}
+                {can(user, 'announcements.send') && (
+                  <Tools item={item} onDeleted={() => navigate('/admin/announcements', { replace: true })} />
+                )}
+              </Panel>
+              {item.status !== 'draft' && <Delivery item={item} hasPush={meta.hasPush} />}
+            </div>
+          </div>
+        )}
+      </Loaded>
     </>
   );
 }

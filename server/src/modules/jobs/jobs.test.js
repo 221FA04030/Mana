@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { member, signUp, signUpAdmin, signUpAs, useDatabase } from '../../../test/helpers.js';
 import { dayInTenali } from '../../utils/tenaliTime.js';
-import { Notification } from '../notifications/notification.model.js';
 import { Job } from './job.model.js';
 import { JobApplication } from './jobApplication.model.js';
 
@@ -180,8 +179,6 @@ describe('applications', () => {
 
     expect((await owner.client.get(`${JOBS}/mine`)).body.data[0].applicationCount).toBe(1);
     expect((await sita.client.get(`${JOBS}/${job.id}`)).body.data.appliedAt).toBe(body.data.appliedAt);
-    const [news] = (await owner.client.get('/api/v1/notifications')).body.data;
-    expect(news).toMatchObject({ type: 'application', kind: 'job', actor: { name: 'Sita Devi' } });
     expect(JSON.stringify((await sita.client.get(`${JOBS}/${job.id}`)).body)).not.toContain('9876501234');
   });
 
@@ -201,6 +198,5 @@ describe('applications', () => {
     await apply(job).expect(201);
     await owner.client.delete(`${JOBS}/${job.id}`).expect(204);
     expect(await JobApplication.countDocuments()).toBe(0);
-    expect(await Notification.countDocuments()).toBe(0);
   });
 });

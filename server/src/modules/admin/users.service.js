@@ -15,6 +15,8 @@ import { KIND_NAMES, KINDS } from '../content/kinds.js';
 import { Favourite } from '../favourites/favourite.model.js';
 import { JobApplication } from '../jobs/jobApplication.model.js';
 import { Notification } from '../notifications/notification.model.js';
+import { NotificationPreferences } from '../notifications/preferences.model.js';
+import { PushDevice } from '../notifications/pushDevice.model.js';
 import { Comment } from '../posts/comment.model.js';
 import { Post } from '../posts/post.model.js';
 import { PostLike } from '../posts/postLike.model.js';
@@ -290,8 +292,7 @@ export async function deleteUser(id, { email, note }, admin, config) {
     PostLike.deleteMany({ userId: id }),
     Comment.deleteMany({ authorId: id }),
     Favourite.deleteMany({ userId: id }),
-    Notification.deleteMany({ userId: id }),
-    Notification.updateMany({ actorIds: id }, { $pull: { actorIds: id } }),
+    ...[Notification, NotificationPreferences, PushDevice].map((Model) => Model.deleteMany({ userId: id })),
     Report.deleteMany({ reporterId: id }),
     JobApplication.deleteMany({ applicantId: id }),
     ActiveDay.deleteMany({ userId: id }),

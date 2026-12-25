@@ -21,6 +21,7 @@ export const DRAFTS = words({
   draft: ['admin.draft', 'gray'],
   sending: ['admin.sending', 'amber'],
   sent: ['admin.sent', 'green'],
+  failed: ['admin.failed', 'red'],
   withdrawn: ['admin.withdrawn', 'red'],
 });
 export const RESULTS = words({
@@ -50,9 +51,11 @@ const ACTIONS = words({
   'access.denied': 'admin.triedSomethingNotAllowed',
   'account.password': 'admin.changedTheirOwnPassword',
   'analytics.export': 'admin.downloadedAnalytics',
+  'announcement.archive': 'admin.archivedAnAnnouncement',
   'announcement.create': 'admin.wroteAnAnnouncement',
   'announcement.delete': 'admin.deletedAnAnnouncementDraft',
   'announcement.send': 'admin.sentAnAnnouncement',
+  'announcement.unarchive': 'admin.broughtBackAnAnnouncement',
   'announcement.withdraw': 'admin.withdrewAnAnnouncement',
   'audit.export': 'admin.downloadedTheAuditLog',
   'comment.delete': 'admin.deletedAComment',

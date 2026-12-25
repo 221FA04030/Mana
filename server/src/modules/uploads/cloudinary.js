@@ -16,6 +16,7 @@ export const PHOTO_PURPOSES = Object.freeze([
   'promotion',
   'job',
   'stall',
+  'announcement',
 ]);
 
 const seconds = (now) => String(Math.floor(now / 1000));

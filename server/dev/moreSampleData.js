@@ -554,7 +554,7 @@ export async function seedMoreSampleData(now = Date.now()) {
   };
   const running = { status: 'approved', sponsored: true, placement: 'offer', startsAt: past(0) };
   const until = (days) => ({ endsAt: new Date(now + days * DAY) });
-  const news = { userId: user._id, kind: 'post', targetId: posts[0]._id };
+  const news = { userId: user._id, type: 'event', kind: 'event' };
 
   await Promise.all([
     PostLike.insertMany(likes),
@@ -610,16 +610,8 @@ export async function seedMoreSampleData(now = Date.now()) {
       { userId: user._id, kind: 'event', targetId: events[1]._id },
     ]),
     Notification.insertMany([
-      { ...news, type: 'comment', actorIds: [person(1), person(2)], at: new Date(now - HOUR) },
-      {
-        ...news,
-        type: 'decision',
-        kind: 'place',
-        targetId: places[0]._id,
-        outcome: 'approved',
-        at: past(0),
-        isRead: true,
-      },
+      { ...news, targetId: events[0]._id, at: new Date(now - HOUR) },
+      { ...news, targetId: events[1]._id, at: past(0), isRead: true },
     ]),
   ]);
 }

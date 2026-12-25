@@ -5,6 +5,7 @@ import { ActiveDay, DayCount } from '../analytics/analytics.model.js';
 import { AuditLog } from '../audit/audit.model.js';
 import { Event } from '../events/event.model.js';
 import { Listing } from '../listings/listing.model.js';
+import { createBroadcaster } from '../notifications/broadcaster.js';
 import { Notification } from '../notifications/notification.model.js';
 import { Place } from '../places/place.model.js';
 import { Comment } from '../posts/comment.model.js';
@@ -440,10 +441,11 @@ describe('announcements', () => {
     expect(await Notification.countDocuments()).toBe(0); // a draft reaches nobody
     const send = () => boss.client.post(`${API}/announcements/${id}/send`);
     const both = await Promise.all([send(), send()]);
-    expect(both.map(({ status }) => status).sort()).toEqual([200, 409]);
+    expect(both.map(({ status }) => status).sort()).toEqual([202, 409]);
+    await createBroadcaster().run();
     const news = (await ravi.client.get(`${V1}/notifications`)).body.data;
     expect(news).toMatchObject([
-      { type: 'announcement', targetName: 'Water cut', note: 'No water on Sunday', isNew: true },
+      { type: 'announcement', title: 'Water cut', message: 'No water on Sunday', isNew: true },
     ]);
     expect((await boss.client.get(`${V1}/notifications`)).body.data).toEqual([]);
     await ravi.client.post(`${V1}/notifications/read`).send({ until: news[0].at }).expect(204);
@@ -462,7 +464,7 @@ describe('announcements', () => {
       const who = i % 2 ? boss : await memberAs({ role: 'super_admin' });
       statuses.push((await who.client.post(`${API}/announcements/${id}/send`)).status);
     }
-    expect(statuses).toEqual([200, 200, 200, 200, 200, 429]);
+    expect(statuses).toEqual([202, 202, 202, 202, 202, 429]);
   });
 });
 

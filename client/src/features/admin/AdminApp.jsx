@@ -3,7 +3,7 @@ import { NotFoundPage } from '../../app/ErrorPages.jsx';
 import { AdminLayout } from './AdminLayout.jsx';
 import { PROMOTIONS, RENTALS, SECTIONS } from './nav.js';
 import { AnalyticsPage } from './pages/AnalyticsPage.jsx';
-import { AnnouncementsPage } from './pages/AnnouncementsPage.jsx';
+import { AnnouncementDetailPage, AnnouncementsPage } from './pages/AnnouncementsPage.jsx';
 import { ApprovalsPage } from './pages/ApprovalsPage.jsx';
 import { AuditPage } from './pages/AuditPage.jsx';
 import { EditContentPage, NewContentPage } from './pages/ContentFormPage.jsx';
@@ -69,6 +69,7 @@ const pages = [
   { path: 'moderation', element: <ModerationPage /> },
   { path: 'notifications', element: <AdminNotificationsPage /> },
   { path: 'announcements', element: <AnnouncementsPage /> },
+  { path: 'announcements/:id', element: <AnnouncementDetailPage /> },
   { path: 'audit', element: <AuditPage /> },
   { path: 'settings', element: <SettingsPage /> },
   { path: 'profile', element: <AdminProfilePage /> },

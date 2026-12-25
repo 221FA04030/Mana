@@ -3,11 +3,12 @@ import { AppError } from '../../utils/AppError.js';
 import { canContent } from '../access/access.js';
 import { recordAudit } from '../audit/audit.js';
 import { KINDS } from '../content/kinds.js';
-import { notifyDecision } from '../notifications/notify.js';
+import { notifyPublished } from '../notifications/publish.js';
 import { closeReports } from '../reports/report.model.js';
 
 /**
- * Approves, sends back or hides anything people publish, tells the owner and writes it down.
+ * Approves, sends back or hides anything people publish and writes it down. Its owner sees where it stands under
+ * My Activity. An event, offer or promotion that becomes visible is news for everyone.
  * `version` is the updatedAt the administrator saw, so nobody approves words that changed meanwhile.
  */
 export async function decide(kind, id, { decision, note, version }, admin) {
@@ -32,14 +33,7 @@ export async function decide(kind, id, { decision, note, version }, admin) {
     throw AppError.conflict(`This ${kind} changed while you were reading it. Reload and check it again.`);
   }
   if (decision === REVIEW.HIDDEN) await closeReports(id);
-  await notifyDecision({
-    kind,
-    targetId: id,
-    ownerId: doc[owner],
-    actorId: admin._id,
-    outcome: decision,
-    note,
-  });
+  if (decision === REVIEW.APPROVED) await notifyPublished(kind, id);
   await recordAudit(admin, {
     action: `content.${ACTIONS[decision]}`,
     targetKind: kind,

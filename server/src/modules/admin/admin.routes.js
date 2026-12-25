@@ -2,17 +2,28 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { check, objectId, validBody, validIds, validParams, validQuery } from '../../middleware/validate.js';
 import { AppError } from '../../utils/AppError.js';
-import { locality, localityFilter, optionalText, requiredText, searchFilter } from '../../utils/inputs.js';
+import {
+  locality,
+  localityFilter,
+  optionalText,
+  photoList,
+  requiredText,
+  searchFilter,
+  webAddress,
+} from '../../utils/inputs.js';
 import { getPage, pageField } from '../../utils/pages.js';
 import { wordFilter } from '../../utils/search.js';
 import { MAX_PRIORITY } from '../hero/hero.fields.js';
 import { dayEnds, dayStarts } from '../../utils/tenaliTime.js';
 import { can, deny, isPermission, isSuperAdmin, requirePermission, requireStaff } from '../access/access.js';
 import { contentPermission, MODULE_NAMES, MODULES, PERMISSION_GROUPS } from '../access/permissions.js';
+import { ANNOUNCEMENT_TYPES, PRIORITIES } from '../announcements/announcement.model.js';
 import {
+  archiveAnnouncement,
   countAudience,
   createAnnouncement,
   deleteDraft,
+  getAnnouncement,
   listAnnouncements,
   MOST_PER_DAY,
   sendAnnouncement,
@@ -141,11 +152,36 @@ const audience = z
     }),
   ])
   .describe('who gets it');
-const announcementBody = z.strictObject({
-  title: requiredText(80, 'Give it a title', 3),
-  body: requiredText(300, 'Write the message', 3),
-  audience,
-});
+/** Where an announcement's button leads: a page of this site, or anywhere else over https. */
+const destination = z.union(
+  [
+    z
+      .string()
+      .trim()
+      .max(500)
+      .regex(/^\/(?![/\\])\S*$/),
+    webAddress,
+  ],
+  'Enter a page here, like /events, or an address that starts with https://',
+);
+const announcementBody = z
+  .strictObject({
+    title: requiredText(80, 'Give it a title', 3),
+    body: requiredText(2000, 'Write the message', 3),
+    type: z.enum(ANNOUNCEMENT_TYPES, 'Choose what kind it is').default('general'),
+    priority: z.enum(PRIORITIES, 'Choose how important it is').default('normal'),
+    photoIds: photoList(1),
+    actionText: optionalText(30),
+    actionUrl: destination,
+    audience,
+  })
+  .superRefine(({ actionText, actionUrl }, ctx) => {
+    if (actionText && !actionUrl)
+      ctx.addIssue({ code: 'custom', path: ['actionUrl'], message: 'Say where the button leads' });
+    if (actionUrl && !actionText)
+      ctx.addIssue({ code: 'custom', path: ['actionText'], message: 'Say what the button says' });
+  });
+const announcementsQuery = z.object({ ...pageField, view: z.enum(['archived']).optional() });
 
 const settingsBody = z
   .strictObject({
@@ -197,7 +233,6 @@ const MOST_EXPORTED = 20_000;
 export function adminRoutes({ config, limits, settings }) {
   const router = Router();
   const need = requirePermission;
-  const page = validQuery(z.object(pageField));
   const withId = validIds('id');
   /** Roles, access, people and settings: fewer tries, and only shortly after proving who is at the keyboard. */
   const sensitive = [limits.sensitive, requireRecent];
@@ -558,20 +593,31 @@ export function adminRoutes({ config, limits, settings }) {
   );
 
   /* Announcements */
-  router.get('/announcements', need('announcements.view'), page, async (req, res) => {
-    const list = await listAnnouncements(req.valid.query);
-    res.json({ ...list, meta: { ...list.meta, mostPerDay: MOST_PER_DAY } });
-  });
+  router.get(
+    '/announcements',
+    need('announcements.view'),
+    validQuery(announcementsQuery),
+    async (req, res) => {
+      const list = await listAnnouncements(req.valid.query, config);
+      res.json({
+        ...list,
+        meta: { ...list.meta, mostPerDay: MOST_PER_DAY, hasPush: Boolean(config.firebase) },
+      });
+    },
+  );
   router.post(
     '/announcements/reach',
     need('announcements.send'),
     validBody(z.strictObject({ audience })),
     async (req, res) => {
-      res.json({ data: { count: await countAudience(req.valid.body.audience) } });
+      res.json({ data: { count: await countAudience(req.valid.body.audience, req.user) } });
     },
   );
   router.post('/announcements', need('announcements.send'), validBody(announcementBody), async (req, res) => {
-    res.status(201).json({ data: await createAnnouncement(req.valid.body, req.user) });
+    res.status(201).json({ data: await createAnnouncement(req.valid.body, req.user, config) });
+  });
+  router.get('/announcements/:id', need('announcements.view'), withId, async (req, res) => {
+    res.json({ data: await getAnnouncement(id(req), config), meta: { hasPush: Boolean(config.firebase) } });
   });
   router.put(
     '/announcements/:id',
@@ -579,7 +625,7 @@ export function adminRoutes({ config, limits, settings }) {
     withId,
     validBody(announcementBody),
     async (req, res) => {
-      res.json({ data: await updateAnnouncement(id(req), req.valid.body) });
+      res.json({ data: await updateAnnouncement(id(req), req.valid.body, req.user, config) });
     },
   );
   router.post(
@@ -589,14 +635,24 @@ export function adminRoutes({ config, limits, settings }) {
     requireRecent,
     withId,
     async (req, res) => {
-      res.json({ data: await sendAnnouncement(id(req), req.user, req.settings) });
+      res.status(202).json({ data: await sendAnnouncement(id(req), req.user, req.settings, config) });
     },
   );
   router.post('/announcements/:id/withdraw', need('announcements.send'), withId, async (req, res) => {
-    res.json({ data: await withdrawAnnouncement(id(req), req.user) });
+    res.json({ data: await withdrawAnnouncement(id(req), req.user, config) });
   });
+  router.post(
+    '/announcements/:id/archive',
+    need('announcements.send'),
+    withId,
+    validBody(z.strictObject({ isArchived: z.boolean() })),
+    async (req, res) => {
+      const { isArchived } = req.valid.body;
+      res.json({ data: await archiveAnnouncement(id(req), isArchived, req.user, config) });
+    },
+  );
   router.delete('/announcements/:id', need('announcements.send'), withId, async (req, res) => {
-    await deleteDraft(id(req), req.user);
+    await deleteDraft(id(req), req.user, config);
     done(res);
   });
 

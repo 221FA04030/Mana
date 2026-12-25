@@ -192,7 +192,7 @@ describe('seeding the demo database', () => {
     expect((await get('/search?q=biryani')).data.length).toBeGreaterThan(0);
     expect((await get('/search?q=zzzz')).data).toEqual([]);
     expect((await get('/saved')).data).toHaveLength(10);
-    expect((await get('/notifications')).data).toHaveLength(5);
+    expect((await get('/notifications')).data).toHaveLength(3);
   });
 
   it('gives the admin something to decide, and a newcomer nothing', async () => {

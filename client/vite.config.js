@@ -31,7 +31,7 @@ const vendor = {
 export default defineConfig({
   plugins: [react(), tailwindcss(), preloadFont],
   build: { rolldownOptions: { output: { codeSplitting: { groups: [vendor] } } } },
-  server: { port: 5180, strictPort: true, proxy: { '/api': api } },
+  server: { port: 5180, strictPort: true, proxy: { '/api': { target: api, ws: true } } },
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.js',

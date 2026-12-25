@@ -3,7 +3,6 @@ import { REVIEW } from '../../db/fields.js';
 import { AppError } from '../../utils/AppError.js';
 import { isOwner } from '../../utils/owner.js';
 import { getPage } from '../../utils/pages.js';
-import { notifyActivity } from '../notifications/notify.js';
 import { isOpenJob, Job } from './job.model.js';
 import { toApplication } from './job.view.js';
 import { JobApplication } from './jobApplication.model.js';
@@ -39,13 +38,6 @@ export async function apply(jobId, input, user) {
   if (job.applyBy !== 'mana') throw AppError.invalid("Apply for this job on the employer's own page.");
   try {
     const application = await JobApplication.create({ ...input, jobId, applicantId: user._id });
-    await notifyActivity({
-      type: 'application',
-      kind: 'job',
-      targetId: job._id,
-      ownerId: job.ownerId,
-      actorId: user._id,
-    });
     return { appliedAt: application.createdAt };
   } catch (err) {
     if (err.code === DUPLICATE) throw AppError.conflict('You have already applied for this job.');

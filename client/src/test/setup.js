@@ -4,6 +4,9 @@ import { afterEach, vi } from 'vitest';
 import { setLanguage } from '../i18n/t.js';
 import { setTheme } from '../lib/theme.js';
 
+// Tests have no server to stay connected to.
+vi.mock('socket.io-client', () => ({ io: () => ({ on() {}, connect() {}, disconnect() {} }) }));
+
 configure({ asyncUtilTimeout: 5000 }); // a page's file loads when a test first opens it
 
 window.scrollTo = vi.fn(async () => {});

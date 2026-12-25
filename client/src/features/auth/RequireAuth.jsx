@@ -4,6 +4,7 @@ import { Logo } from '../../components/Logo.jsx';
 import { Spinner } from '../../components/Spinner.jsx';
 import { LoadError, StateCard } from '../../components/StateCard.jsx';
 import { isStaff } from '../../lib/access.js';
+import { LiveNews } from '../notifications/LiveNews.jsx';
 import { hasSignedOut, useAuthOptions, useMe, useRecheckOnRestore } from './useAuth.js';
 import { t } from '../../i18n/t.js';
 
@@ -47,7 +48,13 @@ export function RequireAuth() {
         </StateCard>
       </div>
     );
-  if (user) return <Outlet />;
+  if (user)
+    return (
+      <>
+        <LiveNews />
+        <Outlet />
+      </>
+    );
   if (user === null) return <Navigate to={hasSignedOut(client) ? '/login' : loginPath(location)} replace />;
   if (isError)
     return (

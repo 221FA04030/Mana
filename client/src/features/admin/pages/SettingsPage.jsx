@@ -2,32 +2,13 @@ import { useState } from 'react';
 import { Button } from '../../../components/Button.jsx';
 import { Field, FormError } from '../../../components/Field.jsx';
 import { Notice } from '../../../components/Notice.jsx';
+import { Switch } from '../../../components/Switch.jsx';
 import { apiSend } from '../../../lib/api.js';
 import { SECTIONS } from '../nav.js';
 import { AdminHead, ConfirmDialog, Loaded, Panel } from '../ui/parts.jsx';
 import { useAdmin, useAdminAction } from '../useAdmin.jsx';
 import { formatMoment } from '../words.js';
 import { t } from '../../../i18n/t.js';
-
-/** A switch with its name and what it does. */
-function Switch({ label, hint, isOn, disabled, onChange }) {
-  return (
-    <label className="flex min-h-control items-center justify-between gap-4 py-1.5">
-      <span className="min-w-0">
-        <span className="block text-body font-bold">{label}</span>
-        {hint && <span className="block text-small text-ink-muted">{hint}</span>}
-      </span>
-      <input
-        type="checkbox"
-        role="switch"
-        className="h-6 w-6 shrink-0 accent-brand-green"
-        checked={isOn}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-    </label>
-  );
-}
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /** Only what was changed is sent, so two administrators do not undo each other. */

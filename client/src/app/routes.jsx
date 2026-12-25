@@ -63,6 +63,10 @@ const NotificationsPage = lazyPage(
   () => import('../features/notifications/NotificationsPage.jsx'),
   'NotificationsPage',
 );
+const AnnouncementPage = lazyPage(
+  () => import('../features/notifications/AnnouncementPage.jsx'),
+  'AnnouncementPage',
+);
 const EditOfferPage = lazyPage(() => import('../features/offers/OfferFormPage.jsx'), 'EditOfferPage');
 const NewAdPage = lazyPage(() => import('../features/offers/OfferFormPage.jsx'), 'NewAdPage');
 const NewOfferPage = lazyPage(() => import('../features/offers/OfferFormPage.jsx'), 'NewOfferPage');
@@ -156,6 +160,7 @@ const memberPages = [
   { path: 'review', element: <Navigate to="/admin/approvals" replace /> },
   { path: 'reports', element: <Navigate to="/admin/reports" replace /> },
   { path: 'notifications', element: <NotificationsPage /> },
+  { path: 'announcements/:id', element: <AnnouncementPage /> },
   { path: 'explore', element: <ExplorePage /> },
   { path: 'search', element: <SearchPage />, handle: withSiteHeader },
   { path: 'submissions/:kind/:id', element: <SubmissionPage /> },

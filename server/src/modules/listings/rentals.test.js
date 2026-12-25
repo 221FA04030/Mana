@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { member, memberAs, signUp, signUpAdmin, useDatabase } from '../../../test/helpers.js';
+import { Broadcast } from '../notifications/broadcast.model.js';
 import { Notification } from '../notifications/notification.model.js';
 import { Role } from '../access/role.model.js';
 import { Setting } from '../settings/settings.model.js';
@@ -35,7 +36,7 @@ const approve = async (client, item) => {
 
 describe('checking rentals', () => {
   it('shows a rental to others only once an admin approves it', async () => {
-    const { client: owner, id: userId } = await signUp();
+    const { client: owner } = await signUp();
     const [admin, visitor] = [await signUpAdmin(), await member()];
     const bike = await send(owner, BIKE);
     expect(bike).toMatchObject({ status: 'pending', reviewNote: null });
@@ -51,7 +52,9 @@ describe('checking rentals', () => {
     await approve(admin, bike);
     expect(await names(visitor, '?type=bike')).toEqual(['Honda Activa']);
     expect((await get(visitor, `/${bike.id}`)).reviewNote).toBeUndefined();
-    expect(await Notification.findOne({ userId }).lean()).toMatchObject({ outcome: 'approved' });
+    // A rental is no news for anyone.
+    expect(await Broadcast.countDocuments()).toBe(0);
+    expect(await Notification.countDocuments()).toBe(0);
   });
 
   it('sends back with a reason, and refuses a decision about an older version', async () => {

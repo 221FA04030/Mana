@@ -1,84 +1,161 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { browser, signUp, signUpAdmin, useDatabase } from '../../../test/helpers.js';
+import { browser, memberAs, useDatabase } from '../../../test/helpers.js';
+import { Event } from '../events/event.model.js';
+import { Favourite } from '../favourites/favourite.model.js';
+import { Promotion } from '../promotions/promotion.model.js';
+import { Broadcast } from './broadcast.model.js';
+import { createBroadcaster } from './broadcaster.js';
 import { Notification } from './notification.model.js';
+import { markOldNews, notifyPublished } from './publish.js';
+import { PushDevice } from './pushDevice.model.js';
 
 useDatabase();
-const API = '/api/v1';
+const API = '/api/v1/notifications';
+const HOUR = 3_600_000;
+const TOKEN = 'a-device-token-long-enough';
+const firebase = { web: { apiKey: 'k' }, vapidKey: 'v' };
+const inHours = (hours) => new Date(Date.now() + hours * HOUR);
+
 let ravi;
 let sita;
-let post;
 beforeEach(async () => {
-  ravi = await signUp();
-  sita = await signUp('Sita Devi');
-  post = (await ravi.client.post(`${API}/posts`).send({ text: 'Hello Tenali' }).expect(201)).body.data;
+  ravi = await memberAs({ name: 'Ravi' }, { firebase });
+  sita = await memberAs({ name: 'Sita' });
 });
-const news = async (who = ravi) => (await who.client.get(`${API}/notifications`).expect(200)).body.data;
-const unread = async () => (await ravi.client.get(`${API}/notifications/unread`)).body.data.count;
-const like = (who) => who.client.put(`${API}/posts/${post.id}/like`).expect(200);
-const comment = (who) => who.client.post(`${API}/posts/${post.id}/comments`).send({ text: 'Hi' }).expect(201);
 
-describe('notifications', () => {
-  it('tells the author about likes and comments, together per post', async () => {
-    const kiran = await signUp('Kiran K');
-    await like(sita);
-    await like(kiran);
-    await comment(sita);
-    await comment(sita);
-    const list = await news();
-    expect(list.map((n) => [n.type, n.actor.name, n.others])).toEqual([
-      ['comment', 'Sita Devi', 0],
-      ['like', 'Kiran K', 1],
-    ]);
-    expect(list[0]).toMatchObject({ kind: 'post', targetName: 'Hello Tenali', canOpen: true, isNew: true });
-    expect(await unread()).toBe(2);
-    expect(await news(sita)).toEqual([]);
+const makeEvent = (more) =>
+  Event.create({
+    ownerId: sita.id,
+    name: 'Village fair',
+    startsAt: inHours(72),
+    endsAt: inHours(75),
+    venue: 'Town hall',
+    locality: 'Kothapet',
+    status: 'approved',
+    ...more,
   });
-
-  it('says nothing about what people do to their own posts', async () => {
-    await like(ravi);
-    await comment(ravi);
-    expect(await news()).toEqual([]);
+const makeOffer = (more) =>
+  Promotion.create({
+    ownerId: sita.id,
+    placement: 'offer',
+    title: 'Half price',
+    subtitle: 'On all shirts',
+    businessName: 'Sri Textiles',
+    sponsored: true,
+    startsAt: inHours(-1),
+    endsAt: inHours(48),
+    status: 'approved',
+    ...more,
   });
+const publish = async (kind, doc, options) => {
+  await notifyPublished(kind, doc._id);
+  await createBroadcaster(options).run();
+};
+const news = async (who = ravi) => (await who.client.get(API).expect(200)).body.data;
+const unread = async (who = ravi) => (await who.client.get(`${API}/unread`)).body.data.count;
 
-  it('marks only what was seen as read, and starts afresh after that', async () => {
-    await like(sita);
-    const [{ at }] = await news();
-    await comment(sita);
-    await ravi.client.post(`${API}/notifications/read`).send({ until: at }).expect(204);
-    expect(await unread()).toBe(1);
-    await like(await signUp('Kiran K'));
-    const again = (await news()).find((n) => n.type === 'like');
-    expect(again).toMatchObject({ others: 0, isNew: true, actor: { name: 'Kiran K' } });
-  });
-
-  it('tells the owner what an admin decided, with the reason', async () => {
-    const admin = await signUpAdmin();
-    const body = {
-      type: 'business',
-      name: 'Shop',
-      category: 'Books',
-      locality: 'Kothapet',
-      address: 'Main Rd',
-    };
-    const place = (await ravi.client.post(`${API}/places`).send(body).expect(201)).body.data;
-    const decision = { decision: 'rejected', note: 'Add a phone', version: place.review.version };
-    await admin.patch(`${API}/places/${place.id}/review`).send(decision).expect(200);
+describe('news', () => {
+  it('tells everyone but its owner about a new event, once', async () => {
+    const event = await makeEvent();
+    await publish('event', event);
+    await publish('event', event);
     expect(await news()).toMatchObject([
       {
-        type: 'decision',
-        outcome: 'rejected',
-        note: 'Add a phone',
-        kind: 'place',
-        targetName: 'Shop',
-        actor: null,
+        type: 'event',
+        reason: 'new',
+        title: 'Village fair',
+        message: 'Town hall',
+        canOpen: true,
+        isNew: true,
       },
     ]);
+    expect(await news(sita)).toEqual([]);
+    expect(await unread()).toBe(1);
   });
 
-  it('forgets news about a deleted post, and is private', async () => {
-    await like(sita);
-    await ravi.client.delete(`${API}/posts/${post.id}`).expect(204);
-    expect(await Notification.countDocuments()).toBe(0);
-    await browser().get(`${API}/notifications`).expect(401);
+  it('tells again when the time or place changes, and not for other edits', async () => {
+    const event = await makeEvent();
+    await publish('event', event);
+    const [{ id }] = await news();
+    await ravi.client.post(`${API}/${id}/read`).expect(204);
+    await event.set({ description: 'Bring friends' }).save();
+    await publish('event', event);
+    expect(await unread()).toBe(0);
+    await event.set({ venue: 'School ground' }).save();
+    await publish('event', event);
+    expect(await news()).toMatchObject([{ reason: 'changed', message: 'School ground', isNew: true }]);
+  });
+
+  it('reminds only those who saved the event', async () => {
+    const event = await makeEvent();
+    await publish('event', event);
+    await Notification.deleteMany({});
+    await Favourite.create({ userId: ravi.id, kind: 'event', targetId: event._id });
+    await Broadcast.updateOne({ reason: 'reminder' }, { runAt: new Date() });
+    const kiran = await memberAs({ name: 'Kiran' });
+    await createBroadcaster().run();
+    expect(await news()).toMatchObject([{ reason: 'reminder' }]);
+    expect(await news(kiran)).toEqual([]);
+  });
+
+  it('waits for the first day of an offer, and keeps offers and promotions apart', async () => {
+    const later = await makeOffer({ startsAt: inHours(5) });
+    await publish('promotion', later);
+    expect(await news()).toEqual([]);
+    await publish('promotion', await makeOffer());
+    await publish('promotion', await makeOffer({ placement: 'banner', title: 'Sankranti sale' }));
+    expect((await news()).map(({ type }) => type).sort()).toEqual(['offer', 'promotion']);
+  });
+
+  it('leaves out who does not want it, suspended accounts, and what was there before', async () => {
+    await ravi.client.patch(`${API}/preferences`).send({ events: false }).expect(200);
+    const kiran = await memberAs({ name: 'Kiran', status: 'suspended' });
+    await publish('event', await makeEvent());
+    expect(await Notification.countDocuments({ userId: { $in: [ravi.id, kiran.id] } })).toBe(0);
+    await Broadcast.deleteMany({});
+    await ravi.client.patch(`${API}/preferences`).send({ events: true }).expect(200);
+    const old = await makeEvent({ name: 'Old one' });
+    await markOldNews();
+    await publish('event', old);
+    expect((await news()).map(({ title }) => title)).not.toContain('Old one');
+  });
+});
+
+describe('one’s own list', () => {
+  it('can be read, deleted from and cleared, by nobody else', async () => {
+    await publish('event', await makeEvent());
+    await publish('promotion', await makeOffer());
+    const [first, second] = await news();
+    await sita.client.delete(`${API}/${first.id}`).expect(204);
+    expect(await news()).toHaveLength(2);
+    await ravi.client.delete(`${API}/${first.id}`).expect(204);
+    await ravi.client.post(`${API}/read`).send({ until: second.at }).expect(204);
+    expect(await unread()).toBe(0);
+    await ravi.client.post(`${API}/clear`).send({ until: second.at }).expect(204);
+    expect(await news()).toEqual([]);
+    await browser().get(API).expect(401);
+  });
+});
+
+describe('push messages', () => {
+  const sent = [];
+  const push = {
+    send: async (messages) => {
+      sent.push(...messages);
+      return messages.map(() => 'gone');
+    },
+  };
+  beforeEach(() => sent.splice(0));
+
+  it('go only to those who asked, and a dead token is forgotten', async () => {
+    await ravi.client.post(`${API}/devices`).send({ token: TOKEN, language: 'en' }).expect(204);
+    await publish('event', await makeEvent(), { push });
+    expect(sent).toEqual([]);
+    await ravi.client.patch(`${API}/preferences`).send({ pushEnabled: true }).expect(200);
+    await publish('event', await makeEvent({ name: 'Second fair' }), { push });
+    expect(sent).toMatchObject([{ token: TOKEN, data: { title: 'New event: Second fair' } }]);
+    expect(await PushDevice.countDocuments()).toBe(0);
+    const job = await Broadcast.findOne({ 'push.devices': 1 }).lean();
+    expect(job.push).toMatchObject({ accepted: 0, failed: 1 });
   });
 });

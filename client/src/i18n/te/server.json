@@ -127,7 +127,7 @@
   "Confirm your password to do this.": "ఇది చేయడానికి మీ పాస్‌వర్డ్ నిర్ధారించండి.",
   "An event can last at most 60 days": "ఈవెంట్ గరిష్ఠంగా 60 రోజులు ఉండవచ్చు",
   "Choose a date within a year": "ఏడాదిలోపు తేదీ ఎంచుకోండి",
-  "Choose what kind it is": "ఏ రకమో ఎంచుకోండి",
+  "Choose what kind it is": "ఇది ఏ రకమో ఎంచుకోండి",
   "Choose when it ends": "ఎప్పుడు ముగుస్తుందో ఎంచుకోండి",
   "Choose when it starts": "ఎప్పుడు మొదలవుతుందో ఎంచుకోండి",
   "Enter the name": "పేరు రాయండి",
@@ -281,5 +281,11 @@
   "You have already applied for this job.": "మీరు ఈ ఉద్యోగానికి ఇప్పటికే దరఖాస్తు చేశారు.",
   "You have already posted this job. You can edit it in My Activity.": "మీరు ఈ ఉద్యోగాన్ని ఇప్పటికే పోస్ట్ చేశారు. నా యాక్టివిటీలో సవరించవచ్చు.",
   "Use at most {n} food items": "గరిష్ఠంగా {n} వంటకాలు వాడండి",
-  "This stall is no longer here.": "ఈ స్టాల్ ఇప్పుడు ఇక్కడ లేదు."
+  "This stall is no longer here.": "ఈ స్టాల్ ఇప్పుడు ఇక్కడ లేదు.",
+  "Push notifications are not available yet.": "పుష్ నోటిఫికేషన్లు ఇంకా అందుబాటులో లేవు.",
+  "Say where the button leads": "బటన్ ఎక్కడికి తీసుకెళ్లాలో చెప్పండి",
+  "Say what the button says": "బటన్‌పై పదాలు రాయండి",
+  "Choose how important it is": "ఇది ఎంత ముఖ్యమో ఎంచుకోండి",
+  "Enter a page here, like /events, or an address that starts with https://": "ఇక్కడి పేజీ (/events వంటిది) లేదా https:// తో మొదలయ్యే చిరునామా రాయండి",
+  "Only an announcement that was sent can be archived.": "పంపిన ప్రకటనను మాత్రమే ఆర్కైవ్ చేయవచ్చు."
 }

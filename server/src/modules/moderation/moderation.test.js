@@ -50,8 +50,6 @@ describe('moderation', () => {
     await (await member()).get(`${API}/posts/${post.id}`).expect(404);
     await ravi.client.get(`${API}/posts/${post.id}`).expect(404);
     expect((await admin.get(`${API}/posts/${post.id}`).expect(200)).body.data.isHidden).toBe(true);
-    const [news] = (await ravi.client.get(`${API}/notifications`)).body.data;
-    expect(news).toMatchObject({ outcome: 'hidden', note: 'This is a scam', canOpen: false });
 
     await act('restore').expect(204);
     await (await member()).get(`${API}/posts/${post.id}`).expect(200);

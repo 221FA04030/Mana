@@ -6,6 +6,19 @@ const BUILT_CLIENT = fileURLToPath(new URL('../../../client/dist', import.meta.u
 /** An empty line in .env ("GOOGLE_CLIENT_ID=") means "not set". */
 const optional = z.preprocess((value) => (value === '' ? undefined : value), z.string().optional());
 
+/** A JSON object in one setting, as it is or in base64, which some hosts' dashboards keep better. */
+const jsonObject = (message) =>
+  optional.transform((value, ctx) => {
+    if (!value) return undefined;
+    try {
+      const text = value.trimStart().startsWith('{') ? value : Buffer.from(value, 'base64').toString('utf8');
+      return z.record(z.string(), z.unknown()).parse(JSON.parse(text));
+    } catch {
+      ctx.addIssue({ code: 'custom', message });
+      return z.NEVER;
+    }
+  });
+
 const schema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -24,6 +37,10 @@ const schema = z
     CLOUDINARY_API_SECRET: optional,
     BREVO_API_KEY: optional,
     MAIL_FROM: z.preprocess((value) => (value === '' ? undefined : value), z.email().optional()),
+    /** Push notifications. The first is a secret; the other two are what browsers are given. */
+    FIREBASE_SERVICE_ACCOUNT: jsonObject('must be the service account JSON, or that in base64'),
+    FIREBASE_WEB_CONFIG: jsonObject('must be the web app config as JSON, or that in base64'),
+    FIREBASE_VAPID_KEY: optional,
   })
   .superRefine((env, ctx) => {
     const cloudinary = [env.CLOUDINARY_CLOUD_NAME, env.CLOUDINARY_API_KEY, env.CLOUDINARY_API_SECRET];
@@ -33,10 +50,28 @@ const schema = z
     if (Boolean(env.BREVO_API_KEY) !== Boolean(env.MAIL_FROM)) {
       ctx.addIssue({ code: 'custom', path: ['BREVO_API_KEY, MAIL_FROM'], message: 'set both or neither' });
     }
+    const firebase = [env.FIREBASE_SERVICE_ACCOUNT, env.FIREBASE_WEB_CONFIG, env.FIREBASE_VAPID_KEY];
+    if (firebase.some(Boolean) && !firebase.every(Boolean)) {
+      ctx.addIssue({ code: 'custom', path: ['FIREBASE_*'], message: 'set all three values or none' });
+    }
+    if (env.FIREBASE_SERVICE_ACCOUNT && !env.FIREBASE_SERVICE_ACCOUNT.private_key) {
+      ctx.addIssue({ code: 'custom', path: ['FIREBASE_SERVICE_ACCOUNT'], message: 'has no private_key' });
+    }
+    // This one goes to every browser: only the names Firebase's web config has, so no secret can slip in.
+    if (env.FIREBASE_WEB_CONFIG && !webConfig(env.FIREBASE_WEB_CONFIG)) {
+      const message = 'needs apiKey, projectId, messagingSenderId and appId';
+      ctx.addIssue({ code: 'custom', path: ['FIREBASE_WEB_CONFIG'], message });
+    }
     if (env.NODE_ENV === 'production' && !env.APP_ORIGIN.startsWith('https://')) {
       ctx.addIssue({ code: 'custom', path: ['APP_ORIGIN'], message: 'must be https in production' });
     }
   });
+
+/** Only what a browser needs, and null when some of it is missing. */
+function webConfig({ apiKey, projectId, messagingSenderId, appId }) {
+  const known = { apiKey, projectId, messagingSenderId, appId };
+  return Object.values(known).every((value) => typeof value === 'string' && value) ? known : null;
+}
 
 /** Reads and checks the environment once, at start-up, so a bad setting fails immediately. */
 export function loadEnv(source = process.env) {
@@ -62,5 +97,10 @@ export function loadEnv(source = process.env) {
       apiSecret: env.CLOUDINARY_API_SECRET,
     },
     mail: env.BREVO_API_KEY && { apiKey: env.BREVO_API_KEY, from: env.MAIL_FROM },
+    firebase: env.FIREBASE_SERVICE_ACCOUNT && {
+      serviceAccount: env.FIREBASE_SERVICE_ACCOUNT,
+      web: webConfig(env.FIREBASE_WEB_CONFIG),
+      vapidKey: env.FIREBASE_VAPID_KEY,
+    },
   };
 }

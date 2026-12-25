@@ -1,13 +1,15 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { Announcement } from '../announcements/announcement.model.js';
-import { validBody, validQuery } from '../../middleware/validate.js';
+import { validBody, validIds, validQuery, objectId } from '../../middleware/validate.js';
+import { AppError } from '../../utils/AppError.js';
 import { getPage, pageField } from '../../utils/pages.js';
+import { Announcement } from '../announcements/announcement.model.js';
+import { readAnnouncement } from '../announcements/announcements.service.js';
 import { requireUser } from '../auth/sessions.js';
 import { KINDS, loadTargets } from '../content/kinds.js';
-import { User } from '../users/user.model.js';
-import { toAuthor } from '../users/user.view.js';
-import { Notification } from './notification.model.js';
+import { NEWS_TYPES, Notification } from './notification.model.js';
+import { NotificationPreferences, PREFERENCES, toPreferences } from './preferences.model.js';
+import { PushDevice, registerDevice } from './pushDevice.model.js';
 
 /** The messages from Mana Tenali among these notifications, by id. */
 async function announcementsOf(notifications) {
@@ -16,82 +18,139 @@ async function announcementsOf(notifications) {
   return new Map(found.map((doc) => [String(doc._id), doc]));
 }
 
-const toAnnouncementNews = (n, { title, body }) => ({
+/** What every line has. Without a `title`, what it was about is not public at the moment. */
+const toNews = (n, more) => ({
   id: String(n._id),
   type: n.type,
   kind: n.kind,
   targetId: String(n.targetId),
-  targetName: title,
+  reason: n.reason ?? 'new',
+  title: null,
+  message: null,
+  priority: 'normal',
+  startsAt: null,
   canOpen: false,
-  actor: null,
-  others: 0,
-  outcome: null,
-  note: body,
   at: n.at,
   isNew: !n.isRead,
+  ...more,
 });
 
-const readBody = z.strictObject({ until: z.iso.datetime() });
+const PREVIEW = 200;
+const announcementNews = (doc) => ({
+  title: doc.title,
+  message: doc.body.length > PREVIEW ? `${doc.body.slice(0, PREVIEW).trimEnd()}…` : doc.body,
+  priority: doc.priority ?? 'normal',
+  canOpen: true,
+});
 
-async function latestActors(notifications) {
-  const ids = notifications.map((n) => n.actorIds.at(-1)).filter(Boolean);
-  const users = await User.find({ _id: { $in: ids } })
-    .select('name avatarId')
-    .lean();
-  const byId = new Map(users.map((user) => [String(user._id), user]));
-  return (id) => byId.get(String(id));
+function contentNews(kind, doc) {
+  if (doc?.status !== KINDS[kind].live) return {};
+  return {
+    title: KINDS[kind].name(doc),
+    message: kind === 'event' ? doc.venue : [doc.businessName, doc.subtitle].filter(Boolean).join(' · '),
+    startsAt: kind === 'event' ? doc.startsAt : null,
+    canOpen: true,
+  };
 }
+
+const untilBody = z.strictObject({ until: z.iso.datetime() });
+const preferencesBody = z.strictObject(
+  Object.fromEntries(PREFERENCES.map((name) => [name, z.boolean().optional()])),
+);
+const token = z
+  .string()
+  .min(20)
+  .max(4096)
+  .regex(/^[\w:.%-]+$/, 'Not a device token');
+const deviceBody = z.strictObject({
+  token,
+  platform: z.string().trim().max(60).optional(),
+  language: z.enum(['en', 'te']).default('en'),
+});
+/** What push-sw.js says from a device. It knows what the message was about, not the notification's own id. */
+const reportBody = z.strictObject({
+  type: z.enum(NEWS_TYPES),
+  targetId: objectId,
+  what: z.enum(['shown', 'opened']),
+});
 
 export function notificationsRoutes({ config }) {
   const router = Router();
   router.use(requireUser);
+  const withId = validIds('id');
+  /** Only ever the person's own. Lines of the kinds there once were stay out of sight until they expire. */
+  const mine = (req, more) => ({ userId: req.user._id, type: { $in: NEWS_TYPES }, ...more });
+  const until = (req) => ({ at: { $lte: new Date(req.valid.body.until) } });
+  const done = (res) => res.status(204).end();
 
   router.get('/', validQuery(z.object(pageField)), async (req, res) => {
-    const mine = Notification.find({ userId: req.user._id }).sort({ at: -1, _id: -1 });
-    const { docs, meta } = await getPage(mine, req.valid.query.page);
-    const [targetOf, actorOf, announcements] = await Promise.all([
-      loadTargets(docs),
-      latestActors(docs),
-      announcementsOf(docs),
-    ]);
-    const data = docs.flatMap((n) => {
-      const announcement = announcements.get(String(n.targetId));
-      if (announcement) return [toAnnouncementNews(n, announcement)];
-      const target = targetOf(n.targetId);
-      if (!target) return [];
-      const actor = actorOf(n.actorIds.at(-1));
-      const isLive = target.status === KINDS[n.kind].live;
-      return [
-        {
-          id: String(n._id),
-          type: n.type,
-          kind: n.kind,
-          targetId: String(n.targetId),
-          targetName: KINDS[n.kind].name(target).slice(0, 80),
-          /** A hidden post has no page, even for its author. */
-          canOpen: isLive || n.kind !== 'post',
-          actor: actor ? toAuthor(actor, config) : null,
-          others: Math.max(n.actorIds.length - 1, 0),
-          outcome: n.outcome ?? null,
-          note: n.note ?? null,
-          at: n.at,
-          isNew: !n.isRead,
-        },
-      ];
+    const query = Notification.find(mine(req)).sort({ at: -1, _id: -1 });
+    const { docs, meta } = await getPage(query, req.valid.query.page);
+    const [targetOf, announcements] = await Promise.all([loadTargets(docs), announcementsOf(docs)]);
+    const data = docs.map((n) => {
+      if (n.type !== 'announcement') return toNews(n, contentNews(n.kind, targetOf(n.targetId)));
+      const doc = announcements.get(String(n.targetId));
+      return toNews(n, doc && announcementNews(doc));
     });
     res.json({ data, meta });
   });
 
   router.get('/unread', async (req, res) => {
-    const count = await Notification.countDocuments({ userId: req.user._id, isRead: false });
-    res.json({ data: { count } });
+    res.json({ data: { count: await Notification.countDocuments(mine(req, { isRead: false })) } });
   });
 
-  /** Marks what the person has seen; anything newer than `until` stays new. */
-  router.post('/read', validBody(readBody), async (req, res) => {
-    const seen = { userId: req.user._id, isRead: false, at: { $lte: new Date(req.valid.body.until) } };
-    await Notification.updateMany(seen, { isRead: true });
-    res.status(204).end();
+  /** Everything up to `until` counts as read; what came after the page was loaded stays new. */
+  router.post('/read', validBody(untilBody), async (req, res) => {
+    await Notification.updateMany(mine(req, { isRead: false, ...until(req) }), { isRead: true });
+    done(res);
+  });
+  router.post('/clear', validBody(untilBody), async (req, res) => {
+    await Notification.deleteMany({ userId: req.user._id, ...until(req) });
+    done(res);
+  });
+
+  const preferencesOf = async (userId) => ({
+    ...toPreferences(await NotificationPreferences.findOne({ userId }).lean()),
+    /** What a browser needs to sign up for push messages. All of it is public; null when Firebase is not set up. */
+    pushSetup: config.firebase ? { config: config.firebase.web, vapidKey: config.firebase.vapidKey } : null,
+  });
+  router.get('/preferences', async (req, res) => {
+    res.json({ data: await preferencesOf(req.user._id) });
+  });
+  router.patch('/preferences', validBody(preferencesBody), async (req, res) => {
+    const userId = req.user._id;
+    await NotificationPreferences.updateOne({ userId }, { $set: req.valid.body }, { upsert: true });
+    res.json({ data: await preferencesOf(userId) });
+  });
+
+  router.post('/devices', validBody(deviceBody), async (req, res) => {
+    if (!config.firebase) throw AppError.unavailable('Push notifications are not available yet.');
+    await registerDevice(req.valid.body, req);
+    done(res);
+  });
+  router.delete('/devices', validBody(z.strictObject({ token })), async (req, res) => {
+    await PushDevice.deleteOne({ fcmToken: req.valid.body.token, userId: req.user._id });
+    done(res);
+  });
+  router.post('/push-report', validBody(reportBody), async (req, res) => {
+    const { type, targetId, what } = req.valid.body;
+    const line = { userId: req.user._id, type, targetId };
+    if (what === 'opened') await Notification.updateOne(line, { isRead: true });
+    else await Notification.updateOne({ ...line, shownAt: null }, { shownAt: new Date() });
+    done(res);
+  });
+
+  router.get('/announcements/:id', withId, async (req, res) => {
+    res.json({ data: await readAnnouncement(req.valid.params.id, req.user, config) });
+  });
+
+  router.post('/:id/read', withId, async (req, res) => {
+    await Notification.updateOne(mine(req, { _id: req.valid.params.id }), { isRead: true });
+    done(res);
+  });
+  router.delete('/:id', withId, async (req, res) => {
+    await Notification.deleteOne(mine(req, { _id: req.valid.params.id }));
+    done(res);
   });
 
   return router;
