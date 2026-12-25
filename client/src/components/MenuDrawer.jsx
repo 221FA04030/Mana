@@ -9,7 +9,7 @@ import { isCurrent, menuGroups } from './navItems.js';
 import { Photo } from './Photo.jsx';
 import { t } from '../i18n/t.js';
 
-const row = 'flex min-h-10 w-full items-center gap-3 rounded-control px-3 text-body font-semibold';
+const row = 'flex min-h-9 w-full items-center gap-2.5 rounded-control px-2.5 text-body font-semibold';
 
 /** The town's green at the top: the brand, the way out, and whose account this is. */
 const Top = ({ user, onClose, children }) => (
@@ -17,11 +17,11 @@ const Top = ({ user, onClose, children }) => (
     <img
       src="/images/home/header-illustration.svg"
       alt=""
-      className="pointer-events-none absolute right-0 bottom-0 h-20 opacity-20"
+      className="pointer-events-none absolute right-0 bottom-0 h-16 opacity-20"
     />
-    <div className="relative flex flex-col gap-3 p-3 pl-4">
+    <div className="relative flex flex-col gap-2 p-2.5 pl-4">
       <div className="flex items-center gap-2.5">
-        <MtLogo className="h-10 w-10 shrink-0" />
+        <MtLogo className="h-9 w-9 shrink-0" />
         <p className="min-w-0 flex-1">
           <span className="block text-title leading-tight font-extrabold">{t('common.manatenali')}</span>
           <span className="block text-caption font-medium">{t('common.discoverConnectEngage')}</span>
@@ -93,7 +93,7 @@ export function MenuDrawer() {
         }}
         onClose={() => isOpen && close()} // the browser closed it by itself
         onClick={(event) => event.target === drawer.current && close()}
-        className="m-0 h-dvh max-h-none w-[min(17rem,76vw)] flex-col overflow-hidden bg-surface p-0 text-ink backdrop:bg-scrim/50 open:flex motion-safe:transition-transform motion-safe:duration-200 motion-safe:starting:open:-translate-x-full"
+        className="m-0 h-dvh max-h-none w-[min(20rem,75vw)] flex-col overflow-hidden bg-surface p-0 text-ink backdrop:bg-scrim/50 open:flex motion-safe:transition-transform motion-safe:duration-200 motion-safe:starting:open:-translate-x-full"
       >
         {isOpen && (
           <>
@@ -102,14 +102,14 @@ export function MenuDrawer() {
                 to="/profile"
                 replace
                 onClick={choose('/profile')}
-                className="flex items-center gap-3 rounded-control bg-forest-mid p-2 hover:bg-forest-soft"
+                className="flex items-center gap-2.5 rounded-control bg-forest-mid px-2 py-1.5 hover:bg-forest-soft"
               >
                 <Photo
                   src={user?.avatarUrl}
                   icon="person_fill"
                   iconSize={22}
                   tile="green"
-                  className="h-10 w-10 rounded-full"
+                  className="h-9 w-9 rounded-full"
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-body font-bold">{user?.name}</span>
@@ -120,8 +120,8 @@ export function MenuDrawer() {
             </Top>
             <div className="min-h-0 flex-1 divide-y divide-border overflow-y-auto overscroll-contain px-2">
               {groups.map(({ title, items }) => (
-                <nav key={title} aria-label={title} className="py-2">
-                  <p className="px-3 pb-0.5 text-caption font-bold text-brand-green-dark">{title}</p>
+                <nav key={title} aria-label={title} className="py-1.5">
+                  <p className="px-2.5 pb-0.5 text-caption font-bold text-brand-green-dark">{title}</p>
                   <ul>
                     {items.map((item) => {
                       const { to, label, icon } = item;
@@ -147,7 +147,7 @@ export function MenuDrawer() {
             </div>
             {user && (
               <div className="shrink-0 border-t border-border pb-[env(safe-area-inset-bottom)]">
-                <div className="p-2">
+                <div className="px-2 py-1.5">
                   <button
                     type="button"
                     onClick={() => setLeaving(true)}
