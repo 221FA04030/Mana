@@ -128,6 +128,7 @@
   /* Component sizes, on top of the 4px spacing scale. Card heights are what their skeletons reserve. */
   --spacing-control: 2.75rem;
   --spacing-control-lg: 3.25rem; /* sign-in pages: fields and buttons */
+  --spacing-menu: clamp(13.5rem, 60vw, 17rem); /* the menu drawer: 60% of a phone */
   --spacing-sidebar: 15.5rem;
   --spacing-sidebar-slim: 4.25rem;
   --spacing-chart: 13rem;
