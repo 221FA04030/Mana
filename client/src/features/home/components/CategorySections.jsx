@@ -21,7 +21,6 @@ const inTurn = (a, b) =>
     .filter(Boolean);
 
 /** How many cards a section shows, and how they stand. The rest are under See All. */
-const FOUR = { most: 4, className: 'grid-cols-2 md:grid-cols-4', skeleton: 'h-52' };
 /** One row on every screen: phones swipe it, and the next card always shows. */
 const ROW = {
   most: 4,
@@ -48,7 +47,7 @@ const placeLink = (Card) =>
   };
 
 /** Restaurants and street food stalls are two features that share this section. */
-const FoodTile = (props) =>
+const FoodCard = (props) =>
   props.item.type === 'street-food' ? <StallCard {...props} /> : <PlaceListCard {...props} />;
 
 /**
@@ -166,8 +165,8 @@ const CATEGORIES = [
     get empty() {
       return t('home.noPlacesToEatYet');
     },
-    grid: FOUR,
-    Tile: FoodTile,
+    width: 'w-pick',
+    card: (item, savedIds) => <FoodCard item={item} savedIds={savedIds} />,
   },
   {
     id: 'sec-events',
@@ -224,7 +223,7 @@ function CategorySection({ category, query: { data, isError } }) {
     );
   }
   return (
-    <Section id={id} title={title} about={about} seeAll={seeAll} svg={svg}>
+    <Section id={id} title={title} about={about} seeAll={seeAll} icon={icon} svg={svg}>
       <Rail
         items={data ? items(data) : []}
         isLoading={!data}
