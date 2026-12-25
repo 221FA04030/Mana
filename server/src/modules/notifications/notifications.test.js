@@ -219,24 +219,6 @@ describe('push messages', () => {
     expect(sent).toHaveLength(1);
   });
 
-  it('can be looked into with a report from the phone, without room for anything secret', async () => {
-    const report = {
-      reason: 'received',
-      targetId: ravi.id,
-      version: 'before 1.3',
-      permission: 'granted',
-      isOn: null,
-      importance: 4,
-      tray: ['event:1'],
-    };
-    await ravi.client.post(`${API}/phone-report`).send(report).expect(204);
-    await ravi.client
-      .post(`${API}/phone-report`)
-      .send({ ...report, token: TOKEN })
-      .expect(400);
-    await browser().post(`${API}/phone-report`).send(report).expect(401);
-  });
-
   it('are in Android’s own form for the app, and count as shown once pressed', async () => {
     await ravi.client.patch(`${API}/preferences`).send({ pushEnabled: true }).expect(200);
     await ravi.client.post(`${API}/devices`).send({ token: TOKEN, app: 'android' }).expect(204);

@@ -106,5 +106,12 @@
   "whereYouAreSignedIn": "Where you are signed in",
   "photoUpdatedSuccessfully": "Photo updated successfully!",
   "photoRemoved": "Photo removed.",
-  "browserOnSystem": "{browser} on {system}"
+  "browserOnSystem": "{browser} on {system}",
+  "deleteAccount": "Delete account",
+  "yourProfileAndEverything": "Your profile and everything you published go for good.",
+  "deleteMyAccount": "Delete my account",
+  "deleteAccountQuestion": "Delete your account?",
+  "everythingGoesForGood": "Your profile, posts, listings, businesses, events, photos and saved items are deleted at once. This cannot be undone. Give your password to go on.",
+  "yesDeleteMyAccount": "Yes, delete my account",
+  "yourAccountIsDeleted": "Your account is deleted."
 }

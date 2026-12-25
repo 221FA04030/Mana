@@ -8,6 +8,7 @@ import { forgetContent } from '../content/forget.js';
 import { dropPhotos } from '../content/photos.js';
 import { isSavedBy } from '../favourites/favourite.model.js';
 import { assertMayUsePhotos } from '../uploads/ownPhotos.js';
+import { assertNotBlockedBy, withoutBlocked } from '../users/blocks.service.js';
 import { AUTHOR_FIELDS } from '../users/user.view.js';
 import { Listing } from './listing.model.js';
 import { NOT_ON_LISTING_CARDS, toListing, toListingCard } from './listing.view.js';
@@ -48,10 +49,12 @@ function toFilter({ types, owner, q, group, minPrice, maxPrice, duration, ...que
 const cards = ({ docs, meta }, config) => ({ data: docs.map((doc) => toListingCard(doc, config)), meta });
 
 /** Rentals come with how many match in all. */
-export async function listListings(query, config, settings) {
+export async function listListings(query, viewer, config, settings) {
   const types = rentalTypesOn(settings);
   // Some fields belong to one type each, not the shared schema; validation has made them safe.
-  const filter = toFilter({ ...query, types });
+  const blocked = await withoutBlocked(viewer, 'ownerId');
+  const filter = { ...toFilter({ ...query, types }), ...blocked };
+  if (query.owner) filter.ownerId = { $eq: query.owner, ...blocked.ownerId };
   const found = Listing.find(filter, null, { strictQuery: false }).sort(
     SORTS[query.sort](PRICE_FOR[query.duration]),
   );
@@ -161,8 +164,9 @@ export async function deleteListing(id, user, config) {
   }
 }
 
-export async function getContact(id) {
+export async function getContact(id, viewer) {
   const listing = await Listing.findOne({ _id: id, status: 'active' }).select('+phone').lean();
   if (!listing) throw gone();
+  await assertNotBlockedBy(listing.ownerId, viewer);
   return { phone: listing.phone };
 }

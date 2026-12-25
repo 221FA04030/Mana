@@ -6,7 +6,8 @@
   "scripts": {
     "sync": "cap sync android",
     "apk": "node build.mjs debug",
-    "apk:release": "node build.mjs release"
+    "apk:release": "node build.mjs release",
+    "aab": "node build.mjs aab"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",

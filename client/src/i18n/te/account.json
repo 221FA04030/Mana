@@ -106,5 +106,12 @@
   "whereYouAreSignedIn": "మీరు సైన్ ఇన్ అయి ఉన్న చోట్లు",
   "photoUpdatedSuccessfully": "ఫొటో అప్‌డేట్ అయింది!",
   "photoRemoved": "ఫొటో తొలగించాం.",
-  "browserOnSystem": "{system}‌లో {browser}"
+  "browserOnSystem": "{system}‌లో {browser}",
+  "deleteAccount": "ఖాతా తొలగింపు",
+  "yourProfileAndEverything": "మీ ప్రొఫైల్, మీరు ప్రచురించినవన్నీ శాశ్వతంగా పోతాయి.",
+  "deleteMyAccount": "నా ఖాతా తొలగించండి",
+  "deleteAccountQuestion": "మీ ఖాతా తొలగించాలా?",
+  "everythingGoesForGood": "మీ ప్రొఫైల్, పోస్టులు, లిస్టింగ్‌లు, వ్యాపారాలు, ఈవెంట్లు, ఫొటోలు, సేవ్ చేసినవి వెంటనే తొలగిపోతాయి. తిరిగి తీసుకురాలేరు. కొనసాగడానికి మీ పాస్‌వర్డ్ ఇవ్వండి.",
+  "yesDeleteMyAccount": "అవును, నా ఖాతా తొలగించండి",
+  "yourAccountIsDeleted": "మీ ఖాతా తొలగించబడింది."
 }

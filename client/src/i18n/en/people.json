@@ -1,5 +1,14 @@
 {
   "joinedValue": "Joined {value}",
   "noListingsRightNow": "No listings right now.",
-  "weCouldntFindThisPerson": "We couldn't find this person"
+  "weCouldntFindThisPerson": "We couldn't find this person",
+  "block": "Block",
+  "unblock": "Unblock",
+  "blocked": "Blocked.",
+  "unblocked": "Unblocked.",
+  "blockName": "Block {name}?",
+  "whatBlockingDoes": "You no longer see their posts, comments and listings. They cannot comment on or like your posts, or get your phone number from your listings. They are not told.",
+  "yesBlock": "Yes, block",
+  "blockedPeople": "Blocked people",
+  "nobodyBlocked": "You haven't blocked anyone."
 }

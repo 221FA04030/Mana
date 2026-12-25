@@ -9,6 +9,12 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
 import { createServer } from 'vite';
+import {
+  APPLY_BY,
+  EMPLOYMENT_TYPES,
+  EXPERIENCE,
+  JOB_CATEGORIES,
+} from '../server/src/modules/jobs/job.model.js';
 import { SAMPLE_ADMIN, SAMPLE_SUPER_ADMIN } from '../server/dev/sampleData.js';
 
 const part = process.argv[2] ?? 'all';
@@ -85,14 +91,45 @@ async function routes() {
     startsAt: day(0).slice(0, 10),
     endsAt: day(7).slice(0, 10),
   });
-  const [post] = home.community;
+  const stall = await call('POST', '/street-food', {
+    name: 'Chintu Punugulu',
+    category: 'tiffins',
+    items: [{ name: 'Punugulu', price: 40 }],
+    locality: 'Kothapet',
+    address: 'Bus stand',
+  });
+  const job = await call('POST', '/jobs', {
+    title: 'Tailor wanted',
+    company: 'Meena Tailors',
+    category: JOB_CATEGORIES[0],
+    description: 'Stitching blouses and shirts, six days a week.',
+    experience: EXPERIENCE[0],
+    employmentType: EMPLOYMENT_TYPES[0],
+    salaryFrom: 12000,
+    locality: 'Kothapet',
+    phone: '9876543210',
+    applyBy: APPLY_BY[0],
+  });
+  const post = await call('POST', '/posts', { text: 'Is the library open today?', locality: 'Kothapet' });
+  const own = cookie;
+  cookie = undefined;
+  await call('POST', '/auth/login', SAMPLE_SUPER_ADMIN);
+  const announcement = await call('POST', '/admin/announcements', {
+    title: 'Library closed on Monday',
+    body: 'It opens again on Tuesday at 9 AM.',
+    audience: { kind: 'everyone' },
+  });
+  cookie = own;
+  const [theirPost] = home.community;
+  const [theirJob] = await call('GET', '/jobs');
   const made = { post: post.id, listing: listing.id, place: place.id, event: event.id, offer: offer.id };
   const site = {
     '/': ['/'],
     community: ['/community', '/community?q=zzz'],
     'community/new': ['/community/new'],
-    'posts/:id': [`/posts/${post.id}`],
-    'people/:id': [`/people/${post.author.id}`],
+    'posts/:id': [`/posts/${theirPost.id}`, `/posts/${post.id}`],
+    'posts/:id/edit': [`/posts/${post.id}/edit`],
+    'people/:id': [`/people/${theirPost.author.id}`],
     marketplace: ['/marketplace', '/marketplace?q=zzz'],
     rentals: ['/rentals', '/rentals?type=bike', '/rentals?type=car', '/rentals?type=car&q=zzz'],
     'rentals/new': ['/rentals/new'],
@@ -103,6 +140,21 @@ async function routes() {
     'listings/:id': [`/listings/${home.marketplace[0].id}`, `/listings/${listing.id}`],
     'listings/:id/edit': [`/listings/${listing.id}/edit`],
     'street-food': ['/street-food'],
+    'street-food/new': ['/street-food/new'],
+    'street-food/:id': [
+      `/street-food/${home.food.find((item) => item.type === 'street-food').id}`,
+      `/street-food/${stall.id}`,
+    ],
+    'street-food/:id/edit': [`/street-food/${stall.id}/edit`],
+    jobs: ['/jobs', '/jobs?q=zzz'],
+    'jobs/new': ['/jobs/new'],
+    'jobs/:id': [`/jobs/${theirJob.id}`, `/jobs/${job.id}`],
+    'jobs/:id/edit': [`/jobs/${job.id}/edit`],
+    'jobs/:id/applications': [`/jobs/${job.id}/applications`],
+    'announcements/:id': [`/announcements/${announcement.id}`],
+    privacy: ['/privacy'],
+    terms: ['/terms'],
+    'delete-account': ['/delete-account'],
     restaurants: ['/restaurants'],
     hotels: ['/hotels'],
     services: ['/services'],
@@ -163,7 +215,7 @@ async function adminRoutes(made) {
   cookie = undefined;
   await call('POST', '/auth/login', SAMPLE_SUPER_ADMIN);
   staffCookie = cookie;
-  await call('POST', '/admin/announcements', {
+  const announcement = await call('POST', '/admin/announcements', {
     title: 'Water supply on Sunday',
     body: 'No water from 6 AM to noon in Kothapet.',
     audience: { kind: 'locality', locality: 'Kothapet' },
@@ -195,6 +247,7 @@ async function adminRoutes(made) {
     moderation: ['/admin/moderation'],
     notifications: ['/admin/notifications'],
     announcements: ['/admin/announcements'],
+    'announcements/:id': [`/admin/announcements/${announcement.id}`],
     audit: ['/admin/audit'],
     settings: ['/admin/settings'],
     profile: ['/admin/profile'],
@@ -206,6 +259,7 @@ async function adminRoutes(made) {
 
 /** Runs in the page: everything drawn that is not one of the design's own values. */
 function measure(isMember, isAdmin) {
+  const OPEN = /^\/(privacy|terms|delete-account)$/; // for everyone, with the headings of the pages inside
   const root = getComputedStyle(document.documentElement);
   const token = (name) => root.getPropertyValue(name).trim();
   // Asked of a real element, so a size that follows the screen's width counts as what it is at this one.
@@ -297,7 +351,11 @@ function measure(isMember, isAdmin) {
       if (Math.round(box.height) !== fieldHeight) wrong(`field height ${box.height}`, el);
     if (el.matches('textarea') && box.height < 80) wrong(`text box only ${box.height} high`, el);
     if (el.matches('h1, h2')) {
-      const size = !el.matches('h1') ? sizes[6] : isMember ? sizes[7] : sizes[9];
+      const size = !el.matches('h1')
+        ? sizes[6]
+        : isMember || OPEN.test(location.pathname)
+          ? sizes[7]
+          : sizes[9];
       if (Math.abs(parseFloat(style.fontSize) - Number(size)) > 0.1 || style.fontWeight !== '800')
         wrong(`heading ${style.fontSize}/${style.fontWeight}`, el);
     }
@@ -352,7 +410,8 @@ try {
   browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--disable-gpu'] });
   const queue = [...(part === 'admin' ? [] : Object.values(site).flat()), ...Object.values(admin).flat()];
   const order = [...queue];
-  const signedOut = ['/login', '/signup', '/forgot-password', '/reset-password'];
+  const open = ['/privacy', '/terms', '/delete-account']; // for everyone, so without the app's navigation
+  const signedOut = ['/login', '/signup', '/forgot-password', '/reset-password', ...open];
   async function worker(n) {
     const [member, visitor, staff] = await Promise.all(
       [memberCookie, null, staffCookie].map(async (session, i) => {

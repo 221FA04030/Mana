@@ -59,7 +59,8 @@ keyPassword=...
 ```
 
 `npm run apk:release` then makes `android/app/build/outputs/apk/release/app-release.apk`. Without the key it makes
-`app-release-unsigned.apk`, which phones do not install. For the Play Store run `gradlew bundleRelease` in `android/`.
+`app-release-unsigned.apk`, which phones do not install. For the Play Store run
+`npm run aab`: it makes `android/app/build/outputs/bundle/release/app-release.aab`, which needs the same key.
 
 ## Test
 

@@ -52,6 +52,7 @@ export function authRoutes({ config, sessions, limits, verifyGoogle, sendMail })
         googleClientId: config.googleClientId ?? null,
         passwordReset: Boolean(sendMail),
         uploads: Boolean(config.cloudinary) && settings.uploads,
+        supportEmail: config.supportEmail ?? null,
         sample: Boolean(config.isSample),
         registration: settings.registration,
         maintenance: settings.maintenance ? settings.maintenanceMessage || true : false,

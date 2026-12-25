@@ -9,21 +9,12 @@ import { AuditLog } from '../audit/audit.model.js';
 import { hashPassword } from '../auth/password.js';
 import { Session } from '../auth/session.model.js';
 import { endAllSessions } from '../auth/sessions.js';
-import { forgetContent } from '../content/forget.js';
-import { dropPhotos } from '../content/photos.js';
 import { KIND_NAMES, KINDS } from '../content/kinds.js';
-import { Favourite } from '../favourites/favourite.model.js';
-import { JobApplication } from '../jobs/jobApplication.model.js';
-import { Notification } from '../notifications/notification.model.js';
-import { NotificationPreferences } from '../notifications/preferences.model.js';
-import { PushDevice } from '../notifications/pushDevice.model.js';
 import { Comment } from '../posts/comment.model.js';
 import { Post } from '../posts/post.model.js';
-import { PostLike } from '../posts/postLike.model.js';
-import { forgetCustomers } from '../providers/engagement.service.js';
-import { closeReports, Report } from '../reports/report.model.js';
-import { deletePhotos } from '../uploads/cloudinary.js';
-import { ROLES, User } from '../users/user.model.js';
+import { closeReports } from '../reports/report.model.js';
+import { eraseAccount, keepingOneSuperAdmin } from '../users/erase.js';
+import { User } from '../users/user.model.js';
 import { toAuthor } from '../users/user.view.js';
 import { getTablePage } from './adminPages.js';
 
@@ -189,22 +180,6 @@ export async function setVerified(id, isVerified, admin) {
   await recordAudit(admin, { ...targetOf(user), action: isVerified ? 'user.verify' : 'user.unverify' });
 }
 
-/** Active Super Admins. The platform must always keep one, or nobody could give out access again. */
-export const countSuperAdmins = () =>
-  User.countDocuments({ role: SUPER_ADMIN, status: { $ne: 'suspended' } });
-
-/**
- * Changes an account, and puts it back if that left no active Super Admin: two of them removing each other at the
- * same moment would both pass a check made beforehand.
- */
-async function keepingOneSuperAdmin(user, change, undo) {
-  await change();
-  if (user.role === SUPER_ADMIN && (await countSuperAdmins()) === 0) {
-    await undo();
-    throw AppError.conflict('This is the last active Super Admin, so it stays as it is.');
-  }
-}
-
 export async function assignRole(id, roleKey, note, admin) {
   const user = await findFor(id, admin, 'assign');
   const isMember = MEMBER_ROLES.includes(roleKey);
@@ -259,17 +234,6 @@ export async function signOutUser(id, admin) {
   await recordAudit(admin, { ...targetOf(user), action: 'user.sign_out' });
 }
 
-/** After someone's likes and comments are gone, the posts they were on count again. */
-async function recount(postIds) {
-  for (const _id of postIds) {
-    const [likeCount, commentCount] = await Promise.all([
-      PostLike.countDocuments({ postId: _id }),
-      Comment.countDocuments({ postId: _id }),
-    ]);
-    await Post.updateOne({ _id }, { likeCount, commentCount }, { timestamps: false });
-  }
-}
-
 /** Removes the account and everything it published. There is no way back; suspending is the gentle choice. */
 export async function deleteUser(id, { email, note }, admin, config) {
   const user = await findFor(id, admin, 'delete');
@@ -277,47 +241,6 @@ export async function deleteUser(id, { email, note }, admin, config) {
     const message = "Type the account's email exactly";
     throw AppError.invalid(message, [{ field: 'email', message }]);
   }
-  await keepingOneSuperAdmin(
-    user,
-    () => User.updateOne({ _id: id }, { status: 'suspended', role: ROLES.USER }), // nobody signs in while it goes
-    () => User.updateOne({ _id: id }, { status: user.status, role: user.role }),
-  );
-  await endAllSessions(id);
-
-  const photos = [];
-  for (const kind of KIND_NAMES) {
-    const { Model, owner } = KINDS[kind];
-    for await (const doc of Model.find({ [owner]: id })
-      .select('photoIds')
-      .lean()
-      .cursor()) {
-      if (kind === 'post') {
-        await PostLike.deleteMany({ postId: doc._id });
-        await Comment.deleteMany({ postId: doc._id });
-      }
-      await Model.deleteOne({ _id: doc._id });
-      await forgetContent(doc._id);
-      photos.push(...doc.photoIds);
-    }
-  }
-  const touched = await Promise.all([
-    PostLike.distinct('postId', { userId: id }),
-    Comment.distinct('postId', { authorId: id }),
-  ]);
-  await Promise.all([
-    PostLike.deleteMany({ userId: id }),
-    Comment.deleteMany({ authorId: id }),
-    Favourite.deleteMany({ userId: id }),
-    ...[Notification, NotificationPreferences, PushDevice].map((Model) => Model.deleteMany({ userId: id })),
-    Report.deleteMany({ reporterId: id }),
-    JobApplication.deleteMany({ applicantId: id }),
-    ActiveDay.deleteMany({ userId: id }),
-    forgetContent(id),
-  ]);
-  await recount(new Set(touched.flat().map(String)));
-  await forgetCustomers([user._id]);
-  await User.deleteOne({ _id: id }); // last, so a failure above can be tried again
-  await deletePhotos(config, [user.avatarId]);
-  await dropPhotos(config, photos);
+  await eraseAccount(user, config);
   await recordAudit(admin, { ...targetOf(user), action: 'user.delete', note });
 }

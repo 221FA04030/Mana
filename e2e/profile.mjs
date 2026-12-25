@@ -168,7 +168,7 @@ try {
   );
   check(
     'what does not exist says so and is not a link',
-    dead.length === 4 && dead.every(([, control]) => control === null),
+    dead.length === 2 && dead.every(([, control]) => control === null),
     JSON.stringify(dead),
   );
 

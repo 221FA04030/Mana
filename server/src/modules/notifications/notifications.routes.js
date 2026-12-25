@@ -75,25 +75,6 @@ const reportBody = z.strictObject({
   what: z.enum(['shown', 'opened']),
 });
 
-/** TEMPORARY: see phoneState in client/src/features/notifications/androidPush.js. */
-const phoneBody = z.strictObject({
-  reason: z.enum(['started', 'resumed', 'received', 'pressed']),
-  targetId: objectId.optional(),
-  version: z.enum(['before 1.3', '1.3 or later']),
-  permission: z.enum(['granted', 'denied', 'prompt', 'prompt-with-rationale', 'unknown']),
-  isOn: z.boolean().nullable(),
-  importance: z.number().int().min(0).max(5).nullable(),
-  tray: z
-    .array(
-      z
-        .string()
-        .max(60)
-        .regex(/^[\w:. -]*$/),
-    )
-    .max(10)
-    .nullable(),
-});
-
 export function notificationsRoutes({ config }) {
   const router = Router();
   router.use(requireUser);
@@ -168,13 +149,6 @@ export function notificationsRoutes({ config }) {
     // The Android app hears of a message shown while it was hidden only when it is pressed.
     await Notification.updateOne({ ...line, shownAt: null }, { shownAt: new Date() });
     if (what === 'opened') await Notification.updateOne(line, { isRead: true });
-    done(res);
-  });
-
-  router.post('/phone-report', validBody(phoneBody), (req, res) => {
-    const { targetId, ...state } = req.valid.body;
-    const about = targetId ? ` …${targetId.slice(-6)}` : '';
-    console.log(`Push phone report, user …${req.user.id.slice(-6)}${about}: ${JSON.stringify(state)}`);
     done(res);
   });
 

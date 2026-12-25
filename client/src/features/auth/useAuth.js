@@ -78,11 +78,17 @@ export const hasSignedOut = (client) => Boolean(client.getQueryData(LEFT));
  * replacing the page so Back cannot return to it; signing in again then leads Home, not back here.
  * The marker goes with the next person signed in, like everything else that was the last one's.
  */
-export function useSignOut(path) {
+export const useSignOut = (path) => useLeave(() => apiSend('POST', path), t('auth.signedOutSuccessfully'));
+
+/** Deletes the account for good; the password is asked for once more. It ends like signing out. */
+export const useDeleteAccount = () =>
+  useLeave((password) => apiSend('DELETE', '/users/me', { password }), t('account.yourAccountIsDeleted'));
+
+function useLeave(send, done) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: () => apiSend('POST', path),
-    meta: { done: t('auth.signedOutSuccessfully') },
+    mutationFn: send,
+    meta: { done },
     onSuccess: () => {
       setMe(client, null);
       client.setQueryData(LEFT, true);

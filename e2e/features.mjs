@@ -21,14 +21,24 @@ const SHOTS = { 390: 'phone', 1440: 'desktop' };
 /** [name, address, h1, words to search, chip to press, panel filter [label, option], order [name, label], first link] */
 const listing = 'main a[href^="/listings/"]:not([href*="new"])';
 const place = 'main a[href^="/places/"]:not([href*="new"])';
+const stall = 'main a[href^="/street-food/"]:not([href*="new"])';
 const LOW = ['Price: low to high', 'priceOf'];
 const FEATURES = [
   ['community', '/community', 'Community', null, 'Questions', null, null, 'main a[href^="/posts/"]'],
   ['buy-sell', '/marketplace', 'Buy & Sell', 'sofa', 'Furniture', ['Condition', 'Good'], LOW, listing],
-  ['bikes', '/rentals?type=bike', 'Bike & Car Rentals', 'pulsar', 'Scooter', ['Brand', 'TVS'], LOW, listing],
-  ['cars', '/rentals?type=car', 'Bike & Car Rentals', 'innova', 'SUV', ['Seats', '5 or more'], LOW, listing],
+  ['bikes', '/rentals?type=bike', 'Bike & Car Rentals', 'pulsar', null, ['Brand', 'TVS'], LOW, listing],
+  ['cars', '/rentals?type=car', 'Bike & Car Rentals', 'innova', null, ['Seats', '5 or more'], LOW, listing],
   ['houses', '/houses', 'House Rentals', 'balcony', 'House', ['Bedrooms', '3 or more'], LOW, listing],
-  ['street-food', '/street-food', 'Street Food', 'dosa', 'Tiffins', ['Locality', 'Kothapet'], null, place],
+  [
+    'street-food',
+    '/street-food',
+    'Discover Street Food',
+    'dosa',
+    null,
+    ['Locality', 'Kothapet'],
+    null,
+    stall,
+  ],
   ['restaurants', '/restaurants', 'Restaurants', 'biryani', 'Bakery', ['Locality', 'Bose Road'], null, place],
   ['hotels', '/hotels', 'Hotels', 'canal', 'Hotel', ['Must have', 'AC'], LOW, place],
   [
@@ -239,7 +249,7 @@ async function checkFeature(browser, [name, path, h1, words, chip, filter, order
   let mode = 'wait';
   const held = [];
   slow.on('request', (r) => {
-    const isList = /\/api\/v1\/(listings|places|posts|events|promotions)\?/.test(r.url());
+    const isList = /\/api\/v1\/(listings|places|street-food|posts|events|promotions)\?/.test(r.url());
     if (!isList) return r.continue();
     if (mode === 'wait') return held.push(r);
     return r.respond({ status: 500, contentType: 'application/json', body: '{"error":{"message":"No"}}' });

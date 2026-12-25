@@ -1,11 +1,17 @@
-/** Builds the APK: `npm run apk` or `npm run apk:release`. Finds Java 21 and the Android SDK by itself. */
+/** Builds the APK (`npm run apk`, `npm run apk:release`) or the bundle for Google Play (`npm run aab`). Finds Java 21 and the Android SDK by itself. */
 import { execFileSync, execSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const kind = process.argv[2] === 'release' ? 'release' : 'debug';
+const TASKS = {
+  debug: { task: 'assembleDebug', folder: 'apk/debug', ending: '.apk' },
+  release: { task: 'assembleRelease', folder: 'apk/release', ending: '.apk' },
+  aab: { task: 'bundleRelease', folder: 'bundle/release', ending: '.aab' },
+};
+const kind = Object.hasOwn(TASKS, process.argv[2]) ? process.argv[2] : 'debug';
+const { task, folder: made, ending } = TASKS[kind];
 const here = fileURLToPath(new URL('.', import.meta.url));
 const android = join(here, '../android');
 
@@ -33,6 +39,8 @@ function findSdk() {
 }
 
 const env = { ...process.env, JAVA_HOME: findJava(), ANDROID_HOME: findSdk() };
+if (env.MANA_APP_URL && kind !== 'debug')
+  throw new Error('A release always opens the live website: unset MANA_APP_URL.');
 if (env.MANA_APP_URL) console.log(`TEST BUILD: opens ${env.MANA_APP_URL}, not the live website`);
 execFileSync(process.execPath, ['node_modules/@capacitor/cli/bin/capacitor', 'sync', 'android'], {
   cwd: here,
@@ -40,12 +48,16 @@ execFileSync(process.execPath, ['node_modules/@capacitor/cli/bin/capacitor', 'sy
   stdio: 'inherit',
 });
 const gradle = process.platform === 'win32' ? '.\\gradlew.bat' : './gradlew';
-execSync(`${gradle} ${kind === 'release' ? 'assembleRelease' : 'assembleDebug'}`, {
+execSync(`${gradle} ${task}`, {
   cwd: android,
   env,
   stdio: 'inherit',
 });
 
-const folder = join(android, 'app/build/outputs/apk', kind);
-for (const name of readdirSync(folder).filter((file) => file.endsWith('.apk')))
+const folder = join(android, 'app/build/outputs', made);
+for (const name of readdirSync(folder).filter((file) => file.endsWith(ending)))
   console.log(`${join(folder, name)}  ${(statSync(join(folder, name)).size / 1024 / 1024).toFixed(1)} MB`);
+if (kind !== 'debug' && !existsSync(join(android, 'keystore.properties')))
+  console.log(
+    'NOT SIGNED: android/keystore.properties is missing, so neither phones nor Google Play take this file.',
+  );

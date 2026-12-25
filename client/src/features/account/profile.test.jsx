@@ -28,7 +28,11 @@ describe('Profile', () => {
     openApp('/profile', COUNTS);
     const account = within(await screen.findByRole('region', { name: 'My Account' }));
     const settings = within(screen.getByRole('region', { name: 'Settings' }));
-    expect(account.getAllByRole('link')).toHaveLength(2);
+    expect(account.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
+      '/profile/edit',
+      '/profile/security',
+      '/privacy',
+    ]);
     expect(settings.getAllByRole('listitem')).toHaveLength(4);
     expect(settings.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
       '/profile/permissions',

@@ -79,6 +79,14 @@ export function LoginPage() {
         )}
         <WithGoogle options={options} onCredential={onGoogle} />
       </div>
+      <p className="flex flex-wrap justify-center gap-x-4 text-body">
+        <TextLink isTall isLeaf to="/privacy">
+          {t('legal.privacyPolicy')}
+        </TextLink>
+        <TextLink isTall isLeaf to="/terms">
+          {t('auth.termsAndConditions')}
+        </TextLink>
+      </p>
     </div>
   );
 }

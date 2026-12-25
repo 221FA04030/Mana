@@ -78,29 +78,6 @@ export async function androidToken(onChange) {
 const isShownWhileOpen = async () =>
   canWebsite('areNotificationsOn') && (await androidPermission()) === 'granted';
 
-/**
- * TEMPORARY, to find out why a phone shows nothing: what Android allows and what is in its list now. Every version of
- * the app can answer. No token and no words of a message.
- */
-export async function phoneState() {
-  const orNull = (promise) => promise.catch(() => null);
-  const [permission, channels, tray, own] = await Promise.all([
-    orNull(call('checkPermissions')),
-    orNull(call('listChannels')),
-    orNull(call('getDeliveredNotifications')),
-    canWebsite('areNotificationsOn') ? orNull(website('areNotificationsOn')) : null,
-  ]);
-  return {
-    version: canWebsite('areNotificationsOn') ? '1.3 or later' : 'before 1.3',
-    permission: permission?.receive ?? 'unknown',
-    isOn: own?.isOn ?? null,
-    importance: channels?.channels?.find(({ id }) => id === CHANNEL)?.importance ?? null,
-    tray: tray
-      ? tray.notifications.map(({ tag }) => String(tag ?? 'no tag').slice(0, 60)).slice(0, 10)
-      : null,
-  };
-}
-
 let handlers = {};
 let isHearing = false;
 /**

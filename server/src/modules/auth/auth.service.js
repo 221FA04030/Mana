@@ -79,6 +79,17 @@ const checkOwnPassword = async (userId, password) => {
   return user;
 };
 
+const RECENT_MS = 15 * 60 * 1000;
+
+/** Before the account goes for good: the password again or, with Google only, a sign-in a moment ago. */
+export async function proveOwnAccount(user, session, password) {
+  const account = await User.findById(user._id).select('+passwordHash');
+  if (account.passwordHash) return checkOwnPassword(user._id, password);
+  if (Date.now() - new Date(session.createdAt).getTime() > RECENT_MS)
+    throw AppError.invalid('Sign out and in again with Google, then delete your account within 15 minutes.');
+  return account;
+}
+
 /** The person at the keyboard proves again that the account is theirs. */
 export async function confirmPassword(user, session, password) {
   await checkOwnPassword(user._id, password);

@@ -287,5 +287,8 @@
   "Say what the button says": "బటన్‌పై పదాలు రాయండి",
   "Choose how important it is": "ఇది ఎంత ముఖ్యమో ఎంచుకోండి",
   "Enter a page here, like /events, or an address that starts with https://": "ఇక్కడి పేజీ (/events వంటిది) లేదా https:// తో మొదలయ్యే చిరునామా రాయండి",
-  "Only an announcement that was sent can be archived.": "పంపిన ప్రకటనను మాత్రమే ఆర్కైవ్ చేయవచ్చు."
+  "Only an announcement that was sent can be archived.": "పంపిన ప్రకటనను మాత్రమే ఆర్కైవ్ చేయవచ్చు.",
+  "This person cannot be contacted.": "ఈ వ్యక్తిని సంప్రదించలేరు.",
+  "You cannot block yourself.": "మిమ్మల్ని మీరు బ్లాక్ చేసుకోలేరు.",
+  "Sign out and in again with Google, then delete your account within 15 minutes.": "Google‌తో సైన్ అవుట్ అయి మళ్లీ సైన్ ఇన్ చేసి, 15 నిమిషాల్లోపు మీ ఖాతా తొలగించండి."
 }

@@ -38,6 +38,8 @@ const schema = z
     CLOUDINARY_API_SECRET: optional,
     BREVO_API_KEY: optional,
     MAIL_FROM: z.preprocess((value) => (value === '' ? undefined : value), z.email().optional()),
+    /** Shown to everyone on the privacy and account deletion pages. */
+    SUPPORT_EMAIL: z.preprocess((value) => (value === '' ? undefined : value), z.email().optional()),
     /** Push notifications. The first is a secret; the other two are what browsers are given. */
     /** The secret may also come as the three values in it that matter, as many guides show it. */
     FIREBASE_PROJECT_ID: optional,
@@ -141,6 +143,7 @@ export function loadEnv(source = process.env) {
       apiSecret: env.CLOUDINARY_API_SECRET,
     },
     mail: env.BREVO_API_KEY && { apiKey: env.BREVO_API_KEY, from: env.MAIL_FROM },
+    supportEmail: env.SUPPORT_EMAIL,
     firebase: account && {
       serviceAccount: account,
       web: env.FIREBASE_WEB_CONFIG && webConfig(env.FIREBASE_WEB_CONFIG),

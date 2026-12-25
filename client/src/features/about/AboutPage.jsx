@@ -1,4 +1,4 @@
-import { Button } from '../../components/Button.jsx';
+import { Button, TextLink } from '../../components/Button.jsx';
 import { MtLogo } from '../../components/Logo.jsx';
 import { Page } from '../../components/Page.jsx';
 import { PageTop } from '../../components/PageTop.jsx';
@@ -18,6 +18,14 @@ export function AboutPage() {
         <Button to="/explore" className="self-start">
           {t('common.exploreTenali')}
         </Button>
+        <p className="flex flex-wrap gap-x-4 text-body">
+          <TextLink isTall to="/privacy">
+            {t('legal.privacyPolicy')}
+          </TextLink>
+          <TextLink isTall to="/terms">
+            {t('auth.termsAndConditions')}
+          </TextLink>
+        </p>
       </Panel>
     </Page>
   );

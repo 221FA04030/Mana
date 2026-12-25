@@ -7,6 +7,7 @@ import { PLACE_TYPES } from '../config/placeTypes.js';
 import { AuthLayout } from '../features/auth/AuthLayout.jsx';
 import { RequireAuth } from '../features/auth/RequireAuth.jsx';
 import { CrashPage, NotFoundPage } from './ErrorPages.jsx';
+import { PublicLayout } from './PublicLayout.jsx';
 import { Layout } from './Layout.jsx';
 import { lazyPage } from './lazyPage.js';
 
@@ -91,6 +92,17 @@ const admin = (
     <AdminApp />
   </Suspense>
 );
+
+const PrivacyPage = lazyPage(() => import('../features/about/LegalPages.jsx'), 'PrivacyPage');
+const TermsPage = lazyPage(() => import('../features/about/LegalPages.jsx'), 'TermsPage');
+const DeleteAccountPage = lazyPage(() => import('../features/about/LegalPages.jsx'), 'DeleteAccountPage');
+
+/** For everyone, signed in or not: the app stores and visitors must be able to read them. */
+const publicPages = [
+  { path: 'privacy', element: <PrivacyPage /> },
+  { path: 'terms', element: <TermsPage /> },
+  { path: 'delete-account', element: <DeleteAccountPage /> },
+];
 
 /** Signing in, up and getting back in: the only pages anyone not signed in can open. */
 const authPages = [
@@ -177,6 +189,7 @@ const memberPages = [
 
 export const routes = [
   { element: <AuthLayout />, errorElement: <CrashPage />, children: authPages },
+  { element: <PublicLayout />, errorElement: <CrashPage />, children: publicPages },
   {
     element: <RequireAuth />,
     errorElement: <CrashPage />,

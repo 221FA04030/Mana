@@ -3,6 +3,7 @@ import { currentOnly, findDocs, KINDS } from '../content/kinds.js';
 import { withLiveTarget } from '../promotions/promotions.service.js';
 import { withLikes } from '../providers/engagement.service.js';
 import { findProviders } from '../providers/ranking.js';
+import { withoutBlocked } from '../users/blocks.service.js';
 import { CATEGORIES } from './categories.js';
 
 /** Words that say nothing about what is wanted: "best street food in Tenali" means "street food". */
@@ -34,10 +35,11 @@ const namesCategory = (word, key) => word.length > 1 && NAMES[key].some((name) =
 /** What is wanted beyond the category's own name. No words left means everything in the category. */
 async function searchCategory({ key, kind, filter }, words, config, { now, viewer }) {
   const wanted = words.filter((word) => !namesCategory(word, key)).join(' ');
-  const { Model, live, toCard } = KINDS[kind];
+  const { Model, owner, live, toCard } = KINDS[kind];
   const query = Model.find({
     status: live,
     ...filter,
+    ...(await withoutBlocked(viewer, owner)),
     ...currentOnly(kind, now),
     ...wordFilter(wanted, WORD_FIELDS[kind]),
   })

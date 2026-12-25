@@ -10,6 +10,7 @@ export { default as events } from './events.json';
 export { default as explore } from './explore.json';
 export { default as home } from './home.json';
 export { default as jobs } from './jobs.json';
+export { default as legal } from './legal.json';
 export { default as listings } from './listings.json';
 export { default as localities } from './localities.json';
 export { default as moderation } from './moderation.json';

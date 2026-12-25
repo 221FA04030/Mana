@@ -99,6 +99,12 @@ export function ProfilePage() {
                   title={t('settings.security')}
                   about={t('settings.securityAbout')}
                 />
+                <Row
+                  to="/privacy"
+                  icon="description"
+                  title={t('legal.privacyPolicy')}
+                  about={t('legal.privacyAbout')}
+                />
                 {isStaff(user) && (
                   <Row
                     to="/admin"

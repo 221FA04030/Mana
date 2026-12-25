@@ -37,7 +37,6 @@ function Events() {
     <PagedList
       pages={events}
       className={WIDE_GRID}
-      isWide
       errorTitle={t('common.eventsDidntLoad')}
       empty={
         <StateCard

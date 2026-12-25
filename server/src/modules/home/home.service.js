@@ -11,6 +11,7 @@ import { toPostCard } from '../posts/post.view.js';
 import { likedIds } from '../posts/posts.service.js';
 import { runningPromotions } from '../promotions/promotions.service.js';
 import { withLikes } from '../providers/engagement.service.js';
+import { withoutBlocked } from '../users/blocks.service.js';
 import { AUTHOR_FIELDS } from '../users/user.view.js';
 import { StreetFoodListing } from '../streetfood/streetFood.model.js';
 import { NOT_ON_STALL_CARDS, toStallCard } from '../streetfood/streetFood.view.js';
@@ -35,9 +36,19 @@ async function nearFirst(Model, filter, limit, locality, fields = '') {
 export async function getHome({ locality }, viewer, config, { isShown = () => true, now = new Date() } = {}) {
   /** Nothing of a feature that is switched off. */
   const ifShown = (module, find) => (isShown(module) ? find() : []);
+  const [notTheirPosts, notTheirListings] = await Promise.all([
+    withoutBlocked(viewer, 'authorId'),
+    withoutBlocked(viewer, 'ownerId'),
+  ]);
   const listings = (type, limit) =>
     ifShown(moduleOf('listing', type), () =>
-      nearFirst(Listing, { status: 'active', type }, limit, locality, NOT_ON_LISTING_CARDS),
+      nearFirst(
+        Listing,
+        { status: 'active', type, ...notTheirListings },
+        limit,
+        locality,
+        NOT_ON_LISTING_CARDS,
+      ),
     );
   const places = (type, limit) =>
     ifShown(moduleOf('place', type), () =>
@@ -60,7 +71,7 @@ export async function getHome({ locality }, viewer, config, { isShown = () => tr
     offers,
   ] = await Promise.all([
     ifShown('offers', () => runningPromotions('banner', 8, config, now)),
-    ifShown('community', () => nearFirst(Post, { status: 'published' }, 10, locality)),
+    ifShown('community', () => nearFirst(Post, { status: 'published', ...notTheirPosts }, 10, locality)),
     listings('product', 10),
     listings('bike', 5),
     listings('car', 5),

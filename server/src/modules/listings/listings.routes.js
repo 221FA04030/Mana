@@ -16,7 +16,7 @@ export function listingsRoutes({ config, limits }) {
   const withListing = [requireUser, limits.write, validBody(listingBody)];
 
   router.get('/', validQuery(listQuery), async (req, res) => {
-    res.json(await listings.listListings(req.valid.query, config, req.settings));
+    res.json(await listings.listListings(req.valid.query, req.user, config, req.settings));
   });
   router.get('/mine', requireUser, mine, async (req, res) => {
     res.json(await listings.listMine(req.user, req.valid.query, config));
@@ -42,7 +42,7 @@ export function listingsRoutes({ config, limits }) {
     res.status(204).end();
   });
   router.post('/:id/contact', requireUser, limits.contact, withId, async (req, res) => {
-    res.set('Cache-Control', 'no-store').json({ data: await listings.getContact(id(req)) });
+    res.set('Cache-Control', 'no-store').json({ data: await listings.getContact(id(req), req.user) });
   });
 
   return router;

@@ -10,10 +10,12 @@ const PROBLEMS = words({
 
 /**
  * One spoken search, heard by the browser's own speech service: `onHeard` gets the words. Browsers without
- * one, such as Firefox, say `isSupported: false`, and the button is left out.
+ * one, such as Firefox, say `isSupported: false`, and the button is left out. So does the Android app: its page has the
+ * service by name, but the app does not ask for the microphone, so it would refuse every time.
  */
 export function useVoice(onHeard) {
-  const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
+  const isApp = Boolean(window.Capacitor?.isNativePlatform?.());
+  const Recognition = isApp ? undefined : (window.SpeechRecognition ?? window.webkitSpeechRecognition);
   const session = useRef(null);
   const [isListening, setListening] = useState(false);
   const [problem, setProblem] = useState(null);

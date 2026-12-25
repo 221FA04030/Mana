@@ -342,6 +342,14 @@ describe('Voice search', () => {
     expect(screen.getByRole('button', { name: 'Search by voice' })).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('is left out in the Android app, which does not ask for the microphone', async () => {
+    vi.stubGlobal('webkitSpeechRecognition', Recognition);
+    vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
+    open('/', homeIs({}));
+    await screen.findByRole('searchbox');
+    expect(screen.queryByRole('button', { name: 'Search by voice' })).not.toBeInTheDocument();
+  });
+
   it('is left out where the browser cannot listen', async () => {
     open('/', homeIs({}));
     await screen.findByRole('searchbox');

@@ -1,15 +1,8 @@
 import { useId, useState } from 'react';
 import { Button } from '../../components/Button.jsx';
 import { Dialog } from '../../components/Dialog.jsx';
+import { TERMS } from './terms.js';
 import { say, t } from '../../i18n/t.js';
-
-const TERMS = [
-  ['common.yourAccount', 'auth.giveYourRealNameAnd'],
-  ['auth.whatYouPost', 'auth.postOnlyWhatIsTrue'],
-  ['auth.checks', 'auth.somePostsAreCheckedBefore'],
-  ['auth.buyingSellingAndRenting', 'auth.dealsAreBetweenYouAnd'],
-  ['common.yourDetails', 'auth.yourMobileNumberAndEmail'],
-];
 
 const TermsDialog = ({ onClose }) => (
   <Dialog title={t('auth.termsAndConditions')} onClose={onClose}>
@@ -21,6 +14,14 @@ const TermsDialog = ({ onClose }) => (
         </div>
       ))}
     </dl>
+    <a
+      href="/privacy"
+      target="_blank"
+      rel="noopener"
+      className="font-bold text-leaf underline underline-offset-4"
+    >
+      {t('legal.privacyPolicy')}
+    </a>
     <Button variant="leaf" size="xl" onClick={onClose}>
       {t('common.close')}
     </Button>

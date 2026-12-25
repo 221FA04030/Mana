@@ -52,8 +52,19 @@ async function attach() {
   await new Promise((resolve, reject) => ((socket.onopen = resolve), (socket.onerror = reject)));
 }
 let calls = 0;
-const run = (expression) =>
-  send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true });
+/** While the app starts, the debugging port can lose an answer. A page that is stuck does not answer a new connection either. */
+async function run(expression) {
+  const ask = () =>
+    send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true });
+  try {
+    return await ask();
+  } catch (err) {
+    if (err.message !== 'the page did not answer') throw err;
+    console.log(`note no answer, connecting again: ${expression.slice(0, 60)}`);
+    await attach();
+    return ask();
+  }
+}
 function send(method, params) {
   const id = (calls += 1);
   return new Promise((resolve, reject) => {
@@ -116,7 +127,7 @@ try {
   await attach();
   check(
     'opens on the sign-in page',
-    (await see('Welcome to Mana Tenali')) && (await path()) === '/login',
+    (await see('Welcome Back')) && (await path()) === '/login',
     await path(),
   );
   shot('01-login');
@@ -143,20 +154,23 @@ try {
   await fill('email', 'nobody@sample.invalid');
   await fill('password', 'wrong-password');
   await back();
-  await tap('Sign in');
+  await tap('Sign In');
   check(
     'a wrong password is explained',
     await until(() => run(`!!document.querySelector('[role="alert"]')?.innerText`)),
   );
-  await tap('Create an account');
+  await tap('Create a New Account');
   check('opens registration', await until(async () => (await path()) === '/signup'));
   const email = `app${Date.now()}@sample.invalid`;
   await fill('name', 'Ravi Teja');
   await fill('email', email);
   await fill('password', 'sample-pass-1');
+  await fill('confirm', 'sample-pass-1');
   await back();
-  await tap('Create account');
-  check('registration signs in and opens Home', await see('Community Around You'));
+  await touch(`document.querySelector('[name="gender"]').closest('label')`);
+  await touch(`document.querySelector('[name="terms"]')`);
+  await tap('Register Now');
+  check('registration signs in and opens Home', await see('Quick Services'));
   await wait(1200);
   shot('03-home');
 
@@ -172,14 +186,14 @@ try {
     shell(`am force-stop ${APP}`);
     open();
     await attach();
-    if ((await see('Community Around You')) && (await path()) === '/') kept += 1;
+    if ((await see('Quick Services')) && (await path()) === '/') kept += 1;
     else break;
   }
   check('still signed in after the app was closed, five times', kept === 5, String(kept));
 
   // Every page, at this phone's size
   const ids = await run(
-    `fetch('/api/v1/home').then((r) => r.json()).then(({ data: d }) => ({ listing: d.marketplace[0].id, place: d.food[0].id, event: d.events[0].id, offer: d.offers[0].id, post: d.community[0].id, person: d.community[0].author.id }))`,
+    `fetch('/api/v1/home').then((r) => r.json()).then(({ data: d }) => ({ listing: d.marketplace[0].id, place: d.food[0].id, placeBase: d.food[0].type === 'street-food' ? 'street-food' : 'places', event: d.events[0].id, offer: d.offers[0].id, post: d.community[0].id, person: d.community[0].author.id }))`,
   );
   const pages = [
     '/',
@@ -195,12 +209,19 @@ try {
     '/listings/new?type=product',
     `/listings/${ids.listing}`,
     '/street-food',
+    '/street-food/new',
+    '/jobs',
+    '/jobs/new',
+    '/privacy',
+    '/terms',
+    '/delete-account',
+    '/profile/security',
     '/restaurants',
     '/hotels',
     '/services',
     '/businesses',
     '/places/new',
-    `/places/${ids.place}`,
+    `/${ids.placeBase}/${ids.place}`,
     '/events',
     '/events/new',
     `/events/${ids.event}`,
@@ -230,8 +251,8 @@ try {
 
   // Back
   await go('/');
-  await see('Community Around You');
-  await tap('Discover');
+  await see('Quick Services');
+  await touch(`document.querySelector('main a[href="/explore"]')`);
   await until(async () => (await path()) === '/explore');
   await touch(`document.querySelector('main a[href="/marketplace"]')`);
   await until(async () => (await path()) === '/marketplace');
@@ -252,13 +273,17 @@ try {
   );
 
   // Leaving the app
-  await go(`/places/${ids.place}`);
-  await tap('Directions');
+  await go(`/${ids.placeBase}/${ids.place}`);
+  await tap(ids.placeBase === 'street-food' ? 'Get Directions' : 'Directions');
   check('Directions opens outside the app', await until(() => front() && front() !== APP), front());
   shot('05-directions');
   shell(`am start -n ${APP}/.MainActivity`);
   await until(() => front() === APP);
-  check('the app is still on its page afterwards', (await path()) === `/places/${ids.place}`, await path());
+  check(
+    'the app is still on its page afterwards',
+    (await path()) === `/${ids.placeBase}/${ids.place}`,
+    await path(),
+  );
   await tap('Share');
   check(
     "Share opens the phone's share sheet",
@@ -294,7 +319,7 @@ try {
 
   // The photo chooser, with the same kind of field the website uses when uploads are on
   await run(
-    `(() => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true; i.id = 'probe'; document.body.append(i); const b = document.createElement('button'); b.id = 'open-probe'; b.style.cssText = 'position:fixed;top:45%;left:30%;z-index:99;height:60px'; b.textContent = 'Choose'; b.onclick = () => i.click(); document.body.append(b); })()`,
+    `(() => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true; i.id = 'probe'; i.hidden = true; document.body.append(i); const b = document.createElement('button'); b.id = 'open-probe'; b.style.cssText = 'position:fixed;top:45%;left:30%;z-index:99;height:60px'; b.textContent = 'Choose'; b.onclick = () => i.click(); document.body.append(b); })()`,
   );
   await touch(`document.getElementById('open-probe')`);
   check(
@@ -327,7 +352,7 @@ try {
   adb('reverse', 'tcp:4195', 'tcp:4195');
   await tap('Try again');
   await attach();
-  check('"Try again" opens the app', await see('Community Around You'));
+  check('"Try again" opens the app', await see('Quick Services'));
   await back();
   await until(() => front() !== APP);
   check('Back on Home leaves the app', front() !== APP, front());
@@ -336,7 +361,8 @@ try {
   open();
   await attach();
   await go('/profile');
-  await tap('Sign out');
+  await tap('Sign Out');
+  await tap('Yes, sign out');
   check(
     'signing out returns to the sign-in page',
     await until(async () => (await path()) === '/login'),

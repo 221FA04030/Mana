@@ -228,6 +228,7 @@ describe('Google sign-in', () => {
       googleClientId: null,
       passwordReset: false,
       uploads: true,
+      supportEmail: null,
       sample: false,
       registration: true,
       maintenance: false,

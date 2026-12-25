@@ -72,6 +72,28 @@ describe('community feed', () => {
     expect(screen.queryByText('Kolu dolls wanted')).not.toBeInTheDocument();
   });
 
+  it("shows the town's events under its Events chip", async () => {
+    const { user } = openApp('/community', {
+      'GET /posts?page=1': page([POST]),
+      'GET /events?page=1': page([
+        {
+          id: 'e1',
+          name: 'Kite festival',
+          category: 'festival',
+          startsAt: '2030-01-14T04:30:00.000Z',
+          endsAt: '2030-01-14T12:30:00.000Z',
+          venue: 'Town ground',
+          locality: 'Kothapet',
+          price: 0,
+          imageUrl: null,
+        },
+      ]),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Events' }));
+    expect(await screen.findByText('Kite festival')).toBeInTheDocument();
+    expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
+  });
+
   it('likes at once, and takes it back when the server refuses', async () => {
     let refuse;
     const { user } = openApp('/community', {

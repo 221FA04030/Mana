@@ -222,6 +222,7 @@ describe('public profile and reports', () => {
       'attribution',
       'avatarUrl',
       'id',
+      'isBlocked',
       'joinedAt',
       'locality',
       'name',

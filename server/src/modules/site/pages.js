@@ -27,6 +27,9 @@ const SECTIONS = new Set([
   '/help',
   '/about',
   '/photo-credits',
+  '/privacy',
+  '/terms',
+  '/delete-account',
 ]);
 
 const ONE_TASK =

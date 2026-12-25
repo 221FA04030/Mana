@@ -19,6 +19,7 @@ import { usePageTitle } from '../../lib/usePageTitle.js';
 import { useMe } from '../auth/useAuth.js';
 import { FeedPost } from '../community/FeedPost.jsx';
 import { useSavedIds } from '../listings/useSavedIds.js';
+import { BlockButton } from './blocking.jsx';
 import { t } from '../../i18n/t.js';
 import { localityName } from '../../config/localities.js';
 import { inLanguage } from '../../lib/locale.js';
@@ -45,8 +46,9 @@ function Person({ person }) {
         </div>
       </div>
       {user && user.id !== person.id && (
-        <div className="max-w-form">
+        <div className="flex max-w-form flex-wrap gap-2">
           <ReportButton kind="user" targetId={person.id} />
+          <BlockButton person={person} />
         </div>
       )}
       <SectionHeading>{t('common.listings')}</SectionHeading>

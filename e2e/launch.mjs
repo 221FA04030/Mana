@@ -127,7 +127,10 @@ async function openPage(who, { width = 390, allow = [] } = {}) {
       );
   });
   page.on('console', (m) => {
-    if (['error', 'warn'].includes(m.type()) && !/Failed to load resource/.test(m.text()))
+    if (
+      ['error', 'warn'].includes(m.type()) &&
+      !/Failed to load resource|Not allowed to launch 'tel:'/.test(m.text())
+    )
       failures.add(`console ${m.type()} on ${where()}: ${m.text().slice(0, 200)}`);
   });
   page.on('pageerror', (e) => failures.add(`page error on ${where()}: ${e.message}`));
@@ -224,7 +227,13 @@ async function addresses(owner, admin) {
     '/promotions',
     '/promotions/new',
     ...['', '?type=product', '?type=bike', '?type=car', '?type=house'].map((q) => `/listings/new${q}`),
-    ...['', '?type=street-food', '?type=restaurant', '?type=hotel', '?type=service', '?type=business'].map(
+    '/street-food/new',
+    '/jobs',
+    '/jobs/new',
+    '/privacy',
+    '/terms',
+    '/delete-account',
+    ...['', '?type=restaurant', '?type=hotel', '?type=service', '?type=business'].map(
       (q) => `/places/new${q}`,
     ),
     '/events/new',
@@ -269,7 +278,15 @@ async function addresses(owner, admin) {
         'listings',
       ),
     ),
-    ...theirs(home.food, 'places'),
+    ...theirs(
+      home.food.filter((item) => item.type !== 'street-food'),
+      'places',
+    ),
+    ...theirs(
+      home.food.filter((item) => item.type === 'street-food'),
+      'street-food',
+    ),
+    ...theirs(await owner.send('GET', '/jobs'), 'jobs'),
     ...theirs(home.stays, 'places'),
     ...theirs(home.businesses, 'places'),
     `/places/${service.id}`,
@@ -647,11 +664,11 @@ const MADE = [
   ],
   [
     'street food',
-    '/places/new?type=street-food',
-    { name: 'Chintu Punugulu', category: 'Tiffins', locality: 'Kothapet', address: 'Bus stand' },
+    '/street-food/new',
+    { name: 'Chintu Punugulu', category: 'tiffins', locality: 'Kothapet', address: 'Bus stand' },
     '/street-food',
     'name',
-    '/places',
+    '/street-food',
   ],
   [
     'restaurant',
@@ -734,12 +751,14 @@ const PAGE_OF = {
   '/places': 'places',
   '/events': 'events',
   '/promotions': 'offers',
+  '/street-food': 'street-food',
 };
 const KIND_OF = {
   '/listings': 'listing',
   '/places': 'place',
   '/events': 'event',
   '/promotions': 'promotion',
+  '/street-food': 'stall',
 };
 
 /** Add with photos, approve, find, open, save, change, delete: as three people, all through the pages. */
@@ -927,7 +946,7 @@ async function contactJourney([, buyer], [, theirs]) {
     ['car', home.rides.find((r) => r.type === 'car')],
   ]) {
     await go(theirs, `/listings/${item.id}`);
-    await press(theirs, 'Show phone number');
+    await press(theirs, name === 'product' ? 'Show phone number' : 'Call Owner');
     await theirs.waitForSelector('main a[href^="tel:+91"]', { timeout: 6000 });
     check(`${name}: call and WhatsApp`, Boolean(await theirs.$('main a[href^="https://wa.me/91"]')));
   }

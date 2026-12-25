@@ -7,6 +7,7 @@ import { WORD_FIELDS, wordFilter } from '../../utils/search.js';
 import { forgetContent } from '../content/forget.js';
 import { dropPhotos } from '../content/photos.js';
 import { assertMayUsePhotos } from '../uploads/ownPhotos.js';
+import { assertNotBlockedBy, hasBlocked, withoutBlocked } from '../users/blocks.service.js';
 import { AUTHOR_FIELDS } from '../users/user.view.js';
 import { Comment } from './comment.model.js';
 import { Post } from './post.model.js';
@@ -41,9 +42,10 @@ async function present(posts, viewer, config) {
 }
 
 export async function listPosts({ page, q, locality, author, topic, sort }, viewer, config) {
-  const filter = { ...LIVE, ...wordFilter(q, WORD_FIELDS.post) };
+  const blocked = await withoutBlocked(viewer, 'authorId');
+  const filter = { ...LIVE, ...wordFilter(q, WORD_FIELDS.post), ...blocked };
   if (locality) filter.locality = locality;
-  if (author) filter.authorId = author;
+  if (author) filter.authorId = { $eq: author, ...blocked.authorId };
   if (topic) filter.topic = topic;
   const isPopular = sort === 'popular';
   if (isPopular) filter.createdAt = { $gte: new Date(Date.now() - POPULAR_FOR) };
@@ -68,6 +70,8 @@ export async function getPost(id, viewer, config) {
     .populate(AUTHOR)
     .lean();
   if (!post?.authorId) throw gone();
+  if (viewer && !canContent(viewer, 'view', 'post') && (await hasBlocked(viewer._id, post.authorId._id)))
+    throw gone();
   return (await present([post], viewer, config))[0];
 }
 
@@ -134,7 +138,8 @@ const addLike = (like) =>
 
 /** The count moves only when a like is really added or removed, so double taps are harmless. */
 export async function setLike(postId, user, liked) {
-  await findLive(postId);
+  const post = await findLive(postId);
+  if (liked) await assertNotBlockedBy(post.authorId, user);
   const like = { postId, userId: user._id };
   let change = 0;
   if (liked && (await addLike(like))) change = 1;
@@ -145,7 +150,8 @@ export async function setLike(postId, user, liked) {
 
 export async function listComments(postId, { page }, viewer, config) {
   await findLive(postId);
-  const { docs, meta } = await getPage(Comment.find({ postId }).sort(NEWEST).populate(AUTHOR), page);
+  const filter = { postId, ...(await withoutBlocked(viewer, 'authorId')) };
+  const { docs, meta } = await getPage(Comment.find(filter).sort(NEWEST).populate(AUTHOR), page);
   const data = docs
     .filter((comment) => comment.authorId)
     .map((comment) =>
@@ -175,7 +181,8 @@ export async function listAllComments({ page, q, post }, config) {
 }
 
 export async function addComment(postId, text, author, config) {
-  await findLive(postId);
+  const post = await findLive(postId);
+  await assertNotBlockedBy(post.authorId, author);
   const comment = await Comment.create({ postId, text, authorId: author._id });
   await addToCount(postId, 'commentCount', 1);
   return toComment({ ...comment.toObject(), authorId: author }, config, { canEdit: true, canDelete: true });
